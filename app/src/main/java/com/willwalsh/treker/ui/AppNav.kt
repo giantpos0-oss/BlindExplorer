@@ -46,6 +46,8 @@ object AppNav {
     fun up() {
         if (tab.value == Tab.EXPLORE) { routePage.value = null; return }
         if (tab.value != Tab.HELP) return
+        val notes = com.willwalsh.treker.update.Updater.notesOpen
+        if (settingsPage.value == SettingsPage.UPDATES && notes.value) { notes.value = false; return }
         if (settingsOption.value != null) settingsOption.value = null else settingsPage.value = SettingsPage.MAIN
     }
 
@@ -53,6 +55,7 @@ object AppNav {
 
     /** The title for the top bar. */
     val title: String get() = when {
+        tab.value == Tab.HELP && settingsPage.value == SettingsPage.UPDATES && com.willwalsh.treker.update.Updater.notesOpen.value -> "Release notes"
         tab.value == Tab.HELP -> settingsOption.value ?: settingsPage.value.title
         tab.value == Tab.EXPLORE && guiding() -> routePage.value ?: "Active route"
         else -> tab.value.label

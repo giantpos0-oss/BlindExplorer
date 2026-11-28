@@ -233,8 +233,8 @@ Updates: keeps BlindExplorer itself up to date, straight from its GitHub page.
 
 - At the top it says which version you have.
 - Check for new updates checks right away. It then says BlindExplorer is up to date, or that a new version is available.
-- When a new version is available, What's new shows its release notes, and the Download and install update button downloads it. Android then asks you to confirm the install. The first time, Android asks you to allow BlindExplorer to install apps: turn on Allow from this source, come back, and choose Download and install update again.
-- Check for updates automatically is on to start with. Once a day BlindExplorer checks by itself, and when there's a new version it sends a notification saying BlindExplorer and the new version is available. Tap the notification to go straight to Updates, read what's new, and install it.
+- When a new version is available, it says which, with two buttons below: View release notes opens the release notes for everything that's new since your version, on their own screen, with a Download and install update button at the end; use Navigate up or Back to return. Download and install update downloads the update straight away. Android then asks you to confirm the install. The first time, Android asks you to allow BlindExplorer to install apps: turn on Allow from this source, come back, and choose Download and install update again.
+- Check for updates automatically is on to start with. BlindExplorer checks when it starts, and about every 15 minutes in the background, even when it isn't open, as long as you're online. As soon as there's a new version, it sends a notification saying BlindExplorer and the new version is available. Tap the notification to go straight to the release notes, with the Download and install update button. You're only notified once for each new version.
 - Your maps, favorites and settings stay as they are when you update.
 
 User guide: this guide.

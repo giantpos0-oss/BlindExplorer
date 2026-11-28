@@ -82,6 +82,7 @@ class MainActivity : ComponentActivity() {
     private fun openUpdatesIfAsked(intent: android.content.Intent?) {
         if (intent?.getBooleanExtra(com.willwalsh.treker.update.Updater.EXTRA_OPEN_UPDATES, false) != true) return
         intent.removeExtra(com.willwalsh.treker.update.Updater.EXTRA_OPEN_UPDATES)
+        com.willwalsh.treker.update.Updater.notesOpen.value = true
         com.willwalsh.treker.ui.AppNav.tab.value = com.willwalsh.treker.ui.Tab.HELP
         com.willwalsh.treker.ui.AppNav.settingsOption.value = null
         com.willwalsh.treker.ui.AppNav.settingsPage.value = com.willwalsh.treker.ui.SettingsPage.UPDATES

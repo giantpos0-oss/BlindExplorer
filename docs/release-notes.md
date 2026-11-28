@@ -1,5 +1,10 @@
 # BlindExplorer release notes
 
+## Version 0.2.5
+
+- Update notices now come as soon as a new version is out, not once a day: BlindExplorer checks when it starts and about every 15 minutes in the background, even when it isn't open.
+- Help and settings, Updates now has a View release notes button, which opens the notes for the new version on their own screen, with Download and install update at the end. Tapping the update notification opens that screen.
+
 ## Version 0.2.4
 
 - Where am I now has three levels, in Help and settings, Announcements and verbosity, Where am I. Brief: Heading north. Near 1303 Emily Morgan Circle. Normal, as before: adds the city and the next intersection. Detailed: also adds the neighborhood, zip code, county and state, and how accurate GPS is. While you're being guided, Brief keeps to the destination, distance remaining and next instruction, and Detailed adds where you are and GPS accuracy.
