@@ -45,6 +45,10 @@ class TrekerApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.willwalsh.treker.update.Updater.configure(this, "giantpos0-oss/BlindExplorer", "BlindExplorer.apk", "BlindExplorer",
+            BuildConfig.VERSION_NAME, android.R.drawable.stat_sys_download_done, MainActivity::class.java)
+        // Once a day, quietly: a notification when a new version is out.
+        scope.launch { while (true) { runCatching { com.willwalsh.treker.update.Updater.checkIfDue() }; kotlinx.coroutines.delay(3 * 60 * 60 * 1000L) } }
         settings = Settings(this)
         // Pause lasts until you resume or BlindExplorer restarts; it's never left on by accident.
         settings.liveExploration = true

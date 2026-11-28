@@ -62,6 +62,7 @@ class MainActivity : ComponentActivity() {
         val app = application as TrekerApp
         refreshPermission()
         if (!hasLocation.value) requestPermissions()
+        openUpdatesIfAsked(intent)
         setContent {
             TrekerTheme {
                 CompositionLocalProvider(LocalSettings provides app.settings) {
@@ -70,6 +71,20 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        openUpdatesIfAsked(intent)
+    }
+
+    /** The update notification was tapped: show Settings, Updates, with what's new. */
+    private fun openUpdatesIfAsked(intent: android.content.Intent?) {
+        if (intent?.getBooleanExtra(com.willwalsh.treker.update.Updater.EXTRA_OPEN_UPDATES, false) != true) return
+        intent.removeExtra(com.willwalsh.treker.update.Updater.EXTRA_OPEN_UPDATES)
+        com.willwalsh.treker.ui.AppNav.tab.value = com.willwalsh.treker.ui.Tab.HELP
+        com.willwalsh.treker.ui.AppNav.settingsOption.value = null
+        com.willwalsh.treker.ui.AppNav.settingsPage.value = com.willwalsh.treker.ui.SettingsPage.UPDATES
     }
 
     override fun onResume() {

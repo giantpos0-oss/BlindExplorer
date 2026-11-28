@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.2.3
+
+- In-app updates, like SandFly. Help and settings now has an Updates section. Check for new updates checks right away, What's new shows the release notes for a new version, and Download and install update installs it, with Android asking you to confirm. Once a day BlindExplorer also checks by itself and sends a notification when there's a new version; tap it to read what's new and install. You can turn this off with Check for updates automatically.
+
 ## Version 0.2.2
 
 - Turn-by-turn instructions are now always in the same shape. After every turn you hear Continue for, the distance, then the next instruction, like Continue for 0.4 miles. Then, turn left onto Oak Avenue. Turns are always worded Turn left onto, Turn right onto, Go straight onto, Keep left onto and so on, with the street name. Name changes with no turn no longer count as a turn. The start of a route and a new route also say Continue for and the first turn.
