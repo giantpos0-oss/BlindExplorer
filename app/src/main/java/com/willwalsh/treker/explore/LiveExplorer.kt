@@ -125,14 +125,15 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         if (now - lastLookupTime < 4_000) return
         lastLookupAt = fix.pos; lastLookupTime = now
         lookupJob = scope.launch {
-            val info = runCatching { Offline.areaInfo(fix.pos, StreetMap.around(fix.pos), fix.course) }.getOrNull() ?: return@launch
-            area.value = info
+            val raw = runCatching { Offline.areaInfo(fix.pos, StreetMap.around(fix.pos), fix.course) }.getOrNull() ?: return@launch
+            area.value = raw
             // When BlindExplorer starts, say where you are once, whatever the switches say; the switches then
             // decide what's announced as things change.
             if (!startSummaryDone && fix.accuracy <= 30f) {
                 startSummaryDone = true
-                announcedArea = info
-                if (info.street != null && street.value == null) street.value = info.street
+                announcedArea = raw
+                lastLookupInfo = raw
+                if (raw.street != null && street.value == null) street.value = raw.street
                 say(whereAmI())
                 return@launch
             }
@@ -140,18 +141,18 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
             // A change only counts once two lookups in a row agree, so a boundary you're standing
             // near, or a rough GPS fix, can't flip the city back and forth.
             val prev = lastLookupInfo
-            lastLookupInfo = info
+            lastLookupInfo = raw
             fun <T> steady(new: T, before: T?, said: T?): T? = if (prev == null || new == before) new else said
             val stable = AreaInfo(
-                country = steady(info.country, prev?.country, old?.country),
-                state = steady(info.state, prev?.state, old?.state),
-                county = steady(info.county, prev?.county, old?.county),
-                city = steady(info.city, prev?.city, old?.city),
-                neighborhood = steady(info.neighborhood, prev?.neighborhood, old?.neighborhood),
-                zip = steady(info.zip, prev?.zip, old?.zip),
-                street = info.street,
-                address = steady(info.address, prev?.address, old?.address),
-                addressEstimated = info.addressEstimated,
+                country = steady(raw.country, prev?.country, old?.country),
+                state = steady(raw.state, prev?.state, old?.state),
+                county = steady(raw.county, prev?.county, old?.county),
+                city = steady(raw.city, prev?.city, old?.city),
+                neighborhood = steady(raw.neighborhood, prev?.neighborhood, old?.neighborhood),
+                zip = steady(raw.zip, prev?.zip, old?.zip),
+                street = raw.street,
+                address = steady(raw.address, prev?.address, old?.address),
+                addressEstimated = raw.addressEstimated,
             )
             area.value = stable
             announcedArea = stable
