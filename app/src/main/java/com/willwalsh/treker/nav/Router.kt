@@ -8,6 +8,7 @@ import com.valhalla.valhalla.files.ValhallaFile
 import com.willwalsh.treker.RouteType
 import com.willwalsh.treker.Settings
 import com.willwalsh.treker.Units
+import com.willwalsh.treker.data.Geo
 import com.willwalsh.treker.data.LatLon
 import com.willwalsh.treker.data.Offline
 import com.willwalsh.treker.data.Regions
@@ -26,9 +27,27 @@ data class Maneuver(
     val shapeIndex: Int,
     val lengthMeters: Double,
     val type: Int,
+    /** The street the maneuver puts you on, like Oak Avenue, or blank. */
+    val street: String = "",
 )
 
-class Route(val points: List<LatLon>, val maneuvers: List<Maneuver>, val lengthMeters: Double, val seconds: Double)
+class Route(val points: List<LatLon>, val maneuvers: List<Maneuver>, val lengthMeters: Double, val seconds: Double) {
+    /** Valhalla's U-turn maneuvers. */
+    fun uTurnWithin(meters: Double): Boolean {
+        var at = 0.0
+        for (m in maneuvers) {
+            if (at > meters) return false
+            if (m.type == 12 || m.type == 13) return true
+            at += m.lengthMeters
+        }
+        return false
+    }
+
+    /** The same route with [p] in front of it, for a route that starts a little ahead of where you are. */
+    fun startingFrom(p: LatLon): Route = Route(listOf(p) + points,
+        maneuvers.map { it.copy(shapeIndex = if (it.shapeIndex == 0) 0 else it.shapeIndex + 1) },
+        lengthMeters + Geo.distance(p, points.firstOrNull() ?: p), seconds)
+}
 
 /**
  * Offline routing with Valhalla, on the phone, using the downloaded region's routing tiles.
@@ -56,7 +75,7 @@ class Router(private val context: Context) {
     suspend fun route(from: LatLon, to: LatLon, walking: Boolean, settings: Settings, heading: Double? = null): Route =
         withContext(Dispatchers.IO) {
             val start = JSONObject().put("lat", from.lat).put("lon", from.lon)
-            if (heading != null) start.put("heading", heading.toInt()).put("heading_tolerance", 60)
+            if (heading != null) start.put("heading", ((heading.toInt() % 360) + 360) % 360).put("heading_tolerance", 45)
             val costing = if (walking) "pedestrian" else "auto"
             val req = JSONObject()
                 .put("locations", JSONArray().put(start).put(JSONObject().put("lat", to.lat).put("lon", to.lon)))
@@ -108,13 +127,19 @@ class Router(private val context: Context) {
             for (i in 0 until ms.length()) {
                 val m = ms.getJSONObject(i)
                 val text = m.optString("instruction")
+                val type = m.optInt("type")
+                // "Main Street becomes Oak Avenue" is only a name change, not a turn: the stretch before it
+                // simply runs on, so "Continue for ..." always leads to a real turn.
+                if (type == 7 && maneuvers.isNotEmpty()) continue
+                val names = m.optJSONArray("street_names")
                 maneuvers.add(Maneuver(
                     text = text,
                     verbalBefore = m.optString("verbal_pre_transition_instruction").ifBlank { text },
                     verbalAfter = m.optString("verbal_post_transition_instruction"),
                     shapeIndex = offset + m.optInt("begin_shape_index"),
                     lengthMeters = m.optDouble("length", 0.0) * (if (o.optJSONObject("trip")?.optString("units") == "kilometers") 1000.0 else 1609.344),
-                    type = m.optInt("type"),
+                    type = type,
+                    street = names?.optString(0).orEmpty(),
                 ))
             }
         }

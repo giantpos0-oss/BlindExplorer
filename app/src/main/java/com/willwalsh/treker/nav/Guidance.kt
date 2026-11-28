@@ -76,8 +76,35 @@ class RouteFollower(
 
     private fun isDestination(m: Maneuver) = m.type in 4..6
 
-    /** The instruction in words, as said at the turn. */
-    private fun words(m: Maneuver): String = if (isDestination(m)) "Arrive at your destination." else m.text.trim().let { if (it.endsWith(".")) it else "$it." }
+    /** Which side the destination is on, from the route: "on the right", "on the left", or null. */
+    val destinationSide: String? = route.maneuvers.lastOrNull()?.let { when (it.type) { 5 -> "on the right"; 6 -> "on the left"; else -> null } }
+
+    /**
+     * The instruction in words, always in the same shape: "Turn left onto Oak Avenue.",
+     * "Go straight onto Main Street.", "Keep right onto ...", "Arrive at your destination, on the right."
+     */
+    private fun words(m: Maneuver): String {
+        if (isDestination(m)) return "Arrive at your destination" + (destinationSide?.let { ", $it" } ?: "") + "."
+        val s = m.street.trim()
+        val verb = when (m.type) {
+            9 -> "Turn slightly right"; 10 -> "Turn right"; 11 -> "Turn sharp right"
+            16 -> "Turn slightly left"; 15 -> "Turn left"; 14 -> "Turn sharp left"
+            8, 17, 22 -> "Go straight"
+            23 -> "Keep right"; 24 -> "Keep left"
+            18 -> "Take the ramp on the right"; 19 -> "Take the ramp on the left"
+            20 -> "Take the exit on the right"; 21 -> "Take the exit on the left"
+            25 -> "Merge"
+            else -> null
+        }
+        if (verb != null && s.isNotEmpty()) return "$verb onto $s."
+        return m.text.trim().let { if (it.endsWith(".")) it else "$it." }
+    }
+
+    /** "Continue for 0.4 miles. Then, turn left onto Oak Avenue." for the stretch you're on now. */
+    fun continueWords(): String {
+        val nm = route.maneuvers.getOrNull(next) ?: return ""
+        return "Continue for ${Geo.distanceWords((maneuverAt(next) - proj).coerceAtLeast(0.0), units)}. Then, ${lowerFirst(words(nm))}"
+    }
 
     /** The first instruction, said when guidance starts. */
     fun firstInstruction(): String = route.maneuvers.firstOrNull()?.let { words(it) } ?: ""
@@ -102,6 +129,11 @@ class RouteFollower(
             val d = StreetArea.distanceToSegment(f.pos, pts[i], pts[i + 1])
             if (d < bestD) { bestD = d; bestSeg = i }
         }
+        // Lost track (a GPS jump or a long gap): look along the whole route.
+        if (bestD > 40) for (i in 0 until pts.size - 1) {
+            val d = StreetArea.distanceToSegment(f.pos, pts[i], pts[i + 1])
+            if (d < bestD - 5) { bestD = d; bestSeg = i }
+        }
         seg = bestSeg
         proj = along[seg] + StreetArea.projectT(f.pos, pts[seg], pts[seg + 1]) * (along[seg + 1] - along[seg])
         remainingMeters = (total - proj).coerceAtLeast(0.0)
@@ -124,6 +156,10 @@ class RouteFollower(
             arrived = true; onArrive(); return
         }
 
+        // Turns already behind you (GPS skipped past them): don't announce them late, move on.
+        val margin = if (walking) 6.0 else 25.0
+        while (!turnSaid && next < route.maneuvers.size - 1 && proj > maneuverAt(next) + margin) { next++; legLength = maneuverAt(next) - proj; continued = false }
+        if (!continued && !turnSaid) { continued = true; say(continueWords()) }
         val m = route.maneuvers.getOrNull(next) ?: return
         val mAt = maneuverAt(next)
         val toTurn = mAt - proj
@@ -131,7 +167,7 @@ class RouteFollower(
 
         if (turnSaid) {
             // The instruction was given at the turn; once you've made it, say what comes next.
-            if (proj > mAt + (if (walking) 6.0 else 25.0)) completeManeuver()
+            if (proj > mAt + margin) completeManeuver()
             return
         }
         show(nextInstructionWords())
@@ -140,7 +176,7 @@ class RouteFollower(
         when {
             isDestination(m) -> {
                 // Arrival is handled above; give the heads-ups and get-ready only.
-                if (toTurn <= getReady && !readySaid && legLength > getReady * 1.3) { readySaid = true; say("Get ready to arrive at your destination.") }
+                if (toTurn <= getReady && !readySaid && legLength > getReady * 1.3) { readySaid = true; say("Get ready to ${lowerFirst(words(m))}") }
                 else headsUp(toTurn, m)
             }
             toTurn <= now -> { turnSaid = true; say(words(m)) }
@@ -161,16 +197,21 @@ class RouteFollower(
         say("In ${Geo.distanceWords(due.minOrNull()!!, units)}, ${lowerFirst(words(m))}")
     }
 
+    /** Once a turn is made: always "Continue for X. Then, <next instruction>." */
     private fun completeManeuver() {
         next++
         turnSaid = false; readySaid = false; headsUpSaid.clear()
-        val nm = route.maneuvers.getOrNull(next) ?: return
+        route.maneuvers.getOrNull(next) ?: return
         val d = (maneuverAt(next) - proj).coerceAtLeast(0.0)
         legLength = d
         toNextMeters = d
-        say("Continue for ${Geo.distanceWords(d, units)}. Then, ${lowerFirst(words(nm))}")
+        continued = true
+        say(continueWords())
         show(nextInstructionWords())
     }
+
+    /** "Continue for ..." has been said for the stretch you're on (at the start it's part of the start announcement). */
+    private var continued = true
 
     private fun lowerFirst(s: String) = if (s.length > 1 && s[0].isUpperCase() && !s[1].isUpperCase()) s[0].lowercase() + s.substring(1) else s
 }
@@ -237,13 +278,14 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
 
     private suspend fun startRoute(here: Fix, place: Place, walking: Boolean) {
         lastApproachSaid = Double.MAX_VALUE; precisionWarned = false
-        val route = router.route(here.pos, place.pos, walking, app.settings, here.course)
+        noteCourse(here)
+        val route = routeAhead(here, place.pos, walking)
         follow(route, walking, onArrive = { if (walking) endOfWalkingRoute() else arrive() })
         remaining.value = route.lengthMeters
         status.value = "Route length, ${Geo.distanceWords(route.lengthMeters, units)}, about ${minutes(route.seconds)}."
         // HumanWare style: "Motorized guidance. To. Corner Cafe. Route length, 4.3 miles. Head north on Main Street."
         say("${if (walking) "Pedestrian" else "Motorized"} guidance. To. ${place.name}. Route length, ${Geo.distanceWords(route.lengthMeters, units)}. " +
-            (follower?.firstInstruction() ?: ""), true)
+            (follower?.let { "${it.firstInstruction()} ${it.continueWords()}" } ?: ""), true)
         follower?.let { current.value = it.firstInstruction() }
         if (app.settings.simulate) simulate(route, walking)
     }
@@ -265,6 +307,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         follower = RouteFollower(route, walking, units,
             say = { say(it) }, show = { show(it) },
             onOffRoute = { reroute(walking, onArrive) }, onArrive = onArrive)
+        routeSide = follower?.destinationSide
         refreshSteps()
     }
 
@@ -284,20 +327,46 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         status.value = "Recalculating."
         scope.launch {
             try {
-                // Only trust the direction of travel when actually moving.
-                val heading = f.course?.takeIf { f.speed > (if (walking) 0.8f else 2.5f) }
-                val r = router.route(f.pos, target, walking, app.settings, heading)
+                val r = routeAhead(f, target, walking)
                 follow(r, walking, onArrive)
                 remaining.value = r.lengthMeters
                 status.value = "Route length, ${Geo.distanceWords(r.lengthMeters, units)}, about ${minutes(r.seconds)}."
                 val first = follower?.firstInstruction().orEmpty()
                 current.value = first
-                say("New route. Route length, ${Geo.distanceWords(r.lengthMeters, units)}. $first")
+                say("New route. Route length, ${Geo.distanceWords(r.lengthMeters, units)}. $first ${follower?.continueWords().orEmpty()}")
             } catch (e: Exception) {
                 status.value = e.message ?: "Couldn't recalculate."
                 say(status.value, true)
             } finally { rerouting = false }
         }
+    }
+
+    // The way you were last going, kept for a minute after you stop, so a new route still starts that way.
+    private var lastCourse: Double? = null
+    private var lastCourseAt = 0L
+    private fun noteCourse(f: Fix) {
+        val c = f.course
+        if (c != null && f.speed > (if (mode.value == TravelMode.PEDESTRIAN) 0.6f else 2f)) { lastCourse = c; lastCourseAt = System.currentTimeMillis() }
+    }
+    private fun heading(): Double? = lastCourse?.takeIf { System.currentTimeMillis() - lastCourseAt < 60_000 }
+
+    /**
+     * A route that starts the way you're already going, like Google Maps or Waze. If Valhalla still
+     * wants a U-turn early on, try again from a little further ahead along your way and keep going
+     * until the route turns off naturally.
+     */
+    private suspend fun routeAhead(f: Fix, target: LatLon, walking: Boolean): Route {
+        val h = heading()
+        val first = router.route(f.pos, target, walking, app.settings, h)
+        if (h == null) return first
+        val near = if (walking) 150.0 else 3000.0
+        if (!first.uTurnWithin(near)) return first
+        for (ahead in if (walking) listOf(25.0, 60.0) else listOf(150.0, 400.0, 900.0)) {
+            val start = Geo.move(f.pos, h, ahead)
+            val r = runCatching { router.route(start, target, walking, app.settings, h) }.getOrNull() ?: continue
+            if (!r.uTurnWithin(near)) return r.startingFrom(f.pos)
+        }
+        return first
     }
 
     /** The Recalculate route button. */
@@ -313,8 +382,10 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
             lastTraveledAt?.let { val d = Geo.distance(it, f.pos); if (d in 1.0..300.0) traveled.value += d }
             lastTraveledAt = f.pos
         }
+        noteCourse(f)
         follower?.onFix(f)
-        follower?.let { remaining.value = it.remainingMeters }
+        // The next instruction on screen, with its distance, refreshed with every fix.
+        follower?.let { remaining.value = it.remainingMeters; it.nextInstructionWords().ifBlank { null }?.let { w -> current.value = w } }
         if (follower == null) destination.value?.let { remaining.value = Geo.distance(f.pos, it.pos) }
         refreshSteps()
         if (mode.value == TravelMode.PEDESTRIAN && active.value) approach(f)
@@ -357,11 +428,24 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         }
     }
 
+    private var routeSide: String? = null
+
+    /** "You have arrived at your destination, on the left. Route deactivated." */
     private fun arrive() {
-        val name = destination.value?.name ?: "your destination"
-        status.value = "Arrived at $name."
-        say(status.value, true)
+        val f = fixes.value
+        val dest = destination.value
+        // Walking, the side comes from where the destination really is from you; otherwise from the route.
+        val side = (if (lastWalking && f != null && dest != null) sideOf(f, dest.pos) else null) ?: routeSide
+        status.value = "You have arrived at your destination" + (side?.let { ", $it" } ?: "") + "."
+        say("${status.value} Route deactivated.", true)
         stop(silent = true)
+    }
+
+    private fun sideOf(f: Fix, p: LatLon): String? {
+        val facing = f.course ?: heading() ?: return null
+        if (Geo.distance(f.pos, p) < 3) return null
+        val diff = Geo.angleDiff(facing, Geo.bearing(f.pos, p))
+        return when { diff in 30.0..150.0 -> "on the right"; diff in -150.0..-30.0 -> "on the left"; else -> null }
     }
 
     // ---- Public transit ----

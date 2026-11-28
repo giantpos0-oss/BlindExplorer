@@ -321,6 +321,7 @@ def census_areas(path, bbox, level):
     reader = shapefile.Reader(path)
     fields = [f[0] for f in reader.fields[1:]]
     name_field = "NAMELSAD" if level == "county" and "NAMELSAD" in fields else "NAME"
+    lsad = fields.index("LSAD") if "LSAD" in fields else None
     n = 0
     for sr in reader.iterShapeRecords():
         x0, y0, x1, y1 = sr.shape.bbox
@@ -331,7 +332,10 @@ def census_areas(path, bbox, level):
             continue
         geom = geom.simplify(0.00005, preserve_topology=True)
         n += 1
-        yield (level, sr.record[fields.index(name_field)], geom)
+        # Census-designated places (LSAD 57), like Pecan Grove, aren't cities: their mail goes to a real
+        # city, which is what people say. Kept as "cdp", the community you're in.
+        kind = "cdp" if level == "city" and lsad is not None and str(sr.record[lsad]) == "57" else level
+        yield (kind, sr.record[fields.index(name_field)], geom)
     print(f"  {n} {level} areas from {path}", file=sys.stderr)
 
 
@@ -554,7 +558,7 @@ def main():
         level = "state" if "_state" in path else "county" if "_county" in path else "city"
         found = list(census_areas(path, b, level))
         if found:
-            p2.areas = [a for a in p2.areas if a[0] != level] + found
+            p2.areas = [a for a in p2.areas if a[0] != level and not (level == "city" and a[0] == "cdp")] + found
     if args.country:
         p2.areas = [a for a in p2.areas if a[0] != "country"]
         p2.areas.append(("country", args.country, box(b[1] - 0.5, b[0] - 0.5, b[3] + 0.5, b[2] + 0.5)))

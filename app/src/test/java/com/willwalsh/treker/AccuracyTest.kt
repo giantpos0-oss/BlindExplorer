@@ -130,6 +130,39 @@ class AccuracyTest {
         assertEquals("Oak Avenue", t.nearestStreet(p, 0.0)!!.first.name)
     }
 
+    @Test fun everyTurnIsFollowedByContinueThenTheNextInstruction() {
+        // Drive 2 km east, turn right, 1 km south, turn left, 500 m east to a destination on the left.
+        val a = Geo.move(origin, 90.0, 2000.0)
+        val b = Geo.move(a, 180.0, 1000.0)
+        val end = Geo.move(b, 90.0, 500.0)
+        val route = Route(
+            listOf(origin, a, b, end),
+            listOf(
+                Maneuver("Drive east on Main Street.", "", "", 0, 2000.0, 2, "Main Street"),
+                Maneuver("Turn right onto Oak Avenue.", "", "", 1, 1000.0, 10, "Oak Avenue"),
+                Maneuver("Turn left onto Elm Street.", "", "", 2, 500.0, 15, "Elm Street"),
+                Maneuver("Your destination is on the left.", "", "", 3, 0.0, 6),
+            ),
+            3500.0, 300.0,
+        )
+        val said = ArrayList<String>()
+        val f = RouteFollower(route, false, Units.FEET, { said.add(it) }, {}, {}, {})
+        assertTrue("start: ${f.continueWords()}", f.continueWords().startsWith("Continue for 1.2 miles. Then, turn right onto Oak Avenue."))
+        var pos = origin
+        fun drive(bearing: Double, meters: Double) {
+            var left = meters
+            while (left > 0) { val d = minOf(15.0, left); pos = Geo.move(pos, bearing, d); left -= d; f.onFix(Fix(pos, 5f, 15f, bearing, 0)) }
+        }
+        drive(90.0, 2000.0); drive(180.0, 1000.0); drive(90.0, 450.0)
+        val conts = said.filter { it.startsWith("Continue for ") }
+        assertEquals("one continue per turn: $said", 2, conts.size)
+        assertTrue("after the right turn: $conts", conts[0].endsWith("Then, turn left onto Elm Street."))
+        assertTrue("after the left turn: $conts", conts[1].endsWith("Then, arrive at your destination, on the left."))
+        assertEquals("side", "on the left", f.destinationSide)
+        // Each continue comes after its turn.
+        assertTrue("order: $said", said.indexOf("Turn right onto Oak Avenue.") < said.indexOf(conts[0]))
+    }
+
     @Test fun walkingTurnsAreAnnouncedHumanWareStyle() {
         // Walk 150 m east, turn left, walk 100 m north.
         val corner = Geo.move(origin, 90.0, 150.0)

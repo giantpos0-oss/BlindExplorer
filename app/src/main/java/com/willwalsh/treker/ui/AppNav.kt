@@ -7,7 +7,7 @@ import com.willwalsh.treker.data.Place
 enum class Tab(val label: String) {
     EXPLORE("Explore"),
     BROWSE("Map browsing"),
-    ROUTES("Routes"),
+    ROUTES("Go to"),
     FAVORITES("Favorites"),
     HELP("Help and settings"),
 }
@@ -64,4 +64,6 @@ object AppNav {
     val browseFrom = mutableStateOf<Place?>(null)
     /** When set, the report-a-map-problem dialog is showing. */
     val report = mutableStateOf<ReportRequest?>(null)
+    /** When set, the rename-a-favorite dialog is showing. */
+    val rename = mutableStateOf<com.willwalsh.treker.data.Place?>(null)
 }

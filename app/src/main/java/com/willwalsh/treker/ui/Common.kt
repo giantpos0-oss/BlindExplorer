@@ -90,6 +90,7 @@ fun placeActions(app: TrekerApp, activity: Activity?, place: Place, inFavorites:
         AppNav.report.value = ReportRequest(place.pos, place = place)
     })
     if (inFavorites || app.favorites.contains(place)) {
+        list.add("Rename" to { AppNav.rename.value = place })
         list.add("Remove from favorites" to { app.favorites.remove(place); app.speaker.say("Removed ${place.name} from favorites.", true) })
     } else {
         list.add("Add to favorites" to {
@@ -139,4 +140,27 @@ fun PlaceRow(place: Place, distance: Double?, app: TrekerApp, inFavorites: Boole
             confirmButton = { TextButton(onClick = { showActions = false }) { Text("Close") } },
         )
     }
+}
+
+/** Rename a favorite, like calling 1303 Emily Morgan Circle "Home". */
+@Composable
+fun RenameDialog(place: Place, onDone: () -> Unit) {
+    val app = LocalContext.current.applicationContext as TrekerApp
+    var name by remember { mutableStateOf(place.name) }
+    AlertDialog(
+        onDismissRequest = onDone,
+        title = { Text("Rename ${place.name}") },
+        text = {
+            androidx.compose.material3.OutlinedTextField(value = name, onValueChange = { name = it },
+                label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val n = name.trim()
+                if (n.isNotEmpty()) { app.favorites.rename(place, n); app.speaker.say("Renamed to $n.", true) }
+                onDone()
+            }) { Text("Save name") }
+        },
+        dismissButton = { TextButton(onClick = onDone) { Text("Cancel") } },
+    )
 }

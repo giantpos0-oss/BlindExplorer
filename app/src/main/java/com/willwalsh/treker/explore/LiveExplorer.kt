@@ -114,6 +114,8 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     }
 
     // Country, state, county, city, neighborhood, zip and address, from the offline map.
+    private var lastLookupInfo: AreaInfo? = null
+
     private fun checkArea(fix: Fix) {
         val now = System.currentTimeMillis()
         val moved = lastLookupAt?.let { Geo.distance(it, fix.pos) } ?: Double.MAX_VALUE
@@ -135,7 +137,25 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                 return@launch
             }
             val old = announcedArea
-            announcedArea = info
+            // A change only counts once two lookups in a row agree, so a boundary you're standing
+            // near, or a rough GPS fix, can't flip the city back and forth.
+            val prev = lastLookupInfo
+            lastLookupInfo = info
+            fun <T> steady(new: T, before: T?, said: T?): T? = if (prev == null || new == before) new else said
+            val stable = AreaInfo(
+                country = steady(info.country, prev?.country, old?.country),
+                state = steady(info.state, prev?.state, old?.state),
+                county = steady(info.county, prev?.county, old?.county),
+                city = steady(info.city, prev?.city, old?.city),
+                neighborhood = steady(info.neighborhood, prev?.neighborhood, old?.neighborhood),
+                zip = steady(info.zip, prev?.zip, old?.zip),
+                street = info.street,
+                address = steady(info.address, prev?.address, old?.address),
+                addressEstimated = info.addressEstimated,
+            )
+            area.value = stable
+            announcedArea = stable
+            val info = stable
             val parts = ArrayList<String>()
             val v = settings.areaVerbosity
             fun changed(item: LiveItem, new: String?, prev: String?, detailed: String) {

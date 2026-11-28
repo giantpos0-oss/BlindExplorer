@@ -1,6 +1,12 @@
 package com.willwalsh.treker.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Button
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -46,6 +52,7 @@ fun RoutesScreen() {
     val focus = LocalFocusManager.current
     var query by rememberSaveable { mutableStateOf("") }
     var searching by remember { mutableStateOf(false) }
+    val field = remember { FocusRequester() }
 
     fun search() {
         val q = query.trim()
@@ -75,15 +82,23 @@ fun RoutesScreen() {
         }
 
         Heading("Where to?")
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            label = { Text("Address or place name") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { search() }),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                label = { Text("Address or place name") },
+                singleLine = true,
+                modifier = Modifier.weight(1f).focusRequester(field),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { search() }),
+            )
+            // Empties the search field and the results, and puts you back in the field to type again.
+            Button(onClick = {
+                query = ""; RouteSearch.results.value = emptyList(); RouteSearch.note.value = ""
+                runCatching { field.requestFocus() }
+                app.speaker.say("Search cleared.", true)
+            }, modifier = Modifier.padding(start = 8.dp).heightIn(min = 56.dp)) { Text("Clear text", fontSize = 16.sp) }
+        }
         BigButton(if (searching) "Searching" else "Search") { search() }
         if (RouteSearch.note.value.isNotBlank()) Text(RouteSearch.note.value, fontSize = 16.sp)
         val here = app.location.fix.value?.pos

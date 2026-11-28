@@ -52,6 +52,15 @@ fun ExploreScreen() {
         }
 
         BigButton("Where am I") { scope.launch { app.speaker.say(app.explorer.whereAmI(), true) } }
+        BigButton("Save this spot as a favorite") {
+            val f = app.location.fix.value
+            if (f == null) { app.speaker.say("No GPS position yet.", true); return@BigButton }
+            val a = app.explorer.area.value
+            val name = a?.address ?: app.explorer.street.value ?: "Saved spot"
+            val place = Place(name, f.pos, address = listOfNotNull(a?.address, a?.city).joinToString(", "), kind = "Saved spot")
+            if (app.favorites.add(place)) app.speaker.say("Saved $name to favorites. You can rename it on the Favorites tab.", true)
+            else app.speaker.say("$name is already in your favorites.", true)
+        }
         BigButton("Nearest intersection") { scope.launch { app.speaker.say(app.explorer.nearestIntersection(), true) } }
         BigButton("Places nearby") {
             scope.launch {

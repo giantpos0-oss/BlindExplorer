@@ -1,5 +1,15 @@
 # BlindExplorer release notes
 
+## Version 0.2.2
+
+- Turn-by-turn instructions are now always in the same shape. After every turn you hear Continue for, the distance, then the next instruction, like Continue for 0.4 miles. Then, turn left onto Oak Avenue. Turns are always worded Turn left onto, Turn right onto, Go straight onto, Keep left onto and so on, with the street name. Name changes with no turn no longer count as a turn. The start of a route and a new route also say Continue for and the first turn.
+- Arriving now says: You have arrived at your destination, on the left, or on the right. Then: Route deactivated.
+- The next instruction on the Active route tab now counts down as you go, like Next: In 1.4 miles, turn left onto Main Street. Guidance also finds you again on the route after a GPS jump, instead of getting stuck.
+- Fewer U-turns when rerouting: if a new route would still start with a U-turn, BlindExplorer tries again from further ahead along the way you're going. If you've just stopped, it uses the way you were going in the last minute.
+- No more flipping between Richmond and Pecan Grove. Places like Pecan Grove, which the Census Bureau names but which aren't cities, are now said as the neighborhood, and the city is the one your mail goes to. A city, neighborhood, zip code or address change is only announced once two lookups in a row agree. The Texas map is being rebuilt for this; it updates by itself on Wi-Fi.
+- The Routes tab is now called Go to, and has a Clear text button right next to the search field.
+- New Save this spot as a favorite button on the Explore tab. Favorites now have a Rename action, so you can call a spot Home.
+
 ## Version 0.2.1
 
 - The project's home on GitHub is now github.com/giantpos0-oss/BlindExplorer. The app's help links, map downloads and updates use the new address. Old links still work.

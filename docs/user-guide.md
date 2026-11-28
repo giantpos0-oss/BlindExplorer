@@ -4,7 +4,7 @@ BlindExplorer is a GPS app for blind people on Android. It tells you where you a
 
 BlindExplorer works offline. Its maps come from OpenStreetMap and are downloaded to your phone, one region at a time, so live exploration, What's Around, map browsing, search and walking and driving guidance all work without an internet connection. Only public transit trips need the internet.
 
-There are five tabs across the bottom of the screen, from left to right: Explore, Map browsing, Routes, Favorites, and Help and settings.
+There are five tabs across the bottom of the screen, from left to right: Explore, Map browsing, Go to, Favorites, and Help and settings.
 
 # Getting started
 
@@ -31,6 +31,7 @@ Live exploration announces information as you move, all the time, unless you've 
 Below that is a line saying how good the GPS signal is.
 
 - Where am I says where you are, in HumanWare's style: the way you're heading, then Near and your address with the number first, and your city, then the next intersection along your street, how far it is, how many ways it has, and the two streets. For example: Heading north. Near 1303 Emily Morgan Circle, Richmond. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place. If you're standing still, the heading comes from the way the top of your phone points. Shaking the phone does the same as this button. While you're being guided, Where am I tells you about your route instead, as described under Active route tab.
+- Save this spot as a favorite saves where you are straight away, named by its street address, and says so. You can rename it on the Favorites tab.
 - Nearest intersection says the closest intersection, its direction and distance.
 - Places nearby lists the places around you, nearest first. Each place has actions, described under Place actions below.
 
@@ -80,20 +81,18 @@ On Android 14 and later, BlindExplorer asks the screen reader to let your swipes
 
 Start from my location moves you back to where you really are.
 
-# Routes tab
+# Go to tab
 
-Type an address or a place name in the single Address or place name field, then press Search, or the search key on the keyboard. A whole address goes in the one field, for example 123 Main Street, Springfield, Illinois. You can also type a business name or a kind of place, like coffee. Results are listed with their distance from you. Each result has the place actions below.
+Type an address or a place name in the single Address or place name field, then press Search, or the search key on the keyboard. The Clear text button right next to the field empties it and the results, and puts you back in the field to type something new. A whole address goes in the one field, for example 123 Main Street, Springfield, Illinois. You can also type a business name or a kind of place, like coffee. Results are listed with their distance from you. Each result has the place actions below.
 
-When you start guidance, BlindExplorer takes you to the Active route tab, which takes the Explore tab's place at the bottom left until guidance stops. The Routes tab then only has a Go to Active route button above the search.
-
-Below them is the list of steps.
+When you start guidance, BlindExplorer takes you to the Active route tab, which takes the Explore tab's place at the bottom left until guidance stops. The Go to tab then also has a Go to Active route button above the search.
 
 
 # Active route tab
 
 While guidance is running, the first tab at the bottom is called Active route instead of Explore. Everything for the route you're following is here, and it updates by itself as you move, so you don't need to leave the tab.
 
-At the top it shows, for example: Motorized guidance. To. Corner Cafe. Then the next instruction, the distance remaining, the distance traveled, and anything BlindExplorer is doing, like recalculating.
+At the top it shows, for example: Motorized guidance. To. Corner Cafe. Then the next instruction with its distance, like Next: In 1.4 miles, turn left onto Main Street, which counts down as you go, then the distance remaining, the distance traveled, and anything BlindExplorer is doing, like recalculating.
 
 The buttons are:
 
@@ -114,10 +113,11 @@ Every place in BlindExplorer, whether a search result, a place nearby or a favor
 - Start in public transit mode: walking to the stop, which bus or train to take, and a warning before your stop.
 - Virtual map exploration: opens Map browsing starting at that place.
 - Add to favorites, or Remove from favorites if it's already saved.
+- Rename, for favorites: give it your own name, like Home, then choose Save name.
 
 # Guidance
 
-Pedestrian and motorized guidance work offline. When a route starts, BlindExplorer says the kind of guidance, where to, and how long the route is, then the first instruction. For example: Motorized guidance. To. Corner Cafe. Route length, 4.2 miles. Head southeast on Emily Morgan Circle. Public transit routes start with Public transit guidance. To. and the destination in the same way.
+Pedestrian and motorized guidance work offline. When a route starts, BlindExplorer says the kind of guidance, where to, and how long the route is, then the first instruction and how far it is to the first turn. For example: Motorized guidance. To. Corner Cafe. Route length, 4.2 miles. Head southeast on Emily Morgan Circle. Continue for 0.3 miles. Then, turn left onto Southern Place. Public transit routes start with Public transit guidance. To. and the destination in the same way.
 
 In a vehicle, each instruction is said:
 
@@ -127,13 +127,17 @@ In a vehicle, each instruction is said:
 - At the turn: Turn left onto Main Street.
 - Once you've made the turn: Continue for 3 miles. Then, the next instruction.
 
+Every time, once you've made a turn, you hear Continue for, the distance, then the next instruction, always worded the same way: Turn left onto, Turn right onto, Turn slightly left or right onto, Turn sharp left or right onto, Go straight onto, Keep left or right onto, Take the exit on the right or left onto, or Merge onto, and the street name. A street that just changes its name, with no turn, isn't treated as a turn, so the distance runs on to the next real turn.
+
+When you reach the end of the route, BlindExplorer says You have arrived at your destination, on the left, or on the right, then Route deactivated, and guidance stops. If it can't tell which side, it leaves the side out.
+
 Walking works the same way, with shorter distances: about 200 feet before, then Get ready to, about 65 feet before, then at the turn, then Continue for and the next instruction once you're round it. Short steps skip the early warnings.
 
-If you leave the route or head the wrong way, BlindExplorer says Off route, recalculating, and makes a new route from where you are, in the direction you're already going, like Google Maps or Waze, rather than telling you to turn around. It then says New route, its length and the first instruction.
+If you leave the route or head the wrong way, BlindExplorer says Off route, recalculating, and makes a new route from where you are, in the direction you're already going, like Google Maps or Waze, rather than telling you to make a U-turn. If the first new route would still have a U-turn early on, BlindExplorer tries again from further ahead along the way you're going, so the new route turns off naturally. If you've just stopped, it uses the way you were going in the last minute. It then says New route, its length, the first instruction, and Continue for and the next turn.
 
 # Favorites tab
 
-Save my current location saves where you are, named by its street address. Places you add from search results or places nearby also appear here, nearest first, with the same place actions.
+Save my current location saves where you are, named by its street address; the Explore tab's Save this spot as a favorite button does the same. To give a favorite your own name, like Home, use its Rename action. Places you add from search results or places nearby also appear here, nearest first, with the same place actions.
 
 # Accuracy
 
@@ -150,7 +154,8 @@ BlindExplorer is built so it doesn't tell you something wrong with confidence.
 - A divided road, with separate lanes each way, is announced as one intersection, not two.
 - Zip codes come from the U.S. Census Bureau's zip code areas, so they're right even where no one has mapped addresses.
 - The nearest street address is taken from the street you're on. BlindExplorer uses the real address points counties publish, where there are any, out to about 160 feet from you, so your own house number is still right indoors, when GPS can be 50 feet or more off. A house on the street you're on is chosen over a closer one on the next street, like a neighbor behind your back fence. Where there are no address points, BlindExplorer works out your house number from the Census Bureau's house number ranges for your street and which side of it you're on, and says near in front of it, for example near 1303 Emily Morgan Circle.
-- Outside city limits, as in many neighborhoods, BlindExplorer gives the city your mail goes to, like Richmond.
+- Outside city limits, as in many neighborhoods, BlindExplorer gives the city your mail goes to, like Richmond. Communities the Census Bureau names but that aren't cities, like Pecan Grove, are said as the neighborhood instead, so the city doesn't keep switching between them.
+- A new city, neighborhood, zip code or address is only announced once two lookups in a row agree on it, so standing near a boundary or a rough GPS fix doesn't make it flip back and forth.
 - Every new version of BlindExplorer is checked by automatic tests of distances, directions, which street you're on, intersections, turn announcements and noticing when you leave a route. Every map is checked before it's published, so a broken map never reaches your phone.
 
 The map itself is OpenStreetMap, kept up to date by volunteers, so it can still be wrong or out of date in places. When it is, please report it.
@@ -162,7 +167,7 @@ You can report a problem from wherever you notice it:
 - On the Explore tab, Report a map problem reports something about where you are.
 - On any place, the Report a problem with this place action. It's in the screen reader's actions menu, and in the buttons that appear when you double tap the place.
 - In map browsing, the Report a problem here button, or the same action on the map browsing area.
-- During guidance, on the Routes tab, Report a route problem.
+- During guidance, on the Active route tab, Report a route problem.
 
 Choose what's wrong from the list, for example a place is missing, a street name is wrong, or a sidewalk or crossing is missing. If you're correcting a name, type the correct name. You can add more detail if you want. Then choose Send report.
 

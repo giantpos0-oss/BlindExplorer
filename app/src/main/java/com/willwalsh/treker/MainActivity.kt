@@ -143,6 +143,7 @@ private fun AppRoot() {
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             AppNav.report.value?.let { req -> ReportDialog(req) { AppNav.report.value = null } }
+            AppNav.rename.value?.let { p -> com.willwalsh.treker.ui.RenameDialog(p) { AppNav.rename.value = null } }
             when (tab) {
                 Tab.EXPLORE -> if (app.guidance.active.value) ActiveRouteScreen() else ExploreScreen()
                 Tab.BROWSE -> BrowseScreen()
