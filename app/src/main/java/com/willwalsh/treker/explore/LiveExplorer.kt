@@ -397,19 +397,38 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
             }
         } ?: lastCourse?.takeIf { System.currentTimeMillis() - lastCourseTime < 120_000 }
         heading?.let { parts.add("Heading ${Geo.compassWord(it)}.") }
-
-        val map = StreetMap.around(fix.pos)
-        val a = area.value ?: runCatching { Offline.areaInfo(fix.pos, map, fix.course) }.getOrNull()
-        val streetName = street.value ?: a?.street
-        val place = a?.address ?: streetName
-        val city = a?.city
-        when {
-            place != null -> parts.add("Near $place" + (city?.let { ", $it" } ?: "") + ".")
-            city != null -> parts.add("Near $city.")
-        }
-        nextIntersectionWords(fix, heading)?.let { parts.add(it) }
-        if (fix.accuracy > MAX_ACCURACY) parts.add("GPS is only accurate to about ${Geo.distanceWords(fix.accuracy.toDouble(), settings.units)}.")
+        val level = settings.whereAmIVerbosity
+        parts.addAll(placeWords(fix, withCity = level != Verbosity.BRIEF, details = level == Verbosity.DETAILED))
+        if (level != Verbosity.BRIEF) nextIntersectionWords(fix, heading)?.let { parts.add(it) }
+        gpsWords(fix, level)?.let { parts.add(it) }
         return if (parts.isEmpty()) "Looking up where you are." else parts.joinToString(" ")
+    }
+
+    /**
+     * "Near 1303 Emily Morgan Circle, Richmond." and, in detail, the neighborhood, zip code, county
+     * and state: "Pecan Grove, 77406, Fort Bend County, Texas."
+     */
+    suspend fun placeWords(fix: Fix, withCity: Boolean, details: Boolean): List<String> {
+        val a = area.value ?: runCatching { Offline.areaInfo(fix.pos, StreetMap.around(fix.pos), fix.course) }.getOrNull()
+        val place = a?.address ?: street.value ?: a?.street
+        val city = a?.city?.takeIf { withCity }
+        val out = ArrayList<String>()
+        when {
+            place != null -> out.add("Near $place" + (city?.let { ", $it" } ?: "") + ".")
+            city != null -> out.add("Near $city.")
+        }
+        if (details && a != null) {
+            val more = listOfNotNull(a.neighborhood?.takeIf { it != a.city }, a.zip, a.county, a.state)
+            if (more.isNotEmpty()) out.add(more.joinToString(", ") + ".")
+        }
+        return out
+    }
+
+    /** How good GPS is: always said in detail, otherwise only when it's rough. */
+    fun gpsWords(fix: Fix, level: Verbosity): String? = when {
+        fix.accuracy > MAX_ACCURACY -> "GPS is only accurate to about ${Geo.distanceWords(fix.accuracy.toDouble(), settings.units)}."
+        level == Verbosity.DETAILED -> "GPS accurate to about ${Geo.distanceWords(fix.accuracy.toDouble(), settings.units)}."
+        else -> null
     }
 
     /** The nearest intersection, for the "Nearest intersection" button. */

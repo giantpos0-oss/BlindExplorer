@@ -555,15 +555,18 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
      * 3 ways, Main Street crossing Oak Avenue. In 0.3 miles, turn left onto Oak Avenue."
      */
     suspend fun whereAmIOnRoute(): String {
+        val level = app.settings.whereAmIVerbosity
         val parts = ArrayList<String>()
         parts.add("On route.")
         destination.value?.let { parts.add("To. ${it.name}.") }
-        parts.add("Traveled: ${Geo.distanceWords(traveled.value, units)}.")
+        if (level != com.willwalsh.treker.Verbosity.BRIEF) parts.add("Traveled: ${Geo.distanceWords(traveled.value, units)}.")
         parts.add("Remaining: ${Geo.distanceWords(remaining.value, units)}.")
         val f = app.location.fix.value
-        if (f != null) app.explorer.nextIntersectionWords(f)?.let { parts.add(it) }
+        if (f != null && level == com.willwalsh.treker.Verbosity.DETAILED) parts.addAll(app.explorer.placeWords(f, withCity = true, details = true))
+        if (f != null && level != com.willwalsh.treker.Verbosity.BRIEF) app.explorer.nextIntersectionWords(f)?.let { parts.add(it) }
         val nextWords = follower?.nextInstructionWords()?.ifBlank { null } ?: current.value.ifBlank { null }
         nextWords?.let { parts.add(it.trim().let { w -> if (w.endsWith(".")) w else "$w." }) }
+        if (f != null) app.explorer.gpsWords(f, level)?.let { parts.add(it) }
         return parts.joinToString(" ")
     }
 

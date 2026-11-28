@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.2.4
+
+- Where am I now has three levels, in Help and settings, Announcements and verbosity, Where am I. Brief: Heading north. Near 1303 Emily Morgan Circle. Normal, as before: adds the city and the next intersection. Detailed: also adds the neighborhood, zip code, county and state, and how accurate GPS is. While you're being guided, Brief keeps to the destination, distance remaining and next instruction, and Detailed adds where you are and GPS accuracy.
+
 ## Version 0.2.3
 
 - In-app updates, like SandFly. Help and settings now has an Updates section. Check for new updates checks right away, What's new shows the release notes for a new version, and Download and install update installs it, with Android asking you to confirm. Once a day BlindExplorer also checks by itself and sends a notification when there's a new version; tap it to read what's new and install. You can turn this off with Check for updates automatically.

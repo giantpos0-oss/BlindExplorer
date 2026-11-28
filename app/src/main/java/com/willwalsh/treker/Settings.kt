@@ -112,6 +112,7 @@ class Settings(context: Context) {
     var intersectionVerbosity by enumPref("verbosity_intersection", Verbosity.NORMAL)
     var placeVerbosity by enumPref("verbosity_place", Verbosity.NORMAL)
     var areaVerbosity by enumPref("verbosity_area", Verbosity.NORMAL)
+    var whereAmIVerbosity by enumPref("verbosity_where_am_i", Verbosity.NORMAL)
     var intersectionDistance by enumPref("intersection_distance", AnnounceDistance.NORMAL)
     var travelMode by enumPref("travel_mode", TravelModeSetting.AUTOMATIC)
 
