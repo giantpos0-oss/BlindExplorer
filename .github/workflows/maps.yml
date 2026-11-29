@@ -88,8 +88,24 @@ jobs:
           mkdir -p work
           # The download site turns away bursts of connections, so keep trying for up to about 20 minutes.
           # If it still refuses, the same extract from the openstreetmap.fr mirror.
+          # Geofabrik's own index gives the current address of each extract, in case one has moved.
+          url="https://download.geofabrik.de/${{ matrix.region.path }}-latest.osm.pbf"
+          if curl -fsL --retry 5 --retry-delay 30 --retry-all-errors -o work/index.json https://download.geofabrik.de/index-v1-nogeom.json; then
+            found=$(python3 - "${{ matrix.region.path }}" "${{ matrix.region.name }}" <<'PY'
+          import json, sys
+          path, name = sys.argv[1], sys.argv[2].lower()
+          last = path.rsplit("/", 1)[-1]
+          feats = [f["properties"] for f in json.load(open("work/index.json"))["features"]]
+          for p in feats:
+              if p.get("id") == last or p.get("name", "").lower() == name:
+                  print(p.get("urls", {}).get("pbf", "")); break
+          PY
+            )
+            if [ -n "$found" ]; then url="$found"; fi
+          fi
+          echo "Downloading $url"
           curl -fL --retry 12 --retry-delay 90 --retry-all-errors --connect-timeout 60 \
-            -o work/region.osm.pbf "https://download.geofabrik.de/${{ matrix.region.path }}-latest.osm.pbf" \
+            -o work/region.osm.pbf "$url" \
           || curl -fL --retry 6 --retry-delay 60 --retry-all-errors --connect-timeout 60 \
             -o work/region.osm.pbf "https://download.openstreetmap.fr/extracts/${{ matrix.region.path }}-latest.osm.pbf"
           ls -la work
