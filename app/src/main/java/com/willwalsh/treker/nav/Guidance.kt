@@ -299,7 +299,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         follower = null
         lastApproachSaid = d; lastApproachTime = System.currentTimeMillis()
         current.value = listOf(dest.name, Geo.distanceWords(d, units), app.explorer.direction(f, dest.pos)).filter { it.isNotBlank() }.joinToString(", ")
-        say("End of the route. ${current.value}.", true)
+        say("End of the route. ${current.value}. To find the door, use Camera on the Active route tab.", true)
     }
 
     private fun follow(route: Route, walking: Boolean, onArrive: () -> Unit) {

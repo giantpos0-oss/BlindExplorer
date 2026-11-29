@@ -52,6 +52,7 @@ fun ExploreScreen() {
         }
 
         BigButton("Where am I") { scope.launch { app.speaker.say(app.explorer.whereAmI(), true) } }
+        BigButton("Camera: crosswalk, door and traffic lights") { AppNav.camera.value = com.willwalsh.treker.camera.CameraMode.CROSSWALK }
         BigButton("Save this spot as a favorite") {
             val f = app.location.fix.value
             if (f == null) { app.speaker.say("No GPS position yet.", true); return@BigButton }
@@ -112,5 +113,6 @@ fun liveValue(app: TrekerApp, item: LiveItem): String? {
         LiveItem.ADDRESS -> a?.address
         LiveItem.INTERSECTIONS -> app.explorer.lastIntersection.value
         LiveItem.PLACES -> app.explorer.lastPlace.value
+        LiveItem.TRAFFIC_LIGHTS -> null
     }
 }

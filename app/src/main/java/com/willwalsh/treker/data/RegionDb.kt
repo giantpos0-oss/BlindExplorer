@@ -101,6 +101,15 @@ class RegionDb(val file: File) {
     }
 
     /** Named places within [radius] meters, nearest first. */
+    /** Whether the map has a traffic light within [meters] of [p]. Maps built before December 2026 have none. */
+    fun hasSignal(p: LatLon, meters: Double = 30.0): Boolean {
+        if (!hasSignals) return false
+        db.rawQuery("SELECT lat, lon FROM signals WHERE cell IN (${cellList(p, meters)})", null).use { c ->
+            while (c.moveToNext()) if (Geo.distance(p, LatLon(c.getDouble(0), c.getDouble(1))) <= meters) return true
+        }
+        return false
+    }
+
     fun pois(p: LatLon, radius: Double): List<Place> {
         val out = ArrayList<Pair<Place, Double>>()
         db.rawQuery("SELECT id, name, kind, lat, lon, address, osm FROM pois WHERE cell IN (${cellList(p, radius)})", null).use { c ->
@@ -141,6 +150,7 @@ class RegionDb(val file: File) {
         db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", arrayOf(name)).use { it.moveToFirst() }
     }.getOrDefault(false)
     private val hasRanges = hasTable("ranges")
+    private val hasSignals by lazy { hasTable("signals") }
     private val hasZipCity = hasTable("zip_city")
 
     /** The city a zip code's mail goes to, for places outside any city's limits. */

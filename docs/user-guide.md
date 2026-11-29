@@ -31,6 +31,7 @@ Live exploration announces information as you move, all the time, unless you've 
 Below that is a line saying how good the GPS signal is.
 
 - Where am I says where you are, in HumanWare's style: the way you're heading, then Near and your address with the number first, and your city, then the next intersection along your street, how far it is, how many ways it has, and the two streets. For example: Heading north. Near 1303 Emily Morgan Circle, Richmond. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place. If you're standing still, the heading comes from the way the top of your phone points. Shaking the phone does the same as this button. While you're being guided, Where am I tells you about your route instead, as described under Active route tab. How much Where am I says is set in Help and settings, Announcements and verbosity, Where am I: Brief gives only the heading and the address; Normal, the default, adds the city and the next intersection; Detailed also adds the neighborhood, zip code, county and state, and how accurate GPS is.
+- Camera: crosswalk, door and traffic lights opens the Camera screen, described under Camera below.
 - Save this spot as a favorite saves where you are straight away, named by its street address, and says so. You can rename it on the Favorites tab.
 - Nearest intersection says the closest intersection, its direction and distance.
 - Places nearby lists the places around you, nearest first. Each place has actions, described under Place actions below.
@@ -49,10 +50,13 @@ On the Explore tab, under Announce while moving, each piece of information live 
 - Nearest street address
 - Approaching intersections
 - Places you pass
+- Traffic lights at intersections, off to start with
 
 Each switch that's on also shows the latest information for it, so you can check it any time by moving through the switches with your screen reader, for example City: Austin, switch on; or Approaching intersections: Main Street and Oak Avenue, 100 feet, switch on. A switch that's off shows only its name.
 
 Country, state, county, city, neighborhood, zip code and street address are announced when they change. Street name is announced when you move onto a different street. Places you pass are announced when you come within about 35 meters of them. Everything is looked up in the offline map, so live exploration works without an internet connection.
+
+Traffic lights at intersections adds Traffic light. to the end of an intersection announcement, and to the next intersection in Where am I, when the map shows traffic lights there. The traffic lights come from OpenStreetMap, so some may be missing. They're in the maps built from December 2026 on; older maps have none.
 
 Approaching intersections are announced when an intersection is ahead of you in the direction you're going, and how depends on whether you're walking or in a vehicle:
 
@@ -112,10 +116,27 @@ The buttons are:
 - Repeat instruction: says the next instruction again, with how far away it is. It still speaks while paused.
 - Where am I: says On route. To. and your destination, then Traveled and Remaining, then the next intersection, worded the same as when exploring, then the next instruction. For example: On route. To. Corner Cafe. Traveled: 1.2 miles. Remaining: 3 miles. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place. In 0.3 miles, turn right onto FM 359. Shaking the phone does the same.
 - Recalculate route: makes a new route straight away from where you are now, in the direction you're going.
+- Camera: opens the Camera screen. Near the end of the route it opens ready to find the door; otherwise it opens on crosswalks.
 - Step-by-step directions: opens a list of every instruction still to come, numbered. Use Navigate up to go back.
 - Announcements while guiding: opens the switches for what's announced while you're being guided, like street names and intersections. They're the same items as the Explore tab's Announce while moving, but set separately, so you can, for example, hear every intersection while exploring but only street names while following a route. Use Navigate up to go back.
 - Report a route problem: reports that the route was wrong or unsafe, here.
 - Stop guidance: ends the route. The Explore tab comes back.
+
+# Camera
+
+The Camera screen helps with the last steps, using the phone's back camera. Everything is worked out on your phone, with no internet connection, and nothing is saved or sent anywhere. The first time, Android asks to let BlindExplorer use the camera. The screen stays on while the Camera screen is open. Use Navigate up or Back to leave it.
+
+At the top are three choices; pick one:
+
+- Crosswalk: stand at the curb and hold the phone upright at chest height, screen toward you, tipped down a little so the camera sees the crosswalk. BlindExplorer beeps and says Crosswalk when it finds one, then which way to turn so you face straight along it, for example Turn left 8 degrees, or Straight. It keeps telling you about every second and a half, so you can keep checking while you cross. It works with striped zebra crossings and with crossings marked by two lines. If the phone isn't tipped down enough, it says Tip the phone down toward the crosswalk. If it loses the crosswalk, it says No crosswalk in view.
+- Find the door: point the camera at doors, walls and signs, and turn slowly. BlindExplorer reads house numbers and signs it sees, and which way they are, for example 1307, slightly left. While you're being guided, it beeps and says when it sees your destination's house number or name, for example 1303 found, ahead. At the end of a walking route, BlindExplorer reminds you of this.
+- Traffic lights: point the camera across the street toward the corner. BlindExplorer beeps and says Traffic light, and which way, when it sees one. It says it again every few seconds while the light stays in view.
+
+Please keep in mind:
+
+- The camera can be wrong, or miss things, especially in the dark, in rain or glare, with worn paint, or when something is in the way. Use it as an extra check, alongside your cane or dog and your own judgement.
+- Traffic lights: BlindExplorer only says a traffic light is there, never what color it shows, because that would be too risky to rely on. Always cross using the walk signal, the sound of traffic and your own judgement.
+- Crosswalk directions are only as good as how still you hold the phone. Hold it upright, not twisted, and pause for a moment for the best answer.
 
 # Place actions
 
@@ -254,6 +275,6 @@ User guide: this guide.
 
 # Where the information comes from
 
-Map data © OpenStreetMap contributors, available under the Open Database License. Streets, intersections, places and addresses come from OpenStreetMap. State, county, city and zip code areas, and the house number ranges used to work out addresses, come from the U.S. Census Bureau. Routes are made on your phone by the Valhalla routing engine. Public transit trips come from Transitous, a free community service using open timetable data; its data sources are listed at transitous.org/sources, and the Help and settings tab has a button that opens that page.
+Map data © OpenStreetMap contributors, available under the Open Database License. Streets, intersections, places and addresses come from OpenStreetMap. State, county, city and zip code areas, and the house number ranges used to work out addresses, come from the U.S. Census Bureau. Routes are made on your phone by the Valhalla routing engine. On the Camera screen, text is read with PaddleOCR and traffic lights are spotted with YOLOX-Nano, both open source under the Apache 2.0 license, running on your phone with ONNX Runtime. Public transit trips come from Transitous, a free community service using open timetable data; its data sources are listed at transitous.org/sources, and the Help and settings tab has a button that opens that page.
 
 Because the information comes from OpenStreetMap, which volunteers keep up to date, some places or addresses may be missing, especially outside cities.

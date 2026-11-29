@@ -57,6 +57,11 @@ fun ActiveRouteScreen() {
                 BigButton("Repeat instruction") { g.repeat() }
                 BigButton("Where am I") { scope.launch { app.speaker.say(app.explorer.whereAmI(), true) } }
                 BigButton("Recalculate route") { g.recalculate() }
+                // Near the end, the camera opens ready to find the door; otherwise on crosswalks.
+                BigButton("Camera") {
+                    AppNav.camera.value = if (g.remaining.value < 100) com.willwalsh.treker.camera.CameraMode.DOOR
+                        else com.willwalsh.treker.camera.CameraMode.CROSSWALK
+                }
                 BigButton(STEPS) { AppNav.routePage.value = STEPS }
                 BigButton(ANNOUNCE) { AppNav.routePage.value = ANNOUNCE }
                 BigButton("Report a route problem") {

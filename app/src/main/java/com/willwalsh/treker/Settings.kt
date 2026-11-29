@@ -71,6 +71,7 @@ enum class LiveItem(val key: String, val label: String, val defaultOn: Boolean) 
     STREET("street", "Street name", true),
     ADDRESS("address", "Nearest street address", false),
     INTERSECTIONS("intersections", "Approaching intersections", true),
+    TRAFFIC_LIGHTS("traffic_lights", "Traffic lights at intersections", false),
     PLACES("places", "Places you pass", true),
 }
 

@@ -160,7 +160,10 @@ private fun AppRoot() {
         Box(Modifier.fillMaxSize().padding(padding)) {
             AppNav.report.value?.let { req -> ReportDialog(req) { AppNav.report.value = null } }
             AppNav.rename.value?.let { p -> com.willwalsh.treker.ui.RenameDialog(p) { AppNav.rename.value = null } }
-            when (tab) {
+            if (AppNav.camera.value != null) {
+                androidx.activity.compose.BackHandler { AppNav.up() }
+                com.willwalsh.treker.camera.CameraScreen(AppNav.camera.value!!)
+            } else when (tab) {
                 Tab.EXPLORE -> if (app.guidance.active.value) ActiveRouteScreen() else ExploreScreen()
                 Tab.BROWSE -> BrowseScreen()
                 Tab.ROUTES -> RoutesScreen()

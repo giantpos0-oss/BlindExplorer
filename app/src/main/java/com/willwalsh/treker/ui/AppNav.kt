@@ -39,11 +39,12 @@ object AppNav {
     var guiding: () -> Boolean = { false }
 
     /** True when the current screen is a sub-screen with somewhere to go up to. */
-    val canGoUp: Boolean get() = (tab.value == Tab.HELP && (settingsPage.value != SettingsPage.MAIN || settingsOption.value != null)) ||
+    val canGoUp: Boolean get() = camera.value != null || (tab.value == Tab.HELP && (settingsPage.value != SettingsPage.MAIN || settingsOption.value != null)) ||
         (tab.value == Tab.EXPLORE && guiding() && routePage.value != null)
 
     /** Navigate up from a sub-screen. */
     fun up() {
+        if (camera.value != null) { camera.value = null; return }
         if (tab.value == Tab.EXPLORE) { routePage.value = null; return }
         if (tab.value != Tab.HELP) return
         val notes = com.willwalsh.treker.update.Updater.notesOpen
@@ -55,6 +56,7 @@ object AppNav {
 
     /** The title for the top bar. */
     val title: String get() = when {
+        camera.value != null -> "Camera"
         tab.value == Tab.HELP && settingsPage.value == SettingsPage.UPDATES && com.willwalsh.treker.update.Updater.notesOpen.value -> "Release notes"
         tab.value == Tab.HELP -> settingsOption.value ?: settingsPage.value.title
         tab.value == Tab.EXPLORE && guiding() -> routePage.value ?: "Active route"
@@ -70,4 +72,6 @@ object AppNav {
     val report = mutableStateOf<ReportRequest?>(null)
     /** When set, the rename-a-favorite dialog is showing. */
     val rename = mutableStateOf<com.willwalsh.treker.data.Place?>(null)
+    /** When set, the Camera screen is open in this mode, over whichever tab you were on. */
+    val camera = mutableStateOf<com.willwalsh.treker.camera.CameraMode?>(null)
 }

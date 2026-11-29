@@ -5,3 +5,6 @@
 -keep class kotlin.Metadata { *; }
 -keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
 -dontwarn com.osrm.**
+
+# ONNX Runtime calls into its Java classes from native code.
+-keep class ai.onnxruntime.** { *; }

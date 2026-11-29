@@ -1,5 +1,13 @@
 # BlindExplorer release notes
 
+## Version 0.3.0
+
+- New Camera screen, on the Explore tab and the Active route tab, with three choices. Everything is worked out on your phone, with no internet.
+- Crosswalk: hold the phone upright at the curb, tipped down toward the crosswalk, and BlindExplorer tells you which way and how many degrees to turn to face straight along it, like Turn left 8 degrees, or Straight, and keeps telling you as you cross.
+- Find the door: point the camera at doors and signs. BlindExplorer reads house numbers and signs and which way they are, and beeps when it sees your destination's number or name, like 1303 found, ahead.
+- Traffic lights: BlindExplorer says when it sees a traffic light, and which way. It never says the light's color; always cross by the walk signal and traffic.
+- New switch, Traffic lights at intersections, off to start with: adds Traffic light. to intersection announcements and to Where am I when the map shows one there. This needs maps built from December 2026 on; Texas is being rebuilt now, and other states get it in the next monthly update.
+
 ## Version 0.2.6
 
 - Map browsing works with TalkBack and SandFly on. New: BlindExplorer map gestures, an accessibility service you turn on once, which makes the map browsing area a direct touch area, the way TapType does for its keyboard. Swipes and taps that start in the area go straight to BlindExplorer, and your screen reader works as usual everywhere else. The Map browsing tab has a Turn on map gestures button that opens the right settings screen; the user guide explains the steps, including Allow restricted settings.

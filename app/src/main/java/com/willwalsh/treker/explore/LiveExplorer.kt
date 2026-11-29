@@ -243,11 +243,13 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                     val (i, d) = ahead
                     val dist = Geo.distanceWords(d, settings.units)
                     val here = street.value
+                    // With Traffic lights at intersections on: " Traffic light." when the map has one there.
+                    val light = if (on(LiveItem.TRAFFIC_LIGHTS) && signalAt(i.pos)) " Traffic light." else ""
                     if (driving) {
                         // Like HumanWare in a vehicle: only the cross street, not the one you're on.
                         val cross = i.streets.firstOrNull { it != here } ?: return@launch
                         lastIntersection.value = cross
-                        say("$cross.")
+                        say("$cross.$light")
                     } else {
                         // Walking: a beep, then the kind of intersection and the streets, yours first.
                         val legs = map.legs(i)
@@ -258,7 +260,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                             Verbosity.BRIEF -> "${i.crossing(here)}."
                             Verbosity.NORMAL -> "$kind ${i.crossing(here)}."
                             Verbosity.DETAILED -> "$kind ${i.crossing(here)}. " + words(dist, direction(fix, i.pos)) + "."
-                        })
+                        } + light)
                     }
                 }
             }
@@ -375,8 +377,13 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         val streetName = street.value ?: area.value?.street
         val n = map.nextIntersection(fix.pos, h, streetName) ?: return null
         val ways = if (n.legs >= 3) "${n.legs} ways, " else ""
-        return "Next intersection in ${Geo.distanceWords(n.distance, settings.units)}. $ways${n.intersection.crossing(streetName)}."
+        val light = if (on(LiveItem.TRAFFIC_LIGHTS) && signalAt(n.intersection.pos)) " Traffic light." else ""
+        return "Next intersection in ${Geo.distanceWords(n.distance, settings.units)}. $ways${n.intersection.crossing(streetName)}.$light"
     }
+
+    /** Whether the offline map has a traffic light at an intersection. */
+    private fun signalAt(p: com.willwalsh.treker.data.LatLon): Boolean =
+        runCatching { com.willwalsh.treker.data.Offline.regionFor(p)?.hasSignal(p, 30.0) == true }.getOrDefault(false)
 
     /**
      * Where am I, exactly as HumanWare says it:

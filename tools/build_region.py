@@ -148,6 +148,7 @@ class Pass2(osmium.SimpleHandler):
         self.addresses = []
         self.areas = []
         self.place_nodes = []
+        self.signals = []
         self.bbox = [90.0, 180.0, -90.0, -180.0]
         self.next_street = 1
         self.next_poi = 1
@@ -161,6 +162,9 @@ class Pass2(osmium.SimpleHandler):
         if force or len(self.pois) > 20000:
             c.executemany("INSERT INTO pois VALUES (?,?,?,?,?,?,?,?)", self.pois)
             self.pois.clear()
+        if force or len(self.signals) > 20000:
+            c.executemany("INSERT INTO signals VALUES (?,?,?)", self.signals)
+            self.signals.clear()
         if force or len(self.addresses) > 20000:
             c.executemany("INSERT INTO addresses VALUES (?,?,?,?,?,?,?)", self.addresses)
             self.addresses.clear()
@@ -197,6 +201,9 @@ class Pass2(osmium.SimpleHandler):
         tags = n.tags
         if len(tags) == 0:
             return
+        # Traffic lights: signals for cars, and crossings with pedestrian signals.
+        if tags.get("highway") == "traffic_signals" or tags.get("crossing") == "traffic_signals":
+            self.signals.append((lat, lon, cell_of(lat, lon)))
         place = tags.get("place")
         if place in ("neighbourhood", "suburb", "quarter") and tags.get("name"):
             self.place_nodes.append(("neighborhood", tags.get("name"), lat, lon))
@@ -483,6 +490,7 @@ CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE streets (id INTEGER PRIMARY KEY, name TEXT, kind TEXT, geom BLOB);
 CREATE TABLE street_cells (cell INTEGER, street INTEGER);
 CREATE TABLE junctions (id INTEGER PRIMARY KEY, lat REAL, lon REAL, names TEXT, cell INTEGER);
+CREATE TABLE signals (lat REAL, lon REAL, cell INTEGER);
 CREATE TABLE pois (id INTEGER PRIMARY KEY, name TEXT, kind TEXT, lat REAL, lon REAL, cell INTEGER, address TEXT, osm TEXT);
 CREATE TABLE addresses (number TEXT, street TEXT, city TEXT, postcode TEXT, lat REAL, lon REAL, cell INTEGER);
 CREATE TABLE ranges (id INTEGER PRIMARY KEY, street TEXT, lfrom INTEGER, lto INTEGER, rfrom INTEGER, rto INTEGER,
@@ -497,6 +505,7 @@ INDEXES = """
 CREATE INDEX street_cells_cell ON street_cells(cell);
 CREATE INDEX junctions_cell ON junctions(cell);
 CREATE INDEX pois_cell ON pois(cell);
+CREATE INDEX signals_cell ON signals(cell);
 CREATE INDEX pois_name ON pois(name COLLATE NOCASE);
 CREATE INDEX addresses_cell ON addresses(cell);
 CREATE INDEX addresses_street ON addresses(street COLLATE NOCASE);
