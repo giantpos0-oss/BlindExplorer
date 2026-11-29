@@ -71,6 +71,12 @@ class StreetArea(val center: LatLon, val radius: Double, val ways: List<Way>, va
     }
     fun clusterOf(node: Long): Int? = clusterOfNode[node]
 
+    /** Every street node that's part of the same intersection as [node], like both halves of a divided road. */
+    fun clusterNodes(node: Long): List<Long> {
+        val c = clusterOfNode[node] ?: return listOf(node)
+        return clusterOfNode.filterValues { it == c }.keys.toList().ifEmpty { listOf(node) }
+    }
+
     /** The next intersection along a street, how far, and how many ways it has. */
     data class Ahead(val intersection: Intersection, val distance: Double, val legs: Int)
 

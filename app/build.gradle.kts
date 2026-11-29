@@ -25,8 +25,8 @@ android {
         applicationId = "com.willwalsh.treker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 18
-        versionName = "0.2.5"
+        versionCode = 19
+        versionName = "0.2.6"
         // Only 64-bit ARM, which every Android phone from the last several years uses. Including the
         // routing engine for every processor type made the download nearly 500 megabytes.
         ndk { abiFilters += listOf("arm64-v8a") }

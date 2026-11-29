@@ -53,34 +53,52 @@ class VirtualWalker(private val app: TrekerApp) {
         // Pick the named street through this node whose direction is closest to [facing].
         val options = directionsAt(n)
         val best = options.minByOrNull { Math.abs(Geo.angleDiff(facing, it.bearing)) } ?: return
-        way = best.way; index = best.index; dir = best.dir
+        way = best.way; index = best.index; dir = best.dir; node = best.node
     }
 
-    private data class Option(val way: Way, val index: Int, val dir: Int, val bearing: Double)
+    private data class Option(val way: Way, val node: Long, val index: Int, val dir: Int, val bearing: Double)
 
-    /** Every way you can go from node [n]: each street through it, in both directions. */
+    /**
+     * Every way you can go from node [n]: each named street through it, in both directions, and through
+     * every other node of the same intersection, so a cross street that meets the other half of a
+     * divided road, or a node a few feet away, still counts.
+     */
     private fun directionsAt(n: Long): List<Option> {
         val a = area ?: return emptyList()
-        val here = a.nodes[n] ?: return emptyList()
         val out = ArrayList<Option>()
-        for (w in a.waysAt[n].orEmpty()) {
+        for (m in a.clusterNodes(n)) for (w in a.waysAt[m].orEmpty()) {
             if (w.name.isBlank()) continue
-            w.nodes.withIndex().filter { it.value == n }.forEach { (i, _) ->
+            w.nodes.withIndex().filter { it.value == m }.forEach { (i, _) ->
                 for (d in listOf(1, -1)) {
-                    val next = w.nodes.getOrNull(i + d)?.let { a.nodes[it] } ?: continue
-                    out.add(Option(w, i, d, Geo.bearing(here, next)))
+                    val b = bearingAlong(w, i, d) ?: continue
+                    out.add(Option(w, m, i, d, b))
                 }
             }
         }
         return out
     }
 
+    /**
+     * The direction of a street from node [i] going [d], measured about 20 meters along it,
+     * so a little kink right at the corner doesn't make a turn look like it goes the wrong way.
+     */
+    private fun bearingAlong(w: Way, i: Int, d: Int): Double? {
+        val a = area ?: return null
+        val here = a.nodes[w.nodes[i]] ?: return null
+        var j = i; var dist = 0.0; var prev = here; var far: LatLon? = null
+        while (true) {
+            val nj = j + d
+            if (nj !in w.nodes.indices) break
+            val p = a.nodes[w.nodes[nj]] ?: break
+            dist += Geo.distance(prev, p); prev = p; far = p; j = nj
+            if (dist >= 20) break
+        }
+        return far?.let { Geo.bearing(here, it) }
+    }
+
     private fun heading(): Double {
-        val a = area ?: return 0.0
         val w = way ?: return 0.0
-        val here = a.nodes[w.nodes[index]] ?: return 0.0
-        val next = w.nodes.getOrNull(index + dir)?.let { a.nodes[it] } ?: return 0.0
-        return Geo.bearing(here, next)
+        return bearingAlong(w, index, dir) ?: 0.0
     }
 
     /** Walks along the current street to the next intersection or dead end. Returns the node and distance. */
@@ -144,13 +162,26 @@ class VirtualWalker(private val app: TrekerApp) {
     fun turn(left: Boolean) {
         val n = node ?: return say("Map browsing hasn't started.")
         val h = heading()
-        val target = (h + (if (left) -90.0 else 90.0) + 360.0) % 360.0
-        val options = directionsAt(n).filter { Math.abs(Geo.angleDiff(h, it.bearing)) > 30 }
-        val best = options.filter { Math.abs(Geo.angleDiff(target, it.bearing)) < 75 }
-            .minByOrNull { Math.abs(Geo.angleDiff(target, it.bearing)) }
-        if (best == null) return say("No street to the ${if (left) "left" else "right"} here.")
-        way = best.way; index = best.index; dir = best.dir
+        // Anything to that side, from a slight bend to a sharp turn, nearest to a square turn first.
+        val options = directionsAt(n).map { it to Geo.angleDiff(h, it.bearing) }
+        val side = options.filter { (_, d) -> if (left) d in -165.0..-20.0 else d in 20.0..165.0 }
+        val best = side.minByOrNull { (_, d) -> Math.abs(Math.abs(d) - 90) }?.first
+        if (best == null) {
+            val others = options.filter { (o, d) -> Math.abs(d) > 20 || o.way.name != way?.name }
+                .map { (o, d) -> "${o.way.name} ${sideWord(d)}" }.distinct()
+            return say("No street to the ${if (left) "left" else "right"} here." +
+                (if (others.isNotEmpty()) " Streets here: ${others.joinToString(", ")}." else " Swipe up to move to the next intersection."))
+        }
+        way = best.way; index = best.index; dir = best.dir; node = best.node
+        position.value = area?.nodes?.get(best.node)
         say("Turned ${if (left) "left" else "right"} onto ${best.way.name}. ${lookAhead()}")
+    }
+
+    private fun sideWord(d: Double) = when {
+        Math.abs(d) <= 20 -> "ahead"
+        Math.abs(d) >= 160 -> "behind you"
+        d < 0 -> "to the left"
+        else -> "to the right"
     }
 
     fun describe() {

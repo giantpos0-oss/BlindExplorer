@@ -1,5 +1,10 @@
 # BlindExplorer release notes
 
+## Version 0.2.6
+
+- Map browsing works with TalkBack and SandFly on. New: BlindExplorer map gestures, an accessibility service you turn on once, which makes the map browsing area a direct touch area, the way TapType does for its keyboard. Swipes and taps that start in the area go straight to BlindExplorer, and your screen reader works as usual everywhere else. The Map browsing tab has a Turn on map gestures button that opens the right settings screen; the user guide explains the steps, including Allow restricted settings.
+- Turning in map browsing is fixed. Swipe left or right now finds the street on that side even at angled corners and where a street meets the far half of a divided road, and the direction of each street is judged a little way along it instead of right at the corner. When there's no street on that side, you hear which streets are there.
+
 ## Version 0.2.5
 
 - Update notices now come as soon as a new version is out, not once a day: BlindExplorer checks when it starts and about every 15 minutes in the background, even when it isn't open.

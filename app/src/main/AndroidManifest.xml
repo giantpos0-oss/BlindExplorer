@@ -45,5 +45,17 @@
             android:name=".explore.ExploreService"
             android:exported="false"
             android:foregroundServiceType="location" />
+
+        <!-- Map gestures: makes the map browsing area a direct touch area for the screen reader. -->
+        <service
+            android:name=".browse.MapGesturesService"
+            android:exported="true"
+            android:label="@string/map_gestures_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/map_gestures_service" />
+        </service>
     </application>
 </manifest>

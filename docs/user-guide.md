@@ -67,7 +67,7 @@ Recent announcements, at the bottom of the Explore tab, lists the last things Bl
 
 Map browsing lets you walk the streets virtually, one intersection at a time. It starts from where you are, or from a place you chose with the Virtual map exploration action.
 
-Touch the large map browsing area, then:
+The large map browsing area fills the bottom of the screen. In it:
 
 - Swipe up to move forward to the next intersection.
 - Swipe down to turn around.
@@ -77,7 +77,20 @@ Touch the large map browsing area, then:
 
 After each move BlindExplorer says where you are, the street you're on, and what the next intersection is and how far.
 
-On Android 14 and later, BlindExplorer asks the screen reader to let your swipes go straight through to the map browsing area. If your screen reader doesn't do that, the same moves are in the screen reader's actions menu on the map browsing area: Move forward, Turn around, Turn left, Turn right and Where am I.
+Turns work at intersections. Swipe left or right picks the street on that side, from a slight bend to a sharp turn, and the one closest to a square turn when there's more than one. Both halves of a divided road count as one intersection, so you can turn onto a street that meets the far side. If there's no street on that side, BlindExplorer says so and tells you the streets that are there, like: No street to the left here. Streets here: Oak Avenue to the right, Main Street ahead. Between intersections, swipe up first to get to the next one.
+
+# Map gestures: swiping with TalkBack or SandFly on
+
+With a screen reader on, your swipes normally go to the screen reader, which moves its focus instead. BlindExplorer map gestures fixes that, the same way the TapType keyboard does: while the map browsing area is on screen, touches that start inside it go straight to BlindExplorer, and your screen reader works as usual everywhere else, including the buttons above the area and every other app. It reads nothing on your screen. It needs Android 11 or later.
+
+To turn it on, once:
+
+- On the Map browsing tab, choose Turn on map gestures. That opens your phone's accessibility settings. This button is only there while map gestures is off.
+- Find BlindExplorer map gestures, open it, and turn it on. Android warns that it can control your device; that's the standard warning for any accessibility service.
+- If Android says it's a restricted setting, because BlindExplorer didn't come from the Play Store: go to Settings, Apps, BlindExplorer, open the More options menu at the top right, choose Allow restricted settings, then try again.
+
+While map gestures is off, the same moves are in your screen reader's actions on the map browsing area: Move forward, Turn around, Turn left, Turn right, Where am I and Report a problem here. TalkBack's pass-through gesture works too.
+
 
 Start from my location moves you back to where you really are.
 

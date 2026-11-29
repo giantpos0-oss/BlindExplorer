@@ -2,6 +2,8 @@ package com.willwalsh.treker.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
+import android.graphics.Rect
 import android.os.Build
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -22,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.ViewCompat
 import com.willwalsh.treker.TrekerApp
+import com.willwalsh.treker.browse.MapGesturesService
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -56,6 +59,14 @@ fun BrowseScreen() {
             else scope.launch { walker.startAt(here) }
         }
         Text(walker.description.value, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp))
+        val ctx = LocalContext.current
+        if (!MapGesturesService.running.value && android.os.Build.VERSION.SDK_INT >= 30) {
+            Text("To swipe here with TalkBack or SandFly on, turn on BlindExplorer map gestures in your phone's accessibility settings. " +
+                "Until then, use the screen reader's actions on the map browsing area.", fontSize = 16.sp)
+            BigButton("Turn on map gestures") {
+                runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
+        }
         BigButton("Report a problem here") {
             val p = walker.position.value
             if (p == null) app.speaker.say("Map browsing hasn't started.", true)
@@ -80,9 +91,9 @@ fun BrowseScreen() {
 }
 
 /**
- * The swipe area for map browsing. On Android 14 and later it asks the screen reader to pass
- * touches straight through, so swipes reach BlindExplorer instead of moving screen reader focus.
- * The same moves are also screen reader actions on the area, as a backup.
+ * The swipe area for map browsing. With BlindExplorer map gestures turned on, it's a direct touch
+ * area: swipes and taps inside it reach BlindExplorer instead of the screen reader. The same moves
+ * are also screen reader actions on the area, as a backup.
  */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class SwipePad(
@@ -127,4 +138,20 @@ class SwipePad(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean = detector.onTouchEvent(event)
+
+    // Tell the map gestures service where this area is, whenever it's on screen and in front,
+    // and take it away the moment it isn't, so the screen reader never loses part of the screen.
+    private val spot = Rect()
+    private fun placeOnScreen() {
+        if (isAttachedToWindow && isShown && hasWindowFocus() && width > 0 && height > 0) {
+            val xy = IntArray(2); getLocationOnScreen(xy)
+            spot.set(xy[0], xy[1], xy[0] + width, xy[1] + height)
+            MapGesturesService.setPad(Rect(spot))
+        } else MapGesturesService.setPad(null)
+    }
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) { super.onLayout(changed, l, t, r, b); placeOnScreen() }
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) { super.onWindowFocusChanged(hasWindowFocus); placeOnScreen() }
+    override fun onVisibilityChanged(changedView: View, visibility: Int) { super.onVisibilityChanged(changedView, visibility); placeOnScreen() }
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); post { placeOnScreen() } }
+    override fun onDetachedFromWindow() { MapGesturesService.setPad(null); super.onDetachedFromWindow() }
 }
