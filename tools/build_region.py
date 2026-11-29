@@ -478,8 +478,9 @@ def check(db):
     if q("SELECT COUNT(*) FROM streets") < 100: problems.append("almost no streets")
     if q("SELECT COUNT(*) FROM junctions") < 50: problems.append("almost no intersections")
     if q("SELECT COUNT(*) FROM areas WHERE level = 'state'") < 1: problems.append("no state boundary")
-    # Very small regions (like the U.S. Virgin Islands) may have no Census places.
-    if q("SELECT COUNT(*) FROM areas WHERE level = 'city'") < 1 and q("SELECT COUNT(*) FROM streets") > 5000:
+    # Very small regions (like the U.S. Virgin Islands) may have no Census places, and Hawaii has
+    # no incorporated cities at all, only census-designated places.
+    if q("SELECT COUNT(*) FROM areas WHERE level IN ('city', 'cdp')") < 1 and q("SELECT COUNT(*) FROM streets") > 5000:
         problems.append("no city boundaries")
     if q("SELECT COUNT(*) FROM pois") < 50: problems.append("almost no places")
     return problems
