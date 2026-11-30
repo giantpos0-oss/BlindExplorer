@@ -171,6 +171,14 @@ private fun SpeechSettings() {
         sp.say("This is the voice you chose.", true)
     }
 
+    Choices("Audio ducking", com.willwalsh.treker.AudioDucking.entries.map { it to it.label }, s.audioDucking) {
+        s.audioDucking = it
+        sp.applyAudio()
+        sp.say(if (it == com.willwalsh.treker.AudioDucking.OFF) "Audio ducking off." else "Audio ducking ${it.label.lowercase()}. Music and other audio is turned down while I speak.", true)
+    }
+    if (pageShowing) Text("Audio ducking turns music, podcasts and other audio down while BlindExplorer's own voice speaks, then back up. " +
+        "Light keeps 60 percent of the volume, Medium 35 percent, Strong 15 percent. It doesn't affect your screen reader.", fontSize = 16.sp)
+
     if (pageShowing) {
         // Big steps: half a step at a time, up to 8 times normal speed.
         LabeledSlider("Speech rate", s.speechRate, 0.5f..8f, 14, { "%.1f".format(it) },

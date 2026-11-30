@@ -4,13 +4,13 @@ BlindExplorer is a GPS app for blind people on Android. It tells you where you a
 
 BlindExplorer works offline. Its maps come from OpenStreetMap and are downloaded to your phone, one region at a time, so live exploration, What's Around, map browsing, search and walking and driving guidance all work without an internet connection. Only public transit trips need the internet.
 
-There are five tabs across the bottom of the screen, from left to right: Explore, Map browsing, Go to, Favorites, and Help and settings.
+There are five tabs across the bottom of the screen, from left to right: Explore, Map browsing, Go to, Favorites, and Settings and help.
 
 # Getting started
 
 The first time you open BlindExplorer, it asks for permission to use your location and to show notifications. Allow both.
 
-Next, download the map for your area. Go to the Help and settings tab, find Offline maps, and choose the map that says it covers where you are. Maps are large, so use Wi-Fi. You can keep using your phone while it downloads, and BlindExplorer says when the map is ready. If there's no map for where you are, the Explore tab says so and has a Get the offline map button.
+Next, download the map for your area. Go to the Settings and help tab, find Offline maps, and choose the map that says it covers where you are. Maps are large, so use Wi-Fi. You can keep using your phone while it downloads, and BlindExplorer says when the map is ready. If there's no map for where you are, the Explore tab says so and has a Get the offline map button.
 
 When BlindExplorer starts, it says where you are once, as soon as it knows: your street, address, city, zip code and so on, whatever your announcement switches are set to. After that, the switches decide what's announced as things change.
 
@@ -20,7 +20,7 @@ Live exploration starts straight away and keeps running when the screen is off o
 
 Across the top of every screen is a bar. It names the screen you're on and, at the top right, has Pause. Pause pauses live exploration and route guidance together, and BlindExplorer stops talking straight away. The button then says Resume. BlindExplorer always starts unpaused, even if it was paused when you closed it. GPS keeps running while paused, so the other features still work and guidance keeps following you; when you resume during guidance, BlindExplorer says the current instruction.
 
-On a settings page, the top bar also has Navigate up at the top left, which takes you back to Help and settings. Your phone's back gesture does the same.
+On a settings page, the top bar also has Navigate up at the top left, which takes you back to Settings and help. Your phone's back gesture does the same.
 
 # Explore tab
 
@@ -30,7 +30,7 @@ Live exploration announces information as you move, all the time, unless you've 
 
 Below that is a line saying how good the GPS signal is.
 
-- Where am I says where you are, in HumanWare's style: the way you're heading, then Near and your address with the number first, and your city, then the next intersection along your street, how far it is, how many ways it has, and the two streets. For example: Heading north. Near 1303 Emily Morgan Circle, Richmond. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place. If you're standing still, the heading comes from the way the top of your phone points. Shaking the phone does the same as this button. While you're being guided, Where am I tells you about your route instead, as described under Active route tab. How much Where am I says is set in Help and settings, Announcements and verbosity, Where am I: Brief gives only the heading and the address; Normal, the default, adds the city and the next intersection; Detailed also adds the neighborhood, zip code, county and state, and how accurate GPS is.
+- Where am I says where you are, in HumanWare's style: the way you're heading, then Near and your address with the number first, and your city, then the next intersection along your street, how far it is, how many ways it has, and the two streets. For example: Heading north. Near 1303 Emily Morgan Circle, Richmond. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place. If you're standing still, the heading comes from the way the top of your phone points. Shaking the phone does the same as this button. While you're being guided, Where am I tells you about your route instead, as described under Active route tab. How much Where am I says is set in Settings and help, Announcements and verbosity, Where am I: Brief gives only the heading and the address; Normal, the default, adds the city and the next intersection; Detailed also adds the neighborhood, zip code, county and state, and how accurate GPS is.
 - Camera: crosswalk, door and traffic lights opens the Camera screen, described under Camera below.
 - Save this spot as a favorite saves where you are straight away, named by its street address, and says so. You can rename it on the Favorites tab.
 - Nearest intersection says the closest intersection, its direction and distance.
@@ -63,7 +63,7 @@ Approaching intersections are announced when an intersection is ahead of you in 
 - Walking: a short beep, then the kind of intersection and both streets, for example: 3-way intersection. Main Street crossing Oak Avenue.
 - In a vehicle: only the cross street you're passing, for example: Oak Avenue.
 
-Like StellarTrek, BlindExplorer works out whether you're walking or in a vehicle from your speed. Faster than about 15 miles per hour for two minutes means you're in a vehicle; slower than about 7 miles per hour for two minutes means you're walking. You can fix it to always pedestrian or always motorized in Help and settings, under Announcements and verbosity, then Travel mode. While you're being guided, the travel mode of the route is used.
+Like StellarTrek, BlindExplorer works out whether you're walking or in a vehicle from your speed. Faster than about 15 miles per hour for two minutes means you're in a vehicle; slower than about 7 miles per hour for two minutes means you're walking. You can fix it to always pedestrian or always motorized in Settings and help, under Announcements and verbosity, then Travel mode. While you're being guided, the travel mode of the route is used.
 
 Recent announcements, at the bottom of the Explore tab, lists the last things BlindExplorer said, newest first.
 
@@ -177,7 +177,7 @@ Save my current location saves where you are, named by its street address; the E
 
 BlindExplorer is built so it doesn't tell you something wrong with confidence.
 
-- BlindExplorer only names streets, intersections, addresses and places when your GPS position is precise to about 30 feet, or the accuracy you choose in Help and settings, under GPS accuracy. When it isn't, BlindExplorer waits. If the signal stays weak for 20 seconds, BlindExplorer says GPS signal weak; once it's been good again for 15 seconds, GPS signal good again. It says these at most once every 3 minutes, and you can switch them off with Announce when the GPS signal turns weak or good again, in Announcements and verbosity. The Explore tab always shows how accurate your position is.
+- BlindExplorer only names streets, intersections, addresses and places when your GPS position is precise to about 30 feet, or the accuracy you choose in Settings and help, under GPS accuracy. When it isn't, BlindExplorer waits. If the signal stays weak for 20 seconds, BlindExplorer says GPS signal weak; once it's been good again for 15 seconds, GPS signal good again. It says these at most once every 3 minutes, and you can switch them off with Announce when the GPS signal turns weak or good again, in Announcements and verbosity. The Explore tab always shows how accurate your position is.
 - BlindExplorer asks your phone for its most precise location mode and also listens to the GPS chip directly. On phones with dual-frequency GPS, such as recent Pixels, that's accurate to a few feet out in the open. Positions are smoothed so one wild fix can't throw you across the street, but the accuracy BlindExplorer reports is always the GPS's own.
 - At the end of a walk, BlindExplorer doesn't stop at the end of the street. In the last 150 feet it counts down the distance to the destination itself and says which way it is, like Corner Cafe, 40 feet, ahead and slightly to the left. It only says you've arrived when you're within about 30 feet, or the arrival distance you choose, and GPS is precise enough to be sure. If it isn't, BlindExplorer says so instead of announcing an arrival it can't stand behind.
 - When BlindExplorer starts, it names nothing until GPS has given 5 precise readings in a row, so a rough first position, which can be hundreds of feet off, is never used.
@@ -216,13 +216,13 @@ For some problems you don't have to wait. When you report one of these, BlindExp
 - A missing place: BlindExplorer adds it where you're standing, with the name you typed, and announces it like any other place.
 - A street with the wrong name: BlindExplorer uses the name you typed for that street around here.
 
-Your fixes are listed on the Help and settings tab, under Map reports and fixes, each with an Undo button. That section also lists the reports you've sent, each of which opens its OpenStreetMap note so you can see whether it's been fixed, and a button to send any reports still waiting.
+Your fixes are listed on the Settings and help tab, under Map reports and fixes, each with an Undo button. That section also lists the reports you've sent, each of which opens its OpenStreetMap note so you can see whether it's been fixed, and a button to send any reports still waiting.
 
 # Shake for Where am I
 
-Shake your phone firmly, twice, to hear Where am I, the same as the Where am I button on the Explore tab. You can also find each of these, at any time, by moving through the switches under Announce while moving on the Explore tab. It works with the screen off and while you're in another app, as long as live exploration is running. You can switch it off, or change how hard you have to shake, in Help and settings, under Shake and What's Around.
+Shake your phone firmly, twice, to hear Where am I, the same as the Where am I button on the Explore tab. You can also find each of these, at any time, by moving through the switches under Announce while moving on the Explore tab. It works with the screen off and while you're in another app, as long as live exploration is running. You can switch it off, or change how hard you have to shake, in Settings and help, under Shake and What's Around.
 
-# Help and settings tab
+# Settings and help tab
 
 At the top are Open user guide in browser and Open release notes in browser. Below them, each group of settings has its own button. Each group opens on its own page; Navigate up, at the top left of the screen, or your phone's back gesture, takes you back.
 
@@ -235,6 +235,7 @@ Speech: BlindExplorer's own voice, which speaks live exploration, What's Around 
 - Speech rate, from half speed to 8 times normal speed, in steps of a half. How fast it actually goes depends on your speech engine; some engines stop getting faster before 8.
 - Pitch and volume.
 - Test speech plays a sample announcement.
+- Audio ducking: Off, Light, Medium or Strong. Off to start with. When it's on, music, podcasts and other audio are turned down while BlindExplorer's own voice speaks, for every announcement, in the app or in the background: streets, intersections, Where am I, route guidance and the rest. Your screen reader isn't affected. Light keeps 60 percent of the volume, Medium 35 percent and Strong 15 percent, and it comes back up half a second after BlindExplorer stops talking. While ducking is on, BlindExplorer speaks at your accessibility volume, the same volume your screen reader uses, so its voice isn't turned down along with the music. On a phone that ties accessibility volume to media volume, BlindExplorer uses Android's own ducking instead, which has one strength. If you change the media volume yourself while BlindExplorer is talking, it leaves your new volume alone.
 
 Announcements and verbosity: how much Where am I says, with three levels: Brief, for example: Heading north. Near 1303 Emily Morgan Circle. Normal, for example: Heading north. Near 1303 Emily Morgan Circle, Richmond. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place. Detailed, which adds the neighborhood, zip code, county and state, and how accurate GPS is, for example: Pecan Grove, 77406, Fort Bend County, Texas, and GPS accurate to about 15 feet. While you're being guided, Brief says the destination, the distance remaining and the next instruction; Normal adds the distance traveled and the next intersection; Detailed also adds your address and area and GPS accuracy. Also how much live exploration says, set separately for streets, intersections, places you pass, and the country, state, county, city and zip code. Each has three levels, and each option says what you'll hear, for example: Brief, for example: Main Street. Detailed intersections when walking also say how far and which way the intersection is, like 100 feet, ahead. In a vehicle, intersections are always just the cross street. Detailed streets say what kind of street it is, like a residential street or a major road. Announce intersections ahead sets how early intersections are announced, from about 50 feet to about 200 feet. Travel mode is here too: automatic, from your speed, which is the default; always pedestrian; or always motorized. The switches for what's announced while exploring are on the Explore tab, and those for while you're guided are on the Active route tab.
 
@@ -275,6 +276,6 @@ User guide: this guide.
 
 # Where the information comes from
 
-Map data © OpenStreetMap contributors, available under the Open Database License. Streets, intersections, places and addresses come from OpenStreetMap. State, county, city and zip code areas, and the house number ranges used to work out addresses, come from the U.S. Census Bureau. Routes are made on your phone by the Valhalla routing engine. On the Camera screen, text is read with PaddleOCR and traffic lights are spotted with YOLOX-Nano, both open source under the Apache 2.0 license, running on your phone with ONNX Runtime. Public transit trips come from Transitous, a free community service using open timetable data; its data sources are listed at transitous.org/sources, and the Help and settings tab has a button that opens that page.
+Map data © OpenStreetMap contributors, available under the Open Database License. Streets, intersections, places and addresses come from OpenStreetMap. State, county, city and zip code areas, and the house number ranges used to work out addresses, come from the U.S. Census Bureau. Routes are made on your phone by the Valhalla routing engine. On the Camera screen, text is read with PaddleOCR and traffic lights are spotted with YOLOX-Nano, both open source under the Apache 2.0 license, running on your phone with ONNX Runtime. Public transit trips come from Transitous, a free community service using open timetable data; its data sources are listed at transitous.org/sources, and the Settings and help tab has a button that opens that page.
 
 Because the information comes from OpenStreetMap, which volunteers keep up to date, some places or addresses may be missing, especially outside cities.

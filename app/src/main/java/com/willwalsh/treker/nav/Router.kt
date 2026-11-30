@@ -61,7 +61,7 @@ class Router(private val context: Context) {
 
     @Synchronized
     private fun engineFor(p: LatLon): Valhalla {
-        val region = Offline.regionFor(p) ?: throw Exception("No offline map covers your location, so no route can be made. Download the map for this area in Help and settings.")
+        val region = Offline.regionFor(p) ?: throw Exception("No offline map covers your location, so no route can be made. Download the map for this area in Settings and help.")
         if (engineRegion == region.id) engine?.let { return it }
         engine?.close()
         val tar = Regions.tilesFile(region.id)

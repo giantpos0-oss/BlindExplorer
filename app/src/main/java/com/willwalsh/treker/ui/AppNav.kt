@@ -9,12 +9,12 @@ enum class Tab(val label: String) {
     BROWSE("Map browsing"),
     ROUTES("Go to"),
     FAVORITES("Favorites"),
-    HELP("Help and settings"),
+    HELP("Settings and help"),
 }
 
-/** The pages of the Help and settings tab. */
+/** The pages of the Settings and help tab. */
 enum class SettingsPage(val title: String) {
-    MAIN("Help and settings"),
+    MAIN("Settings and help"),
     SPEECH("Speech"),
     ANNOUNCEMENTS("Announcements and verbosity"),
     ROUTES("Routes"),
@@ -29,7 +29,7 @@ enum class SettingsPage(val title: String) {
 
 /** Which tab is showing, and a place to start map browsing from. */
 object AppNav {
-    /** The page showing on the Help and settings tab. */
+    /** The page showing on the Settings and help tab. */
     val settingsPage = mutableStateOf(SettingsPage.MAIN)
     /** The single option open inside a settings page, by title, or null. */
     val settingsOption = mutableStateOf<String?>(null)

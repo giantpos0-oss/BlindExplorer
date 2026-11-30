@@ -98,7 +98,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         if (!Offline.hasMapFor(fix.pos)) {
             if (!noMapWarned) {
                 noMapWarned = true
-                say("There's no offline map for where you are. Download one in Help and settings, under Offline maps.")
+                say("There's no offline map for where you are. Download one in Settings and help, under Offline maps.")
             }
             return
         }

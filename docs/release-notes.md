@@ -1,5 +1,10 @@
 # BlindExplorer release notes
 
+## Version 0.3.3
+
+- Audio ducking, in Settings and help, Speech: Off, Light, Medium or Strong, off to start with. It turns music and other audio down while BlindExplorer's own voice speaks, in the app or in the background, and brings it back up afterwards. It doesn't affect your screen reader.
+- Help and settings is now called Settings and help.
+
 ## Version 0.3.2
 
 - Street names are announced the moment you turn onto a street again, as before 0.3.1, with no few-second wait. The steadiness beside parallel roads stays, in live exploration and while guided alike.

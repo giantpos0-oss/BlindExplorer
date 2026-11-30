@@ -18,7 +18,7 @@ import com.willwalsh.treker.data.RegionInfo
 import com.willwalsh.treker.data.Regions
 import kotlinx.coroutines.launch
 
-/** Download, update and remove offline maps. Lives on the Help and settings tab. */
+/** Download, update and remove offline maps. Lives on the Settings and help tab. */
 @Composable
 fun OfflineMapsSection() {
     val app = LocalContext.current.applicationContext as TrekerApp

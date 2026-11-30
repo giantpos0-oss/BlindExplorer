@@ -33,6 +33,9 @@ enum class Verbosity(val label: String) { BRIEF("Brief"), NORMAL("Normal"), DETA
 enum class RouteType(val label: String) { FASTEST("Fastest"), SHORTEST("Shortest") }
 
 /** How hard a shake has to be to say where you are. */
+/** How much other audio is turned down while BlindExplorer speaks: [keep] is the share of the volume left. */
+enum class AudioDucking(val label: String, val keep: Float) { OFF("Off", 1f), LIGHT("Light", 0.6f), MEDIUM("Medium", 0.35f), STRONG("Strong", 0.15f) }
+
 enum class ShakeStrength(val label: String, val g: Float) { LIGHT("Light", 2.0f), MEDIUM("Medium", 2.6f), FIRM("Firm", 3.3f) }
 
 /**
@@ -127,6 +130,7 @@ class Settings(context: Context) {
     // Shake
     var shakeWhereAmI by bool("shake_where_am_i", true)
     var shakeStrength by enumPref("shake_strength", ShakeStrength.MEDIUM)
+    var audioDucking by enumPref("audio_ducking", AudioDucking.OFF)
 
     // Routes
     var routeType by enumPref("route_type", RouteType.FASTEST)

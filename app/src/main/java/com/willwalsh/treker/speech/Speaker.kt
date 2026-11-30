@@ -28,6 +28,9 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
     var pitch: Float = settings.speechPitch
         set(v) { field = v; if (ready) tts.setPitch(v) }
 
+    /** Turns other audio down while BlindExplorer speaks, if Audio ducking is on. */
+    val ducker = Ducker(app, settings).also { it.onChannelChanged = { applyAudio() } }
+
     private var tts: TextToSpeech = create()
 
     private fun create(): TextToSpeech {
@@ -44,21 +47,32 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         return if (engine.isBlank()) TextToSpeech(app, listener) else TextToSpeech(app, listener, engine)
     }
 
-    private fun setUp() {
+    /**
+     * Which audio channel to speak on: navigation, which other apps dip for, normally; the accessibility
+     * channel while Audio ducking turns the media volume down, so BlindExplorer isn't turned down too.
+     */
+    fun applyAudio() {
+        if (!ready) return
         tts.setAudioAttributes(
             AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                .setUsage(if (ducker.useAccessibilityChannel) AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY else AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build()
         )
+    }
+
+    private fun idle() { if (inFlight.decrementAndGet() <= 0) { inFlight.set(0); ducker.end() } }
+
+    private fun setUp() {
+        applyAudio()
         tts.setSpeechRate(rate)
         tts.setPitch(pitch)
         tts.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {}
-            override fun onDone(utteranceId: String?) { if (inFlight.decrementAndGet() < 0) inFlight.set(0) }
+            override fun onDone(utteranceId: String?) = idle()
             @Deprecated("Deprecated in Android")
-            override fun onError(utteranceId: String?) { if (inFlight.decrementAndGet() < 0) inFlight.set(0) }
-            override fun onStop(utteranceId: String?, interrupted: Boolean) { if (inFlight.decrementAndGet() < 0) inFlight.set(0) }
+            override fun onError(utteranceId: String?) = idle()
+            override fun onStop(utteranceId: String?, interrupted: Boolean) = idle()
         })
         engines.clear()
         engines.addAll(tts.engines.map { it.name to it.label })
@@ -107,10 +121,11 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         if (mode == TextToSpeech.QUEUE_FLUSH) inFlight.set(0)
         inFlight.incrementAndGet()
         val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, settings.speechVolume) }
-        tts.speak(text, mode, params, "t-${System.nanoTime()}")
+        ducker.begin()
+        if (tts.speak(text, mode, params, "t-${System.nanoTime()}") != TextToSpeech.SUCCESS) idle()
     }
 
-    fun stop() { if (ready) tts.stop(); inFlight.set(0) }
+    fun stop() { if (ready) tts.stop(); inFlight.set(0); ducker.end() }
 
     private val tone by lazy {
         runCatching { android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 70) }.getOrNull()

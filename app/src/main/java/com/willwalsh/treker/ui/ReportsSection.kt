@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
 
-/** Your map reports and the fixes you made on your phone, on the Help and settings tab. */
+/** Your map reports and the fixes you made on your phone, on the Settings and help tab. */
 @Composable
 fun ReportsSection() {
     val context = LocalContext.current
