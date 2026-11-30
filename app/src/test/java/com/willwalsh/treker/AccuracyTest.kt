@@ -130,6 +130,23 @@ class AccuracyTest {
         assertEquals("Oak Avenue", t.nearestStreet(p, 0.0)!!.first.name)
     }
 
+    @Test fun destinationSideComesFromWhereItReallyIs() {
+        // Driving east along a street; the place is 20 m north (left) or south (right) of the route's end.
+        val end = Geo.move(origin, 90.0, 300.0)
+        val pts = listOf(origin, Geo.move(origin, 90.0, 150.0), end)
+        assertEquals("on the left", RouteFollower.sideAtEnd(pts, Geo.move(end, 0.0, 20.0)))
+        assertEquals("on the right", RouteFollower.sideAtEnd(pts, Geo.move(end, 180.0, 20.0)))
+        assertEquals("straight ahead", RouteFollower.sideAtEnd(pts, Geo.move(end, 90.0, 15.0)))
+        // Going the other way, the same place swaps sides.
+        assertEquals("on the right", RouteFollower.sideAtEnd(pts.reversed(), Geo.move(origin, 0.0, 20.0)))
+        // Valhalla said left, but the place is really on the right: the real position wins.
+        val route = Route(pts, listOf(
+            Maneuver("Drive east.", "", "", 0, 300.0, 2, "Main Street"),
+            Maneuver("Your destination is on the left.", "", "", 2, 0.0, 6)), 300.0, 30.0)
+        val f = RouteFollower(route, false, Units.FEET, {}, {}, {}, {}, Geo.move(end, 180.0, 20.0))
+        assertEquals("on the right", f.destinationSide)
+    }
+
     @Test fun everyTurnIsFollowedByContinueThenTheNextInstruction() {
         // Drive 2 km east, turn right, 1 km south, turn left, 500 m east to a destination on the left.
         val a = Geo.move(origin, 90.0, 2000.0)

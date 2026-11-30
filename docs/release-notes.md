@@ -1,5 +1,10 @@
 # BlindExplorer release notes
 
+## Version 0.3.1
+
+- Arriving: on the left or on the right is now worked out from the way you've really been moving, walking or in a car, and where the destination itself is, instead of trusting the route. It can also say straight ahead. The heads-up before arriving uses the real side too.
+- Much steadier street names. BlindExplorer stays with the street you're on unless another is clearly closer, a new street must hold for a few seconds before it's announced, and while you're being guided the street your route has you on wins. This stops flipping between roads that run side by side, like Southwest Freeway and its HOV lane.
+
 ## Version 0.3.0
 
 - New Camera screen, on the Explore tab and the Active route tab, with three choices. Everything is worked out on your phone, with no internet.

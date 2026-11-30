@@ -54,7 +54,7 @@ On the Explore tab, under Announce while moving, each piece of information live 
 
 Each switch that's on also shows the latest information for it, so you can check it any time by moving through the switches with your screen reader, for example City: Austin, switch on; or Approaching intersections: Main Street and Oak Avenue, 100 feet, switch on. A switch that's off shows only its name.
 
-Country, state, county, city, neighborhood, zip code and street address are announced when they change. Street name is announced when you move onto a different street. Places you pass are announced when you come within about 35 meters of them. Everything is looked up in the offline map, so live exploration works without an internet connection.
+Country, state, county, city, neighborhood, zip code and street address are announced when they change. Street name is announced when you move onto a different street, once you've been on it for a few seconds: 3 walking, 5 in a vehicle. BlindExplorer sticks with the street you're on unless another is clearly closer, so a road running right alongside, like an HOV lane or a frontage road, doesn't make it flip back and forth. While you're being guided, the street your route has you on wins whenever it's close enough to be right. Places you pass are announced when you come within about 35 meters of them. Everything is looked up in the offline map, so live exploration works without an internet connection.
 
 Traffic lights at intersections adds Traffic light. to the end of an intersection announcement, and to the next intersection in Where am I, when the map shows traffic lights there. The traffic lights come from OpenStreetMap, so some may be missing. They're in the maps built from December 2026 on; older maps have none.
 
@@ -163,7 +163,7 @@ In a vehicle, each instruction is said:
 
 Every time, once you've made a turn, you hear Continue for, the distance, then the next instruction, always worded the same way: Turn left onto, Turn right onto, Turn slightly left or right onto, Turn sharp left or right onto, Go straight onto, Keep left or right onto, Take the exit on the right or left onto, or Merge onto, and the street name. A street that just changes its name, with no turn, isn't treated as a turn, so the distance runs on to the next real turn.
 
-When you reach the end of the route, BlindExplorer says You have arrived at your destination, on the left, or on the right, then Route deactivated, and guidance stops. If it can't tell which side, it leaves the side out.
+When you reach the end of the route, BlindExplorer says You have arrived at your destination, on the left, on the right, or straight ahead, then Route deactivated, and guidance stops. The side is worked out from the way you've really been moving over the last few meters, walking or in a car, and where the destination itself is from you, not from where the route happens to end. If it can't tell, it leaves the side out.
 
 Walking works the same way, with shorter distances: about 200 feet before, then Get ready to, about 65 feet before, then at the turn, then Continue for and the next instruction once you're round it. Short steps skip the early warnings.
 

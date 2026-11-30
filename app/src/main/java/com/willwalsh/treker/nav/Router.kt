@@ -29,6 +29,8 @@ data class Maneuver(
     val type: Int,
     /** The street the maneuver puts you on, like Oak Avenue, or blank. */
     val street: String = "",
+    /** Other names of that street, like US 59. */
+    val otherStreets: List<String> = emptyList(),
 )
 
 class Route(val points: List<LatLon>, val maneuvers: List<Maneuver>, val lengthMeters: Double, val seconds: Double) {
@@ -140,6 +142,7 @@ class Router(private val context: Context) {
                     lengthMeters = m.optDouble("length", 0.0) * (if (o.optJSONObject("trip")?.optString("units") == "kilometers") 1000.0 else 1609.344),
                     type = type,
                     street = names?.optString(0).orEmpty(),
+                    otherStreets = names?.let { a -> (1 until a.length()).map { a.optString(it) } }.orEmpty(),
                 ))
             }
         }

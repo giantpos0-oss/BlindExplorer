@@ -34,6 +34,8 @@ class RouteFollower(
     private val show: (String) -> Unit,
     private val onOffRoute: () -> Unit,
     private val onArrive: () -> Unit,
+    /** Where you're really going (the building or place itself), to tell which side of the road it's on. */
+    private val destination: LatLon? = null,
 ) {
     private val pts = route.points
     /** Cumulative distance along the route at each point. */
@@ -77,7 +79,39 @@ class RouteFollower(
     private fun isDestination(m: Maneuver) = m.type in 4..6
 
     /** Which side the destination is on, from the route: "on the right", "on the left", or null. */
-    val destinationSide: String? = route.maneuvers.lastOrNull()?.let { when (it.type) { 5 -> "on the right"; 6 -> "on the left"; else -> null } }
+    val destinationSide: String? = destination?.let { sideAtEnd(pts, it) }
+        ?: route.maneuvers.lastOrNull()?.let { when (it.type) { 5 -> "on the right"; 6 -> "on the left"; else -> null } }
+
+    /** The street of the stretch you're on now, and its other names, like US 59 for Southwest Freeway. */
+    fun currentStreets(): List<String> = route.maneuvers.getOrNull((next - 1).coerceAtLeast(0))?.let { m -> (listOf(m.street) + m.otherStreets).filter { it.isNotBlank() } }.orEmpty()
+
+    companion object {
+        /**
+         * Which side the destination is on as you arrive: the direction of the last 20 meters of the route,
+         * and where the destination is from the end of the route. Null when it's straight ahead or right on the road.
+         */
+        fun sideAtEnd(pts: List<LatLon>, dest: LatLon): String? {
+            if (pts.size < 2) return null
+            val end = pts.last()
+            var back = 0.0; var i = pts.size - 1
+            while (i > 0 && back < 20) { back += Geo.distance(pts[i - 1], pts[i]); i-- }
+            val start = pts[i]
+            if (Geo.distance(start, end) < 3) return null
+            return sideOf(Geo.bearing(start, end), end, dest)
+        }
+
+        /** "on the right" or "on the left" of someone at [from] going [travel], or "straight ahead", or null. */
+        fun sideOf(travel: Double, from: LatLon, dest: LatLon): String? {
+            if (Geo.distance(from, dest) < 2.5) return null
+            val diff = Geo.angleDiff(travel, Geo.bearing(from, dest))
+            return when {
+                diff in 20.0..160.0 -> "on the right"
+                diff in -160.0..-20.0 -> "on the left"
+                Math.abs(diff) < 20 && Geo.distance(from, dest) > 5 -> "straight ahead"
+                else -> null
+            }
+        }
+    }
 
     /**
      * The instruction in words, always in the same shape: "Turn left onto Oak Avenue.",
@@ -235,6 +269,9 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
 
     private val router by lazy { Router(app) }
     private var follower: RouteFollower? = null
+
+    /** While guiding: the names of the street the route has you on right now. */
+    fun routeStreets(): List<String> = if (active.value) follower?.currentStreets().orEmpty() else emptyList()
     private var trip: TransitTrip? = null
     private var job: Job? = null
     private var rerouting = false
@@ -280,7 +317,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         lastApproachSaid = Double.MAX_VALUE; precisionWarned = false
         noteCourse(here)
         val route = routeAhead(here, place.pos, walking)
-        follow(route, walking, onArrive = { if (walking) endOfWalkingRoute() else arrive() })
+        follow(route, walking, onArrive = { if (walking) endOfWalkingRoute() else arrive() }, final = true)
         remaining.value = route.lengthMeters
         status.value = "Route length, ${Geo.distanceWords(route.lengthMeters, units)}, about ${minutes(route.seconds)}."
         // HumanWare style: "Motorized guidance. To. Corner Cafe. Route length, 4.3 miles. Head north on Main Street."
@@ -302,16 +339,19 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         say("End of the route. ${current.value}. To find the door, use Camera on the Active route tab.", true)
     }
 
-    private fun follow(route: Route, walking: Boolean, onArrive: () -> Unit) {
-        lastWalking = walking; lastOnArrive = onArrive
+    private fun follow(route: Route, walking: Boolean, onArrive: () -> Unit, final: Boolean = lastFinal) {
+        lastWalking = walking; lastOnArrive = onArrive; lastFinal = final
         follower = RouteFollower(route, walking, units,
             say = { say(it) }, show = { show(it) },
-            onOffRoute = { reroute(walking, onArrive) }, onArrive = onArrive)
+            onOffRoute = { reroute(walking, onArrive) }, onArrive = onArrive,
+            destination = destination.value?.pos.takeIf { final })
         routeSide = follower?.destinationSide
         refreshSteps()
     }
 
     private var lastWalking = true
+    /** Whether the route being followed ends at the destination itself (not a transit stop). */
+    private var lastFinal = true
     private var lastOnArrive: () -> Unit = {}
 
     /**
@@ -383,6 +423,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
             lastTraveledAt = f.pos
         }
         noteCourse(f)
+        noteTrail(f)
         follower?.onFix(f)
         // The next instruction on screen, with its distance, refreshed with every fix.
         follower?.let { remaining.value = it.remainingMeters; it.nextInstructionWords().ifBlank { null }?.let { w -> current.value = w } }
@@ -434,11 +475,27 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
     private fun arrive() {
         val f = fixes.value
         val dest = destination.value
-        // Walking, the side comes from where the destination really is from you; otherwise from the route.
-        val side = (if (lastWalking && f != null && dest != null) sideOf(f, dest.pos) else null) ?: routeSide
+        // The side is judged from the way you've really been moving over the last few meters, walking or
+        // in a car, and where the destination is from you. If that can't be told, from the route's end.
+        val here = f?.pos ?: trail.lastOrNull()
+        val moving = travelBearing(if (lastWalking) 6.0 else 20.0)
+        val side = (if (here != null && dest != null && moving != null) RouteFollower.sideOf(moving, here, dest.pos) else null) ?: routeSide
         status.value = "You have arrived at your destination" + (side?.let { ", $it" } ?: "") + "."
         say("${status.value} Route deactivated.", true)
         stop(silent = true)
+    }
+
+    // The last few dozen meters you've moved, for the direction you were really going.
+    private val trail = ArrayDeque<LatLon>()
+    private fun noteTrail(f: Fix) {
+        if (f.accuracy > 25) return
+        val last = trail.lastOrNull()
+        if (last == null || Geo.distance(last, f.pos) >= 2) { trail.addLast(f.pos); while (trail.size > 60) trail.removeFirst() }
+    }
+    private fun travelBearing(min: Double): Double? {
+        val cur = trail.lastOrNull() ?: return null
+        for (p in trail.reversed()) if (Geo.distance(p, cur) >= min) return Geo.bearing(p, cur)
+        return null
     }
 
     private fun sideOf(f: Fix, p: LatLon): String? {
@@ -468,7 +525,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
             // Walk to the stop with offline walking guidance when the map allows; otherwise straight-line hints.
             val here = fixes.value?.pos ?: leg.from.pos
             runCatching { router.route(here, leg.to.pos, true, app.settings, fixes.value?.course) }.onSuccess { r ->
-                follow(r, true, onArrive = { advanceLeg() })
+                follow(r, true, onArrive = { advanceLeg() }, final = false)
                 current.value = follower?.firstInstruction().orEmpty()
                 if (app.settings.simulate) simulate(r, true)
             }

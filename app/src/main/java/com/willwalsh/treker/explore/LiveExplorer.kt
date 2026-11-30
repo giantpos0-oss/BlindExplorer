@@ -43,6 +43,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     private var announcedArea: AreaInfo? = null
     private var pendingStreet: String? = null
     private var pendingStreetCount = 0
+    private var pendingStreetSince = 0L
     private val announcedIntersections = HashMap<Long, Long>()
     private val announcedPlaces = HashMap<String, Long>()
     private var streetJob: Job? = null
@@ -192,8 +193,17 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         if (acc > 30) return null
         val c = map.streetCandidates(fix.pos, fix.course)
         val best = c.firstOrNull() ?: return null
+        val reach = 20 + acc / 2
+        // Being guided: the street the route has you on wins whenever it's close enough to be true,
+        // so a lane running alongside (an HOV lane, a frontage road) can't take over.
+        val route = app.guidance.routeStreets()
+        if (route.isNotEmpty()) c.firstOrNull { cand -> route.any { it.equals(cand.way.name, true) } && cand.distance < reach + 5 }?.let { return it }
+        // Stay with the street you're already on unless another is clearly better: parallel roads a few
+        // meters apart, and GPS wobble, would otherwise flip back and forth.
+        val stay = if (inVehicle()) 15.0 else 6.0
+        c.firstOrNull { it.way.name == street.value }?.let { cur -> if (cur.distance < reach && cur.score - best.score < stay) return cur }
         val second = c.getOrNull(1)
-        if (acc <= MAX_ACCURACY) return best.takeIf { it.distance < 20 + acc / 2 }
+        if (acc <= MAX_ACCURACY) return best.takeIf { it.distance < reach }
         val margin = (second?.score ?: Double.MAX_VALUE) - best.score
         return best.takeIf { it.distance < 25 + acc / 2 && margin >= acc * 0.5 }
     }
@@ -213,11 +223,14 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
             if (on(LiveItem.STREET)) {
                 val near = confidentStreet(map, fix)
                 val name = near?.way?.name
+                // Back on the street you were already on: whatever else was building up starts over.
+                if (near != null && name == street.value) { pendingStreet = null; pendingStreetCount = 0 }
                 if (near != null && name != null && name != street.value) {
                     // Only announce a new street once it's confirmed by 3 precise fixes in a row, so crossing
                     // a street, or one stray fix, isn't "on".
-                    if (name == pendingStreet) pendingStreetCount++ else { pendingStreet = name; pendingStreetCount = 1 }
-                    if (pendingStreetCount >= 3) {
+                    if (name == pendingStreet) pendingStreetCount++ else { pendingStreet = name; pendingStreetCount = 1; pendingStreetSince = now }
+                    // ...and held for a few seconds: 5 in a vehicle, 3 walking.
+                    if (pendingStreetCount >= 3 && now - pendingStreetSince >= (if (inVehicle()) 5_000 else 3_000)) {
                         street.value = name
                         say(when (settings.streetVerbosity) {
                             Verbosity.BRIEF -> name
