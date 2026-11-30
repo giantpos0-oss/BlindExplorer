@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.3.2
+
+- Street names are announced the moment you turn onto a street again, as before 0.3.1, with no few-second wait. The steadiness beside parallel roads stays, in live exploration and while guided alike.
+
 ## Version 0.3.1
 
 - Arriving: on the left or on the right is now worked out from the way you've really been moving, walking or in a car, and where the destination itself is, instead of trusting the route. It can also say straight ahead. The heads-up before arriving uses the real side too.

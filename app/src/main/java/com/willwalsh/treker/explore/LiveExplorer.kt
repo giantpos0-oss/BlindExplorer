@@ -229,8 +229,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                     // Only announce a new street once it's confirmed by 3 precise fixes in a row, so crossing
                     // a street, or one stray fix, isn't "on".
                     if (name == pendingStreet) pendingStreetCount++ else { pendingStreet = name; pendingStreetCount = 1; pendingStreetSince = now }
-                    // ...and held for a few seconds: 5 in a vehicle, 3 walking.
-                    if (pendingStreetCount >= 3 && now - pendingStreetSince >= (if (inVehicle()) 5_000 else 3_000)) {
+                    if (pendingStreetCount >= 3) {
                         street.value = name
                         say(when (settings.streetVerbosity) {
                             Verbosity.BRIEF -> name
