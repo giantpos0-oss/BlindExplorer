@@ -14,7 +14,7 @@ Next, download the map for your area. Go to the Settings and help tab, find Offl
 
 When BlindExplorer starts, it says where you are once, as soon as it knows: your street, address, city, zip code and so on, whatever your announcement switches are set to. After that, the switches decide what's announced as things change.
 
-Live exploration starts straight away and keeps running when the screen is off or you're in another app. While it runs, Android shows a BlindExplorer notification with two buttons: Pause or resume, which does the same as Pause at the top of the screen, and Stop BlindExplorer, which stops GPS, guidance and live exploration until you open BlindExplorer again. Both work from the notification shade without opening BlindExplorer. Closing BlindExplorer from your phone's recent apps list stops it completely too, the same as Stop BlindExplorer.
+Live exploration starts straight away and keeps running when the screen is off or you're in another app. While it runs, Android shows a BlindExplorer notification with two buttons: Pause or resume, which does the same as Pause at the top of the screen, and Stop BlindExplorer, which stops GPS, guidance and live exploration until you open BlindExplorer again. Both work from the notification shade without opening BlindExplorer. Closing BlindExplorer from your phone's recent apps list stops it completely too, the same as Stop BlindExplorer. Either way, the next time you open it, it starts fresh: on the Explore tab, with no settings screen left open, and with the startup announcement of where you are.
 
 # The top of every screen
 

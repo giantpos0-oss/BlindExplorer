@@ -100,6 +100,9 @@ class ExploreService : LifecycleService() {
         app.location.stop()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
+        // Close BlindExplorer completely, so it starts fresh next time: Explore tab, nothing remembered
+        // about where you were in the app, and the startup announcement. A moment's pause lets settings save.
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ android.os.Process.killProcess(android.os.Process.myPid()) }, 400)
     }
 
     private var shake: ShakeDetector? = null

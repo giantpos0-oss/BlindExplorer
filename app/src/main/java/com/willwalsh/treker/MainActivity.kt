@@ -60,6 +60,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val app = application as TrekerApp
+        // Opening BlindExplorer always starts fresh, on the Explore tab.
+        if (savedInstanceState == null) com.willwalsh.treker.ui.AppNav.reset()
         refreshPermission()
         if (!hasLocation.value) requestPermissions()
         openUpdatesIfAsked(intent)

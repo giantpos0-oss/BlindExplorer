@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.3.5
+
+- Closing BlindExplorer from recent apps, or Stop BlindExplorer in the notification, now closes it completely. It opens fresh every time: on the Explore tab, with no settings screen left open, and with the startup announcement of where you are.
+
 ## Version 0.3.4
 
 - Fixed: with Audio ducking on, BlindExplorer kept changing the phone's volume, so screen readers kept announcing volume changes. Audio ducking now uses Android's standard way of asking other apps to lower their sound, and never touches your volume settings. Medium and Strong also lift BlindExplorer's voice above the music.

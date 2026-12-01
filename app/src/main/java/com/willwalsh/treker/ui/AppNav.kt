@@ -67,6 +67,16 @@ object AppNav {
     fun label(t: Tab): String = if (t == Tab.EXPLORE && guiding()) "Active route" else t.label
 
     val tab = mutableStateOf(Tab.EXPLORE)
+
+    /** Back to how BlindExplorer looks when it first opens: the Explore tab, no settings screen open. */
+    fun reset() {
+        tab.value = Tab.EXPLORE
+        settingsPage.value = SettingsPage.MAIN
+        settingsOption.value = null
+        routePage.value = null
+        camera.value = null
+        com.willwalsh.treker.update.Updater.notesOpen.value = false
+    }
     val browseFrom = mutableStateOf<Place?>(null)
     /** When set, the report-a-map-problem dialog is showing. */
     val report = mutableStateOf<ReportRequest?>(null)
