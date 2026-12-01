@@ -295,12 +295,14 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         val here = app.location.fix.value
         if (here == null) { say("Your location isn't known yet. Wait for GPS and try again.", true); return }
         destination.value = place; mode.value = travel; active.value = true
+        // Start from where you are now, not the last position of an earlier route.
+        fixes.value = here
         current.value = ""; steps.clear()
         traveled.value = 0.0; remaining.value = 0.0; lastTraveledAt = null
         status.value = "Getting a ${travel.label.lowercase()} route to ${place.name}."
         job = scope.launch {
             // Real GPS feeds guidance unless practice mode is moving you along the route.
-            launch { app.location.fix.collect { f -> if (simJob == null && f != null) fixes.value = f } }
+            launch { app.location.fix.collect { f -> if (simJob?.isActive != true && f != null) fixes.value = f } }
             try {
                 if (travel == TravelMode.TRANSIT) startTransit(here.pos, place) else startRoute(here, place, travel == TravelMode.PEDESTRIAN)
             } catch (e: Exception) {
@@ -349,6 +351,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         refreshSteps()
     }
 
+    private var rerouteJob: Job? = null
     private var lastWalking = true
     /** Whether the route being followed ends at the destination itself (not a transit stop). */
     private var lastFinal = true
@@ -365,10 +368,13 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         rerouting = true
         say(if (manual) "Recalculating." else "Off route. Recalculating.", true)
         status.value = "Recalculating."
-        scope.launch {
+        rerouteJob = scope.launch {
             try {
                 val r = routeAhead(f, target, walking)
+                // Guidance was stopped while the new route was being worked out: leave it stopped.
+                if (!active.value) return@launch
                 follow(r, walking, onArrive)
+                if (app.settings.simulate) simulate(r, walking)
                 remaining.value = r.lengthMeters
                 status.value = "Route length, ${Geo.distanceWords(r.lengthMeters, units)}, about ${minutes(r.seconds)}."
                 val first = follower?.firstInstruction().orEmpty()
@@ -538,8 +544,8 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
     /** Moves to the next part of the trip, once, however many GPS fixes ask for it. */
     private fun advanceLeg() {
         if (advancing) return
-        advancing = true
         val t = trip ?: return
+        advancing = true
         t.index++
         scope.launch {
             try { if (t.index >= t.legs.size) arrive() else startLeg(t) } finally { advancing = false }
@@ -631,6 +637,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         val wasActive = active.value
         active.value = false
         job?.cancel(); job = null
+        rerouteJob?.cancel(); rerouteJob = null; rerouting = false
         simJob?.cancel(); simJob = null
         follower = null; trip = null
         if (wasActive && !silent) app.speaker.say("Guidance stopped.", true)

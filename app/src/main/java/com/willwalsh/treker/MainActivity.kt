@@ -53,8 +53,16 @@ import com.willwalsh.treker.ui.TrekerTheme
 class MainActivity : ComponentActivity() {
     private val hasLocation = mutableStateOf(false)
 
+    /** Android has stopped asking for location (Don't allow twice), or only approximate location was allowed. */
+    private val blocked = mutableStateOf(false)
+    private val approximateOnly = mutableStateOf(false)
+
     private val askPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         refreshPermission()
+        if (!hasLocation.value) {
+            approximateOnly.value = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            blocked.value = !shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,7 +77,12 @@ class MainActivity : ComponentActivity() {
             TrekerTheme {
                 CompositionLocalProvider(LocalSettings provides app.settings) {
                     if (hasLocation.value) AppRoot()
-                    else PermissionScreen { requestPermissions() }
+                    else PermissionScreen(blocked.value, approximateOnly.value, onAsk = { requestPermissions() }, onOpenSettings = {
+                        runCatching {
+                            startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                android.net.Uri.parse("package:$packageName")))
+                        }
+                    })
                 }
             }
         }
@@ -110,10 +123,23 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun PermissionScreen(onAsk: () -> Unit) {
+private fun PermissionScreen(blocked: Boolean, approximateOnly: Boolean, onAsk: () -> Unit, onOpenSettings: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp)) {
-        Text("BlindExplorer needs your location to tell you where you are and guide you.", fontSize = 20.sp)
-        BigButton("Allow location") { onAsk() }
+        Text("BlindExplorer needs your precise location to tell you where you are and guide you.", fontSize = 20.sp)
+        when {
+            // Approximate location is a few city blocks off: far too rough to name streets.
+            approximateOnly -> {
+                Text("Only approximate location is allowed. Open app settings, choose Permissions, then Location, " +
+                    "and turn on Use precise location.", fontSize = 20.sp, modifier = Modifier.padding(vertical = 12.dp))
+                BigButton("Open app settings") { onOpenSettings() }
+            }
+            blocked -> {
+                Text("Location is turned off for BlindExplorer. Open app settings, choose Permissions, then Location, " +
+                    "choose Allow only while using the app, and turn on Use precise location.", fontSize = 20.sp, modifier = Modifier.padding(vertical = 12.dp))
+                BigButton("Open app settings") { onOpenSettings() }
+            }
+            else -> BigButton("Allow location") { onAsk() }
+        }
     }
 }
 

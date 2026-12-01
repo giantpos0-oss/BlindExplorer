@@ -70,8 +70,24 @@ fun CameraScreen(initial: CameraMode) {
     val app = context.applicationContext as TrekerApp
     var mode by remember { mutableStateOf(initial) }
     var allowed by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it }
+    // After "Don't allow" twice, Android stops asking: then the button opens BlindExplorer's app settings.
+    var blocked by remember { mutableStateOf(false) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        allowed = ok
+        val activity = context as? android.app.Activity
+        if (!ok && activity != null && !activity.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) blocked = true
+    }
     LaunchedEffect(Unit) { if (!allowed) ask.launch(Manifest.permission.CAMERA) }
+    // Back from the app settings with the camera allowed.
+    val lifecycle = LocalLifecycleOwner.current
+    DisposableEffect(lifecycle) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME && !allowed &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) allowed = true
+        }
+        lifecycle.lifecycle.addObserver(obs)
+        onDispose { lifecycle.lifecycle.removeObserver(obs) }
+    }
     val status = remember { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
@@ -87,7 +103,15 @@ fun CameraScreen(initial: CameraMode) {
         }
         Text(mode.help, fontSize = 16.sp, modifier = Modifier.padding(vertical = 8.dp))
         Text(status.value, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp))
-        if (!allowed) BigButton("Allow the camera") { ask.launch(Manifest.permission.CAMERA) }
+        if (!allowed && blocked) {
+            Text("The camera is turned off for BlindExplorer. Open app settings, choose Permissions, then Camera, and choose Allow.", fontSize = 16.sp)
+            BigButton("Open app settings") {
+                runCatching {
+                    context.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.parse("package:${context.packageName}")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            }
+        } else if (!allowed) BigButton("Allow the camera") { ask.launch(Manifest.permission.CAMERA) }
     }
     if (allowed) CameraRunner(mode, status)
 }
@@ -119,8 +143,12 @@ private fun CameraRunner(mode: CameraMode, status: androidx.compose.runtime.Muta
         val executor = Executors.newSingleThreadExecutor()
         val future = ProcessCameraProvider.getInstance(context)
         var provider: ProcessCameraProvider? = null
+        // Leaving the Camera screen quickly, before the camera is ready, must not turn it on afterwards.
+        var disposed = false
         future.addListener({
-            val p = future.get(); provider = p
+            if (disposed) return@addListener
+            val p = runCatching { future.get() }.getOrElse { status.value = "The camera couldn't start."; return@addListener }
+            provider = p
             val analysis = ImageAnalysis.Builder()
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                 .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
@@ -146,6 +174,7 @@ private fun CameraRunner(mode: CameraMode, status: androidx.compose.runtime.Muta
         }, ContextCompat.getMainExecutor(context))
 
         onDispose {
+            disposed = true
             view.keepScreenOn = false
             sensors.unregisterListener(listener)
             runCatching { provider?.unbindAll() }

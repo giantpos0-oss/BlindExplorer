@@ -1,5 +1,24 @@
 # BlindExplorer release notes
 
+## Version 0.3.6
+
+A bug-fix release, from going through every part of the app.
+
+- Stopping guidance while a route is being recalculated now really stops it. Before, the new route could still be announced after you pressed Stop guidance.
+- A new route no longer briefly starts from where an earlier route left you.
+- Practice mode: after the made-up walk or drive reaches the end, real GPS takes over again. Before, guidance could stop following you, for example on the walk after a transit ride. Recalculating in practice mode now moves along the new route.
+- Routes use an updated map straight away. Before, a map updated while BlindExplorer was open kept routing with the old one until it restarted.
+- If you allow only approximate location, or chose Don't allow twice, BlindExplorer now says what to do and has an Open app settings button, instead of an Allow location button that did nothing. The Camera screen does the same for the camera.
+- Leaving the Camera screen quickly, before the camera was ready, could leave the camera running. Fixed.
+- Deleting an offline map now asks you to confirm, so one stray tap can't remove a big download.
+- Get the offline map, on the Explore tab, now goes straight to Offline maps.
+- On a phone without a compass, What's Around says so and stays off, instead of looking switched on and doing nothing.
+- Map browsing: starting somewhere new can no longer announce the street from your last browse, and turning around at the very end of a street says the street ends behind you instead of pretending to turn.
+- Save my current location on the Favorites tab tells you when the spot is already a favorite, instead of saving it twice.
+- Report a route problem now says No GPS position yet when there's no position, instead of doing nothing.
+- A failed map download no longer says "null" as the reason.
+- While an update downloads, your screen reader hears every 10 percent, instead of a constant stream of numbers.
+
 ## Version 0.3.5
 
 - Closing BlindExplorer from recent apps, or Stop BlindExplorer in the notification, now closes it completely. It opens fresh every time: on the Explore tab, with no settings screen left open, and with the startup announcement of where you are.

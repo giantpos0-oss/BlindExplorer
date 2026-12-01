@@ -65,9 +65,9 @@ fun ActiveRouteScreen() {
                 BigButton(STEPS) { AppNav.routePage.value = STEPS }
                 BigButton(ANNOUNCE) { AppNav.routePage.value = ANNOUNCE }
                 BigButton("Report a route problem") {
-                    app.location.fix.value?.pos?.let {
-                        AppNav.report.value = ReportRequest(it, heard = g.current.value, problem = Problem.ROUTE)
-                    }
+                    val here = app.location.fix.value?.pos
+                    if (here == null) app.speaker.say("No GPS position yet.", true)
+                    else AppNav.report.value = ReportRequest(here, heard = g.current.value, problem = Problem.ROUTE)
                 }
                 BigButton("Stop guidance") { g.stop() }
             }

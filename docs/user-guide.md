@@ -8,9 +8,9 @@ There are five tabs across the bottom of the screen, from left to right: Explore
 
 # Getting started
 
-The first time you open BlindExplorer, it asks for permission to use your location and to show notifications. Allow both.
+The first time you open BlindExplorer, it asks for permission to use your location and to show notifications. Allow both, and keep Precise location on. If you allow only approximate location, BlindExplorer explains that it needs precise location and has an Open app settings button: choose Permissions, then Location, and turn on Use precise location. If you chose Don't allow twice, Android stops asking, and the button also says Open app settings. When you come back to BlindExplorer, it starts.
 
-Next, download the map for your area. Go to the Settings and help tab, find Offline maps, and choose the map that says it covers where you are. Maps are large, so use Wi-Fi. You can keep using your phone while it downloads, and BlindExplorer says when the map is ready. If there's no map for where you are, the Explore tab says so and has a Get the offline map button.
+Next, download the map for your area. Go to the Settings and help tab, find Offline maps, and choose the map that says it covers where you are. Maps are large, so use Wi-Fi. You can keep using your phone while it downloads, and BlindExplorer says when the map is ready. If there's no map for where you are, the Explore tab says so and has a Get the offline map button, which goes straight to Offline maps.
 
 When BlindExplorer starts, it says where you are once, as soon as it knows: your street, address, city, zip code and so on, whatever your announcement switches are set to. After that, the switches decide what's announced as things change.
 
@@ -24,7 +24,7 @@ On a settings page, the top bar also has Navigate up at the top left, which take
 
 # Explore tab
 
-What's Around is the first thing on the Explore tab. Switch it on, then point the top of your phone in any direction, holding it flat or upright. BlindExplorer says the place or intersection in that direction and how far away it is. Turn slowly to hear everything around you. Switch it off when you're done, because it uses the compass all the time it's on.
+What's Around is the first thing on the Explore tab. Switch it on, then point the top of your phone in any direction, holding it flat or upright. BlindExplorer says the place or intersection in that direction and how far away it is. Turn slowly to hear everything around you. Switch it off when you're done, because it uses the compass all the time it's on. On a phone without a compass sensor, BlindExplorer says so and What's Around stays off.
 
 Live exploration announces information as you move, all the time, unless you've pressed Pause.
 
@@ -74,7 +74,7 @@ Map browsing lets you walk the streets virtually, one intersection at a time. It
 The large map browsing area fills the bottom of the screen. In it:
 
 - Swipe up to move forward to the next intersection.
-- Swipe down to turn around.
+- Swipe down to turn around. At the very end of a street, where there's nothing behind you, BlindExplorer says the street ends behind you.
 - Swipe left to turn onto the street to your left.
 - Swipe right to turn onto the street to your right.
 - Tap to hear where you are.
@@ -124,7 +124,7 @@ The buttons are:
 
 # Camera
 
-The Camera screen helps with the last steps, using the phone's back camera. Everything is worked out on your phone, with no internet connection, and nothing is saved or sent anywhere. The first time, Android asks to let BlindExplorer use the camera. The screen stays on while the Camera screen is open. Use Navigate up or Back to leave it.
+The Camera screen helps with the last steps, using the phone's back camera. Everything is worked out on your phone, with no internet connection, and nothing is saved or sent anywhere. The first time, Android asks to let BlindExplorer use the camera. If you chose Don't allow twice, the Camera screen has an Open app settings button instead: choose Permissions, then Camera, and choose Allow. The screen stays on while the Camera screen is open. Use Navigate up or Back to leave it.
 
 At the top are three choices; pick one:
 
@@ -261,7 +261,7 @@ Units and directions:
 
 Shake and What's Around: shake for Where am I on or off, how hard to shake (light, medium or firm), vibration, and how far What's Around looks, from 50 to 500 meters.
 
-Offline maps: download, update and delete maps. Maps you've downloaded each have a Delete button. Below them is every map you can download, with the one covering where you are first, and how big it is. A map you already have says either Update, with the date the newer map was built, or that it's up to date. When BlindExplorer starts, it checks for newer builds of your maps. On Wi-Fi it updates them by itself and says so; on mobile data it just tells you a newer map is ready. Maps are rebuilt every month with the newest OpenStreetMap data.
+Offline maps: download, update and delete maps. Maps you've downloaded each have a Delete button. BlindExplorer asks you to confirm first, with Delete and Cancel buttons. Below them is every map you can download, with the one covering where you are first, and how big it is. A map you already have says either Update, with the date the newer map was built, or that it's up to date. When BlindExplorer starts, it checks for newer builds of your maps. On Wi-Fi it updates them by itself and says so; on mobile data it just tells you a newer map is ready. Maps are rebuilt every month with the newest OpenStreetMap data.
 
 Map reports and fixes: described above.
 
