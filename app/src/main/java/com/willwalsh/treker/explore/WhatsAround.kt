@@ -25,11 +25,16 @@ class WhatsAround(private val app: TrekerApp, private val scope: CoroutineScope)
 
     fun start() {
         if (job?.isActive == true) return
+        // Without a compass there's no way to tell where the phone points: say so and stay off.
+        if (!app.compass.available) {
+            app.speaker.say("This phone has no compass sensor, so What's Around can't tell where you're pointing.", interrupt = true)
+            app.settings.whatsAround = false
+            return
+        }
         running.value = true
         app.location.setLowPower(false)
         app.compass.start()
-        if (!app.compass.available) app.speaker.say("This phone has no compass sensor, so What's Around can't tell where you're pointing.")
-        else app.speaker.say("What's Around on. Point the top of your phone.", interrupt = true)
+        app.speaker.say("What's Around on. Point the top of your phone.", interrupt = true)
         job = scope.launch {
             var targets = emptyList<Target>()
             var loadedAt: LatLon? = null

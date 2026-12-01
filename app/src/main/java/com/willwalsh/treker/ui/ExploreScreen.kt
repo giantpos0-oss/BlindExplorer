@@ -48,7 +48,7 @@ fun ExploreScreen() {
         val fix = app.location.fix.value
         if (fix != null && !Offline.hasMapFor(fix.pos)) {
             Text("There's no offline map for where you are yet.", fontSize = 18.sp)
-            BigButton("Get the offline map") { AppNav.tab.value = Tab.HELP }
+            BigButton("Get the offline map") { AppNav.openPage(SettingsPage.MAPS); AppNav.tab.value = Tab.HELP }
         }
 
         BigButton("Where am I") { scope.launch { app.speaker.say(app.explorer.whereAmI(), true) } }

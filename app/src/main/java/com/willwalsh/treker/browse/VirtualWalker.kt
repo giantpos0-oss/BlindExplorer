@@ -37,8 +37,10 @@ class VirtualWalker(private val app: TrekerApp) {
         if (n == null) { say("No streets found here."); return }
         // Prefer facing the direction you're travelling or the phone points.
         val facing = app.location.fix.value?.course ?: app.compass.heading.value ?: 0.0
+        // Forget the street from any earlier browsing, so it can't be announced at the new spot.
+        way = null
         placeAt(n, facing)
-        val w = way ?: return
+        val w = way ?: return say("No named street right here. Try Start from my location somewhere else, or choose a place to browse from.")
         say(buildString {
             if (label != null) append("Browsing from $label. ")
             append("On ${w.name}. ")
@@ -155,7 +157,17 @@ class VirtualWalker(private val app: TrekerApp) {
 
     fun turnAround() {
         val w = way ?: return say("Map browsing hasn't started.")
-        if (index - dir in w.nodes.indices) dir = -dir
+        // Behind you is the start of this piece of street: carry on along the same-named street, if there is one.
+        if (index - dir !in w.nodes.indices) {
+            val a = area
+            val n = w.nodes[index]
+            val cont = a?.waysAt?.get(n).orEmpty().firstOrNull { it.id != w.id && it.name == w.name }
+            if (cont == null) return say("${w.name} ends behind you. ${lookAhead()}")
+            val ci = cont.nodes.indexOf(n)
+            way = cont; index = ci; dir = if (ci == 0) 1 else -1
+            return say("Turned around on ${cont.name}. ${lookAhead()}")
+        }
+        dir = -dir
         say("Turned around on ${w.name}. ${lookAhead()}")
     }
 

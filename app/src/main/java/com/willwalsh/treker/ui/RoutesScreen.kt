@@ -56,7 +56,7 @@ fun RoutesScreen() {
 
     fun search() {
         val q = query.trim()
-        if (q.isEmpty()) return
+        if (q.isEmpty() || searching) return
         focus.clearFocus()
         searching = true
         RouteSearch.note.value = "Searching."

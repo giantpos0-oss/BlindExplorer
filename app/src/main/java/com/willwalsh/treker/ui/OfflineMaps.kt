@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -27,14 +28,28 @@ fun OfflineMapsSection() {
     LaunchedEffect(Unit) { if (Regions.catalog.value.isEmpty()) Regions.loadCatalog() }
 
     val installed = remember(version) { Offline.installed }
+    // Maps are big downloads: deleting one is confirmed first.
+    var confirmDelete by remember { mutableStateOf<com.willwalsh.treker.data.RegionDb?>(null) }
     if (installed.isEmpty()) Text("No maps downloaded yet. BlindExplorer needs the map for your area to work.", fontSize = 16.sp)
     for (r in installed) {
-        BigButton("Delete ${r.name} map") {
-            app.scope.launch {
-                Regions.delete(r.id); version++
-                app.speaker.say("Deleted the ${r.name} map.", true)
-            }
-        }
+        BigButton("Delete ${r.name} map") { confirmDelete = r }
+    }
+    confirmDelete?.let { r ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text("Delete the ${r.name} map?") },
+            text = { Text("BlindExplorer can't announce or guide there until you download it again.", fontSize = 16.sp) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    confirmDelete = null
+                    app.scope.launch {
+                        Regions.delete(r.id); version++
+                        app.speaker.say("Deleted the ${r.name} map.", true)
+                    }
+                }) { Text("Delete") }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmDelete = null }) { Text("Cancel") } },
+        )
     }
 
     val here = app.location.fix.value?.pos
@@ -66,7 +81,7 @@ private fun RegionButton(r: RegionInfo, coversYou: Boolean, onDone: () -> Unit) 
                 Regions.download(r)
                 app.speaker.say("The ${r.name} map is ready.", true)
             } catch (e: Exception) {
-                app.speaker.say("The ${r.name} map didn't download: ${e.message}", true)
+                app.speaker.say("The ${r.name} map didn't download. " + (e.message ?: "Check your internet connection and try again."), true)
             }
             onDone()
         }

@@ -58,14 +58,17 @@ class Route(val points: List<LatLon>, val maneuvers: List<Maneuver>, val lengthM
 class Router(private val context: Context) {
     private var engine: Valhalla? = null
     private var engineRegion: String? = null
+    /** When the routing file the engine opened was last changed, so an updated map is picked up. */
+    private var engineStamp = 0L
 
     @Synchronized
     private fun engineFor(p: LatLon): Valhalla {
         val region = Offline.regionFor(p) ?: throw Exception("No offline map covers your location, so no route can be made. Download the map for this area in Settings and help.")
-        if (engineRegion == region.id) engine?.let { return it }
-        engine?.close()
         val tar = Regions.tilesFile(region.id)
+        if (engineRegion == region.id && engineStamp == tar.lastModified()) engine?.let { return it }
+        runCatching { engine?.close() }; engine = null; engineRegion = null
         if (!tar.exists()) throw Exception("The routing part of the ${region.name} map is missing. Download the map again.")
+        engineStamp = tar.lastModified()
         val config = ValhallaConfigFactory.usingTileExtract(tar.absolutePath)
         val manager = ValhallaConfigManager(context, ValhallaFile(context, "valhalla-${region.id}.json"))
         return Valhalla(context, config, manager).also { engine = it; engineRegion = region.id }
