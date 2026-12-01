@@ -26,9 +26,22 @@ fun OfflineMapsSection() {
     var version by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { if (Regions.catalog.value.isEmpty()) Regions.loadCatalog() }
 
-    val installed = remember(version) { Offline.installed }
+    val catalog = Regions.catalog.value
+    val here = app.location.fix.value?.pos
+    val installed = remember(version) { Offline.installed }.sortedBy { it.name }
+    if (Regions.catalogStatus.value.isNotBlank()) Text(Regions.catalogStatus.value, fontSize = 16.sp)
+    if (catalog.isEmpty()) BigButton("Check for maps") { app.scope.launch { Regions.loadCatalog() } }
+
+    // Your maps first, in alphabetical order: Delete, and Update only when there's a newer map.
     if (installed.isEmpty()) Text("No maps downloaded yet. BlindExplorer needs the map for your area to work.", fontSize = 16.sp)
     for (r in installed) {
+        val info = catalog.firstOrNull { it.id == r.id }
+        val p = Regions.progress[r.id]
+        if (p != null) {
+            Text("Updating ${r.name} map, ${(p * 100).toInt()} percent", fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+            continue
+        }
+        if (info != null && Regions.hasUpdate(info)) RegionButton(info, false, onDone = { version++ })
         BigButton("Delete ${r.name} map") {
             app.scope.launch {
                 Regions.delete(r.id); version++
@@ -37,14 +50,9 @@ fun OfflineMapsSection() {
         }
     }
 
-    val here = app.location.fix.value?.pos
-    val catalog = Regions.catalog.value
-    if (Regions.catalogStatus.value.isNotBlank()) Text(Regions.catalogStatus.value, fontSize = 16.sp)
-    if (catalog.isEmpty()) BigButton("Check for maps") { app.scope.launch { Regions.loadCatalog() } }
-
-    // The map covering where you are comes first.
-    val sorted = catalog.sortedByDescending { here != null && it.covers(here) }
-    for (r in sorted) RegionButton(r, here?.let { r.covers(it) } == true, onDone = { version++ })
+    // Then every other map, in alphabetical order.
+    val ids = installed.map { it.id }.toSet()
+    for (r in catalog.filter { it.id !in ids }.sortedBy { it.name }) RegionButton(r, here?.let { r.covers(it) } == true, onDone = { version++ })
 }
 
 @Composable
@@ -54,13 +62,12 @@ private fun RegionButton(r: RegionInfo, coversYou: Boolean, onDone: () -> Unit) 
     val installed = Regions.isInstalled(r.id)
     val label = when {
         p != null -> "Downloading ${r.name}, ${(p * 100).toInt()} percent"
-        installed && Regions.hasUpdate(r) -> "Update ${r.name} map, newer map built ${r.built}"
-        installed -> "${r.name} map is up to date, built ${r.built}. Download again"
+        installed -> "Update ${r.name} map, newer map built ${r.built}"
         else -> "Download ${r.name} map, ${Regions.sizeWords(r.totalSize)}" + if (coversYou) ", covers where you are" else ""
     }
     BigButton(label, Modifier.padding(vertical = 2.dp)) {
         if (p != null) return@BigButton
-        app.speaker.say("Downloading the ${r.name} map. You can keep using BlindExplorer.", true)
+        app.speaker.say((if (installed) "Updating" else "Downloading") + " the ${r.name} map. You can keep using BlindExplorer.", true)
         app.scope.launch {
             try {
                 Regions.download(r)

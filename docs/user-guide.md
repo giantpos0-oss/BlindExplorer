@@ -261,7 +261,7 @@ Units and directions:
 
 Shake and What's Around: shake for Where am I on or off, how hard to shake (light, medium or firm), vibration, and how far What's Around looks, from 50 to 500 meters.
 
-Offline maps: download, update and delete maps. Maps you've downloaded each have a Delete button. Below them is every map you can download, with the one covering where you are first, and how big it is. A map you already have says either Update, with the date the newer map was built, or that it's up to date. When BlindExplorer starts, it checks for newer builds of your maps. On Wi-Fi it updates them by itself and says so; on mobile data it just tells you a newer map is ready. Maps are rebuilt every month with the newest OpenStreetMap data.
+Offline maps: download, update and delete maps. Maps you've downloaded come first, in alphabetical order. Each has a Delete button, saying Delete and the map's name, and an Update button only when a newer build of that map is ready, with the date it was built. Below them is every other map, in alphabetical order, each with a Download button saying how big it is, and which one covers where you are. When BlindExplorer starts, it checks for newer builds of your maps. On Wi-Fi it updates them by itself and says so; on mobile data it just tells you a newer map is ready. Maps are rebuilt every month.
 
 Map reports and fixes: described above.
 
@@ -277,6 +277,14 @@ User guide: this guide.
 
 # Where the information comes from
 
-Map data © OpenStreetMap contributors, available under the Open Database License. Streets, intersections, places and addresses come from OpenStreetMap. State, county, city and zip code areas, and the house number ranges used to work out addresses, come from the U.S. Census Bureau. Routes are made on your phone by the Valhalla routing engine. On the Camera screen, text is read with PaddleOCR and traffic lights are spotted with YOLOX-Nano, both open source under the Apache 2.0 license, running on your phone with ONNX Runtime. Public transit trips come from Transitous, a free community service using open timetable data; its data sources are listed at transitous.org/sources, and the Settings and help tab has a button that opens that page.
+Map data © OpenStreetMap contributors, available under the Open Database License. Streets, intersections, places and addresses come from OpenStreetMap. Businesses and other places also come from Overture Maps, which combines Foursquare, Microsoft, Meta, business registries and others, under the CDLA Permissive 2.0 license; exact house numbers come from Overture's address points. State, county, city and zip code areas, and the house number ranges used to work out addresses, come from the U.S. Census Bureau. Routes are made on your phone by the Valhalla routing engine. On the Camera screen, text is read with PaddleOCR and traffic lights are spotted with YOLOX-Nano, both open source under the Apache 2.0 license, running on your phone with ONNX Runtime. Public transit trips come from Transitous, a free community service using open timetable data; its data sources are listed at transitous.org/sources, and the Settings and help tab has a button that opens that page.
 
-Because the information comes from OpenStreetMap, which volunteers keep up to date, some places or addresses may be missing, especially outside cities.
+How places are put together, so there's one entry for each real place:
+
+- Places from Overture fill in businesses OpenStreetMap is missing.
+- When Overture says a business has closed, it's left out, and so is the same business if OpenStreetMap still has it.
+- A place in both is listed once, with the address filled in from Overture when OpenStreetMap has none. The same name close by counts as the same place, as does the exact same name a little farther off, or the same name at the same street address. Places with a different number in their names, like Store 12 and Store 13, are never merged.
+- Overture places it isn't confident about are left out, and so are listings only known from business registers that are usually someone's home office, and listings named like adverts, such as Plumber Richmond TX.
+- Places mapped twice in OpenStreetMap, like a gas station and its store with the same name, are listed once. Bus stops on each side of a street stay separate.
+
+Even so, some places may be missing or out of date, especially outside cities. When you find one, please report it.

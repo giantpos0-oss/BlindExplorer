@@ -1,5 +1,10 @@
 # BlindExplorer release notes
 
+## Version 0.3.6
+
+- Offline maps is tidier. Your maps come first, in alphabetical order, each with Delete and the map's name, and an Update button only when a newer map is ready. Every other map follows, in alphabetical order.
+- Many more places, and fewer out-of-date ones, as each state's map is rebuilt over the next day or so. Businesses now also come from Overture Maps (Foursquare, Microsoft, Meta and others), merged with OpenStreetMap so each place is listed once. Places that have closed are left out. Texas goes from about 245,000 places to about 1.4 million. Maps update by themselves on Wi-Fi.
+
 ## Version 0.3.5
 
 - Closing BlindExplorer from recent apps, or Stop BlindExplorer in the notification, now closes it completely. It opens fresh every time: on the Explore tab, with no settings screen left open, and with the startup announcement of where you are.

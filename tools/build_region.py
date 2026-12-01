@@ -481,6 +481,9 @@ def same_name(a, b):
     ja, jb = "".join(ta), "".join(tb)
     if ja == jb:
         return True
+    # Different numbers mean different places: Store 12 and Store 13, Terminal A Gate 4 and Gate 5.
+    if {t for t in ta if any(ch.isdigit() for ch in t)} != {t for t in tb if any(ch.isdigit() for ch in t)}:
+        return False
     if difflib.SequenceMatcher(None, ja, jb).ratio() >= 0.85:
         return True
     sa, sb = set(ta), set(tb)
@@ -492,6 +495,32 @@ def same_name(a, b):
         return True
     # A short single word, like CVS, only when the longer name starts with it: CVS Pharmacy.
     return len(next(iter(small))) >= 3 and (ja.startswith(jb) or jb.startswith(ja))
+
+
+STREET_WORDS = {"rd", "road", "st", "street", "ave", "avenue", "dr", "drive", "blvd", "boulevard", "ln", "lane",
+                "hwy", "highway", "pkwy", "parkway", "ct", "court", "cir", "circle", "way", "pl", "place", "fwy",
+                "freeway", "farm", "to", "market", "n", "s", "e", "w", "north", "south", "east", "west"}
+
+
+def address_key(addr):
+    """1120 FM 359 Rd, 1120 FM359 and 1120 Farm to Market 359 all give the same key; suites are ignored."""
+    import re
+    if not addr:
+        return ""
+    a = re.split(r"\b(?:ste|suite|unit|apt|#)\b", addr.lower())[0]
+    words = [w for w in re.split(r"[^a-z0-9]+", a) if w and w not in STREET_WORDS]
+    if len(words) < 2 or not words[0][0].isdigit():
+        return ""
+    return "".join(words).replace("fm", "")
+
+
+BIG_KINDS = ("school", "college", "university", "hospital", "park", "campus", "church", "place of learning",
+             "stadium", "mall", "airport", "zoo", "cemetery", "golf")
+
+
+def is_big(kind):
+    k = (kind or "").lower()
+    return any(b in k for b in BIG_KINDS)
 
 
 def overture_kind(category):
@@ -559,10 +588,10 @@ def merge_places(db, path):
     def key(lat, lon, size=0.002):  # about 200 m
         return (int(math.floor(lat / size)), int(math.floor(lon / size)))
 
-    def near(grid, lat, lon):
+    def near(grid, lat, lon, reach=1):
         k = key(lat, lon)
-        for dy in (-1, 0, 1):
-            for dx in (-1, 0, 1):
+        for dy in range(-reach, reach + 1):
+            for dx in range(-reach, reach + 1):
                 yield from grid.get((k[0] + dy, k[1] + dx), ())
 
     def dist(a, b, c, d):
@@ -631,13 +660,19 @@ def merge_places(db, path):
         only_registry = bool(names) and all("brightquery" in n for n in names)
         # The OpenStreetMap place this is, if any.
         match = None
-        for q in near(grid, lat, lon):
+        street = " ".join((r.get("street") or "").replace("\\n", ", ").replace("\n", ", ").split())
+        akey = address_key(street)
+        big = is_big(overture_kind(cat))
+        for q in near(grid, lat, lon, 3):
             if q in drop:
                 continue
             n2, k2, la2, lo2, a2 = osm[q]
             d = dist(lat, lon, la2, lo2)
-            # Big places like schools and stores: the exact same name counts out to 150 m.
-            if (d < 80 and same_name(name, n2)) or (d < 150 and name_tokens(name) == name_tokens(n2)):
+            exact = name_tokens(name) == name_tokens(n2)
+            # Same name nearby; the exact same name farther off (150 m, or 450 m for campuses, parks and
+            # the like, whose locations can be anywhere on the grounds); or a similar name at the same address.
+            if (d < 80 and same_name(name, n2)) or (exact and d < (450 if big or is_big(k2) else 150)) or \
+                    (akey and akey == address_key(a2) and d < 1000 and same_name(name, n2)):
                 match = q; break
         if status in ("closed", "permanently_closed"):
             stats["closed in overture"] += 1
@@ -659,12 +694,14 @@ def merge_places(db, path):
         if looks_like_ad(name):
             stats["advert-style names"] += 1; continue
         # Already added from Overture under this or a similar name nearby.
-        if any((dist(lat, lon, a[1], a[2]) < 50 and same_name(name, a[0])) or
-               (dist(lat, lon, a[1], a[2]) < 150 and name_tokens(name) == name_tokens(a[0]))
-               for a in (added[i] for i in near(agrid, lat, lon))):
+        def same_place(a):
+            d = dist(lat, lon, a[1], a[2])
+            exact = name_tokens(name) == name_tokens(a[0])
+            return (d < 50 and same_name(name, a[0])) or (exact and d < (450 if big else 150)) or \
+                (akey and akey == a[3] and d < 1000 and same_name(name, a[0]))
+        if any(same_place(added[i]) for i in near(agrid, lat, lon, 3)):
             stats["overture duplicates"] += 1; continue
-        agrid[key(lat, lon)].append(len(added)); added.append((name, lat, lon))
-        street = " ".join((r.get("street") or "").replace("\n", ", ").split())
+        agrid[key(lat, lon)].append(len(added)); added.append((name, lat, lon, akey))
         new.append((name, overture_kind(cat), lat, lon, street))
         stats["added"] += 1
 
