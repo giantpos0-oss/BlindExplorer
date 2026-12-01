@@ -207,7 +207,7 @@ jobs:
           con = duckdb.connect()
           con.execute("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
           df = con.execute(f"""
-              SELECT id, names.primary AS name, basic_category AS category, confidence, operating_status,
+              SELECT id, names.primary AS name, COALESCE(basic_category, taxonomy.primary) AS category, confidence, operating_status,
                      bbox.ymin AS lat, bbox.xmin AS lon,
                      addresses[1].freeform AS street, addresses[1].locality AS city, addresses[1].postcode AS postcode,
                      CAST(to_json(sources) AS VARCHAR) AS sources
@@ -221,6 +221,7 @@ jobs:
           print(len(df), "places in the state")
           print(df["operating_status"].value_counts(dropna=False).to_string())
           print(df["confidence"].describe().to_string())
+          print(df["sources"].head(3).to_string())
           PY
 
       - name: Build street database

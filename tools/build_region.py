@@ -506,7 +506,37 @@ HOME_BASED = {"contractor", "home_service", "landscaping", "plumbing", "electric
               "consultant", "business_consultant", "professional_services", "financial_service",
               "insurance_agency", "real_estate_agent", "real_estate_service", "photographer", "event_planner",
               "it_service_and_computer_repair", "software_development", "web_designer", "marketing_agency",
-              "trucking_company", "freight_and_cargo_service", "construction_services", "general_contractor"}
+              "trucking_company", "freight_and_cargo_service", "construction_services", "general_contractor",
+              "professional_service", "real_estate_service", "building_or_construction_service",
+              "corporate_or_business_office", "media_service", "educational_service", "event_service",
+              "business_to_business_service", "transportation_service", "personal_service"}
+
+US_STATES = set("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND "
+                "OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC PR VI".split())
+
+
+def looks_like_ad(name):
+    """Listings named like search ads rather than businesses: "Plumber Richmond TX", "Locksmith Near Me"."""
+    import re
+    if re.search(r"\bnear me\b", name, re.I):
+        return True
+    words = name.replace(",", " ").split()
+    return len(words) >= 3 and words[-1] in US_STATES
+
+
+def source_names(raw):
+    import json
+    try:
+        items = json.loads(raw) if raw else []
+    except ValueError:
+        return {raw.lower()} if raw else set()
+    out = set()
+    for it in items if isinstance(items, list) else [items]:
+        if isinstance(it, dict):
+            for k in ("dataset", "provider"):
+                if it.get(k):
+                    out.add(str(it[k]).lower())
+    return out
 
 
 def merge_places(db, path):
@@ -597,14 +627,17 @@ def merge_places(db, path):
         status = (r.get("operating_status") or "").lower()
         cat = (r.get("category") or "").lower()
         sources = r.get("sources") or ""
-        only_registry = "brightquery" in sources.lower() and sources.lower().count("dataset") + sources.lower().count("provider") <= 1
+        names = source_names(sources)
+        only_registry = bool(names) and all("brightquery" in n for n in names)
         # The OpenStreetMap place this is, if any.
         match = None
         for q in near(grid, lat, lon):
             if q in drop:
                 continue
             n2, k2, la2, lo2, a2 = osm[q]
-            if dist(lat, lon, la2, lo2) < 80 and same_name(name, n2):
+            d = dist(lat, lon, la2, lo2)
+            # Big places like schools and stores: the exact same name counts out to 150 m.
+            if (d < 80 and same_name(name, n2)) or (d < 150 and name_tokens(name) == name_tokens(n2)):
                 match = q; break
         if status in ("closed", "permanently_closed"):
             stats["closed in overture"] += 1
@@ -623,11 +656,15 @@ def merge_places(db, path):
             stats["low confidence"] += 1; continue
         if only_registry and (cat in HOME_BASED or conf < 0.8):
             stats["registry only, likely a home"] += 1; continue
+        if looks_like_ad(name):
+            stats["advert-style names"] += 1; continue
         # Already added from Overture under this or a similar name nearby.
-        if any(dist(lat, lon, a[1], a[2]) < 50 and same_name(name, a[0]) for a in (added[i] for i in near(agrid, lat, lon))):
+        if any((dist(lat, lon, a[1], a[2]) < 50 and same_name(name, a[0])) or
+               (dist(lat, lon, a[1], a[2]) < 150 and name_tokens(name) == name_tokens(a[0]))
+               for a in (added[i] for i in near(agrid, lat, lon))):
             stats["overture duplicates"] += 1; continue
         agrid[key(lat, lon)].append(len(added)); added.append((name, lat, lon))
-        street = (r.get("street") or "").strip()
+        street = " ".join((r.get("street") or "").replace("\n", ", ").split())
         new.append((name, overture_kind(cat), lat, lon, street))
         stats["added"] += 1
 
