@@ -29,7 +29,21 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         set(v) { field = v; if (ready) tts.setPitch(v) }
 
     /** Turns other audio down while BlindExplorer speaks, if Audio ducking is on. */
-    val ducker = Ducker(app, settings).also { it.onChannelChanged = { applyAudio() } }
+    val ducker = Ducker(app, settings)
+
+    /**
+     * BlindExplorer's voice plays in its own audio session with a loudness enhancer on it, so Voice boost
+     * and the stronger ducking levels make it louder without touching the phone's volume settings.
+     */
+    private val am = app.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+    private val session: Int = runCatching { am.generateAudioSessionId() }.getOrDefault(0)
+    private val enhancer: android.media.audiofx.LoudnessEnhancer? =
+        if (session > 0) runCatching { android.media.audiofx.LoudnessEnhancer(session).also { it.enabled = true } }.getOrNull() else null
+
+    private fun applyBoost() {
+        val db = (settings.voiceBoost.db + settings.audioDucking.boostDb).coerceIn(0, 15)
+        enhancer?.let { e -> runCatching { e.setTargetGain(db * 100); e.enabled = db > 0 } }
+    }
 
     private var tts: TextToSpeech = create()
 
@@ -47,15 +61,13 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         return if (engine.isBlank()) TextToSpeech(app, listener) else TextToSpeech(app, listener, engine)
     }
 
-    /**
-     * Which audio channel to speak on: navigation, which other apps dip for, normally; the accessibility
-     * channel while Audio ducking turns the media volume down, so BlindExplorer isn't turned down too.
-     */
+    /** BlindExplorer speaks on the navigation audio channel, at the media volume, plus Voice boost. */
     fun applyAudio() {
+        applyBoost()
         if (!ready) return
         tts.setAudioAttributes(
             AudioAttributes.Builder()
-                .setUsage(if (ducker.useAccessibilityChannel) AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY else AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build()
         )
@@ -120,7 +132,11 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         val mode = if (interrupt || inFlight.get() >= 2) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
         if (mode == TextToSpeech.QUEUE_FLUSH) inFlight.set(0)
         inFlight.incrementAndGet()
-        val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, settings.speechVolume) }
+        val params = Bundle().apply {
+            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, settings.speechVolume)
+            if (enhancer != null) putInt(TextToSpeech.Engine.KEY_PARAM_SESSION_ID, session)
+        }
+        applyBoost()
         ducker.begin()
         if (tts.speak(text, mode, params, "t-${System.nanoTime()}") != TextToSpeech.SUCCESS) idle()
     }

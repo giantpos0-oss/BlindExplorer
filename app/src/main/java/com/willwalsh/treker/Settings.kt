@@ -33,8 +33,14 @@ enum class Verbosity(val label: String) { BRIEF("Brief"), NORMAL("Normal"), DETA
 enum class RouteType(val label: String) { FASTEST("Fastest"), SHORTEST("Shortest") }
 
 /** How hard a shake has to be to say where you are. */
-/** How much other audio is turned down while BlindExplorer speaks: [keep] is the share of the volume left. */
-enum class AudioDucking(val label: String, val keep: Float) { OFF("Off", 1f), LIGHT("Light", 0.6f), MEDIUM("Medium", 0.35f), STRONG("Strong", 0.15f) }
+/**
+ * Audio ducking: other audio is lowered while BlindExplorer speaks, and BlindExplorer's voice is lifted
+ * above it by [boostDb] decibels more for the stronger levels.
+ */
+enum class AudioDucking(val label: String, val boostDb: Int) { OFF("Off", 0), LIGHT("Light", 0), MEDIUM("Medium", 4), STRONG("Strong", 8) }
+
+/** Makes BlindExplorer's own voice louder than the phone's normal level, without changing any volume setting. */
+enum class VoiceBoost(val label: String, val db: Int) { OFF("Off", 0), LIGHT("Light", 4), MEDIUM("Medium", 8), STRONG("Strong", 12) }
 
 enum class ShakeStrength(val label: String, val g: Float) { LIGHT("Light", 2.0f), MEDIUM("Medium", 2.6f), FIRM("Firm", 3.3f) }
 
@@ -131,6 +137,7 @@ class Settings(context: Context) {
     var shakeWhereAmI by bool("shake_where_am_i", true)
     var shakeStrength by enumPref("shake_strength", ShakeStrength.MEDIUM)
     var audioDucking by enumPref("audio_ducking", AudioDucking.OFF)
+    var voiceBoost by enumPref("voice_boost", VoiceBoost.MEDIUM)
 
     // Routes
     var routeType by enumPref("route_type", RouteType.FASTEST)

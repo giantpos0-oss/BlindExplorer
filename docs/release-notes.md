@@ -1,5 +1,10 @@
 # BlindExplorer release notes
 
+## Version 0.3.4
+
+- Fixed: with Audio ducking on, BlindExplorer kept changing the phone's volume, so screen readers kept announcing volume changes. Audio ducking now uses Android's standard way of asking other apps to lower their sound, and never touches your volume settings. Medium and Strong also lift BlindExplorer's voice above the music.
+- Fixed: BlindExplorer's voice could be far too quiet. New Voice boost setting in Settings and help, Speech: Off, Light, Medium or Strong, Medium to start with, makes BlindExplorer's own voice louder without changing any volume setting. If version 0.3.3 left your media volume turned down, this version puts it back when it starts.
+
 ## Version 0.3.3
 
 - Audio ducking, in Settings and help, Speech: Off, Light, Medium or Strong, off to start with. It turns music and other audio down while BlindExplorer's own voice speaks, in the app or in the background, and brings it back up afterwards. It doesn't affect your screen reader.

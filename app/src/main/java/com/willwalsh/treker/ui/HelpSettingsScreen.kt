@@ -177,7 +177,13 @@ private fun SpeechSettings() {
         sp.say(if (it == com.willwalsh.treker.AudioDucking.OFF) "Audio ducking off." else "Audio ducking ${it.label.lowercase()}. Music and other audio is turned down while I speak.", true)
     }
     if (pageShowing) Text("Audio ducking turns music, podcasts and other audio down while BlindExplorer's own voice speaks, then back up. " +
-        "Light keeps 60 percent of the volume, Medium 35 percent, Strong 15 percent. It doesn't affect your screen reader.", fontSize = 16.sp)
+        "Medium and Strong also lift BlindExplorer's voice further above it. It never changes your phone's volume settings, and doesn't affect your screen reader.", fontSize = 16.sp)
+    Choices("Voice boost", com.willwalsh.treker.VoiceBoost.entries.map { it to it.label }, s.voiceBoost) {
+        s.voiceBoost = it
+        sp.applyAudio()
+        sp.say("Voice boost ${it.label.lowercase()}. This is how loud I am now.", true)
+    }
+    if (pageShowing) Text("Voice boost makes BlindExplorer's own voice louder than your media volume alone would, without changing any volume setting. Medium is the default.", fontSize = 16.sp)
 
     if (pageShowing) {
         // Big steps: half a step at a time, up to 8 times normal speed.
