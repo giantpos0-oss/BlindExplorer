@@ -182,13 +182,55 @@ jobs:
           print(con.execute("SELECT COUNT(*) FROM read_csv_auto('work/points.csv')").fetchone()[0], "address points")
           PY
 
+      # Businesses and other places from Overture Maps (Foursquare, Microsoft, Meta, BrightQuery and more),
+      # merged with OpenStreetMap's places by build_region.py without duplicates. Optional, like the above.
+      - name: Download places
+        continue-on-error: true
+        env:
+          FIPS: ${{ matrix.region.fips }}
+        run: |
+          pip install duckdb pyshp shapely numpy pandas >/dev/null
+          rel=$(curl -fsL "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/?list-type=2&prefix=release/&delimiter=/" \
+            | grep -o '<Prefix>release/[^<]*/</Prefix>' | sed 's#<Prefix>release/##; s#/</Prefix>##' | sort | tail -1)
+          echo "Overture release: $rel"
+          python3 - "$rel" <<'PY'
+          import sys, os, duckdb, shapefile, numpy as np
+          from shapely.geometry import shape
+          from shapely import contains_xy, prepare
+          rel = sys.argv[1]
+          r = shapefile.Reader("census/tl_2025_us_state.shp")
+          f = [x[0] for x in r.fields[1:]]
+          for sr in r.iterShapeRecords():
+              if sr.record[f.index("STATEFP")] == os.environ["FIPS"]:
+                  state = shape(sr.shape.__geo_interface__); break
+          x0, y0, x1, y1 = state.bounds
+          con = duckdb.connect()
+          con.execute("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
+          df = con.execute(f"""
+              SELECT id, names.primary AS name, basic_category AS category, confidence, operating_status,
+                     bbox.ymin AS lat, bbox.xmin AS lon,
+                     addresses[1].freeform AS street, addresses[1].locality AS city, addresses[1].postcode AS postcode,
+                     CAST(to_json(sources) AS VARCHAR) AS sources
+              FROM read_parquet('s3://overturemaps-us-west-2/release/{rel}/theme=places/type=place/*', hive_partitioning=1)
+              WHERE bbox.xmin BETWEEN {x0} AND {x1} AND bbox.ymin BETWEEN {y0} AND {y1}
+          """).df()
+          prepare(state)
+          inside = contains_xy(state, df["lon"].to_numpy(), df["lat"].to_numpy())
+          df = df[inside]
+          df.to_csv("work/places.csv", index=False)
+          print(len(df), "places in the state")
+          print(df["operating_status"].value_counts(dropna=False).to_string())
+          print(df["confidence"].describe().to_string())
+          PY
+
       - name: Build street database
         run: |
           pip install osmium shapely numpy pyshp
           python3 tools/build_region.py work/region.osm.pbf "work/$ID.db" --id "$ID" --name "$NAME" --country "United States" \
             --zcta census/tl_2025_us_zcta520.shp \
             --census census/tl_2025_us_state.shp census/tl_2025_us_county.shp $(ls census/tl_2025_${{ matrix.region.fips }}_place.shp 2>/dev/null) \
-            --addrfeat census/addr/*.shp $( [ -s work/points.csv ] && echo "--points work/points.csv" )
+            --addrfeat census/addr/*.shp $( [ -s work/points.csv ] && echo "--points work/points.csv" ) \
+            $( [ -s work/places.csv ] && echo "--places work/places.csv" )
           gzip -6 -c "work/$ID.db" > "work/$ID.db.gz"
 
       - name: Build routing tiles with Valhalla

@@ -459,6 +459,188 @@ def load_points(db, path):
     print(f"  {n} address points", file=sys.stderr)
 
 
+# ---------------------------------------------------------------- places from Overture Maps
+
+NAME_NOISE = {"the", "inc", "llc", "ltd", "co", "corp", "company", "store", "shop", "restaurant", "of", "and",
+              "at", "a", "an", "by", "on", "in", "pllc", "pc", "pa", "lp", "llp", "dds", "md", "dba"}
+
+
+def name_tokens(name):
+    import re
+    s = name.lower().replace("&", " and ").replace("'", "").replace("’", "")
+    return [t for t in re.split(r"[^a-z0-9]+", s) if t and t not in NAME_NOISE]
+
+
+def same_name(a, b):
+    """Whether two names are the same place: Walmart Supercenter and Walmart, H-E-B and HEB, Raising Cane's and
+    Raising Canes Chicken Fingers. Names with nothing in common never match."""
+    import difflib
+    ta, tb = name_tokens(a), name_tokens(b)
+    if not ta or not tb:
+        return False
+    ja, jb = "".join(ta), "".join(tb)
+    if ja == jb:
+        return True
+    if difflib.SequenceMatcher(None, ja, jb).ratio() >= 0.85:
+        return True
+    sa, sb = set(ta), set(tb)
+    small, big = (sa, sb) if len(sa) <= len(sb) else (sb, sa)
+    # Every word of the shorter name is in the longer one, and it isn't just one tiny generic word.
+    if not small <= big:
+        return False
+    if len(small) >= 2 or len(next(iter(small))) >= 4:
+        return True
+    # A short single word, like CVS, only when the longer name starts with it: CVS Pharmacy.
+    return len(next(iter(small))) >= 3 and (ja.startswith(jb) or jb.startswith(ja))
+
+
+def overture_kind(category):
+    if not category:
+        return "Place"
+    return category.replace("_", " ").strip().capitalize()
+
+
+# Kinds of business that are nearly always a registration at someone's house, not a place to go.
+HOME_BASED = {"contractor", "home_service", "landscaping", "plumbing", "electrician", "roofing", "handyman",
+              "cleaning_service", "home_cleaning", "carpet_cleaning", "pest_control", "lawn_service",
+              "consultant", "business_consultant", "professional_services", "financial_service",
+              "insurance_agency", "real_estate_agent", "real_estate_service", "photographer", "event_planner",
+              "it_service_and_computer_repair", "software_development", "web_designer", "marketing_agency",
+              "trucking_company", "freight_and_cargo_service", "construction_services", "general_contractor"}
+
+
+def merge_places(db, path):
+    """
+    Adds businesses and other places from Overture Maps (Foursquare, Microsoft, Meta, BrightQuery and
+    others, matched together by Overture), to fill the gaps in OpenStreetMap, without duplicates:
+
+    - Places Overture says have closed are dropped, and so is the OpenStreetMap place they match:
+      that's how closed businesses still in OpenStreetMap disappear.
+    - Overture places with low confidence, or only from a business registry and of a kind that's usually
+      someone's home address, are left out.
+    - An Overture place that matches an OpenStreetMap place (same name, within about 250 feet) isn't added
+      again; its address and phone fill in what OpenStreetMap lacks.
+    - Overture places that are the same as each other are kept once.
+    - OpenStreetMap places mapped twice (a point and a building, say) are kept once.
+    """
+    import csv, json, math
+    from collections import Counter, defaultdict
+
+    def key(lat, lon, size=0.002):  # about 200 m
+        return (int(math.floor(lat / size)), int(math.floor(lon / size)))
+
+    def near(grid, lat, lon):
+        k = key(lat, lon)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                yield from grid.get((k[0] + dy, k[1] + dx), ())
+
+    def dist(a, b, c, d):
+        x = (d - b) * 111320 * math.cos(math.radians(a)); y = (c - a) * 110540
+        return math.hypot(x, y)
+
+    # OpenStreetMap places already in the map.
+    osm = {}
+    grid = defaultdict(list)
+    for pid, name, kind, lat, lon, addr in db.execute("SELECT id, name, kind, lat, lon, address FROM pois"):
+        osm[pid] = [name, kind, lat, lon, addr]
+        grid[key(lat, lon)].append(pid)
+
+    # 1. OpenStreetMap places mapped twice: same name within 60 m, like a gas station and its store, or a
+    #    church and its building. Keep the more useful one: the place itself over a building, marker or
+    #    parking lot, then the one with an address. Stops on each side of a street are separate, so stay.
+    SEPARATE = {"Bus stop", "Transit stop", "Transit station", "Train station", "Tram stop", "Subway entrance",
+                "Post box", "Charge point", "Pitch", "ATM", "Restrooms"}
+    MINOR = {"Memorial", "Parking", "Attraction", "Grave yard", "Artwork", "Monument", "Plaque"}
+
+    def rank(o):
+        kind = o[1] or ""
+        return (0 if kind in MINOR or kind.endswith(" building") else 1, 1 if o[4] else 0)
+
+    drop = set()
+    for pid, o in osm.items():
+        name, kind, lat, lon, addr = o
+        if pid in drop or kind in SEPARATE:
+            continue
+        for q in near(grid, lat, lon):
+            if q == pid or q in drop:
+                continue
+            o2 = osm[q]
+            if o2[1] in SEPARATE:
+                continue
+            if dist(lat, lon, o2[2], o2[3]) < 60 and name_tokens(name) == name_tokens(o2[0]):
+                loser = q if rank(o) >= rank(o2) else pid
+                drop.add(loser)
+                if loser == pid:
+                    break
+    osm_dupes = len(drop)
+
+    stats = Counter()
+    rows = []
+    with open(path, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            try:
+                lat, lon = float(r["lat"]), float(r["lon"]); conf = float(r.get("confidence") or 0)
+            except ValueError:
+                continue
+            name = (r.get("name") or "").strip()
+            if not name:
+                continue
+            rows.append((conf, name, lat, lon, r))
+    rows.sort(key=lambda x: -x[0])
+    stats["overture rows"] = len(rows)
+
+    added = []
+    agrid = defaultdict(list)
+    new = []
+    for conf, name, lat, lon, r in rows:
+        status = (r.get("operating_status") or "").lower()
+        cat = (r.get("category") or "").lower()
+        sources = r.get("sources") or ""
+        only_registry = "brightquery" in sources.lower() and sources.lower().count("dataset") + sources.lower().count("provider") <= 1
+        # The OpenStreetMap place this is, if any.
+        match = None
+        for q in near(grid, lat, lon):
+            if q in drop:
+                continue
+            n2, k2, la2, lo2, a2 = osm[q]
+            if dist(lat, lon, la2, lo2) < 80 and same_name(name, n2):
+                match = q; break
+        if status in ("closed", "permanently_closed"):
+            stats["closed in overture"] += 1
+            if match is not None:
+                drop.add(match); stats["closed osm places removed"] += 1
+            continue
+        if match is not None:
+            stats["matched osm"] += 1
+            o = osm[match]
+            if not o[4]:
+                street = (r.get("street") or "").strip()
+                if street:
+                    db.execute("UPDATE pois SET address = ? WHERE id = ?", (street, match)); stats["osm addresses filled"] += 1
+            continue
+        if conf < 0.6:
+            stats["low confidence"] += 1; continue
+        if only_registry and (cat in HOME_BASED or conf < 0.8):
+            stats["registry only, likely a home"] += 1; continue
+        # Already added from Overture under this or a similar name nearby.
+        if any(dist(lat, lon, a[1], a[2]) < 50 and same_name(name, a[0]) for a in (added[i] for i in near(agrid, lat, lon))):
+            stats["overture duplicates"] += 1; continue
+        agrid[key(lat, lon)].append(len(added)); added.append((name, lat, lon))
+        street = (r.get("street") or "").strip()
+        new.append((name, overture_kind(cat), lat, lon, street))
+        stats["added"] += 1
+
+    if drop:
+        db.executemany("DELETE FROM pois WHERE id = ?", [(i,) for i in drop])
+    nid = (db.execute("SELECT MAX(id) FROM pois").fetchone()[0] or 0) + 1
+    db.executemany("INSERT INTO pois VALUES (?,?,?,?,?,?,?,?)",
+                   [(nid + i, n, k, la, lo, cell_of(la, lo), a, "") for i, (n, k, la, lo, a) in enumerate(new)])
+    print(f"  places: {osm_dupes} OpenStreetMap duplicates removed, " + ", ".join(f"{v} {k}" for k, v in stats.items()), file=sys.stderr)
+    cats = Counter(overture_kind((r.get("category") or "").lower()) for _, _, _, _, r in rows[:200000])
+    print("  top Overture kinds: " + ", ".join(f"{k} {v}" for k, v in cats.most_common(25)), file=sys.stderr)
+
+
 def build_zip_cities(db):
     """The city each zip code's mail goes to, for places outside any city's limits (like Pecan Grove,
     whose mail says Richmond): the city most addresses in that zip code give."""
@@ -527,6 +709,7 @@ def main():
                     help="Census shapefiles for state, county and city areas (tl_*_state, tl_*_county, tl_*_place)")
     ap.add_argument("--country", help="Country name for the whole region, e.g. United States")
     ap.add_argument("--addrfeat", nargs="*", default=[], help="Census ADDRFEAT shapefiles: house number ranges along streets")
+    ap.add_argument("--places", help="CSV of places from Overture Maps, merged with OpenStreetMap's without duplicates")
     ap.add_argument("--points", help="CSV of address points (number,street,unit,postcode,lat,lon), e.g. from Overture Maps")
     args = ap.parse_args()
 
@@ -578,6 +761,8 @@ def main():
     if args.points:
         load_points(db, args.points)
     build_zip_cities(db)
+    if args.places:
+        merge_places(db, args.places)
 
     arows = []
     for i, (level, name, geom) in enumerate(p2.areas):
