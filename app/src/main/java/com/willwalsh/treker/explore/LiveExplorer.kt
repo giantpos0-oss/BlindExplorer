@@ -316,7 +316,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         val g = app.guidance
         if (g.active.value) when (g.mode.value) {
             com.willwalsh.treker.nav.TravelMode.MOTORIZED -> return true
-            com.willwalsh.treker.nav.TravelMode.PEDESTRIAN -> return false
+            com.willwalsh.treker.nav.TravelMode.PEDESTRIAN, com.willwalsh.treker.nav.TravelMode.WARMER -> return false
             else -> {}
         }
         return vehicle
@@ -368,7 +368,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     fun direction(fix: Fix?, target: LatLon, facing: Double? = null): String {
         val from = fix?.pos ?: return ""
         val b = Geo.bearing(from, target)
-        // The way you're walking; else the way the phone points (What's Around on); else the way you last walked.
+        // The way you're walking; else the way the phone points (What's Around wand on); else the way you last walked.
         val heading = facing ?: fix.course ?: app.compass.heading.value
             ?: lastCourse?.takeIf { System.currentTimeMillis() - lastCourseTime < 120_000 }
         // Without a direction of travel or the compass, there's no honest left or right to give.

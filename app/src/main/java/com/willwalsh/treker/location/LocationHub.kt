@@ -145,7 +145,7 @@ class LocationHub(context: Context) {
 
 /**
  * Which way the top of the phone points, in compass degrees, from the rotation sensor.
- * Used by What's Around: point the phone to hear what's in that direction.
+ * Used by What's Around wand: point the phone to hear what's in that direction.
  */
 class Compass(context: Context) : SensorEventListener {
     private val sm = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager

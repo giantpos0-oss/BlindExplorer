@@ -10,7 +10,7 @@ import android.view.View
 import android.view.accessibility.AccessibilityManager
 
 /**
- * BlindExplorer's own voice. Live exploration, What's Around and guidance speak through this so they
+ * BlindExplorer's own voice. Live exploration, What's Around wand and guidance speak through this so they
  * work with the screen off and in other apps. It uses the navigation audio channel, so music and
  * podcasts dip while it talks instead of stopping.
  */

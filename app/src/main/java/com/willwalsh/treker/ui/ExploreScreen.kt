@@ -36,8 +36,8 @@ fun ExploreScreen() {
     var placesNote by remember { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-        // What's Around is the very first thing on the screen.
-        SwitchRow("What's Around", app.whatsAround.running.value) { on ->
+        // What's Around wand is the very first thing on the screen.
+        SwitchRow("What's Around wand", app.whatsAround.running.value) { on ->
             s.whatsAround = on
             if (on) app.whatsAround.start() else app.whatsAround.stop()
         }
@@ -62,7 +62,6 @@ fun ExploreScreen() {
             if (app.favorites.add(place)) app.speaker.say("Saved $name to favorites. You can rename it on the Favorites tab.", true)
             else app.speaker.say("$name is already in your favorites.", true)
         }
-        BigButton("Nearest intersection") { scope.launch { app.speaker.say(app.explorer.nearestIntersection(), true) } }
         BigButton("Places nearby") {
             scope.launch {
                 try {

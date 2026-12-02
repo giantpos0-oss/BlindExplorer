@@ -1,5 +1,12 @@
 # BlindExplorer release notes
 
+## Version 0.4.0
+
+- New Getting warmer mode, the first of the guidance modes for any place: no route, just how far it is and which way, like 20 feet at 6 o'clock, or 20 feet behind you, following your Directions setting. Good for the last stretch, parking lots and open spaces.
+- What's Around is now called What's Around wand. It now always prefers places over intersections, and says what kind of place it is, like Westo Donuts, pastry shop, 380 feet.
+- New high contrast look, so controls are easy to tell apart: bright amber buttons with borders, bordered switch panels that turn cyan when on, and red for anything that deletes or stops. Light mode uses deep blue and white.
+- The Nearest intersection button is gone from the Explore tab.
+
 ## Version 0.3.6
 
 - Offline maps is tidier. Your maps come first, in alphabetical order, each with Delete and the map's name, and an Update button only when a newer map is ready. Every other map follows, in alphabetical order.

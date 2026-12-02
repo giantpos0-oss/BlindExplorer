@@ -8,7 +8,7 @@ data class Way(val id: Long, val name: String, val kind: String, val nodes: List
 
 /** A spot where two or more differently named streets meet. */
 data class Intersection(val node: Long, val pos: LatLon, val streets: List<String>) {
-    /** "Main Street and Oak Avenue": used by live exploration, What's Around and map browsing. */
+    /** "Main Street and Oak Avenue": used by live exploration, What's Around wand and map browsing. */
     fun spoken(): String = when (streets.size) {
         0 -> "Unnamed intersection"
         1 -> streets[0]

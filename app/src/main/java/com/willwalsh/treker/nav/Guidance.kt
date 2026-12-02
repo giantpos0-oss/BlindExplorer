@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-enum class TravelMode(val label: String) { PEDESTRIAN("Pedestrian"), MOTORIZED("Motorized"), TRANSIT("Public transit") }
+enum class TravelMode(val label: String) { WARMER("Getting warmer"), PEDESTRIAN("Pedestrian"), MOTORIZED("Motorized"), TRANSIT("Public transit") }
 
 /**
  * Follows you along a route and decides what to say, the way HumanWare's GPS does:
@@ -302,7 +302,11 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
             // Real GPS feeds guidance unless practice mode is moving you along the route.
             launch { app.location.fix.collect { f -> if (simJob == null && f != null) fixes.value = f } }
             try {
-                if (travel == TravelMode.TRANSIT) startTransit(here.pos, place) else startRoute(here, place, travel == TravelMode.PEDESTRIAN)
+                when (travel) {
+                    TravelMode.TRANSIT -> startTransit(here.pos, place)
+                    TravelMode.WARMER -> startWarmer(here, place)
+                    else -> startRoute(here, place, travel == TravelMode.PEDESTRIAN)
+                }
             } catch (e: Exception) {
                 status.value = e.message ?: "Couldn't start guidance."
                 say(status.value, true)
@@ -412,6 +416,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
     /** The Recalculate route button. */
     fun recalculate() {
         if (!active.value) { app.speaker.say("No guidance running.", true); return }
+        if (mode.value == TravelMode.WARMER) { app.speaker.say("Getting warmer has no route to recalculate. ${current.value}", true); return }
         if (trip != null && follower == null) { app.speaker.say("Recalculating isn't available while riding transit.", true); return }
         reroute(lastWalking, lastOnArrive, manual = true)
     }
@@ -424,6 +429,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         }
         noteCourse(f)
         noteTrail(f)
+        if (mode.value == TravelMode.WARMER) { warmerFix(f); return }
         follower?.onFix(f)
         // The next instruction on screen, with its distance, refreshed with every fix.
         follower?.let { remaining.value = it.remainingMeters; it.nextInstructionWords().ifBlank { null }?.let { w -> current.value = w } }
@@ -431,6 +437,54 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         refreshSteps()
         if (mode.value == TravelMode.PEDESTRIAN && active.value) approach(f)
         trip?.let { onTransitFix(it, f) }
+    }
+
+    // ---- Getting warmer: no route, just how far the place is and which way ----
+
+    private var warmerSaid = ""
+    private var warmerSaidAt = 0L
+    private var warmerSaidDistance = 0.0
+
+    private fun startWarmer(here: Fix, place: Place) {
+        lastWalking = true; routeSide = null; follower = null
+        val words = warmerWords(here)
+        remaining.value = Geo.distance(here.pos, place.pos)
+        current.value = words?.let { "$it." } ?: "${Geo.distanceWords(remaining.value, units)}."
+        status.value = ""
+        warmerSaid = current.value; warmerSaidAt = System.currentTimeMillis(); warmerSaidDistance = remaining.value
+        say("Getting warmer guidance. To. ${place.name}. ${current.value}", true)
+    }
+
+    /**
+     * "20 feet at 6 o'clock", or "20 feet behind you", following the Directions setting. The direction
+     * is from the way you're walking, or the way the top of the phone points when you're standing still.
+     */
+    private fun warmerWords(f: Fix): String? {
+        val dest = destination.value ?: return null
+        val dist = Geo.distanceWords(Geo.distance(f.pos, dest.pos), units)
+        val dir = app.explorer.direction(f, dest.pos)
+        return when {
+            dir.isBlank() -> dist
+            app.settings.directionStyle == com.willwalsh.treker.DirectionStyle.CLOCK -> "$dist at $dir"
+            else -> "$dist $dir"
+        }
+    }
+
+    private fun warmerFix(f: Fix) {
+        val dest = destination.value ?: return
+        val d = Geo.distance(f.pos, dest.pos)
+        remaining.value = d
+        if (d <= app.settings.arrivalDistance.meters && f.accuracy <= maxOf(app.settings.gpsAccuracy.meters, app.settings.arrivalDistance.meters.toFloat())) { arrive(); return }
+        val words = warmerWords(f) ?: return
+        current.value = "$words."
+        val now = System.currentTimeMillis()
+        // Said when the way or the distance has changed enough, at most every 3 seconds; and every 15 seconds anyway.
+        val moved = Math.abs(d - warmerSaidDistance) >= maxOf(3.0, warmerSaidDistance * 0.1)
+        val turned = words.substringAfter(Geo.distanceWords(d, units)) != warmerSaid.substringAfter(Geo.distanceWords(warmerSaidDistance, units)).removeSuffix(".")
+        if ((now - warmerSaidAt >= 3000 && (moved || turned)) || now - warmerSaidAt >= 15_000) {
+            warmerSaid = current.value; warmerSaidAt = now; warmerSaidDistance = d
+            say(current.value)
+        }
     }
 
     // ---- The last few steps of a walk: straight to the destination, not just the end of the street ----
@@ -613,6 +667,15 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
      */
     suspend fun whereAmIOnRoute(): String {
         val level = app.settings.whereAmIVerbosity
+        if (mode.value == TravelMode.WARMER) {
+            val f = app.location.fix.value
+            val parts = arrayListOf("Getting warmer.")
+            destination.value?.let { parts.add("To. ${it.name}.") }
+            if (f != null) warmerWords(f)?.let { parts.add("$it.") }
+            if (f != null && level == com.willwalsh.treker.Verbosity.DETAILED) parts.addAll(app.explorer.placeWords(f, withCity = true, details = true))
+            if (f != null) app.explorer.gpsWords(f, level)?.let { parts.add(it) }
+            return parts.joinToString(" ")
+        }
         val parts = ArrayList<String>()
         parts.add("On route.")
         destination.value?.let { parts.add("To. ${it.name}.") }

@@ -150,7 +150,7 @@ private fun SpeechSettings() {
     var allLanguages by remember { mutableStateOf(false) }
 
     if (pageShowing) {
-        Text("BlindExplorer's own voice speaks live exploration, What's Around and guidance, so it works with the screen off. " +
+        Text("BlindExplorer's own voice speaks live exploration, What's Around wand and guidance, so it works with the screen off. " +
             "It's separate from your screen reader's voice.", fontSize = 16.sp)
         BigButton("Test speech") { sp.say("This is BlindExplorer. Approaching Main Street and Oak Avenue, 100 feet.", true) }
     }
@@ -280,8 +280,8 @@ private fun GestureSettings() {
     Choices("How hard to shake", ShakeStrength.entries.map { it to it.label }, s.shakeStrength) { s.shakeStrength = it }
     if (pageShowing) Text("Works with the screen off and in other apps, while live exploration is running. " +
         "If walking sets it off, choose Firm; if it's hard to trigger, choose Light.", fontSize = 16.sp)
-    if (pageShowing) SwitchRow("Vibrate for shakes and in What's Around", s.vibrate) { s.vibrate = it }
-    Choices("What's Around distance", listOf(50, 100, 150, 300, 500).map { it to "Up to ${Geo.distanceWords(it.toDouble(), s.units)}" },
+    if (pageShowing) SwitchRow("Vibrate for shakes and in What's Around wand", s.vibrate) { s.vibrate = it }
+    Choices("What's Around wand distance", listOf(50, 100, 150, 300, 500).map { it to "Up to ${Geo.distanceWords(it.toDouble(), s.units)}" },
         s.placesRadius) { s.placesRadius = it }
 }
 

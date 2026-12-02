@@ -58,7 +58,7 @@ class ExploreService : LifecycleService() {
             onMotion = { lastMotion = System.currentTimeMillis(); app.location.setLowPower(false) },
         ).also { it.start() }
         // Save battery while you're still: after 2 minutes without moving (and not being guided or using
-        // What's Around), GPS drops to a low-power check every 15 seconds until the phone moves again.
+        // What's Around wand), GPS drops to a low-power check every 15 seconds until the phone moves again.
         lifecycleScope.launch {
             var anchor: com.willwalsh.treker.data.LatLon? = null
             var stillSince = System.currentTimeMillis()

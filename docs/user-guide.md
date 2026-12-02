@@ -2,7 +2,7 @@
 
 BlindExplorer is a GPS app for blind people on Android. It tells you where you are as you move, lets you point your phone to hear what's around you, lets you walk the streets virtually, and guides you turn by turn walking, driving or by public transit.
 
-BlindExplorer works offline. Its maps come from OpenStreetMap and are downloaded to your phone, one region at a time, so live exploration, What's Around, map browsing, search and walking and driving guidance all work without an internet connection. Only public transit trips need the internet.
+BlindExplorer works offline. Its maps come from OpenStreetMap and are downloaded to your phone, one region at a time, so live exploration, What's Around wand, map browsing, search and walking and driving guidance all work without an internet connection. Only public transit trips need the internet.
 
 There are five tabs across the bottom of the screen, from left to right: Explore, Map browsing, Go to, Favorites, and Settings and help.
 
@@ -18,13 +18,15 @@ Live exploration starts straight away and keeps running when the screen is off o
 
 # The top of every screen
 
+BlindExplorer is high contrast, so the controls are easy to tell apart. With the phone in dark mode: a black background with white writing; buttons in bright amber with black writing and a white border; switches as dark, bordered panels that turn cyan when on; and buttons that delete, remove or stop in red. In light mode: a white background with black writing, deep blue buttons with white writing, and red for delete and stop. Every heading has a colored bar under it.
+
 Across the top of every screen is a bar. It names the screen you're on and, at the top right, has Pause. Pause pauses live exploration and route guidance together, and BlindExplorer stops talking straight away. The button then says Resume. BlindExplorer always starts unpaused, even if it was paused when you closed it. GPS keeps running while paused, so the other features still work and guidance keeps following you; when you resume during guidance, BlindExplorer says the current instruction.
 
 On a settings page, the top bar also has Navigate up at the top left, which takes you back to Settings and help. Your phone's back gesture does the same.
 
 # Explore tab
 
-What's Around is the first thing on the Explore tab. Switch it on, then point the top of your phone in any direction, holding it flat or upright. BlindExplorer says the place or intersection in that direction and how far away it is. Turn slowly to hear everything around you. Switch it off when you're done, because it uses the compass all the time it's on.
+What's Around wand is the first thing on the Explore tab. Switch it on, then point the top of your phone in any direction, holding it flat or upright. BlindExplorer says the place in that direction, what kind of place it is, and how far away it is, for example Westo Donuts, pastry shop, 380 feet. Places always come first; an intersection is only said when there's no place that way. Turn slowly to hear everything around you. Switch it off when you're done, because it uses the compass all the time it's on.
 
 Live exploration announces information as you move, all the time, unless you've pressed Pause.
 
@@ -33,7 +35,6 @@ Below that is a line saying how good the GPS signal is.
 - Where am I says where you are, in HumanWare's style: the way you're heading, then Near and your address with the number first, and your city, then the next intersection along your street, how far it is, how many ways it has, and the two streets. For example: Heading north. Near 1303 Emily Morgan Circle, Richmond. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place. If you're standing still, the heading comes from the way the top of your phone points. Shaking the phone does the same as this button. While you're being guided, Where am I tells you about your route instead, as described under Active route tab. How much Where am I says is set in Settings and help, Announcements and verbosity, Where am I: Brief gives only the heading and the address; Normal, the default, adds the city and the next intersection; Detailed also adds the neighborhood, zip code, county and state, and how accurate GPS is.
 - Camera: crosswalk, door and traffic lights opens the Camera screen, described under Camera below.
 - Save this spot as a favorite saves where you are straight away, named by its street address, and says so. You can rename it on the Favorites tab.
-- Nearest intersection says the closest intersection, its direction and distance.
 - Places nearby lists the places around you, nearest first. Each place has actions, described under Place actions below.
 
 # Announce while moving
@@ -142,12 +143,19 @@ Please keep in mind:
 
 Every place in BlindExplorer, whether a search result, a place nearby or a favorite, has the same actions. With a screen reader, they're in the actions menu on the place. You can also double tap the place to show them as buttons.
 
+- Start in getting warmer mode: no route, just how far the place is and which way, for the last stretch or across an open space like a parking lot or a park. See Getting warmer below.
 - Start in pedestrian mode: walking turn-by-turn guidance.
 - Start in motorized mode: driving turn-by-turn guidance, for when you're a passenger or for trips by car.
 - Start in public transit mode: walking to the stop, which bus or train to take, and a warning before your stop.
 - Virtual map exploration: opens Map browsing starting at that place.
 - Add to favorites, or Remove from favorites if it's already saved.
 - Rename, for favorites: give it your own name, like Home, then choose Save name.
+
+# Getting warmer
+
+Getting warmer is the first of the guidance modes. Instead of a route along streets, BlindExplorer tells you how far away the place is and which way, straight from where you are, for example 20 feet at 6 o'clock, or 20 feet behind you, following the Directions setting in Settings and help: clock face or ahead, left, right and behind. The way is worked out from the way you're walking, or from the way the top of the phone points when you're standing still.
+
+It starts by saying Getting warmer guidance. To. and the place, and how far and which way. Then it tells you again whenever the distance or the way changes, at most every 3 seconds, and at least every 15 seconds. When you arrive, it says You have arrived at your destination, and the side, then Route deactivated. The Active route tab works as usual; Where am I says Getting warmer. To. the place, and how far and which way.
 
 # Guidance
 
@@ -182,7 +190,7 @@ BlindExplorer is built so it doesn't tell you something wrong with confidence.
 - At the end of a walk, BlindExplorer doesn't stop at the end of the street. In the last 150 feet it counts down the distance to the destination itself and says which way it is, like Corner Cafe, 40 feet, ahead and slightly to the left. It only says you've arrived when you're within about 30 feet, or the arrival distance you choose, and GPS is precise enough to be sure. If it isn't, BlindExplorer says so instead of announcing an arrival it can't stand behind.
 - When BlindExplorer starts, it names nothing until GPS has given 5 precise readings in a row, so a rough first position, which can be hundreds of feet off, is never used.
 - A new street is only announced once 3 readings in a row agree on it. Indoors, or wherever GPS is a little rough, up to about 100 feet off, a street is still named if it's clearly the nearest one; if two streets are too close to call, BlindExplorer says nothing.
-- To save battery, when you've been still for 2 minutes and aren't being guided or using What's Around, BlindExplorer checks your position every 15 seconds at low power. The moment the phone senses you moving, precise GPS comes straight back. While this is happening, the GPS line on the Explore tab says Saving battery while you're still.
+- To save battery, when you've been still for 2 minutes and aren't being guided or using What's Around wand, BlindExplorer checks your position every 15 seconds at low power. The moment the phone senses you moving, precise GPS comes straight back. While this is happening, the GPS line on the Explore tab says Saving battery while you're still.
 - At a corner, BlindExplorer names the street you're walking along, not the cross street that happens to be a little closer.
 - A trail or footpath, such as one behind your house, is only named when you're on it; otherwise the street nearby wins.
 - A divided road, with separate lanes each way, is announced as one intersection, not two.
@@ -220,7 +228,7 @@ Your fixes are listed on the Settings and help tab, under Map reports and fixes,
 
 # Shake for Where am I
 
-Shake your phone firmly, twice, to hear Where am I, the same as the Where am I button on the Explore tab. You can also find each of these, at any time, by moving through the switches under Announce while moving on the Explore tab. It works with the screen off and while you're in another app, as long as live exploration is running. You can switch it off, or change how hard you have to shake, in Settings and help, under Shake and What's Around.
+Shake your phone firmly, twice, to hear Where am I, the same as the Where am I button on the Explore tab. You can also find each of these, at any time, by moving through the switches under Announce while moving on the Explore tab. It works with the screen off and while you're in another app, as long as live exploration is running. You can switch it off, or change how hard you have to shake, in Settings and help, under Shake and What's Around wand.
 
 # Settings and help tab
 
@@ -228,7 +236,7 @@ At the top are Open user guide in browser and Open release notes in browser. Bel
 
 Inside a group, every setting with several choices has its own button, which says the setting and its current choice, for example Speech engine: Phone's default engine. Pressing it opens the choices, as radio buttons, on their own screen; Navigate up takes you back to the group. On-off switches and sliders, such as Avoid stairs or Speech rate, are right on the group's page.
 
-Speech: BlindExplorer's own voice, which speaks live exploration, What's Around and guidance. It's separate from your screen reader's voice.
+Speech: BlindExplorer's own voice, which speaks live exploration, What's Around wand and guidance. It's separate from your screen reader's voice.
 
 - Speech engine: any speech engine installed on your phone, or the phone's default.
 - Voice: the voices in that engine, in your language. On the Voice screen, switch on Show voices for all languages to see the rest.
@@ -257,9 +265,9 @@ GPS accuracy: shows how accurate your position is right now, and has two setting
 Units and directions:
 
 - Distances: feet and miles, yards and miles, or meters and kilometers.
-- Directions: ahead, behind, left and right, which is the default, or clock face, like 2 o'clock. Ahead means within about 15 degrees of straight ahead; ahead and slightly to the left or right, up to about 60 degrees; to the left or right, up to about 120 degrees; behind you to the left or right, up to about 165 degrees; and behind you beyond that. Both are relative to the way you're walking. When you've stopped, they're relative to the way the top of your phone points if What's Around is on, otherwise the way you were last walking. If BlindExplorer can't tell which way you're facing, it gives the distance without a direction rather than guess. BlindExplorer doesn't use compass directions, except that a route's first instruction can say which way to head, like Head southeast on Jane Doe Avenue.
+- Directions: ahead, behind, left and right, which is the default, or clock face, like 2 o'clock. Ahead means within about 15 degrees of straight ahead; ahead and slightly to the left or right, up to about 60 degrees; to the left or right, up to about 120 degrees; behind you to the left or right, up to about 165 degrees; and behind you beyond that. Both are relative to the way you're walking. When you've stopped, they're relative to the way the top of your phone points if What's Around wand is on, otherwise the way you were last walking. If BlindExplorer can't tell which way you're facing, it gives the distance without a direction rather than guess. BlindExplorer doesn't use compass directions, except that a route's first instruction can say which way to head, like Head southeast on Jane Doe Avenue.
 
-Shake and What's Around: shake for Where am I on or off, how hard to shake (light, medium or firm), vibration, and how far What's Around looks, from 50 to 500 meters.
+Shake and What's Around wand: shake for Where am I on or off, how hard to shake (light, medium or firm), vibration, and how far What's Around wand looks, from 50 to 500 meters.
 
 Offline maps: download, update and delete maps. Maps you've downloaded come first, in alphabetical order. Each has a Delete button, saying Delete and the map's name, and an Update button only when a newer build of that map is ready, with the date it was built. Below them is every other map, in alphabetical order, each with a Download button saying how big it is, and which one covers where you are. When BlindExplorer starts, it checks for newer builds of your maps. On Wi-Fi it updates them by itself and says so; on mobile data it just tells you a newer map is ready. Maps are rebuilt every month.
 

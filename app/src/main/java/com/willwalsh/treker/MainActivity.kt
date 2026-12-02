@@ -130,16 +130,20 @@ private fun AppRoot() {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Navigate up")
                     }
                 },
-                title = { Text(AppNav.title, modifier = Modifier.semantics { heading() }) },
+                title = { Text(AppNav.title, fontSize = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.semantics { heading() }) },
                 actions = {
-                    TextButton(onClick = { app.togglePause() }) {
-                        Text(if (app.settings.liveExploration) "Pause" else "Resume", fontSize = 18.sp)
+                    androidx.compose.material3.OutlinedButton(onClick = { app.togglePause() },
+                        border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.material3.MaterialTheme.colorScheme.primary),
+                        modifier = Modifier.padding(end = 8.dp)) {
+                        Text(if (app.settings.liveExploration) "Pause" else "Resume", fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                     }
                 },
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface),
             )
         },
         bottomBar = {
-            NavigationBar {
+            NavigationBar(containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface) {
                 for (t in Tab.entries) {
                     NavigationBarItem(
                         selected = tab == t,
@@ -153,7 +157,11 @@ private fun AppRoot() {
                                 Tab.HELP -> Icons.Filled.Settings
                             }, contentDescription = null)
                         },
-                        label = { Text(AppNav.label(t), fontSize = 12.sp, maxLines = 2) },
+                        label = { Text(AppNav.label(t), fontSize = 13.sp, maxLines = 2,
+                            fontWeight = if (tab == t) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal) },
+                        colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                            selectedIconColor = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary,
+                            indicatorColor = androidx.compose.material3.MaterialTheme.colorScheme.primary),
                     )
                 }
             }

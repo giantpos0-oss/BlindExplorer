@@ -1,5 +1,7 @@
 package com.willwalsh.treker.ui
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import android.app.Activity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,39 +41,90 @@ import com.willwalsh.treker.data.Geo
 import com.willwalsh.treker.data.Place
 import com.willwalsh.treker.nav.TravelMode
 
+/**
+ * High contrast, for low vision and anyone who needs to tell the controls apart at a glance:
+ * black background, white text, buttons in bright amber with black writing, switches as bordered
+ * panels in cyan, and anything that deletes or stops in red. With the phone in light mode: white
+ * background, black text, deep blue buttons with white writing.
+ */
 @Composable
 fun TrekerTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = darkColorScheme(primary = Color(0xFFFFD54F), onPrimary = Color.Black, background = Color.Black, surface = Color.Black),
-        content = content,
+    val dark = androidx.compose.foundation.isSystemInDarkTheme()
+    val scheme = if (dark) darkColorScheme(
+        primary = Color(0xFFFFD54F), onPrimary = Color.Black,
+        secondary = Color(0xFF4DD0E1), onSecondary = Color.Black,
+        error = Color(0xFFFF8A80), onError = Color.Black,
+        background = Color.Black, onBackground = Color.White,
+        surface = Color(0xFF101010), onSurface = Color.White,
+        surfaceVariant = Color(0xFF1C1C1C), onSurfaceVariant = Color.White,
+        outline = Color.White, secondaryContainer = Color(0xFFFFD54F), onSecondaryContainer = Color.Black,
+    ) else androidx.compose.material3.lightColorScheme(
+        primary = Color(0xFF0B3D91), onPrimary = Color.White,
+        secondary = Color(0xFF00695C), onSecondary = Color.White,
+        error = Color(0xFFB00020), onError = Color.White,
+        background = Color.White, onBackground = Color.Black,
+        surface = Color(0xFFF4F4F4), onSurface = Color.Black,
+        surfaceVariant = Color(0xFFE8E8E8), onSurfaceVariant = Color.Black,
+        outline = Color.Black, secondaryContainer = Color(0xFF0B3D91), onSecondaryContainer = Color.White,
     )
+    val base = androidx.compose.material3.Typography()
+    MaterialTheme(
+        colorScheme = scheme,
+        typography = base.copy(
+            bodyLarge = base.bodyLarge.copy(fontSize = 18.sp), bodyMedium = base.bodyMedium.copy(fontSize = 17.sp),
+            titleLarge = base.titleLarge.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold),
+            labelLarge = base.labelLarge.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
+        ),
+    ) {
+        androidx.compose.material3.Surface(color = scheme.background, contentColor = scheme.onBackground, content = content)
+    }
 }
 
 @Composable
 fun Heading(text: String) {
-    Text(text, fontSize = 22.sp, fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(top = 16.dp, bottom = 8.dp).semantics { heading() })
+    Column(Modifier.padding(top = 18.dp, bottom = 8.dp)) {
+        Text(text, fontSize = 23.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+        // A bar under each heading, in the button color, so sections stand apart.
+        androidx.compose.foundation.layout.Box(Modifier.padding(top = 4.dp).fillMaxWidth().heightIn(min = 3.dp, max = 3.dp)
+            .background(MaterialTheme.colorScheme.primary))
+    }
 }
 
 /** An on/off setting: the whole row is one switch for screen readers. */
 @Composable
 fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    // A bordered panel, unlike a button, with the switch in a strong color when on.
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp)
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).heightIn(min = 60.dp)
+            .border(2.dp, if (checked) c.secondary else c.outline, androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .background(c.surfaceVariant, androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
             .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
-            .padding(vertical = 4.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(label, fontSize = 18.sp, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = null)
+        Text(label, fontSize = 18.sp, fontWeight = if (checked) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = null, colors = androidx.compose.material3.SwitchDefaults.colors(
+            checkedThumbColor = c.onSecondary, checkedTrackColor = c.secondary, checkedBorderColor = c.outline,
+            uncheckedThumbColor = c.outline, uncheckedTrackColor = c.surface, uncheckedBorderColor = c.outline))
     }
 }
 
 @Composable
 fun BigButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 4.dp)) {
-        Text(label, fontSize = 18.sp)
+    val c = MaterialTheme.colorScheme
+    // Anything that deletes, removes or stops is red, so it can't be mistaken for an ordinary button.
+    val danger = Regex("^(Delete|Remove|Stop|Clear all)\\b").containsMatchIn(label)
+    Button(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().padding(vertical = 5.dp).heightIn(min = 60.dp),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+        border = androidx.compose.foundation.BorderStroke(2.dp, c.outline),
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+            containerColor = if (danger) c.error else c.primary, contentColor = if (danger) c.onError else c.onPrimary),
+    ) {
+        Text(label, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

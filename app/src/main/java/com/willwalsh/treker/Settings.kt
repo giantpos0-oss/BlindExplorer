@@ -148,7 +148,7 @@ class Settings(context: Context) {
     var preferSidewalks by bool("prefer_sidewalks", true)
     var avoidAlleys by bool("avoid_alleys", true)
     var preferLitStreets by bool("prefer_lit", false)
-    /** How far around you What's Around and Places you pass look, in meters. */
+    /** How far around you What's Around wand and Places you pass look, in meters. */
     var placesRadius by int("places_radius", 150)
     var vibrate by bool("vibrate", true)
     /** Practice mode: walking and driving guidance move along the route by themselves, for trying it at home. */
