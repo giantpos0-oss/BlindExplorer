@@ -253,6 +253,34 @@ class AccuracyTest {
         assertEquals("Main Street crossing Oak Avenue", n.intersection.crossing("Main Street"))
     }
 
+    @Test fun twoDividedRoadsCrossingAreFourWaysNotSix() {
+        // FM 359 style: both roads divided, carriageways 16 m apart, with a right-turn lane beside one.
+        val n = HashMap<Long, LatLon>()
+        fun at(id: Long, east: Double, north: Double) { n[id] = Geo.move(Geo.move(origin, 90.0, east), 0.0, north) }
+        at(1, -300.0, -8.0); at(2, -8.0, -8.0); at(3, 8.0, -8.0); at(4, 300.0, -8.0)
+        at(5, -300.0, 8.0); at(6, -8.0, 8.0); at(7, 8.0, 8.0); at(8, 300.0, 8.0)
+        at(10, -8.0, -300.0); at(11, -8.0, 300.0); at(20, 8.0, -300.0); at(21, 8.0, 300.0)
+        at(30, -40.0, -14.0)
+        val t = StreetArea(origin, 600.0, listOf(
+            Way(1, "FM 359", "primary", listOf(1, 2, 3, 4)),
+            Way(2, "FM 359", "primary", listOf(8, 7, 6, 5)),
+            Way(3, "Pitts Road", "secondary", listOf(10, 2, 6, 11)),
+            Way(4, "Pitts Road", "secondary", listOf(21, 7, 3, 20)),
+            Way(5, "FM 359", "primary", listOf(30, 2)),
+        ), n)
+        assertEquals(4, t.legs(t.clusters[0]))
+    }
+
+    @Test fun tIntersectionHasThreeWays() {
+        val n = HashMap<Long, LatLon>()
+        n[1] = Geo.move(origin, 270.0, 200.0); n[2] = origin; n[3] = Geo.move(origin, 90.0, 200.0); n[4] = Geo.move(origin, 0.0, 200.0)
+        val t = StreetArea(origin, 600.0, listOf(
+            Way(1, "Emily Morgan Circle", "residential", listOf(1, 2, 3)),
+            Way(2, "Southern Place", "residential", listOf(2, 4)),
+        ), n)
+        assertEquals(3, t.legs(t.clusters[0]))
+    }
+
     @Test fun dividedRoadCrossingHasFourLegs() {
         val t = town()
         assertEquals(4, t.legs(t.clusters[0]))

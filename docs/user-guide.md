@@ -59,6 +59,8 @@ Country, state, county, city, neighborhood, zip code and street address are anno
 
 Traffic lights at intersections adds Traffic light. to the end of an intersection announcement, and to the next intersection in Where am I, when the map shows traffic lights there. The traffic lights come from OpenStreetMap, so some may be missing. They're in the maps built from December 2026 on; older maps have none.
 
+The kind of intersection, like 3-way or 4-way, counts the directions you can go from it. The two halves of a divided road, and turn lanes beside it, count as one direction.
+
 Approaching intersections are announced when an intersection is ahead of you in the direction you're going, and how depends on whether you're walking or in a vehicle:
 
 - Walking: a short beep, then the kind of intersection and both streets, for example: 3-way intersection. Main Street crossing Oak Avenue.

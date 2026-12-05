@@ -140,23 +140,45 @@ class StreetArea(val center: LatLon, val radius: Double, val ways: List<Way>, va
         return Ahead(pick.first, pick.second, legs(pick.first))
     }
 
-    /** How many ways lead out of an intersection: 3 for a T, 4 for a crossroads. */
+    /**
+     * How many ways lead out of an intersection: 3 for a T, 4 for a crossroads. Each way out is
+     * measured about 30 meters along, and ways leaving in nearly the same direction count once, so
+     * the two halves of a divided road, or a turn lane beside it, don't make a crossroads sound like a
+     * 6-way intersection.
+     */
     fun legs(i: Intersection): Int {
         val idx = clusterOfNode[i.node] ?: return 0
         val members = clusterOfNode.filterValues { it == idx }.keys
-        val dirs = HashSet<Int>()
+        val out = ArrayList<Pair<Double, String>>()
         for (n in members) for (w in waysAt[n].orEmpty()) {
             if (w.name.isBlank()) continue
             w.nodes.withIndex().filter { it.value == n }.forEach { (k, _) ->
                 for (d in listOf(-1, 1)) {
-                    val other = w.nodes.getOrNull(k + d) ?: continue
-                    if (other in members) continue
-                    val pos = nodes[other] ?: continue
-                    dirs.add(((Geo.bearing(i.pos, pos) + 22.5) / 45.0).toInt() % 8)
+                    // Walk out of the intersection along the way, to a point about 30 m from its center.
+                    var j = k + d; var far: LatLon? = null
+                    while (j in w.nodes.indices) {
+                        val id = w.nodes[j]
+                        val p = nodes[id]
+                        if (p != null && id !in members) { far = p; if (Geo.distance(i.pos, p) >= 30) break }
+                        j += d
+                    }
+                    val p = far ?: continue
+                    if (Geo.distance(i.pos, p) < 5) continue
+                    out.add(Geo.bearing(i.pos, p) to w.name)
                 }
             }
         }
-        return dirs.size
+        // Group ways out that leave in about the same direction: within 35 degrees for the same street,
+        // 20 degrees for different ones.
+        val groups = ArrayList<MutableList<Pair<Double, String>>>()
+        for (leg in out.sortedBy { it.first }) {
+            val g = groups.firstOrNull { grp -> grp.any { o ->
+                val diff = Math.abs(Geo.angleDiff(o.first, leg.first))
+                diff < (if (o.second.equals(leg.second, true)) 35.0 else 20.0)
+            } }
+            if (g != null) g.add(leg) else groups.add(arrayListOf(leg))
+        }
+        return groups.size
     }
     fun clusterIntersection(node: Long): Intersection? = clusterOfNode[node]?.let { clusters[it] }
 

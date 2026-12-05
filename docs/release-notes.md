@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.4.1
+
+- Fixed: crossroads on divided roads, like many on FM 359, were called 5-way or 6-way intersections. The two halves of a divided road, and turn lanes beside it, now count as one way out, so a crossroads is a 4-way intersection and a T is 3-way.
+
 ## Version 0.4.0
 
 - New Getting warmer mode, the first of the guidance modes for any place: no route, just how far it is and which way, like 20 feet at 6 o'clock, or 20 feet behind you, following your Directions setting. Good for the last stretch, parking lots and open spaces.
