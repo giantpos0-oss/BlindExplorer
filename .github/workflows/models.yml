@@ -1,0 +1,19 @@
+# Copies the offline speech recognition model BlindExplorer's voice control uses (Vosk, Apache 2.0)
+# onto the "models" release, so the app downloads it from GitHub. Run by hand when the model changes.
+name: Publish voice model
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fL --retry 5 -o vosk-model-small-en-us-0.15.zip https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+          ls -la vosk-model-small-en-us-0.15.zip
+          gh release view models -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create models -R "$GITHUB_REPOSITORY" --title "Voice model" --notes "Offline speech recognition model for voice control (Vosk small English, Apache 2.0, by Alpha Cephei)."
+          gh release upload models vosk-model-small-en-us-0.15.zip -R "$GITHUB_REPOSITORY" --clobber
