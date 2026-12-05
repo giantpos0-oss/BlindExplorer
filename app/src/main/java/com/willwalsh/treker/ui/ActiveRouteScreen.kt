@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -47,12 +48,18 @@ fun ActiveRouteScreen() {
             }
             else -> {
                 // Live information: these read state that changes with every GPS fix, so they update by themselves.
+                // Distances change every second; on screen they change only every 15 seconds or when the
+                // words change, like a new turn, so screen readers stay quick while you swipe.
                 val dest = g.destination.value?.name.orEmpty()
                 Text("${g.mode.value?.label ?: ""} guidance. To. $dest.", fontSize = 19.sp, modifier = Modifier.padding(top = 8.dp))
-                if (g.current.value.isNotBlank()) Text("Next: ${g.current.value}", fontSize = 19.sp, modifier = Modifier.padding(vertical = 4.dp))
-                Text("Remaining: ${Geo.distanceWords(g.remaining.value, s.units)}.", fontSize = 17.sp)
-                Text("Traveled: ${Geo.distanceWords(g.traveled.value, s.units)}.", fontSize = 17.sp)
-                if (g.status.value.isNotBlank()) Text(g.status.value, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+                val next by calmText { g.current.value }
+                val remaining by calmText { Geo.distanceWords(g.remaining.value, s.units) }
+                val traveled by calmText { Geo.distanceWords(g.traveled.value, s.units) }
+                val status by calmText { g.status.value }
+                if (next.isNotBlank()) Text("Next: $next", fontSize = 19.sp, modifier = Modifier.padding(vertical = 4.dp))
+                Text("Remaining: $remaining.", fontSize = 17.sp)
+                Text("Traveled: $traveled.", fontSize = 17.sp)
+                if (status.isNotBlank()) Text(status, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
 
                 BigButton("Repeat instruction") { g.repeat() }
                 BigButton("Where am I") { scope.launch { app.speaker.say(app.explorer.whereAmI(), true) } }

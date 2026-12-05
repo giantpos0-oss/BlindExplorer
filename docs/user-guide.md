@@ -161,7 +161,7 @@ You can run BlindExplorer by voice. Switch on Voice control, right under What's 
 
 How it works:
 
-- Say wake up. BlindExplorer plays two rising beeps, and is listening.
+- Say wake up on its own, clearly, then pause. BlindExplorer plays two rising beeps, and is listening. Wake up in the middle of a sentence, or something that only sounds like it, doesn't count, and neither does BlindExplorer's own voice.
 - Say what you want. When it's done, it listens for the next command, so you can give as many as you like.
 - Say go to sleep when you're done. BlindExplorer plays two falling beeps. After two quiet minutes it goes to sleep by itself, with the same falling beeps.
 - Say stop listening to turn voice control off.
@@ -170,7 +170,7 @@ BlindExplorer stops listening while it's talking, so it doesn't hear itself. Lis
 
 Things you can say, in your own words:
 
-- Going places: Get me driving directions to the nearest gas station. Walking directions to 2416 Brazos Street. Getting warmer to the closest Starbucks. Take me to a pharmacy by car. Transit directions to the Houston Zoo. Take me home, for a favorite called Home. If you don't say how, BlindExplorer uses your travel mode.
+- Going places: Get me driving directions to the nearest gas station. Walking directions to 2416 Brazos Street. Getting warmer to the closest Starbucks. Take me to a pharmacy by car. Transit directions to the Houston Zoo. Take me home, for a favorite called Home. If you don't say how, BlindExplorer uses your travel mode. A name like McDonald's finds the nearest place with exactly that name, not something like McDonald's Mobile Homes; nearest means the closest one, looking up to about 25 miles away first.
 - During guidance: Repeat, or what's next. How far. List the directions. Recalculate. Stop navigation.
 - Where you are: Where am I. What's around me. Nearest intersection.
 - Exploring: Switch to motorized, pedestrian or automatic. Pause, or mute. Resume, or unmute. Turn the wand on or off. Save this spot as home. Open the camera to find the door.

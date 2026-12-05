@@ -102,17 +102,35 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         if (state.value != State.SLEEPING) return
         val m = model ?: return
         runCatching {
-            val rec = Recognizer(m, 16000f, "[\"wake up\", \"[unk]\"]")
+            // Besides "wake up", the recognizer is given everyday words and sound-alikes to choose from,
+            // so other speech is heard as what it is instead of being forced into "wake up".
+            val grammar = (listOf("wake up") + DECOYS + "[unk]").joinToString(",", "[", "]") { "\"$it\"" }
+            val rec = Recognizer(m, 16000f, grammar).apply { setWords(true) }
             vosk = SpeechService(rec, 16000f).also { it.startListening(wakeListener) }
         }.onFailure { status.value = "The microphone isn't available." }
     }
 
     private val wakeListener = object : VoskListener {
-        override fun onPartialResult(hypothesis: String?) { if (textOf(hypothesis, "partial").contains("wake up")) main.post { wake() } }
-        override fun onResult(hypothesis: String?) { if (textOf(hypothesis, "text").contains("wake up")) main.post { wake() } }
+        override fun onPartialResult(hypothesis: String?) {}
+        override fun onResult(hypothesis: String?) { if (isWakeUp(hypothesis)) main.post { wake() } }
         override fun onFinalResult(hypothesis: String?) {}
         override fun onError(exception: Exception?) { main.postDelayed({ if (state.value == State.SLEEPING) { stopListening(); listenForWake() } }, 1000) }
         override fun onTimeout() {}
+    }
+
+    /**
+     * Only "wake up" said on its own, clearly, with a pause after it: not "I'll wake up early", not a
+     * sound-alike, and not while BlindExplorer itself is talking.
+     */
+    private fun isWakeUp(json: String?): Boolean {
+        if (json == null || app.speaker.speaking) return false
+        return runCatching {
+            val o = org.json.JSONObject(json)
+            if (o.optString("text").trim() != "wake up") return false
+            val words = o.optJSONArray("result") ?: return false
+            if (words.length() != 2) return false
+            (0 until words.length()).all { words.getJSONObject(it).optDouble("conf", 0.0) >= WAKE_CONFIDENCE }
+        }.getOrDefault(false)
     }
 
     // ---------------------------------------------------------------- awake: listening for commands
@@ -249,6 +267,18 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     }
 
     companion object {
+        /** How sure the recognizer must be of each of the two words, from 0 to 1. */
+        const val WAKE_CONFIDENCE = 0.9
+
+        /** Sound-alikes and everyday words that anything other than "wake up" can be heard as. */
+        val DECOYS = listOf(
+            "wake", "up", "awake", "woke up", "wakes up", "waking up", "make up", "take up", "break up", "shake up", "wait up",
+            "pick up", "set up", "look up", "come up", "hang up", "speak up", "back up", "way up", "makeup", "lake", "late", "wait",
+            "make", "take", "break", "shake", "weight", "cup", "hey", "okay", "yeah", "yes", "no", "what", "hello", "hi",
+            "the", "a", "and", "to", "of", "in", "it", "is", "that", "you", "i", "we", "they", "he", "she", "this", "on", "for",
+            "with", "go", "get", "turn", "left", "right", "street", "now", "here", "there", "one", "two", "time", "baby", "music",
+        )
+
         const val MODEL_URL = "https://github.com/giantpos0-oss/BlindExplorer/releases/download/models/vosk-model-small-en-us-0.15.zip"
     }
 }

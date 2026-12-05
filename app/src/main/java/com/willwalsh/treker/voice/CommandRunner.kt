@@ -82,7 +82,7 @@ class CommandRunner(private val app: TrekerApp) {
         say("Looking for ${cmd.target}.")
         val place = favorite(cmd.target)
             ?: (if (cmd.nearest || looksLikeKind(cmd.target)) nearest(cmd.target, here) else null)
-            ?: runCatching { Offline.search(cmd.target, here).firstOrNull() }.getOrNull()
+            ?: bestMatch(cmd.target, here)
             ?: (if (!cmd.nearest) nearest(cmd.target, here) else null)
             ?: return say("I couldn't find ${cmd.target}. Try saying it another way, or the street address.")
         val d = Geo.distance(here, place.pos)
@@ -117,21 +117,43 @@ class CommandRunner(private val app: TrekerApp) {
 
     private fun looksLikeKind(t: String) = KINDS.containsKey(t.lowercase()) || KINDS.containsKey(t.lowercase().removeSuffix("s"))
 
+    /** Letters and digits only: "McDonald's" and "mcdonalds" are the same. */
+    private fun plain(s: String) = s.lowercase().replace(Regex("[^a-z0-9 ]"), "").replace(Regex("\\s+"), " ").trim()
+
+    /**
+     * From a search: a place named exactly that, nearest first (McDonald's, not McDonald's Mobile Homes);
+     * then a name starting with it; then anything else, nearest first.
+     */
+    private suspend fun bestMatch(what: String, here: com.willwalsh.treker.data.LatLon): Place? {
+        val found = runCatching { Offline.search(what, here) }.getOrDefault(emptyList())
+        if (found.isEmpty()) return null
+        val w = plain(what)
+        return found.firstOrNull { plain(it.name) == w }
+            ?: found.firstOrNull { plain(it.name).startsWith(w) }
+            ?: found.first()
+    }
+
     /** The nearest place of that kind, or with that name, looking farther and farther out. */
     private suspend fun nearest(what: String, here: com.willwalsh.treker.data.LatLon): Place? = withContext(Dispatchers.IO) {
         val w = what.lowercase().trim().removeSuffix("s").let { if (KINDS.containsKey(it)) it else what.lowercase().trim() }
         val kinds = KINDS[w] ?: KINDS[what.lowercase().trim()]
-        val words = w.split(" ").filter { it.length > 2 }
-        for (r in listOf(400.0, 1500.0, 5000.0, 15000.0)) {
+        val name = plain(w)
+        for (r in listOf(400.0, 1500.0, 5000.0, 15000.0, 40000.0)) {
             val all = runCatching { Offline.pois(here, r) }.getOrDefault(emptyList())
-            val hit = all.firstOrNull { p ->
+            val hit = if (kinds != null) all.firstOrNull { p ->
                 val k = p.kind.lowercase(); val n = p.name.lowercase()
-                if (kinds != null) kinds.any { k.contains(it) || n.contains(it) }
-                else words.isNotEmpty() && words.all { n.contains(it) }
+                kinds.any { k.contains(it) || n.contains(it) }
+            } else {
+                // By name: the exact name first, so the nearest McDonald's beats McDonald's Mobile Homes next door.
+                all.firstOrNull { plain(it.name) == name }
             }
             if (hit != null) return@withContext hit
         }
-        null
+        // No place with exactly that name within 25 miles: the nearest whose name starts with it.
+        if (kinds == null) runCatching { Offline.pois(here, 40000.0) }.getOrDefault(emptyList())
+            .firstOrNull { plain(it.name).startsWith(name) }?.let { return@withContext it }
+        // Beyond 25 miles, search the whole map, nearest first.
+        bestMatch(what, here)
     }
 
     // ---------------------------------------------------------------- everything else

@@ -51,7 +51,8 @@ fun ExploreScreen() {
         val pointing = app.whatsAround.pointingAt.value
         if (pointing.isNotBlank()) Text(pointing, fontSize = 18.sp, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 
-        Text(app.explorer.status.value, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+        val exploreStatus by calmText { app.explorer.status.value }
+        Text(exploreStatus, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
         val fix = app.location.fix.value
         if (fix != null && !Offline.hasMapFor(fix.pos)) {
             Text("There's no offline map for where you are yet.", fontSize = 18.sp)

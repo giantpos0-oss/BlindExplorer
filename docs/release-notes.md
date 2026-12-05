@@ -1,5 +1,11 @@
 # BlindExplorer release notes
 
+## Version 0.5.2
+
+- Voice control: wake up no longer goes off by mistake as easily. Say wake up on its own, clearly, then pause. It doesn't count in the middle of a sentence, for words that only sound like it, or while BlindExplorer is talking.
+- Voice control and search: places are found by name whatever the punctuation, so mcdonalds finds McDonald's, and the nearest one comes first. Asking for the nearest McDonald's takes you to the closest McDonald's, not to a business with a longer name far away.
+- The active route screen, and the GPS status on the Explore tab, no longer change every second. Distances update every 15 seconds, and new instructions show at once. TalkBack and SandFly respond faster as you swipe or drag on these screens.
+
 ## Version 0.5.1
 
 - Voice control now answers with beeps instead of words. Wake up plays two rising beeps, and go to sleep plays two falling beeps, also when it goes to sleep by itself after two quiet minutes.
