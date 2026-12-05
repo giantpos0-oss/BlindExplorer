@@ -94,8 +94,8 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         stopListening()
         state.value = State.SLEEPING
         status.value = "Asleep. Say wake up."
-        if (!silent) app.speaker.say("Going to sleep.", true)
-        afterSpeaking { listenForWake() }
+        if (silent) afterSpeaking { listenForWake() }
+        else { app.speaker.stop(); app.speaker.chime(rising = false); main.postDelayed({ listenForWake() }, 400) }
     }
 
     private fun listenForWake() {
@@ -123,9 +123,10 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         state.value = State.AWAKE
         status.value = "Awake. Say a command, or go to sleep."
         lastHeardAt = System.currentTimeMillis()
-        app.speaker.beep()
-        app.speaker.say("Yes?", true)
-        afterSpeaking { listenForCommand() }
+        app.speaker.stop()
+        app.speaker.chime(rising = true)
+        // Start listening once the beeps have finished, so they aren't heard as a command.
+        main.postDelayed({ listenForCommand() }, 400)
     }
 
     private fun listenForCommand() {

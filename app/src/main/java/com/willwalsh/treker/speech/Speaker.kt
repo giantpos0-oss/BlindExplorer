@@ -150,6 +150,32 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
     /** A short beep, like HumanWare's when an intersection is detected. */
     fun beep() { runCatching { tone?.startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 120) } }
 
+    /** Two short beeps, rising (awake) or falling (asleep), on the same audio as the voice. */
+    fun chime(rising: Boolean) {
+        val rate = 44100
+        val (a, b) = if (rising) 660.0 to 990.0 else 990.0 to 660.0
+        val toneLen = rate * 110 / 1000; val gap = rate * 60 / 1000; val fade = rate * 8 / 1000
+        val pcm = ShortArray(toneLen * 2 + gap)
+        fun tone(freq: Double, at: Int) {
+            for (i in 0 until toneLen) {
+                val env = minOf(1.0, i / fade.toDouble(), (toneLen - i) / fade.toDouble())
+                pcm[at + i] = (Math.sin(2 * Math.PI * freq * i / rate) * env * 0.5 * Short.MAX_VALUE).toInt().toShort()
+            }
+        }
+        tone(a, 0); tone(b, toneLen + gap)
+        runCatching {
+            val track = android.media.AudioTrack.Builder()
+                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                .setAudioFormat(android.media.AudioFormat.Builder().setSampleRate(rate)
+                    .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT).setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build())
+                .setTransferMode(android.media.AudioTrack.MODE_STATIC).setBufferSizeInBytes(pcm.size * 2).build()
+            track.write(pcm, 0, pcm.size)
+            track.play()
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ runCatching { track.release() } }, 600)
+        }
+    }
+
     val speaking: Boolean get() = ready && tts.isSpeaking
 
     @Suppress("DEPRECATION")

@@ -161,9 +161,9 @@ You can run BlindExplorer by voice. Switch on Voice control, right under What's 
 
 How it works:
 
-- Say wake up. BlindExplorer beeps and says Yes?
+- Say wake up. BlindExplorer plays two rising beeps, and is listening.
 - Say what you want. When it's done, it listens for the next command, so you can give as many as you like.
-- Say go to sleep when you're done. After two quiet minutes it goes to sleep by itself.
+- Say go to sleep when you're done. BlindExplorer plays two falling beeps. After two quiet minutes it goes to sleep by itself, with the same falling beeps.
 - Say stop listening to turn voice control off.
 
 BlindExplorer stops listening while it's talking, so it doesn't hear itself. Listening for wake up happens on your phone, with BlindExplorer's own speech recognizer, which only listens for those two words and sends nothing anywhere. Commands are heard by your phone's own on-device speech recognizer when it has one, which is best with street names and addresses, and otherwise by BlindExplorer's own. Voice control keeps listening with the screen off, as long as BlindExplorer is running; listening all the time uses some battery.
