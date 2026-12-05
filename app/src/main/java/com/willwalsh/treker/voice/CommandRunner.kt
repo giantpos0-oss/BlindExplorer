@@ -66,6 +66,7 @@ class CommandRunner(private val app: TrekerApp) {
             }
             is Command.OpenTab -> openTab(cmd.tab)
             is Command.Navigate -> navigate(cmd)
+            is Command.CallHelp -> callHelp(cmd.which)
             is Command.Other -> other(cmd.text)
         }
     }
@@ -156,6 +157,18 @@ class CommandRunner(private val app: TrekerApp) {
         bestMatch(what, here)
     }
 
+    private fun callHelp(which: String?) {
+        val h = com.willwalsh.treker.help.VisualHelp
+        val wanted = when (which) {
+            "aira" -> com.willwalsh.treker.ArrivalHelp.AIRA
+            "be my eyes" -> com.willwalsh.treker.ArrivalHelp.BE_MY_EYES
+            else -> s.arrivalHelp.takeIf { it != com.willwalsh.treker.ArrivalHelp.OFF } ?: h.installedApps(app).firstOrNull()
+        } ?: return say("Neither Aira nor Be My Eyes is installed on this phone.")
+        if (!h.installed(app, wanted)) return say("${wanted.label} isn't installed on this phone.")
+        say("Opening ${wanted.label}.")
+        h.open(app, wanted)
+    }
+
     // ---------------------------------------------------------------- everything else
 
     private fun saveSpot(name: String?) {
@@ -198,8 +211,11 @@ class CommandRunner(private val app: TrekerApp) {
     /** Settings by name: "turn off street names", "use clock face directions", "set street verbosity to brief". */
     private fun other(t: String) {
         fun has(vararg w: String) = w.any { Regex("\\b$it\\b").containsMatchIn(t) }
-        val off = has("off", "disable", "stop announcing", "do not announce", "dont announce", "hide", "no")
-        val on = has("on", "enable", "announce", "start announcing", "turn on", "show")
+        // Only a sentence that asks to change something changes a setting; anything else is not guessed at.
+        if (!CommandParser.SETTING_ACTION.containsMatchIn(t) && !has("verbosity", "ducking", "boost", "pitch", "louder", "quieter", "higher", "lower", "faster", "slower"))
+            return say("Sorry, I didn't get that. I heard: $t. Say what can I say for a list.")
+        val off = has("off", "disable", "stop announcing", "do not announce", "dont announce", "don't announce", "hide", "mute")
+        val on = !off && has("on", "enable", "announce", "start announcing", "show", "unmute")
         val guiding = has("while guiding", "during guidance", "while guided", "when guided", "on routes?", "while navigating")
 
         // Announcements, on or off.
@@ -212,7 +228,13 @@ class CommandRunner(private val app: TrekerApp) {
         // Yes or no settings.
         fun flag(name: String, words: Array<String>, setter: (Boolean) -> Unit): Boolean {
             if (!has(*words)) return false
-            val value = if (has("avoid", "prefer") && !has("don't avoid", "dont avoid", "allow", "stop avoiding", "use")) true else !off
+            val value = when {
+                has("don't avoid", "dont avoid", "do not avoid", "stop avoiding", "allow") -> false
+                has("avoid", "prefer") -> true
+                off -> false
+                on -> true
+                else -> return false
+            }
             setter(value); say("$name ${if (value) "on" else "off"}."); return true
         }
         if (flag("Avoid highways", arrayOf("highways?", "freeways?", "motorways?")) { s.avoidHighways = it }) return
@@ -281,7 +303,7 @@ class CommandRunner(private val app: TrekerApp) {
         const val HELP = "You can say, for example: where am I. Get me driving directions to the nearest gas station. Walking directions to 1303 Emily Morgan Circle. " +
             "Getting warmer to Starbucks. Take me home. Repeat. How far. List the directions. Recalculate. Stop navigation. " +
             "Switch to motorized, pedestrian or automatic. Pause, or mute. Resume, or unmute. What's around me. Nearest intersection. " +
-            "Turn the wand on or off. Save this spot as home. Turn off street names. Turn on traffic lights while guiding. " +
+            "Turn the wand on or off. Save this spot as home. Call Aira, or call Be My Eyes. Turn off street names. Turn on traffic lights while guiding. " +
             "Speak faster or slower. Speech rate 3. Louder or quieter. Audio ducking strong. Use clock face directions. Use meters. " +
             "Avoid highways. Street verbosity detailed. Open the camera to find the door. Go to settings. Check for updates. " +
             "Go to sleep when you're done, or stop listening to turn voice control off."

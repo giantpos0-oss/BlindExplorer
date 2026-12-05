@@ -69,6 +69,8 @@ fun ActiveRouteScreen() {
                     AppNav.camera.value = if (g.remaining.value < 100) com.willwalsh.treker.camera.CameraMode.DOOR
                         else com.willwalsh.treker.camera.CameraMode.CROSSWALK
                 }
+                if (s.arrivalHelp != com.willwalsh.treker.ArrivalHelp.OFF)
+                    BigButton("Call ${s.arrivalHelp.label}") { com.willwalsh.treker.help.VisualHelp.open(app, s.arrivalHelp) }
                 BigButton(STEPS) { AppNav.routePage.value = STEPS }
                 BigButton(ANNOUNCE) { AppNav.routePage.value = ANNOUNCE }
                 BigButton("Report a route problem") {

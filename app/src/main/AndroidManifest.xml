@@ -18,6 +18,9 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <queries>
+        <!-- Aira and Be My Eyes, offered at the end of a route. -->
+        <package android:name="io.aira.explorer" />
+        <package android:name="com.bemyeyes.bemyeyes" />
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>

@@ -59,6 +59,11 @@ fun ExploreScreen() {
             BigButton("Get the offline map") { AppNav.tab.value = Tab.HELP }
         }
 
+        // Just arrived: a sighted helper for the last few feet.
+        val help = s.arrivalHelp
+        if (help != com.willwalsh.treker.ArrivalHelp.OFF && com.willwalsh.treker.help.VisualHelp.recentlyArrived())
+            BigButton("Call ${help.label}") { com.willwalsh.treker.help.VisualHelp.open(app, help) }
+
         BigButton("Where am I") { scope.launch { app.speaker.say(app.explorer.whereAmI(), true) } }
 
         // Travel mode, right here rather than in settings: walking or in a vehicle changes how

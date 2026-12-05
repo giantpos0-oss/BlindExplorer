@@ -90,8 +90,14 @@ class MainActivity : ComponentActivity() {
         com.willwalsh.treker.ui.AppNav.settingsPage.value = com.willwalsh.treker.ui.SettingsPage.UPDATES
     }
 
+    override fun onPause() {
+        super.onPause()
+        com.willwalsh.treker.help.VisualHelp.onScreen = false
+    }
+
     override fun onResume() {
         super.onResume()
+        com.willwalsh.treker.help.VisualHelp.onScreen = true
         refreshPermission()
     }
 

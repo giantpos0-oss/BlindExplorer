@@ -535,8 +535,20 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         val moving = travelBearing(if (lastWalking) 6.0 else 20.0)
         val side = (if (here != null && dest != null && moving != null) RouteFollower.sideOf(moving, here, dest.pos) else null) ?: routeSide
         status.value = "You have arrived at your destination" + (side?.let { ", $it" } ?: "") + "."
-        say("${status.value} Route deactivated.", true)
+        // Aira or Be My Eyes for the last few feet, walking or driving.
+        val help = app.settings.arrivalHelp
+        val offer = help != com.willwalsh.treker.ArrivalHelp.OFF && mode.value != TravelMode.TRANSIT &&
+            com.willwalsh.treker.help.VisualHelp.installed(app, help)
+        val open = offer && app.settings.arrivalHelpOpen
+        val extra = when {
+            open -> " Opening ${help.label}."
+            offer -> " For help with the last few feet, say call ${help.label}, or tap Call ${help.label} on the Explore tab."
+            else -> ""
+        }
+        say("${status.value} Route deactivated.$extra", true)
         stop(silent = true)
+        if (offer) com.willwalsh.treker.help.VisualHelp.arrivedAt.longValue = System.currentTimeMillis()
+        if (open) com.willwalsh.treker.help.VisualHelp.open(app, help)
     }
 
     // The last few dozen meters you've moved, for the direction you were really going.

@@ -161,7 +161,7 @@ You can run BlindExplorer by voice. Switch on Voice control, right under What's 
 
 How it works:
 
-- Say wake up on its own, clearly, then pause. BlindExplorer plays two rising beeps, and is listening. Wake up in the middle of a sentence, or something that only sounds like it, doesn't count, and neither does BlindExplorer's own voice.
+- Say wake up on its own, clearly, with a short pause after it. BlindExplorer plays two rising beeps, and is listening. Wake up in the middle of a sentence, or something that only sounds like it, doesn't count, and neither does BlindExplorer's own voice.
 - Say what you want. When it's done, it listens for the next command, so you can give as many as you like.
 - Say go to sleep when you're done. BlindExplorer plays two falling beeps. After two quiet minutes it goes to sleep by itself, with the same falling beeps.
 - Say stop listening to turn voice control off.
@@ -173,13 +173,26 @@ Things you can say, in your own words:
 - Going places: Get me driving directions to the nearest gas station. Walking directions to 2416 Brazos Street. Getting warmer to the closest Starbucks. Take me to a pharmacy by car. Transit directions to the Houston Zoo. Take me home, for a favorite called Home. If you don't say how, BlindExplorer uses your travel mode. A name like McDonald's finds the nearest place with exactly that name, not something like McDonald's Mobile Homes; nearest means the closest one, looking up to about 25 miles away first.
 - During guidance: Repeat, or what's next. How far. List the directions. Recalculate. Stop navigation.
 - Where you are: Where am I. What's around me. Nearest intersection.
+- Help at the door: Call Aira. Call Be My Eyes.
 - Exploring: Switch to motorized, pedestrian or automatic. Pause, or mute. Resume, or unmute. Turn the wand on or off. Save this spot as home. Open the camera to find the door.
 - Announcements: Turn off street names. Turn on traffic lights. Turn off places while guiding. Any of the Announce while moving items works the same way.
 - Speech: Speak faster, or slower. Speech rate 3. Louder, or quieter. Audio ducking strong. Voice boost high. Pitch higher.
 - Settings: Use clock face directions. Use meters. Avoid highways, or allow tolls. Shortest route. Street verbosity detailed. Where am I brief. GPS accuracy medium. Arrival distance close. Shake strength firm. Vibration off.
 - The app: Go to settings, favorites or map browsing. Check for updates. Update maps. What can I say, for the list.
 
-If BlindExplorer doesn't understand, it says what it heard, so you can try again another way.
+BlindExplorer only changes a setting when you ask it to, with words like turn on, turn off, set, use, avoid or switch. If it doesn't understand, it says what it heard and changes nothing, so you can try again another way.
+
+# Help for the last few feet
+
+GPS can get you close, but not always to the door. When a walking or driving route ends, BlindExplorer can offer a sighted person on a video call, from Aira or Be My Eyes.
+
+- Choose which in Settings and help, GPS accuracy and arrival, under When you arrive, offer a call to. It's Off at first. The app must be installed on your phone.
+- When you arrive, BlindExplorer says: For help with the last few feet, say call Aira, or tap Call Aira on the Explore tab. The Call button stays on the Explore tab for 10 minutes.
+- Switch on Open it automatically when you arrive, and the app opens as soon as you arrive.
+- During guidance there's also a Call button on the route screen.
+- BlindExplorer opens the app; you start the call in Aira or Be My Eyes. Those apps don't let other apps start a call for you.
+- If BlindExplorer isn't on screen when you arrive, Android may not let it open another app, so it also shows a notification: tap it to open the app.
+- With voice control on, say call Aira or call Be My Eyes at any time.
 
 # Getting warmer
 
@@ -215,7 +228,7 @@ Save my current location saves where you are, named by its street address; the E
 
 BlindExplorer is built so it doesn't tell you something wrong with confidence.
 
-- BlindExplorer only names streets, intersections, addresses and places when your GPS position is precise to about 30 feet, or the accuracy you choose in Settings and help, under GPS accuracy. When it isn't, BlindExplorer waits. If the signal stays weak for 20 seconds, BlindExplorer says GPS signal weak; once it's been good again for 15 seconds, GPS signal good again. It says these at most once every 3 minutes, and you can switch them off with Announce when the GPS signal turns weak or good again, in Announcements and verbosity. The Explore tab always shows how accurate your position is.
+- BlindExplorer only names streets, intersections, addresses and places when your GPS position is precise to about 30 feet, or the accuracy you choose in Settings and help, under GPS accuracy and arrival. When it isn't, BlindExplorer waits. If the signal stays weak for 20 seconds, BlindExplorer says GPS signal weak; once it's been good again for 15 seconds, GPS signal good again. It says these at most once every 3 minutes, and you can switch them off with Announce when the GPS signal turns weak or good again, in Announcements and verbosity. The Explore tab always shows how accurate your position is.
 - BlindExplorer asks your phone for its most precise location mode and also listens to the GPS chip directly. On phones with dual-frequency GPS, such as recent Pixels, that's accurate to a few feet out in the open. Positions are smoothed so one wild fix can't throw you across the street, but the accuracy BlindExplorer reports is always the GPS's own.
 - At the end of a walk, BlindExplorer doesn't stop at the end of the street. In the last 150 feet it counts down the distance to the destination itself and says which way it is, like Corner Cafe, 40 feet, ahead and slightly to the left. It only says you've arrived when you're within about 30 feet, or the arrival distance you choose, and GPS is precise enough to be sure. If it isn't, BlindExplorer says so instead of announcing an arrival it can't stand behind.
 - When BlindExplorer starts, it names nothing until GPS has given 5 precise readings in a row, so a rough first position, which can be hundreds of feet off, is never used.
@@ -287,10 +300,12 @@ Routes:
 
 Route settings apply to the next route you start.
 
-GPS accuracy: shows how accurate your position is right now, and has two settings.
+GPS accuracy and arrival: shows how accurate your position is right now, and has these settings.
 
 - Required GPS accuracy: about 30 feet, which is the default and the most accurate; about 50 feet; or about 80 feet, which works in more places. Between tall buildings, under trees or indoors, GPS often can't reach 30 feet. When it can't, BlindExplorer tells you the signal is weak rather than guess.
 - Say you've arrived when walking within: about 15, 30 or 50 feet.
+- When you arrive, offer a call to: Off, Aira or Be My Eyes. See Help for the last few feet.
+- Open it automatically when you arrive: off at first.
 
 Units and directions:
 

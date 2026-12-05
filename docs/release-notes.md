@@ -1,5 +1,11 @@
 # BlindExplorer release notes
 
+## Version 0.5.3
+
+- Help for the last few feet: when a walking or driving route ends, BlindExplorer can offer Aira or Be My Eyes. Choose which in Settings and help, in the page now called GPS accuracy and arrival. Say call Aira or call Be My Eyes, or tap the Call button on the Explore tab, and the app opens; start the call there. You can also have it open by itself when you arrive.
+- Voice control understands you better. It uses the best of the speech recognizer's guesses, tells the recognizer which words to expect, and no longer changes a setting unless you ask it to with words like turn on, turn off, set, use or avoid.
+- Wake up and go to sleep are recognized a little faster.
+
 ## Version 0.5.2
 
 - Voice control: wake up no longer goes off by mistake as easily. Say wake up on its own, clearly, then pause. It doesn't count in the middle of a sentence, for words that only sound like it, or while BlindExplorer is talking.

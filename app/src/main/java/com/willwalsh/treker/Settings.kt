@@ -61,6 +61,13 @@ enum class ArrivalDistance(val label: String, val meters: Double) {
     WIDE("About 50 feet or 15 meters", 15.3),
 }
 
+/** A sighted helper on a video call for the last few feet, offered when a route ends. */
+enum class ArrivalHelp(val label: String, val pkg: String?) {
+    OFF("Off", null),
+    AIRA("Aira", "io.aira.explorer"),
+    BE_MY_EYES("Be My Eyes", "com.bemyeyes.bemyeyes"),
+}
+
 /** When to announce an intersection ahead, in meters. */
 enum class AnnounceDistance(val label: String, val meters: Double) {
     CLOSE("Close, about 50 feet or 15 meters", 15.0),
@@ -129,6 +136,8 @@ class Settings(context: Context) {
     // Accuracy
     var gpsAccuracy by enumPref("gps_accuracy", GpsAccuracy.TIGHT)
     var arrivalDistance by enumPref("arrival_distance", ArrivalDistance.NORMAL)
+    var arrivalHelp by enumPref("arrival_help", ArrivalHelp.OFF)
+    var arrivalHelpOpen by bool("arrival_help_open", false)
 
     /** Say when the GPS signal turns weak or good again. */
     var announceGps by bool("announce_gps", true)

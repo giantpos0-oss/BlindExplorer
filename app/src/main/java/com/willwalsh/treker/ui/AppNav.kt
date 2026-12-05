@@ -19,7 +19,7 @@ enum class SettingsPage(val title: String) {
     ANNOUNCEMENTS("Announcements and verbosity"),
     ROUTES("Routes"),
     UNITS("Units and directions"),
-    ACCURACY("GPS accuracy"),
+    ACCURACY("GPS accuracy and arrival"),
     GESTURES("Shake and What's Around wand"),
     MAPS("Offline maps"),
     REPORTS("Map reports and fixes"),

@@ -266,6 +266,12 @@ private fun AccuracySettings() {
         "manage about 15 feet; between tall buildings, under trees or indoors, GPS can't reach 30 feet, and BlindExplorer will tell you so.",
         fontSize = 16.sp)
     Choices("Say you've arrived when walking within", ArrivalDistance.entries.map { it to it.label }, s.arrivalDistance) { s.arrivalDistance = it }
+    Choices("When you arrive, offer a call to", com.willwalsh.treker.ArrivalHelp.entries.map { it to it.label }, s.arrivalHelp) { s.arrivalHelp = it }
+    SwitchRow("Open it automatically when you arrive", s.arrivalHelpOpen) { s.arrivalHelpOpen = it }
+    if (pageShowing) Text("For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, " +
+        "BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. Say call Aira or call Be My Eyes, or tap the Call button " +
+        "on the Explore tab, and BlindExplorer opens the app; start the call there. With Open it automatically on, the app opens as soon as you arrive.",
+        fontSize = 16.sp)
     if (pageShowing) Text("In the last 150 feet of a walk, BlindExplorer counts down the distance and says which way the destination is, " +
         "right up to the door, not just the end of the street.", fontSize = 16.sp)
 }

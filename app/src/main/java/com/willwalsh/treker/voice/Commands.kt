@@ -34,6 +34,8 @@ sealed class Command {
     data class Camera(val mode: String) : Command()
     data class OpenTab(val tab: String) : Command()
     data class Rate(val value: Float) : Command()
+    /** Open Aira or Be My Eyes: "aira", "be my eyes", or null for whichever is chosen in settings. */
+    data class CallHelp(val which: String?) : Command()
     /** Anything else: matched against every setting by name by the runner. */
     data class Other(val text: String) : Command()
 }
@@ -65,9 +67,17 @@ object CommandParser {
         if (has("(turn off|stop|disable|switch off) voice control", "stop listening")) return Command.VoiceOff
         if (whole("help", "what can i say", "what can you do", "commands", "list commands", "voice commands")) return Command.Help
 
+        // Aira and Be My Eyes. Speech recognition often hears Aira as Ira, Ayra or Aria.
+        val aira = "aira|ira|ayra|aria|air a|ayira"
+        val bme = "be my eyes|bee my eyes|b my eyes|be my eye|be my ice"
+        if (has("(call|open|start|launch|connect (me )?(to|with)|get|use|dial|phone|ring)( up)?( an?)? ($aira|$bme)( agent| volunteer)?",
+                "call (a|an) (volunteer|agent)", "call (for )?(visual )?help", "call (the )?helper"))
+            return Command.CallHelp(when { has(aira, "agent") -> "aira"; has(bme, "volunteer") -> "be my eyes"; else -> null })
+        if (whole(aira, bme)) return Command.CallHelp(if (has(aira)) "aira" else "be my eyes")
+
         // Tabs, before "go to ..." is taken as a destination.
-        Regex("^(?:go to|open|show|switch to)(?: the)? (explore|map browsing|browse|go to|favorites|favourites|settings and help|settings|help|active route|updates|offline maps)(?: tab| screen| page)?$")
-            .find(t)?.let { return Command.OpenTab(it.groupValues[1]) }
+        Regex("^(?:please )?(?:go to|open|show( me)?|switch to|take me to)(?: the)? (explore|map browsing|browse|go to|favorites|favourites|settings and help|settings|help|active route|updates|offline maps)(?: tab| screen| page)?(?: please)?$")
+            .find(t)?.let { return Command.OpenTab(it.groupValues[2]) }
 
         // Home: "take me home", "walking directions home".
         if (Regex("^(?:please )?(?:(?:take|bring|get|guide|lead) me|go|navigate|head|drive|walk|directions|(?:walking|driving|transit) directions|route)(?: back)? home$").matches(t))
@@ -156,6 +166,23 @@ object CommandParser {
         if (has("(speak|talk) (more )?(quieter|softer)", "quieter", "softer", "volume down", "turn (it )?down", "lower (the )?volume")) return Command.Quieter
 
         return Command.Other(t)
+    }
+
+    /** Words that change a setting. Without one of these, a sentence isn't taken as a setting. */
+    val SETTING_ACTION = Regex("\\b(turn|switch|set|use|enable|disable|avoid|prefer|allow|make|change|put|increase|decrease|raise|lower|announce|announcing|stop avoiding|on|off)\\b")
+
+    /**
+     * Of the speech recognizer's guesses, best first, the first that's a command BlindExplorer knows.
+     * A guess that only sounds like a setting is used if no guess is a clear command.
+     */
+    fun pickBest(guesses: List<String>): String {
+        val list = guesses.filter { it.isNotBlank() }
+        if (list.isEmpty()) return ""
+        list.firstOrNull { parse(it) !is Command.Other }?.let { return it }
+        val clear = Regex("\\b(on|off|avoid|prefer|allow|set|use|enable|disable)\\b")
+        list.firstOrNull { clear.containsMatchIn(normalize(it)) }?.let { return it }
+        list.firstOrNull { SETTING_ACTION.containsMatchIn(normalize(it)) }?.let { return it }
+        return list.first()
     }
 
     /** "walking", "driving" and so on, anywhere in the text. */

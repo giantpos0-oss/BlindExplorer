@@ -111,8 +111,17 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     }
 
     private val wakeListener = object : VoskListener {
-        override fun onPartialResult(hypothesis: String?) {}
-        override fun onResult(hypothesis: String?) { if (isWakeUp(hypothesis)) main.post { wake() } }
+        // Quick: "wake up" alone in the partial result, still alone a moment later, wakes without waiting
+        // for the end of the pause. Anything said after it cancels that.
+        override fun onPartialResult(hypothesis: String?) {
+            val p = textOf(hypothesis, "partial").trim()
+            main.removeCallbacks(quickWake)
+            if (p == "wake up" && !app.speaker.speaking) main.postDelayed(quickWake, 300)
+        }
+        override fun onResult(hypothesis: String?) {
+            main.removeCallbacks(quickWake)
+            if (isWakeUp(hypothesis)) main.post { wake() }
+        }
         override fun onFinalResult(hypothesis: String?) {}
         override fun onError(exception: Exception?) { main.postDelayed({ if (state.value == State.SLEEPING) { stopListening(); listenForWake() } }, 1000) }
         override fun onTimeout() {}
@@ -122,6 +131,8 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
      * Only "wake up" said on its own, clearly, with a pause after it: not "I'll wake up early", not a
      * sound-alike, and not while BlindExplorer itself is talking.
      */
+    private val quickWake = Runnable { wake() }
+
     private fun isWakeUp(json: String?): Boolean {
         if (json == null || app.speaker.speaking) return false
         return runCatching {
@@ -158,7 +169,9 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         val r = phone ?: SpeechRecognizer.createOnDeviceSpeechRecognizer(app).also { phone = it }
         r.setRecognitionListener(object : RecognitionListener {
             override fun onResults(results: Bundle?) {
-                val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                main.removeCallbacks(quickSleep)
+                // The recognizer gives several guesses; the first one that's a real command wins.
+                val text = CommandParser.pickBest(results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty())
                 if (text.isBlank()) listenAgain() else handle(text)
             }
             override fun onError(error: Int) { listenAgain() }
@@ -167,15 +180,28 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {}
-            override fun onPartialResults(partialResults: Bundle?) {}
+            // "Go to sleep" acts as soon as it's heard, without waiting for the end of the pause.
+            override fun onPartialResults(partialResults: Bundle?) {
+                val p = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                main.removeCallbacks(quickSleep)
+                if (p.isNotBlank() && CommandParser.parse(p) == Command.Sleep) { sleepHeard = p; main.postDelayed(quickSleep, 300) }
+            }
             override fun onEvent(eventType: Int, params: Bundle?) {}
         })
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1200)
+            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+        // Tell the recognizer which words to expect: commands, settings and your favorites' names.
+        if (Build.VERSION.SDK_INT >= 33) intent.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS,
+            ArrayList(BIAS + app.favorites.items.map { it.name }.take(50)))
         runCatching { r.startListening(intent) }.onFailure { listenWithVosk() }
     }
+
+    private var sleepHeard = ""
+    private val quickSleep = Runnable { handle(sleepHeard) }
 
     private fun listenWithVosk() {
         val m = model ?: return
@@ -232,6 +258,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     }
 
     private fun stopListening() {
+        main.removeCallbacks(quickWake); main.removeCallbacks(quickSleep)
         vosk?.let { runCatching { it.stop(); it.shutdown() } }; vosk = null
         phone?.let { runCatching { it.cancel() } }
     }
@@ -267,6 +294,18 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     }
 
     companion object {
+        /** Words and phrases the phone's recognizer should expect. */
+        val BIAS = listOf(
+            "go to sleep", "stop listening", "where am I", "repeat", "how far", "recalculate", "stop navigation", "list the directions",
+            "driving directions to", "walking directions to", "getting warmer to", "transit directions to", "take me home", "take me to",
+            "the nearest", "switch to motorized", "switch to pedestrian", "switch to automatic", "mute", "unmute", "pause", "resume",
+            "what's around me", "nearest intersection", "wand on", "wand off", "save this spot", "call Aira", "call Be My Eyes",
+            "turn off", "turn on", "street names", "intersections", "traffic lights", "places", "addresses", "while guiding",
+            "speak faster", "speak slower", "speech rate", "louder", "quieter", "audio ducking", "voice boost", "verbosity",
+            "brief", "normal", "detailed", "clock face directions", "avoid highways", "avoid tolls", "check for updates", "update maps",
+            "what can I say", "open the camera", "find the door", "crosswalk", "settings", "favorites", "map browsing",
+        )
+
         /** How sure the recognizer must be of each of the two words, from 0 to 1. */
         const val WAKE_CONFIDENCE = 0.9
 
