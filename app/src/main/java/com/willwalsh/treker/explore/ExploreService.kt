@@ -26,6 +26,7 @@ class ExploreService : LifecycleService() {
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         val app = application as TrekerApp
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, "Live exploration", NotificationManager.IMPORTANCE_LOW))
@@ -41,10 +42,10 @@ class ExploreService : LifecycleService() {
             .addAction(0, "Stop BlindExplorer", stop)
             .setOngoing(true)
             .build()
-        runCatching {
-            ServiceCompat.startForeground(this, 7, n,
-                if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0)
-        }.onFailure { stopSelf(); return }
+        notification = n
+        runCatching { ServiceCompat.startForeground(this, 7, n, types(app)) }.onFailure { stopSelf(); return }
+        // Voice control was on when BlindExplorer was last closed: listen again.
+        if (app.settings.voiceControl && app.voice.hasMicPermission) app.voice.start()
         app.location.start()
         lifecycleScope.launch { app.location.fix.collect { f -> if (f != null) app.explorer.onFix(f) } }
         // Shake the phone to hear where you are, even with the screen off or in another app.
@@ -109,6 +110,7 @@ class ExploreService : LifecycleService() {
     @Volatile private var lastMotion = System.currentTimeMillis()
 
     override fun onDestroy() {
+        instance = null
         shake?.stop()
         (application as TrekerApp).location.stop()
         super.onDestroy()
@@ -118,6 +120,24 @@ class ExploreService : LifecycleService() {
         private const val CHANNEL = "explore"
         private const val ACTION_STOP = "stop"
         private const val ACTION_PAUSE = "pause"
+
+        private var instance: ExploreService? = null
+        private var notification: Notification? = null
+
+        /** Location always; the microphone too while voice control is on. */
+        private fun types(app: TrekerApp): Int {
+            if (Build.VERSION.SDK_INT < 29) return 0
+            var t = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+            if (Build.VERSION.SDK_INT >= 30 && app.settings.voiceControl && app.voice.hasMicPermission) t = t or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            return t
+        }
+
+        /** Voice control turned on or off: tell Android whether BlindExplorer uses the microphone. */
+        fun refreshForeground(app: TrekerApp) {
+            val s = instance ?: return
+            val n = notification ?: return
+            runCatching { ServiceCompat.startForeground(s, 7, n, types(app)) }
+        }
 
         fun start(context: Context) {
             runCatching { ContextCompat.startForegroundService(context, Intent(context, ExploreService::class.java)) }

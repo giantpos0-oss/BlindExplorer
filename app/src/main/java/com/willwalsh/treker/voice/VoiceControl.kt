@@ -1,0 +1,253 @@
+package com.willwalsh.treker.voice
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import androidx.compose.runtime.mutableStateOf
+import androidx.core.content.ContextCompat
+import com.willwalsh.treker.TrekerApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import org.vosk.Model
+import org.vosk.Recognizer
+import org.vosk.android.RecognitionListener as VoskListener
+import org.vosk.android.SpeechService
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.zip.ZipInputStream
+
+/**
+ * Voice control: say "wake up", then any command, as many as you like, then "go to sleep".
+ *
+ * Listening for "wake up" uses Vosk, an open-source speech recognizer that runs on the phone with
+ * nothing sent anywhere, listening only for those two words. Once awake, commands are heard by the
+ * phone's own on-device speech recognizer when it has one, which is much better with street names
+ * and addresses, or by Vosk otherwise. BlindExplorer stops listening while it's talking, so it doesn't
+ * hear itself.
+ */
+class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope) {
+    enum class State { OFF, PREPARING, SLEEPING, AWAKE }
+
+    val state = mutableStateOf(State.OFF)
+    val status = mutableStateOf("")
+    val heard = mutableStateOf("")
+
+    private val main = Handler(Looper.getMainLooper())
+    private val runner = CommandRunner(app)
+    private var model: Model? = null
+    private var vosk: SpeechService? = null
+    private var phone: SpeechRecognizer? = null
+    private var lastHeardAt = 0L
+
+    private val modelDir get() = File(app.filesDir, "vosk-model")
+    val modelReady: Boolean get() = File(findModelRoot(), "am").exists()
+    val hasMicPermission: Boolean get() =
+        ContextCompat.checkSelfPermission(app, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    /** Turns voice control on: gets the voice model the first time, then listens for "wake up". */
+    fun start() {
+        if (state.value != State.OFF) return
+        if (!hasMicPermission) { status.value = "Voice control needs permission to use the microphone."; app.speaker.say(status.value, true); return }
+        state.value = State.PREPARING
+        app.settings.voiceControl = true
+        com.willwalsh.treker.explore.ExploreService.refreshForeground(app)
+        scope.launch {
+            try {
+                if (!modelReady) downloadModel()
+                if (model == null) model = withContext(Dispatchers.IO) { Model(findModelRoot().path) }
+                status.value = "Listening for wake up."
+                app.speaker.say("Voice control on. Say wake up, then a command.", true)
+                sleep(silent = true)
+            } catch (e: Exception) {
+                status.value = "Voice control couldn't start: ${e.message ?: "unknown problem"}."
+                app.speaker.say(status.value, true)
+                state.value = State.OFF
+            }
+        }
+    }
+
+    fun stop(say: Boolean = true) {
+        stopListening()
+        state.value = State.OFF
+        app.settings.voiceControl = false
+        status.value = "Voice control is off."
+        com.willwalsh.treker.explore.ExploreService.refreshForeground(app)
+        if (say) app.speaker.say("Voice control off.", true)
+    }
+
+    // ---------------------------------------------------------------- asleep: listening for "wake up"
+
+    private fun sleep(silent: Boolean = false) {
+        stopListening()
+        state.value = State.SLEEPING
+        status.value = "Asleep. Say wake up."
+        if (!silent) app.speaker.say("Going to sleep.", true)
+        afterSpeaking { listenForWake() }
+    }
+
+    private fun listenForWake() {
+        if (state.value != State.SLEEPING) return
+        val m = model ?: return
+        runCatching {
+            val rec = Recognizer(m, 16000f, "[\"wake up\", \"[unk]\"]")
+            vosk = SpeechService(rec, 16000f).also { it.startListening(wakeListener) }
+        }.onFailure { status.value = "The microphone isn't available." }
+    }
+
+    private val wakeListener = object : VoskListener {
+        override fun onPartialResult(hypothesis: String?) { if (textOf(hypothesis, "partial").contains("wake up")) main.post { wake() } }
+        override fun onResult(hypothesis: String?) { if (textOf(hypothesis, "text").contains("wake up")) main.post { wake() } }
+        override fun onFinalResult(hypothesis: String?) {}
+        override fun onError(exception: Exception?) { main.postDelayed({ if (state.value == State.SLEEPING) { stopListening(); listenForWake() } }, 1000) }
+        override fun onTimeout() {}
+    }
+
+    // ---------------------------------------------------------------- awake: listening for commands
+
+    private fun wake() {
+        if (state.value != State.SLEEPING) return
+        stopListening()
+        state.value = State.AWAKE
+        status.value = "Awake. Say a command, or go to sleep."
+        lastHeardAt = System.currentTimeMillis()
+        app.speaker.beep()
+        app.speaker.say("Yes?", true)
+        afterSpeaking { listenForCommand() }
+    }
+
+    private fun listenForCommand() {
+        if (state.value != State.AWAKE) return
+        // Two quiet minutes and it goes back to sleep by itself.
+        if (System.currentTimeMillis() - lastHeardAt > 120_000) { sleep(); return }
+        if (Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(app)) listenWithPhone() else listenWithVosk()
+    }
+
+    private fun listenWithPhone() {
+        val r = phone ?: SpeechRecognizer.createOnDeviceSpeechRecognizer(app).also { phone = it }
+        r.setRecognitionListener(object : RecognitionListener {
+            override fun onResults(results: Bundle?) {
+                val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                if (text.isBlank()) listenAgain() else handle(text)
+            }
+            override fun onError(error: Int) { listenAgain() }
+            override fun onReadyForSpeech(params: Bundle?) {}
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onPartialResults(partialResults: Bundle?) {}
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1200)
+        runCatching { r.startListening(intent) }.onFailure { listenWithVosk() }
+    }
+
+    private fun listenWithVosk() {
+        val m = model ?: return
+        runCatching {
+            vosk = SpeechService(Recognizer(m, 16000f), 16000f).also {
+                it.startListening(object : VoskListener {
+                    override fun onResult(hypothesis: String?) {
+                        val text = textOf(hypothesis, "text")
+                        if (text.isNotBlank()) main.post { handle(text) }
+                    }
+                    override fun onPartialResult(hypothesis: String?) {}
+                    override fun onFinalResult(hypothesis: String?) {}
+                    override fun onError(exception: Exception?) { main.post { listenAgain() } }
+                    override fun onTimeout() { main.post { listenAgain() } }
+                })
+            }
+        }
+    }
+
+    private fun listenAgain() {
+        if (state.value != State.AWAKE) return
+        stopListening()
+        main.postDelayed({ listenForCommand() }, 250)
+    }
+
+    private fun handle(text: String) {
+        if (state.value != State.AWAKE) return
+        stopListening()
+        lastHeardAt = System.currentTimeMillis()
+        heard.value = text
+        val cmd = CommandParser.parse(text)
+        when (cmd) {
+            Command.Sleep -> { sleep(); return }
+            Command.VoiceOff -> { stop(); return }
+            else -> {}
+        }
+        scope.launch {
+            runCatching { runner.run(cmd) }.onFailure { app.speaker.say("Sorry, that didn't work: ${it.message ?: "unknown problem"}.", true) }
+            afterSpeaking { listenForCommand() }
+        }
+    }
+
+    // ---------------------------------------------------------------- plumbing
+
+    /** Waits for BlindExplorer to finish talking, then a moment more, so it never hears its own voice. */
+    private fun afterSpeaking(then: () -> Unit) {
+        scope.launch {
+            delay(300)
+            var waited = 0
+            while (app.speaker.speaking && waited < 60_000) { delay(150); waited += 150 }
+            delay(250)
+            main.post(then)
+        }
+    }
+
+    private fun stopListening() {
+        vosk?.let { runCatching { it.stop(); it.shutdown() } }; vosk = null
+        phone?.let { runCatching { it.cancel() } }
+    }
+
+    private fun textOf(json: String?, key: String): String =
+        runCatching { JSONObject(json ?: "").optString(key) }.getOrDefault("").lowercase()
+
+    private fun findModelRoot(): File {
+        // The zip holds one folder, vosk-model-small-en-us-0.15; the model is inside it.
+        val inner = modelDir.listFiles()?.firstOrNull { it.isDirectory && (File(it, "am").exists() || File(it, "conf").exists()) }
+        return inner ?: modelDir
+    }
+
+    private suspend fun downloadModel() = withContext(Dispatchers.IO) {
+        status.value = "Downloading the voice model, 40 megabytes. This happens once."
+        app.speaker.say(status.value, true)
+        val tmp = File(app.cacheDir, "vosk.zip")
+        val c = URL(MODEL_URL).openConnection() as HttpURLConnection
+        c.connectTimeout = 20000; c.readTimeout = 60000
+        c.inputStream.use { input -> tmp.outputStream().use { input.copyTo(it) } }
+        c.disconnect()
+        val dest = modelDir.apply { deleteRecursively(); mkdirs() }
+        ZipInputStream(tmp.inputStream()).use { zip ->
+            while (true) {
+                val e = zip.nextEntry ?: break
+                val f = File(dest, e.name)
+                if (!f.canonicalPath.startsWith(dest.canonicalPath)) continue
+                if (e.isDirectory) f.mkdirs() else { f.parentFile?.mkdirs(); f.outputStream().use { zip.copyTo(it) } }
+            }
+        }
+        tmp.delete()
+        if (!modelReady) throw IllegalStateException("the voice model download was incomplete")
+    }
+
+    companion object {
+        const val MODEL_URL = "https://github.com/giantpos0-oss/BlindExplorer/releases/download/models/vosk-model-small-en-us-0.15.zip"
+    }
+}

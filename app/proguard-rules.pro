@@ -8,3 +8,8 @@
 
 # ONNX Runtime calls into its Java classes from native code.
 -keep class ai.onnxruntime.** { *; }
+
+# Vosk reaches its native library through JNA.
+-keep class com.sun.jna.** { *; }
+-keep class org.vosk.** { *; }
+-dontwarn java.awt.**

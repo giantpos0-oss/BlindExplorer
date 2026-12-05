@@ -24,6 +24,7 @@ enum class SettingsPage(val title: String) {
     MAPS("Offline maps"),
     REPORTS("Map reports and fixes"),
     UPDATES("Updates"),
+    VOICE("Voice control"),
     GUIDE("User guide"),
 }
 

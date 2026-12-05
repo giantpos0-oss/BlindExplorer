@@ -46,6 +46,8 @@ fun ExploreScreen() {
             s.whatsAround = on
             if (on) app.whatsAround.start() else app.whatsAround.stop()
         }
+        // Voice control, right under the wand: say "wake up", then a command.
+        VoiceControlSwitch()
         val pointing = app.whatsAround.pointingAt.value
         if (pointing.isNotBlank()) Text(pointing, fontSize = 18.sp, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 

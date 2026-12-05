@@ -29,6 +29,7 @@ class TrekerApp : Application() {
     lateinit var whatsAround: WhatsAround
     lateinit var walker: VirtualWalker
     lateinit var guidance: Guidance
+    lateinit var voice: com.willwalsh.treker.voice.VoiceControl
 
     /** Pause or resume live exploration and route guidance together. */
     fun togglePause() {
@@ -65,6 +66,7 @@ class TrekerApp : Application() {
         walker = VirtualWalker(this)
         guidance = Guidance(this, scope)
         com.willwalsh.treker.ui.AppNav.guiding = { guidance.active.value }
+        voice = com.willwalsh.treker.voice.VoiceControl(this, scope)
         // Reports made without internet go out the next time BlindExplorer starts.
         if (Reports.waiting > 0) scope.launch { Reports.sendWaiting() }
         // Keep the maps current: rebuilt maps fix mistakes and add exact house numbers.

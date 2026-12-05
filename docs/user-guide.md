@@ -33,6 +33,7 @@ Live exploration announces information as you move, all the time, unless you've 
 Below that is a line saying how good the GPS signal is.
 
 - Where am I says where you are, in HumanWare's style: the way you're heading, then Near and your address with the number first, and your city, then the next intersection along your street, how far it is, how many ways it has, and the two streets. For example: Heading north. Near 1303 Emily Morgan Circle, Richmond. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place. If you're standing still, the heading comes from the way the top of your phone points. Shaking the phone does the same as this button. While you're being guided, Where am I tells you about your route instead, as described under Active route tab. How much Where am I says is set in Settings and help, Announcements and verbosity, Where am I: Brief gives only the heading and the address; Normal, the default, adds the city and the next intersection; Detailed also adds the neighborhood, zip code, county and state, and how accurate GPS is.
+- Voice control, right under What's Around wand: switch it on to run BlindExplorer by voice. See Voice control below.
 - Travel mode, right under Where am I: three choices, of which one is selected. Automatic, from your speed, is the default; Always pedestrian; or Always motorized. It decides how intersections are announced, as described below.
 - Camera: crosswalk, door and traffic lights opens the Camera screen, described under Camera below.
 - Save this spot as a favorite saves where you are straight away, named by its street address, and says so. You can rename it on the Favorites tab.
@@ -153,6 +154,32 @@ Every place in BlindExplorer, whether a search result, a place nearby or a favor
 - Virtual map exploration: opens Map browsing starting at that place.
 - Add to favorites, or Remove from favorites if it's already saved.
 - Rename, for favorites: give it your own name, like Home, then choose Save name.
+
+# Voice control
+
+You can run BlindExplorer by voice. Switch on Voice control, right under What's Around wand on the Explore tab, or in Settings and help, Voice control. The first time, Android asks to let BlindExplorer use the microphone, and BlindExplorer downloads its voice model, about 40 megabytes, once.
+
+How it works:
+
+- Say wake up. BlindExplorer beeps and says Yes?
+- Say what you want. When it's done, it listens for the next command, so you can give as many as you like.
+- Say go to sleep when you're done. After two quiet minutes it goes to sleep by itself.
+- Say stop listening to turn voice control off.
+
+BlindExplorer stops listening while it's talking, so it doesn't hear itself. Listening for wake up happens on your phone, with BlindExplorer's own speech recognizer, which only listens for those two words and sends nothing anywhere. Commands are heard by your phone's own on-device speech recognizer when it has one, which is best with street names and addresses, and otherwise by BlindExplorer's own. Voice control keeps listening with the screen off, as long as BlindExplorer is running; listening all the time uses some battery.
+
+Things you can say, in your own words:
+
+- Going places: Get me driving directions to the nearest gas station. Walking directions to 2416 Brazos Street. Getting warmer to the closest Starbucks. Take me to a pharmacy by car. Transit directions to the Houston Zoo. Take me home, for a favorite called Home. If you don't say how, BlindExplorer uses your travel mode.
+- During guidance: Repeat, or what's next. How far. List the directions. Recalculate. Stop navigation.
+- Where you are: Where am I. What's around me. Nearest intersection.
+- Exploring: Switch to motorized, pedestrian or automatic. Pause, or mute. Resume, or unmute. Turn the wand on or off. Save this spot as home. Open the camera to find the door.
+- Announcements: Turn off street names. Turn on traffic lights. Turn off places while guiding. Any of the Announce while moving items works the same way.
+- Speech: Speak faster, or slower. Speech rate 3. Louder, or quieter. Audio ducking strong. Voice boost high. Pitch higher.
+- Settings: Use clock face directions. Use meters. Avoid highways, or allow tolls. Shortest route. Street verbosity detailed. Where am I brief. GPS accuracy medium. Arrival distance close. Shake strength firm. Vibration off.
+- The app: Go to settings, favorites or map browsing. Check for updates. Update maps. What can I say, for the list.
+
+If BlindExplorer doesn't understand, it says what it heard, so you can try again another way.
 
 # Getting warmer
 

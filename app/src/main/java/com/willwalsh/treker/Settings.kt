@@ -138,6 +138,7 @@ class Settings(context: Context) {
     var shakeStrength by enumPref("shake_strength", ShakeStrength.MEDIUM)
     var audioDucking by enumPref("audio_ducking", AudioDucking.OFF)
     var voiceBoost by enumPref("voice_boost", VoiceBoost.MEDIUM)
+    var voiceControl by bool("voice_control", false)
 
     // Routes
     var routeType by enumPref("route_type", RouteType.FASTEST)

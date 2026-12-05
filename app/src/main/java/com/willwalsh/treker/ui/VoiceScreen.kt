@@ -1,0 +1,50 @@
+package com.willwalsh.treker.ui
+
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.willwalsh.treker.TrekerApp
+import com.willwalsh.treker.voice.CommandRunner
+import com.willwalsh.treker.voice.VoiceControl
+
+/** The Voice control switch, asking for the microphone the first time. Used on the Explore tab and in settings. */
+@Composable
+fun VoiceControlSwitch() {
+    val app = LocalContext.current.applicationContext as TrekerApp
+    val v = app.voice
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) v.start() else app.speaker.say("Voice control needs the microphone. You can allow it in your phone's settings for BlindExplorer.", true)
+    }
+    SwitchRow("Voice control", v.state.value != VoiceControl.State.OFF) { on ->
+        if (!on) v.stop()
+        else if (v.hasMicPermission) v.start()
+        else ask.launch(Manifest.permission.RECORD_AUDIO)
+    }
+}
+
+@Composable
+fun VoiceControlSection() {
+    val app = LocalContext.current.applicationContext as TrekerApp
+    val v = app.voice
+    Column {
+        VoiceControlSwitch()
+        Text(v.status.value, fontSize = 17.sp, modifier = Modifier.padding(vertical = 4.dp).semantics { liveRegion = LiveRegionMode.Polite })
+        if (v.heard.value.isNotBlank()) Text("Last heard: ${v.heard.value}", fontSize = 16.sp)
+        Text("Say wake up, wait for the beep and Yes, then say what you want. You can keep giving commands; say go to sleep when you're done. " +
+            "After two quiet minutes it goes back to sleep by itself. Say stop listening to turn voice control off.", fontSize = 16.sp,
+            modifier = Modifier.padding(vertical = 8.dp))
+        Heading("What you can say")
+        Text(CommandRunner.HELP, fontSize = 16.sp)
+    }
+}

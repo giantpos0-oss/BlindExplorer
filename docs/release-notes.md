@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.5.0
+
+- Voice control. Switch it on under What's Around wand on the Explore tab. Say wake up, then commands in your own words, like get me driving directions to the nearest gas station, walking directions to 2416 Brazos Street, where am I, repeat, switch to motorized, mute, turn off street names, speak faster or use clock face directions; then go to sleep. Every setting can be changed by voice. Say what can I say for the list. The first time, BlindExplorer asks for the microphone and downloads its voice model, about 40 megabytes. Listening for wake up stays on your phone.
+
 ## Version 0.4.2
 
 - Travel mode is now on the Explore tab, right under Where am I, instead of in settings: Automatic, from your speed; Always pedestrian; or Always motorized.
