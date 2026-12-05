@@ -218,9 +218,6 @@ private fun AnnouncementSettings() {
         s.areaVerbosity) { s.areaVerbosity = it }
 
     if (pageShowing) SwitchRow("Announce when the GPS signal turns weak or good again", s.announceGps) { s.announceGps = it }
-    Choices("Travel mode", com.willwalsh.treker.TravelModeSetting.entries.map { it to it.label }, s.travelMode) { s.travelMode = it }
-    if (pageShowing) Text("Walking, intersections come with a beep, their kind and both streets. In a vehicle, only the cross street is said. " +
-        "Automatic switches after about two minutes of walking or driving speed. During guidance, the travel mode of the route is used.", fontSize = 16.sp)
 }
 
 @Composable

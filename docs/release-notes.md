@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.4.2
+
+- Travel mode is now on the Explore tab, right under Where am I, instead of in settings: Automatic, from your speed; Always pedestrian; or Always motorized.
+
 ## Version 0.4.1
 
 - Fixed: crossroads on divided roads, like many on FM 359, were called 5-way or 6-way intersections. The two halves of a divided road, and turn lanes beside it, now count as one way out, so a crossroads is a 4-way intersection and a T is 3-way.
