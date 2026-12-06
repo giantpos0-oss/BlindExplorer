@@ -2,7 +2,7 @@
 
 ## Version 0.7.1
 
-- Fixes the camera, which couldn't start in 0.7.0 because voice control's speech engine and the camera needed different versions of the same library.
+- Fixes the camera, which wouldn't have started in 0.7.0 because voice control's speech engine and the camera needed different versions of the same library.
 
 ## Version 0.7.0
 

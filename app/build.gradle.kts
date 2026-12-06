@@ -116,6 +116,7 @@ android {
             useLegacyPackaging = false
             // The camera's ONNX Runtime and sherpa-onnx's: one copy, sherpa-onnx's newer one (see above).
             pickFirsts += "lib/arm64-v8a/libonnxruntime.so"
+            pickFirsts += "lib/arm64-v8a/libonnxruntime4j_jni.so"
         }
     }
     testOptions { unitTests.isReturnDefaultValues = true }
@@ -139,8 +140,10 @@ dependencies {
     implementation("androidx.camera:camera-core:$camerax")
     implementation("androidx.camera:camera-camera2:$camerax")
     implementation("androidx.camera:camera-lifecycle:$camerax")
-    // Same version as sherpa-onnx's runtime: one copy of the library serves both (see sherpaVersion above).
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.2")
+    // The camera's ONNX Runtime Java API. Its native library is sherpa-onnx's newer one (see sherpaVersion
+    // above); src/main/jniLibs has its JNI bridge with the version it asks for changed from 1.22.0 to
+    // 1.28.2, the only change, since the newer library serves the older API.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
     // Voice control: Vosk, offline speech recognition (Apache 2.0), for the wake word and as a fallback.
     implementation("com.alphacephei:vosk-android:0.3.47")
     implementation("net.java.dev.jna:jna:5.13.0@aar")
