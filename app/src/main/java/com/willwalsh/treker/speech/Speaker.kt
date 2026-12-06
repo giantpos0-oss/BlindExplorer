@@ -127,6 +127,7 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         // The same words twice within 10 seconds are never worth hearing.
         if (!interrupt && text == lastText && now - lastTextTime < 10_000) return
         lastText = text; lastTextTime = now
+        synchronized(recent) { recent.addLast(now to text); while (recent.size > 8) recent.removeFirst() }
         if (!ready) { if (pending.size < 3) pending.add(text to interrupt); return }
         // Never let announcements pile up: if two are already waiting, the newest replaces them.
         val mode = if (interrupt || inFlight.get() >= 2) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
@@ -142,6 +143,14 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
     }
 
     fun stop() { if (ready) tts.stop(); inFlight.set(0); ducker.end() }
+
+    /** What was said in the last 20 seconds, so voice control can tell BlindExplorer's own voice from yours. */
+    private val recent = ArrayDeque<Pair<Long, String>>()
+    fun recentWords(): Set<String> {
+        val since = System.currentTimeMillis() - 20_000
+        val texts = synchronized(recent) { recent.filter { it.first >= since }.map { it.second } }
+        return texts.flatMap { it.lowercase().replace(Regex("[^a-z0-9' ]"), " ").split(" ") }.filter { it.isNotBlank() }.toSet()
+    }
 
     private val tone by lazy {
         runCatching { android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 70) }.getOrNull()

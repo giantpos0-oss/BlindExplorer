@@ -168,7 +168,7 @@ How it works:
 
 How it listens: the microphone stays open the whole time, so nothing you say is cut off between commands. Two speech recognizers work together, both on your phone, sending nothing anywhere, the same way as in Voice Companion. The quick one, Vosk, hears every word as you say it: it acts on wake up and go to sleep at once, and tells when you've finished speaking. The accurate one, Parakeet, then writes down exactly what you said, including names and addresses. Simple commands like where am I don't need Parakeet, so they're instant. If a place's name is heard slightly wrong, like Westco Donut for Wesco Donut, BlindExplorer still finds the nearest place with a name that close.
 
-BlindExplorer doesn't listen while it's talking, so it doesn't hear itself; wait for it to finish before you speak. Voice control keeps listening with the screen off, as long as BlindExplorer is running; listening all the time uses some battery.
+You can talk over BlindExplorer, like in Voice Companion: as soon as it hears your first word, it stops talking and listens. Say stop, quiet, or okay over it to just stop the speech. It uses the phone's echo cancellation and knows what it has just said, so its own voice heard back through the microphone isn't taken as a command. Voice control keeps listening with the screen off, as long as BlindExplorer is running; listening all the time uses some battery.
 
 Talk to it the way you'd talk to a person, in as few words as you like. You don't need exact commands. Um, uh, repeated words and broken-off starts of words are ignored, so g- g- go to the uh Walmart works. One or two words are often enough:
 

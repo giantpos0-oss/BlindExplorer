@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.7.2
+
+- Voice control: you can now talk over BlindExplorer, like in Voice Companion. Your first word stops its speech and it listens to the rest. Saying stop, quiet or okay over it just stops the speech. Its own voice heard back through the microphone is ignored.
+
 ## Version 0.7.1
 
 - Fixes the camera, which wouldn't have started in 0.7.0 because voice control's speech engine and the camera needed different versions of the same library.

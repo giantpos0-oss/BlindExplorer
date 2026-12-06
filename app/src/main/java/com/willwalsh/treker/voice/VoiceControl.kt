@@ -142,18 +142,28 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
             val rate = 16000
             val chunk = 640                                   // 40 milliseconds
             val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-            val rec = runCatching {
-                AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, rate * 2))
+            // The voice-call microphone cancels the phone's own sound (echo cancellation), so you can talk
+            // over BlindExplorer and be heard; the plain one if the phone doesn't offer it.
+            fun open(source: Int) = runCatching {
+                AudioRecord(source, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, rate * 2))
+                    .takeIf { it.state == AudioRecord.STATE_INITIALIZED }
             }.getOrNull()
+            val rec = open(MediaRecorder.AudioSource.VOICE_COMMUNICATION) ?: open(MediaRecorder.AudioSource.VOICE_RECOGNITION)
+            val aec = rec?.let { r ->
+                if (android.media.audiofx.AcousticEchoCanceler.isAvailable())
+                    runCatching { android.media.audiofx.AcousticEchoCanceler.create(r.audioSessionId)?.apply { enabled = true } }.getOrNull()
+                else null
+            }
             if (rec == null || rec.state != AudioRecord.STATE_INITIALIZED) {
                 main.post { status.value = "The microphone isn't available."; app.speaker.say(status.value, true); stop(say = false) }
                 return@Thread
             }
             val vr = Recognizer(model, rate.toFloat())
             val buf = ShortArray(chunk)
-            // The last 0.6 seconds, so the first word is never clipped when an utterance starts.
+            // The last second, so the first word is never clipped when an utterance starts.
             val preRoll = ArrayDeque<ShortArray>()
+            var talkingAtStart = false   // BlindExplorer was talking when this utterance started
+            var interrupted = false      // and you talked over it
             val utterance = ArrayList<ShortArray>()
             var inSpeech = false
             var partial = ""
@@ -166,28 +176,41 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                     val piece = buf.copyOf(n)
                     val now = System.currentTimeMillis()
 
-                    // Not while BlindExplorer talks, and a moment after: it would hear itself.
-                    if (app.speaker.speaking) quietUntil = maxOf(quietUntil, now + 300)
+                    // BlindExplorer's own beeps aren't a command.
                     if (now < quietUntil) {
                         if (inSpeech || partial.isNotEmpty()) { vr.reset(); utterance.clear(); inSpeech = false; partial = "" }
                         preRoll.clear()
                         continue
                     }
+                    val talking = app.speaker.speaking
 
-                    preRoll.addLast(piece); while (preRoll.size > 15) preRoll.removeFirst()
+                    preRoll.addLast(piece); while (preRoll.size > 25) preRoll.removeFirst()
                     if (inSpeech) utterance.add(piece)
 
                     if (!vr.acceptWaveForm(piece, piece.size)) {
                         val p = textOf(vr.partialResult, "partial")
                         if (p.isNotEmpty() && !inSpeech) {
                             inSpeech = true; utterance.clear(); utterance.addAll(preRoll)
+                            talkingAtStart = talking
                             if (state.value == State.AWAKE) main.post { speechStarted() }
                         }
                         if (p != partial) { partial = p; partialSince = now }
+
+                        // Talking over BlindExplorer, like in Voice Companion: your first real word stops
+                        // its speech at once. Words it's saying itself, heard back, don't count.
+                        if (state.value == State.AWAKE && talking && p.isNotEmpty() && !interrupted && yours(p).let { m -> m.any { it.length >= 3 } || m.size >= 2 }) {
+                            interrupted = true
+                            app.speaker.stop()
+                            // Start this utterance over from a second back, without BlindExplorer's words before yours.
+                            vr.reset(); for (c in preRoll) vr.acceptWaveForm(c, c.size)
+                            utterance.clear(); utterance.addAll(preRoll)
+                            partial = ""
+                            continue
+                        }
                         // Quick: "wake up" or "go to sleep" alone, unchanged for a moment, acts at once,
                         // without waiting for the pause at the end.
                         val held = now - partialSince
-                        if (state.value == State.SLEEPING && p == "wake up" && held >= 160) {
+                        if (state.value == State.SLEEPING && p == "wake up" && held >= 160 && !(talking && "wake" in app.speaker.recentWords())) {
                             vr.reset(); utterance.clear(); inSpeech = false; partial = ""
                             main.post { wake() }
                         } else if (state.value == State.AWAKE && p.isNotEmpty() && held >= 160 && CommandParser.parse(p) == Command.Sleep) {
@@ -200,8 +223,14 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                     // The end of an utterance.
                     val text = textOf(vr.result, "text")
                     val audio = join(utterance)
-                    utterance.clear(); inSpeech = false; partial = ""
+                    val wasInterrupted = interrupted
+                    val echoRisk = talkingAtStart || talking
+                    utterance.clear(); inSpeech = false; partial = ""; interrupted = false; talkingAtStart = false
                     if (text.isBlank()) { if (state.value == State.AWAKE) main.post { nothingHeard() }; continue }
+                    // BlindExplorer's own words heard back, with nothing of yours: ignored.
+                    if (echoRisk && !wasInterrupted && yours(text).none { it.length >= 3 }) continue
+                    // "Stop", "quiet" and the like, said over BlindExplorer: the speech stopped, and that's all.
+                    if (wasInterrupted && CommandParser.clean(text) in HUSH) continue
                     when (state.value) {
                         State.SLEEPING -> {
                             // "Wake up" at the start, maybe after "hey" or "okay"; not in the middle of a sentence.
@@ -211,19 +240,26 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                                 main.post { wake() }
                                 // "Wake up, where am I" in one breath: the rest is a command.
                                 val rest = text.substring(at + 7).trim()
-                                if (rest.isNotEmpty()) worker.execute { understand(rest, audio, afterWake = true) }
+                                if (rest.isNotEmpty()) worker.execute { understand(rest, audio, afterWake = true, overSpeech = false) }
                             }
                         }
-                        State.AWAKE -> worker.execute { understand(text, audio, afterWake = false) }
+                        State.AWAKE -> worker.execute { understand(text, audio, afterWake = false, overSpeech = echoRisk) }
                         else -> {}
                     }
                 }
             } finally {
+                runCatching { aec?.release() }
                 runCatching { rec.stop() }; rec.release()
                 runCatching { vr.close() }
             }
         }, "voice-control")
         mic!!.start()
+    }
+
+    /** The words heard that BlindExplorer hasn't just said itself. */
+    private fun yours(heard: String): List<String> {
+        val own = app.speaker.recentWords()
+        return heard.split(" ").filter { it.isNotBlank() && it != "[unk]" && it !in own }
     }
 
     private fun join(parts: List<ShortArray>): ShortArray {
@@ -243,7 +279,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     }
 
     /** On the worker thread: Parakeet's words when needed, then the command. */
-    private fun understand(voskText: String, audio: ShortArray, afterWake: Boolean) {
+    private fun understand(voskText: String, audio: ShortArray, afterWake: Boolean, overSpeech: Boolean) {
         var text = voskText
         val quick = CommandParser.parse(voskText)
         if (!simple(quick)) {
@@ -251,6 +287,13 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                 runCatching { transcribe(pk, speechSpan(audio)) }.getOrNull()?.takeIf { it.isNotBlank() }?.let { t ->
                     // After "wake up" in the same breath, just the part after it.
                     text = if (afterWake) Regex("^.*?\\bwake up\\b[\\s,.!]*", RegexOption.IGNORE_CASE).replace(t, "") else t
+                    // Over BlindExplorer's speech, Parakeet may also have caught some of its words first:
+                    // start from the first word that's yours, when Vosk heard where that was.
+                    if (overSpeech) {
+                        val first = yours(voskText).firstOrNull()
+                        val at = first?.let { Regex("\\b" + Regex.escape(it) + "\\b", RegexOption.IGNORE_CASE).find(text)?.range?.first }
+                        if (at != null && at > 0) text = text.substring(at)
+                    }
                 }
             }
         }
@@ -459,6 +502,9 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         runCatching { JSONObject(json ?: "").optString(key) }.getOrDefault("").lowercase().trim()
 
     companion object {
+        /** Said over BlindExplorer, these just stop its speech. */
+        val HUSH = setOf("stop", "quiet", "be quiet", "shh", "shush", "hush", "silence", "stop talking", "shut up", "enough",
+            "okay", "ok", "thanks", "thank you", "stop it", "never mind", "nevermind", "pause", "wait")
         const val BASE = "https://github.com/giantpos0-oss/BlindExplorer/releases/download/models/"
         /** Parakeet's files and their smallest acceptable sizes. */
         val PARAKEET_FILES = listOf(
