@@ -1,3 +1,8 @@
+import java.net.URI
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -20,10 +25,10 @@ fun prepareSherpa() {
     val full = File(sherpaDir, "sherpa-onnx-$sherpaVersion.aar")
     if (!full.exists() || full.length() < 1_000_000) {
         val url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/v$sherpaVersion/sherpa-onnx-$sherpaVersion.aar"
-        java.net.URI(url).toURL().openStream().use { input -> full.outputStream().use { input.copyTo(it) } }
+        URI(url).toURL().openStream().use { input -> full.outputStream().use { input.copyTo(it) } }
     }
-    java.util.zip.ZipFile(full).use { zip ->
-        java.util.zip.ZipOutputStream(sherpaAar.outputStream()).use { out ->
+    ZipFile(full).use { zip ->
+        ZipOutputStream(sherpaAar.outputStream()).use { out ->
             for (e in zip.entries()) {
                 if (e.name.startsWith("jni/") && !e.name.startsWith("jni/arm64-v8a/")) continue
                 if (e.name == "jni/arm64-v8a/libonnxruntime.so") {
@@ -31,7 +36,7 @@ fun prepareSherpa() {
                     zip.getInputStream(e).use { input -> ort.outputStream().use { input.copyTo(it) } }
                     continue
                 }
-                out.putNextEntry(java.util.zip.ZipEntry(e.name))
+                out.putNextEntry(ZipEntry(e.name))
                 if (!e.isDirectory) zip.getInputStream(e).use { it.copyTo(out) }
                 out.closeEntry()
             }
