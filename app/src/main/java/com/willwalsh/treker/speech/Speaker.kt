@@ -75,16 +75,20 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
 
     private fun idle() { if (inFlight.decrementAndGet() <= 0) { inFlight.set(0); ducker.end() } }
 
+    /** The last utterance queued; speaking until it's done. Kept here, so asking costs nothing. */
+    @Volatile private var lastId: String? = null
+    private fun finished(id: String?) { if (id != null && id == lastId) lastId = null }
+
     private fun setUp() {
         applyAudio()
         tts.setSpeechRate(rate)
         tts.setPitch(pitch)
         tts.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {}
-            override fun onDone(utteranceId: String?) = idle()
+            override fun onDone(utteranceId: String?) { finished(utteranceId); idle() }
             @Deprecated("Deprecated in Android")
-            override fun onError(utteranceId: String?) = idle()
-            override fun onStop(utteranceId: String?, interrupted: Boolean) = idle()
+            override fun onError(utteranceId: String?) { finished(utteranceId); idle() }
+            override fun onStop(utteranceId: String?, interrupted: Boolean) { finished(utteranceId); idle() }
         })
         engines.clear()
         engines.addAll(tts.engines.map { it.name to it.label })
@@ -139,10 +143,12 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         }
         applyBoost()
         ducker.begin()
-        if (tts.speak(text, mode, params, "t-${System.nanoTime()}") != TextToSpeech.SUCCESS) idle()
+        val id = "t-${System.nanoTime()}"
+        lastId = id
+        if (tts.speak(text, mode, params, id) != TextToSpeech.SUCCESS) { finished(id); idle() }
     }
 
-    fun stop() { if (ready) tts.stop(); inFlight.set(0); ducker.end() }
+    fun stop() { if (ready) tts.stop(); inFlight.set(0); lastId = null; ducker.end() }
 
     /** What was said in the last 20 seconds, so voice control can tell BlindExplorer's own voice from yours. */
     private val recent = ArrayDeque<Pair<Long, String>>()
@@ -185,7 +191,11 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         }
     }
 
-    val speaking: Boolean get() = ready && tts.isSpeaking
+    /**
+     * Whether BlindExplorer is talking. Not asked of the speech engine: that's a call into the engine
+     * TalkBack and SandFly also use, and voice control asks many times a second, which slowed them down.
+     */
+    val speaking: Boolean get() = lastId != null
 
     @Suppress("DEPRECATION")
     fun tick(ms: Long = 30) {

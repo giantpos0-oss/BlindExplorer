@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.7.3
+
+- Fixes TalkBack and SandFly being slow to respond while voice control was on. Voice control was asking the speech engine, which screen readers share, many times a second whether BlindExplorer was talking, and it used the phone's voice-call microphone, which puts the phone's audio into call processing. Neither happens now, and voice control's listening runs at a lower priority than everything else.
+
 ## Version 0.7.2
 
 - Voice control: you can now talk over BlindExplorer, like in Voice Companion. Your first word stops its speech and it listens to the rest. Saying stop, quiet or okay over it just stops the speech. Its own voice heard back through the microphone is ignored.

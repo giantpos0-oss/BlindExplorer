@@ -64,7 +64,9 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     @Volatile private var running = false
     private var mic: Thread? = null
     /** Parakeet and commands run one at a time, in order, off the microphone's thread. */
-    private val worker = Executors.newSingleThreadExecutor()
+    private val worker = Executors.newSingleThreadExecutor { r ->
+        Thread({ android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); r.run() }, "voice-understand")
+    }
     private var lastHeardAt = 0L
 
     private val voskDir get() = File(app.filesDir, "vosk-model")
@@ -142,13 +144,15 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
             val rate = 16000
             val chunk = 640                                   // 40 milliseconds
             val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-            // The voice-call microphone cancels the phone's own sound (echo cancellation), so you can talk
-            // over BlindExplorer and be heard; the plain one if the phone doesn't offer it.
+            // The speech-recognition microphone, with the phone's echo canceller added when it has one, so
+            // you can talk over BlindExplorer. Not the voice-call microphone: that switches the phone's
+            // audio into call processing, which slows TalkBack and SandFly down.
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
             fun open(source: Int) = runCatching {
                 AudioRecord(source, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, rate * 2))
                     .takeIf { it.state == AudioRecord.STATE_INITIALIZED }
             }.getOrNull()
-            val rec = open(MediaRecorder.AudioSource.VOICE_COMMUNICATION) ?: open(MediaRecorder.AudioSource.VOICE_RECOGNITION)
+            val rec = open(MediaRecorder.AudioSource.VOICE_RECOGNITION) ?: open(MediaRecorder.AudioSource.MIC)
             val aec = rec?.let { r ->
                 if (android.media.audiofx.AcousticEchoCanceler.isAvailable())
                     runCatching { android.media.audiofx.AcousticEchoCanceler.create(r.audioSessionId)?.apply { enabled = true } }.getOrNull()
