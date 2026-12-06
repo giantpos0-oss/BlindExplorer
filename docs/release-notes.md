@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.7.1
+
+- Fixes the camera, which couldn't start in 0.7.0 because voice control's speech engine and the camera needed different versions of the same library.
+
 ## Version 0.7.0
 
 - Voice control rebuilt the way Voice Companion does it, with Parakeet. The microphone now stays open the whole time, so the start or end of what you say is no longer cut off. The quick recognizer acts on wake up and go to sleep the moment it hears them, and Parakeet, a far more accurate speech model, writes down what you said, names and addresses included.

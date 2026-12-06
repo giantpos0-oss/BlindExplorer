@@ -66,8 +66,8 @@ android {
         applicationId = "com.willwalsh.treker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 35
-        versionName = "0.7.0"
+        versionCode = 36
+        versionName = "0.7.1"
         // Only 64-bit ARM, which every Android phone from the last several years uses. Including the
         // routing engine for every processor type made the download nearly 500 megabytes.
         ndk { abiFilters += listOf("arm64-v8a") }
@@ -139,7 +139,8 @@ dependencies {
     implementation("androidx.camera:camera-core:$camerax")
     implementation("androidx.camera:camera-camera2:$camerax")
     implementation("androidx.camera:camera-lifecycle:$camerax")
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
+    // Same version as sherpa-onnx's runtime: one copy of the library serves both (see sherpaVersion above).
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.2")
     // Voice control: Vosk, offline speech recognition (Apache 2.0), for the wake word and as a fallback.
     implementation("com.alphacephei:vosk-android:0.3.47")
     implementation("net.java.dev.jna:jna:5.13.0@aar")
