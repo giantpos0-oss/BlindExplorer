@@ -41,6 +41,10 @@ fun VoiceControlSection() {
         VoiceControlSwitch()
         Text(v.status.value, fontSize = 17.sp, modifier = Modifier.padding(vertical = 4.dp).semantics { liveRegion = LiveRegionMode.Polite })
         if (v.heard.value.isNotBlank()) Text("Last heard: ${v.heard.value}", fontSize = 16.sp)
+        val s = app.settings
+        Choices("Pause before I stop listening", com.willwalsh.treker.ListenPause.entries.map { it to it.label }, s.listenPause) { s.listenPause = it }
+        Text("How long a pause means you've finished speaking. Choose Long or Very long if you speak slowly, stutter, or need time to think. " +
+            "If you stop in the middle, like directions to the, BlindExplorer waits for the rest.", fontSize = 16.sp)
         Text("Say wake up, wait for the beep and Yes, then say what you want. You can keep giving commands; say go to sleep when you're done. " +
             "After two quiet minutes it goes back to sleep by itself. Say stop listening to turn voice control off.", fontSize = 16.sp,
             modifier = Modifier.padding(vertical = 8.dp))

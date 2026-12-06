@@ -71,6 +71,10 @@ fun ActiveRouteScreen() {
                 }
                 if (s.arrivalHelp != com.willwalsh.treker.ArrivalHelp.OFF)
                     BigButton("Call ${s.arrivalHelp.label}") { com.willwalsh.treker.help.VisualHelp.open(app, s.arrivalHelp) }
+                g.destination.value?.let { d ->
+                    if (app.beacon.target.value == null) BigButton("Beacon on destination") { app.beacon.start(d) }
+                    else BigButton("Stop beacon") { app.beacon.stop() }
+                }
                 BigButton(STEPS) { AppNav.routePage.value = STEPS }
                 BigButton(ANNOUNCE) { AppNav.routePage.value = ANNOUNCE }
                 BigButton("Report a route problem") {

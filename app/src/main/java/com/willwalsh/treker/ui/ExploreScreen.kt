@@ -59,6 +59,15 @@ fun ExploreScreen() {
             BigButton("Get the offline map") { AppNav.tab.value = Tab.HELP }
         }
 
+        // The beacon: beeps that rise in pitch as you get closer.
+        app.beacon.target.value?.let { b ->
+            val where by calmText { app.beacon.status.value }
+            Heading("Beacon on ${b.name}")
+            if (where.isNotBlank()) Text(where, fontSize = 17.sp)
+            BigButton("Say where the beacon is") { app.beacon.tell() }
+            BigButton("Stop beacon") { app.beacon.stop() }
+        }
+
         // Just arrived: a sighted helper for the last few feet.
         val help = s.arrivalHelp
         if (help != com.willwalsh.treker.ArrivalHelp.OFF && com.willwalsh.treker.help.VisualHelp.recentlyArrived())

@@ -36,6 +36,21 @@ sealed class Command {
     data class Rate(val value: Float) : Command()
     /** Open Aira or Be My Eyes: "aira", "be my eyes", or null for whichever is chosen in settings. */
     data class CallHelp(val which: String?) : Command()
+    /** Beacon on a place; null target means the destination, or the place just found. */
+    data class Beacon(val target: String?, val nearest: Boolean = false) : Command()
+    object BeaconOff : Command()
+    object BeaconWhere : Command()
+    /** "Where's the nearest McDonald's": say where it is, and offer to go. */
+    data class Find(val target: String, val nearest: Boolean) : Command()
+    /** Yes, go, take me there: accept what was just offered. */
+    object Yes : Command()
+    object No : Command()
+    /** Thanks, okay: nothing to do. */
+    object Nothing : Command()
+    /** Wait longer, or less long, before deciding you've finished speaking. */
+    data class ListenLonger(val longer: Boolean) : Command()
+    /** Words that aren't a command: maybe the name of a place, like "McDonald's" or "gas station". */
+    data class Place(val text: String) : Command()
     /** Anything else: matched against every setting by name by the runner. */
     data class Other(val text: String) : Command()
 }
@@ -55,8 +70,42 @@ object CommandParser {
         .replace("’", "'").replace("what's", "what is").replace("where's", "where is").replace("i'm", "i am")
         .replace(Regex("[^a-z0-9' ]"), " ").replace(Regex("\\s+"), " ").trim()
 
+    /** Fillers that carry no meaning, said at the start or anywhere. */
+    private val FILLERS = Regex("\\b(um+|uh+|uhm+|er+m?|ah+|hmm+|mm+|you know|i mean|okay so|so um)\\b")
+    private val POLITE = Regex("^(?:(?:hey|ok|okay|so|and|alright|all right|now|then|blind ?explorer|computer)\\s+)*(?:(?:please|can you|could you|would you|will you|i want to|i want|i'd like to|id like to|i would like to|i need to|i need|i wanna|let's|lets|help me|go ahead and|just)\\s+)*")
+
+    /**
+     * Cleans up speech: fillers out, and stutters and repeats collapsed, so "g- g- go to the uh the
+     * McDonald's" is "go to the mcdonald's". Repeated or broken-off words are dropped; numbers are kept,
+     * since house numbers can repeat digits.
+     */
+    fun clean(raw: String): String {
+        var t = normalize(raw).replace(FILLERS, " ").replace(Regex("\\s+"), " ").trim()
+        val words = t.split(" ").filter { it.isNotBlank() }
+        val out = ArrayList<String>()
+        for ((i, w) in words.withIndex()) {
+            val next = words.getOrNull(i + 1)
+            val digits = w.all { it.isDigit() }
+            // A word said twice in a row.
+            if (!digits && out.isNotEmpty() && out.last() == w) continue
+            // A broken-off start of the next word: "wh where", "d driving", "mc mcdonald's".
+            if (!digits && next != null && w.length < next.length && next.startsWith(w) && w !in setOf("a", "i", "an", "to", "on", "in", "at", "go", "me", "my", "the", "no")) continue
+            out.add(w)
+        }
+        // A repeated pair: "go to go to".
+        val pairs = ArrayList<String>()
+        var i = 0
+        while (i < out.size) {
+            if (i + 3 < out.size && out[i] == out[i + 2] && out[i + 1] == out[i + 3] && !out[i].all { it.isDigit() }) { i += 2; continue }
+            pairs.add(out[i]); i++
+        }
+        t = pairs.joinToString(" ")
+        val stripped = t.replace(POLITE, "").trim()
+        return stripped.ifBlank { t }
+    }
+
     fun parse(raw: String): Command {
-        val t = normalize(raw)
+        val t = clean(raw)
         if (t.isEmpty()) return Command.Other(t)
         fun has(vararg re: String) = re.any { Regex("\\b(?:$it)\\b").containsMatchIn(t) }
         fun whole(vararg re: String) = re.any { Regex("^(?:please )?(?:$it)(?: please)?$").matches(t) }
@@ -74,6 +123,35 @@ object CommandParser {
                 "call (a|an) (volunteer|agent)", "call (for )?(visual )?help", "call (the )?helper"))
             return Command.CallHelp(when { has(aira, "agent") -> "aira"; has(bme, "volunteer") -> "be my eyes"; else -> null })
         if (whole(aira, bme)) return Command.CallHelp(if (has(aira)) "aira" else "be my eyes")
+
+        if (whole("yes", "yeah", "yep", "yup", "sure", "ok go", "okay go", "go", "go there", "take me there", "let's go", "lets go", "start",
+                "start it", "do it", "yes please", "yes go", "correct", "that one", "go ahead")) return Command.Yes
+        if (whole("no", "nope", "no thanks", "not that one", "wrong", "cancel that")) return Command.No
+        if (whole("what", "huh", "what did you say")) return Command.Repeat
+        if (whole("thanks", "thank you", "wake up", "i am here", "hello", "hi", "thank you very much", "ok", "okay", "cool", "great", "got it", "alright", "all right", "good")) return Command.Nothing
+        if (has("(listen|wait) (longer|more|a bit longer|longer for me)", "give me more time", "i (talk|speak) slow(ly)?", "slow speaker"))
+            return Command.ListenLonger(true)
+        if (has("(listen|wait) (less|shorter|less long)", "stop waiting so long")) return Command.ListenLonger(false)
+
+        // Beacon.
+        if (has("beacon", "beep(ing)? (to|toward|towards|at|on)", "sonar")) {
+            if (has("(stop|turn off|cancel|end|remove|clear|no more|kill|disable)( the)? beacon", "beacon off", "beacon stop")) return Command.BeaconOff
+            if (has("where('s| is)( the)? beacon", "beacon (distance|direction|where|status)", "how far( is| to)?( the)? beacon")) return Command.BeaconWhere
+            val m = Regex("\\b(?:beacon|beep(?:ing)?|sonar)\\b(?: me)?(?: (?:on|at|to|for|toward|towards))? (.+)$").find(t)
+            var rest = m?.groupValues?.get(1)?.trim().orEmpty().replace(Regex("^(?:the|a|an|my)\\s+"), "")
+            var nearest = false
+            Regex("^(?:nearest|closest)\\s+").find(rest)?.let { nearest = true; rest = rest.substring(it.range.last + 1) }
+            if (rest in setOf("", "on", "please", "destination", "the destination", "my destination", "there", "it", "that", "this place"))
+                return Command.Beacon(null)
+            return Command.Beacon(rest, nearest)
+        }
+
+        // "Where's the nearest McDonald's", "find a pharmacy", "is there a Starbucks nearby".
+        Regex("^(?:where is|where are|find|find me|search for|look for|look up|locate|is there|are there|any|show me)(?: an?| the| some)? ?(nearest|closest)? ?(.+?)(?: near me| nearby| around here| close by)?$").find(t)?.let { m ->
+            val what = m.groupValues[2].trim()
+            if (what.isNotBlank() && !Regex("^(i|we|my location|the beacon|beacon|that|it|this|updates?|new updates?|app updates?|new maps?|map updates?|door|the door|front door|entrance|crosswalk|traffic lights?)$").matches(what) && !what.startsWith("am i"))
+                return Command.Find(what.replace(Regex("^(?:the|a|an)\\s+"), ""), m.groupValues[1].isNotBlank() || !Regex("\\d").containsMatchIn(what))
+        }
 
         // Tabs, before "go to ..." is taken as a destination.
         Regex("^(?:please )?(?:go to|open|show( me)?|switch to|take me to)(?: the)? (explore|map browsing|browse|go to|favorites|favourites|settings and help|settings|help|active route|updates|offline maps)(?: tab| screen| page)?(?: please)?$")
@@ -101,6 +179,19 @@ object CommandParser {
                 if (rest.isNotBlank()) return Command.Navigate(mode, rest, nearest || Regex("\\b(?:near me|nearby|around here)$").containsMatchIn(target))
             }
         }
+        // Fewer words: "drive mcdonald's", "walk gas station", "navigate walmart", "directions home".
+        Regex("^(?:(walk|walking|drive|driving|navigate|directions|route|head|go|take me|guide me|warmer|getting warmer|transit|bus)\\s+)(?:(?:the|a|an)\\s+)?(nearest |closest )?(.+)$").find(t)?.let { m ->
+            val what = m.groupValues[3].trim()
+            val tabs = setOf("explore", "settings", "help", "favorites", "favourites", "browse", "map browsing", "updates", "offline maps", "sleep", "back to sleep")
+            if (what !in tabs && what.split(" ").size <= 6 && !Regex("^(mode|instead|now|please|on|off|faster|slower)$").matches(what))
+                return Command.Navigate(modeIn(m.groupValues[1]), what, m.groupValues[2].isNotBlank())
+        }
+        // "McDonald's by car", "gas station walking".
+        Regex("^(?:(?:the|a|an)\\s+)?(nearest |closest )?(.+?)\\s+(by car|driving|walking|on foot|by bus|getting warmer)$").find(t)?.let { m ->
+            return Command.Navigate(modeIn(m.groupValues[3]), m.groupValues[2], m.groupValues[1].isNotBlank())
+        }
+        // "nearest gas station", "closest McDonald's".
+        Regex("^(?:the\\s+)?(?:nearest|closest)\\s+(.+)$").find(t)?.let { return Command.Navigate(null, it.groupValues[1], true) }
 
         if (whole("where am i", "where are we", "where am i now", "what is my location", "my location", "location", "where is this")) return Command.WhereAmI
         if (has("where am i", "where are we")) return Command.WhereAmI
@@ -165,7 +256,79 @@ object CommandParser {
         if (has("(speak|talk) louder", "louder", "volume up", "turn (it )?up", "raise (the )?volume")) return Command.Louder
         if (has("(speak|talk) (more )?(quieter|softer)", "quieter", "softer", "volume down", "turn (it )?down", "lower (the )?volume")) return Command.Quieter
 
+        // Settings: "turn off street names", "audio ducking strong".
+        if (SETTING_ACTION.containsMatchIn(t) || Regex("\\b(verbosity|ducking|boost|pitch)\\b").containsMatchIn(t)) return Command.Other(t)
+
+        // Few words, or misheard ones: the meaning from the words that matter.
+        fuzzy(t)?.let { return it }
+
+        // A short phrase that's none of the above may be a place: "McDonald's", "gas station".
+        if (t.split(" ").size <= 6) return Command.Place(t.replace(Regex("^(?:the|a|an|my)\\s+"), ""))
         return Command.Other(t)
+    }
+
+    // ---------------------------------------------------------------- understanding few words
+
+    /** Words that mean a command on their own, with common mishearings. */
+    private val KEYWORDS: List<Pair<List<String>, (String) -> Command?>> = listOf(
+        listOf("settings") to { _ -> Command.OpenTab("settings") },
+        listOf("favorites", "favourites") to { _ -> Command.OpenTab("favorites") },
+        listOf("sleep", "bye", "goodbye", "goodnight", "finished", "done") to { _ -> Command.Sleep },
+        listOf("where", "wear", "ware", "location", "lost", "position", "here") to { _ -> Command.WhereAmI },
+        listOf("repeat", "again", "pardon", "next", "instruction") to { _ -> Command.Repeat },
+        listOf("far", "distance", "remaining", "long") to { _ -> Command.Remaining },
+        listOf("steps", "directions", "list", "route") to { _ -> Command.Steps },
+        listOf("recalculate", "reroute", "recalc", "wrong") to { _ -> Command.Recalculate },
+        listOf("stop", "cancel", "end", "quit", "exit") to { _ -> Command.StopGuidance },
+        listOf("mute", "quiet", "shh", "shush", "hush", "silence", "pause", "silent") to { _ -> Command.Pause },
+        listOf("unmute", "resume", "talk", "speak", "continue", "unpause", "sound") to { _ -> Command.Resume },
+        listOf("home", "house") to { t -> Command.Navigate(modeIn(t), "home", false) },
+        listOf("drive", "driving", "car", "motorized", "vehicle", "motor") to { _ -> Command.TravelMode("motorized") },
+        listOf("walk", "walking", "pedestrian", "foot") to { _ -> Command.TravelMode("pedestrian") },
+        listOf("automatic", "auto") to { _ -> Command.TravelMode("automatic") },
+        listOf("around", "nearby", "places", "surroundings", "neighborhood") to { _ -> Command.NearbyPlaces },
+        listOf("intersection", "corner", "crossing", "cross") to { _ -> Command.NearestIntersection },
+        listOf("help", "commands", "options", "menu") to { _ -> Command.Help },
+        listOf("faster", "quicker") to { _ -> Command.Faster },
+        listOf("slower") to { _ -> Command.Slower },
+        listOf("louder", "volume") to { _ -> Command.Louder },
+        listOf("softer", "quieter") to { _ -> Command.Quieter },
+        listOf("wand") to { t -> Command.Wand(!Regex("\\b(off|stop|no)\\b").containsMatchIn(t)) },
+        listOf("camera", "crosswalk", "door", "light", "lights") to { t ->
+            Command.Camera(if (Regex("door|address").containsMatchIn(t)) "door" else if (Regex("light").containsMatchIn(t)) "lights" else "crosswalk") },
+        listOf("save", "remember", "bookmark", "favorite", "mark") to { _ -> Command.SaveSpot(null) },
+        listOf("aira", "ira", "agent") to { _ -> Command.CallHelp("aira") },
+        listOf("volunteer", "eyes") to { _ -> Command.CallHelp("be my eyes") },
+        listOf("updates", "update") to { _ -> Command.CheckUpdates },
+        listOf("maps") to { _ -> Command.UpdateMaps },
+    )
+
+    /** Edit distance, for misheard words: "reapeat" is still repeat. */
+    private fun distance(a: String, b: String): Int {
+        val d = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            var prev = d[0]; d[0] = i
+            for (j in 1..b.length) {
+                val tmp = d[j]
+                d[j] = minOf(d[j] + 1, d[j - 1] + 1, prev + if (a[i - 1] == b[j - 1]) 0 else 1)
+                prev = tmp
+            }
+        }
+        return d[b.length]
+    }
+
+    private fun near(word: String, key: String) = word == key ||
+        (key.length >= 5 && word.length >= 4 && distance(word, key) <= (if (key.length >= 8) 2 else 1))
+
+    /**
+     * For one to three words, or a sentence whose words point clearly at one command: the first
+     * keyword found decides. Longer sentences without a keyword aren't guessed at.
+     */
+    fun fuzzy(t: String): Command? {
+        val words = t.split(" ").filter { it.isNotBlank() }
+        if (words.isEmpty() || words.size > 5) return null
+        for ((keys, make) in KEYWORDS) for (w in words) if (keys.any { near(w, it) }) return make(t)
+        return null
     }
 
     /** Words that change a setting. Without one of these, a sentence isn't taken as a setting. */
@@ -178,11 +341,18 @@ object CommandParser {
     fun pickBest(guesses: List<String>): String {
         val list = guesses.filter { it.isNotBlank() }
         if (list.isEmpty()) return ""
-        list.firstOrNull { parse(it) !is Command.Other }?.let { return it }
+        list.firstOrNull { val c = parse(it); c !is Command.Other && c !is Command.Place }?.let { return it }
         val clear = Regex("\\b(on|off|avoid|prefer|allow|set|use|enable|disable)\\b")
         list.firstOrNull { clear.containsMatchIn(normalize(it)) }?.let { return it }
         list.firstOrNull { SETTING_ACTION.containsMatchIn(normalize(it)) }?.let { return it }
         return list.first()
+    }
+
+    /** Speech that stopped mid-thought, like "directions to the", waiting for the rest. */
+    fun unfinished(raw: String): Boolean {
+        val t = clean(raw)
+        return Regex("(?:^|\\s)(to|the|a|an|at|on|for|near|nearest|closest|and|of|directions|beacon|take me|get me|find|where is|go|walk|drive|navigate|set|turn|switch|use)$").containsMatchIn(t)
+            && t != "go" && t != "walk" && t != "drive"
     }
 
     /** "walking", "driving" and so on, anywhere in the text. */

@@ -1,5 +1,13 @@
 # BlindExplorer release notes
 
+## Version 0.6.0
+
+- The beacon: beeps that get higher and faster as you get closer to a place, doubled when you're facing it, and from its direction in headphones. Start it with Beacon on this place in a place's actions, Beacon on destination during guidance, or by voice. It says the distance now and then, and turns off with three rising beeps when you get there.
+- Voice control understands everyday speech and fewer words. Say just McDonald's, gas station or home to go there. Say where's the closest pharmacy, then go. Single words like where, repeat, far, stop, mute, drive or walk work. Ums, repeated words and stutters are ignored, and misheard words are often still understood.
+- For slow speech or stuttering: a new Pause before I stop listening setting on the Voice control page, and if you stop mid-sentence, BlindExplorer waits for the rest.
+- Saying drive or walk during guidance switches the route over.
+- Wake up and go to sleep react sooner.
+
 ## Version 0.5.3
 
 - Help for the last few feet: when a walking or driving route ends, BlindExplorer can offer Aira or Be My Eyes. Choose which in Settings and help, in the page now called GPS accuracy and arrival. Say call Aira or call Be My Eyes, or tap the Call button on the Explore tab, and the app opens; start the call there. You can also have it open by itself when you arrive.

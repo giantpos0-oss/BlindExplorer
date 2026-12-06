@@ -168,12 +168,25 @@ How it works:
 
 BlindExplorer stops listening while it's talking, so it doesn't hear itself. Listening for wake up happens on your phone, with BlindExplorer's own speech recognizer, which only listens for those two words and sends nothing anywhere. Commands are heard by your phone's own on-device speech recognizer when it has one, which is best with street names and addresses, and otherwise by BlindExplorer's own. Voice control keeps listening with the screen off, as long as BlindExplorer is running; listening all the time uses some battery.
 
-Things you can say, in your own words:
+Talk to it the way you'd talk to a person, in as few words as you like. You don't need exact commands. Um, uh, repeated words and broken-off starts of words are ignored, so g- g- go to the uh Walmart works. One or two words are often enough:
+
+- A place on its own: McDonald's, gas station, home, or a street address. BlindExplorer starts guidance to the nearest one, using your travel mode. Only a place with exactly that name, or that kind of place, counts; if nothing matches, it says what it heard.
+- Nearest pharmacy. Drive home. Walk McDonald's. Gas station walking.
+- Where's the closest pharmacy, or find a Starbucks: BlindExplorer says where it is, how far and which way, then say go for directions, or beacon for the beacon.
+- Where, repeat, again, far, stop, mute, talk, drive, walk, around, corner, help, louder, faster, sleep.
+- Drive, or walk, during guidance switches the route over to driving or walking.
+- Yes, go or take me there accepts what was just offered; no says never mind; thanks does nothing.
+
+If you speak slowly, stutter or need time to think, set Pause before I stop listening, on the Voice control page, to Long or Very long, or say listen longer. If you stop in the middle, like directions to the, BlindExplorer waits for the rest.
+
+More examples, in your own words:
+
 
 - Going places: Get me driving directions to the nearest gas station. Walking directions to 2416 Brazos Street. Getting warmer to the closest Starbucks. Take me to a pharmacy by car. Transit directions to the Houston Zoo. Take me home, for a favorite called Home. If you don't say how, BlindExplorer uses your travel mode. A name like McDonald's finds the nearest place with exactly that name, not something like McDonald's Mobile Homes; nearest means the closest one, looking up to about 25 miles away first.
 - During guidance: Repeat, or what's next. How far. List the directions. Recalculate. Stop navigation.
 - Where you are: Where am I. What's around me. Nearest intersection.
 - Help at the door: Call Aira. Call Be My Eyes.
+- Beacon: Beacon on McDonald's. Beacon on the nearest bus stop. Beacon, during guidance, for the destination. Where's the beacon. Beacon off.
 - Exploring: Switch to motorized, pedestrian or automatic. Pause, or mute. Resume, or unmute. Turn the wand on or off. Save this spot as home. Open the camera to find the door.
 - Announcements: Turn off street names. Turn on traffic lights. Turn off places while guiding. Any of the Announce while moving items works the same way.
 - Speech: Speak faster, or slower. Speech rate 3. Louder, or quieter. Audio ducking strong. Voice boost high. Pitch higher.
@@ -193,6 +206,26 @@ GPS can get you close, but not always to the door. When a walking or driving rou
 - BlindExplorer opens the app; you start the call in Aira or Be My Eyes. Those apps don't let other apps start a call for you.
 - If BlindExplorer isn't on screen when you arrive, Android may not let it open another app, so it also shows a notification: tap it to open the app.
 - With voice control on, say call Aira or call Be My Eyes at any time.
+
+# Beacon
+
+The beacon tells you without words how close a place is and which way it is, with beeps.
+
+- The beeps get higher in pitch, and come faster, as you get closer: from a low beep every 2 seconds a quarter mile away to a high beep twice a second at the door.
+- Facing the place, within about 20 degrees, each beep is doubled. With the place behind you, the beep is low and soft.
+- In headphones, the beep also comes from the place's direction, left or right.
+- Which way you face is the way you're moving, or when you've stopped, the way the top of your phone points. Hold the phone flat and turn slowly to find the double beep.
+- When the distance changes a good deal, and at least every minute, BlindExplorer also says the distance and direction.
+- When you reach the place, it plays three rising beeps, says so, and the beacon turns off.
+- Pausing or muting BlindExplorer also quiets the beacon.
+
+To start a beacon:
+
+- Beacon on this place, in a place's actions, from a search, Places nearby or Favorites.
+- Beacon on destination, on the Active route tab, to use it with guidance.
+- With voice control: beacon on, and a place.
+
+While it's on, the Explore tab shows Beacon on, and the place, with the distance and direction, and the buttons Say where the beacon is and Stop beacon.
 
 # Getting warmer
 

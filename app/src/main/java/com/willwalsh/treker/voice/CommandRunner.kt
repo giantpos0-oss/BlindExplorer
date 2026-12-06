@@ -35,7 +35,11 @@ class CommandRunner(private val app: TrekerApp) {
             Command.Help -> say(HELP)
             Command.WhereAmI -> say(app.explorer.whereAmI())
             Command.Repeat -> if (g.active.value) g.repeat() else say("No guidance running. Say where am I to hear where you are.")
-            Command.StopGuidance -> if (g.active.value) { g.stop(); say("Guidance stopped.") } else say("No guidance running.")
+            Command.StopGuidance -> when {
+                g.active.value -> { g.stop(); say("Guidance stopped.") }
+                app.beacon.active -> app.beacon.stop()
+                else -> say("Nothing to stop.")
+            }
             Command.Recalculate -> g.recalculate()
             Command.Remaining -> say(if (g.active.value) "Remaining: ${Geo.distanceWords(g.remaining.value, s.units)}." else "No guidance running.")
             Command.Steps -> say(if (!g.active.value) "No guidance running." else if (g.steps.isEmpty()) "No more instructions."
@@ -56,8 +60,29 @@ class CommandRunner(private val app: TrekerApp) {
             is Command.Rate -> setRate(cmd.value)
             is Command.TravelMode -> {
                 s.travelMode = when (cmd.mode) { "motorized" -> TravelModeSetting.MOTORIZED; "pedestrian" -> TravelModeSetting.PEDESTRIAN; else -> TravelModeSetting.AUTOMATIC }
-                say("Travel mode: ${s.travelMode.label}.")
+                // While guided walking or driving, the route changes over too: "drive instead".
+                val dest = g.destination.value
+                val now = g.mode.value
+                val want = when (cmd.mode) { "motorized" -> TravelMode.MOTORIZED; "pedestrian" -> TravelMode.PEDESTRIAN; else -> null }
+                if (g.active.value && dest != null && want != null && now != want && (now == TravelMode.PEDESTRIAN || now == TravelMode.MOTORIZED)) {
+                    say("${want.label} guidance to ${dest.name}.")
+                    withContext(Dispatchers.Main) { app.guidance.start(dest, want) }
+                } else say("Travel mode: ${s.travelMode.label}.")
             }
+            is Command.Beacon -> beacon(cmd)
+            Command.BeaconOff -> if (app.beacon.active) app.beacon.stop() else say("No beacon on.")
+            Command.BeaconWhere -> app.beacon.tell()
+            is Command.Find -> find(cmd)
+            Command.Yes -> offered?.let { p -> offered = null; go(p, null) } ?: say("Nothing to say yes to. What would you like?")
+            Command.No -> { offered = null; say("Okay.") }
+            Command.Nothing -> {}
+            is Command.ListenLonger -> {
+                val all = com.willwalsh.treker.ListenPause.entries
+                val i = (all.indexOf(s.listenPause) + if (cmd.longer) 1 else -1).coerceIn(0, all.size - 1)
+                s.listenPause = all[i]
+                say("I'll wait ${all[i].label.lowercase()} for you to finish speaking.")
+            }
+            is Command.Place -> place(cmd.text)
             is Command.Wand -> if (cmd.on) { s.whatsAround = true; app.whatsAround.start() } else { s.whatsAround = false; app.whatsAround.stop() }
             is Command.SaveSpot -> saveSpot(cmd.name)
             is Command.Camera -> {
@@ -73,19 +98,68 @@ class CommandRunner(private val app: TrekerApp) {
 
     // ---------------------------------------------------------------- going places
 
+    /** The place just found and offered: "yes", "go" or "beacon" uses it. */
+    private var offered: Place? = null
+
+    private suspend fun resolve(target: String, nearest: Boolean, here: com.willwalsh.treker.data.LatLon): Place? =
+        if (target == "home" || target == "my home") favorite("home") ?: favorite(target)
+        else favorite(target)
+            ?: (if (nearest || looksLikeKind(target)) nearest(target, here) else null)
+            ?: bestMatch(target, here)
+            ?: (if (!nearest) nearest(target, here) else null)
+
     private suspend fun navigate(cmd: Command.Navigate) {
         val here = app.location.fix.value?.pos ?: return say("Your location isn't known yet. Wait for GPS and try again.")
-        val mode = when (cmd.mode) {
+        say("Looking for ${cmd.target}.")
+        val place = resolve(cmd.target, cmd.nearest, here)
+            ?: return say("I couldn't find ${cmd.target}. Try saying it another way, or the street address.")
+        go(place, cmd.mode)
+    }
+
+    /** Words alone, like "McDonald's" or "gas station": a place only if one is clearly meant. */
+    private suspend fun place(text: String) {
+        val here = app.location.fix.value?.pos ?: return say("Sorry, I didn't get that. I heard: $text.")
+        val p = favorite(text) ?: (if (looksLikeKind(text)) nearest(text, here) else null) ?: exactNearby(text, here)
+            ?: (if (Regex("^\\d+ ").containsMatchIn(text)) runCatching { Offline.search(text, here).firstOrNull { it.kind == "Address" } }.getOrNull() else null)
+            ?: return say("Sorry, I didn't get that. I heard: $text. Say what can I say for a list.")
+        go(p, null)
+    }
+
+    /** A place named exactly that within 25 miles, nearest first. */
+    private suspend fun exactNearby(what: String, here: com.willwalsh.treker.data.LatLon): Place? = withContext(Dispatchers.IO) {
+        val name = plain(what)
+        if (name.length < 3) return@withContext null
+        for (r in listOf(1500.0, 8000.0, 40000.0))
+            runCatching { Offline.pois(here, r) }.getOrDefault(emptyList()).firstOrNull { plain(it.name) == name }?.let { return@withContext it }
+        null
+    }
+
+    private suspend fun find(cmd: Command.Find) {
+        val f = app.location.fix.value ?: return say("Your location isn't known yet. Wait for GPS and try again.")
+        val p = resolve(cmd.target, cmd.nearest, f.pos) ?: return say("I couldn't find ${cmd.target}.")
+        offered = p
+        val d = Geo.distance(f.pos, p.pos)
+        val dir = app.explorer.direction(f, p.pos)
+        say(listOf(p.name, p.address.takeIf { it.isNotBlank() && it != p.name }, Geo.distanceWords(d, s.units), dir.ifBlank { null })
+            .filterNotNull().joinToString(", ") + ". Say go for directions, or beacon.")
+    }
+
+    private suspend fun beacon(cmd: Command.Beacon) {
+        val f = app.location.fix.value
+        val p = if (cmd.target == null) app.guidance.destination.value ?: offered
+            else f?.let { resolve(cmd.target, cmd.nearest, it.pos) }
+        if (p == null) return say(if (cmd.target == null) "Beacon on what? Say beacon on, and a place." else "I couldn't find ${cmd.target}.")
+        offered = null
+        withContext(Dispatchers.Main) { app.beacon.start(p) }
+    }
+
+    private suspend fun go(place: Place, wanted: String?) {
+        val here = app.location.fix.value?.pos ?: return say("Your location isn't known yet. Wait for GPS and try again.")
+        val mode = when (wanted) {
             "warmer" -> TravelMode.WARMER; "transit" -> TravelMode.TRANSIT
             "motorized" -> TravelMode.MOTORIZED; "pedestrian" -> TravelMode.PEDESTRIAN
             else -> if (s.travelMode == TravelModeSetting.MOTORIZED || app.explorer.inVehicle()) TravelMode.MOTORIZED else TravelMode.PEDESTRIAN
         }
-        say("Looking for ${cmd.target}.")
-        val place = favorite(cmd.target)
-            ?: (if (cmd.nearest || looksLikeKind(cmd.target)) nearest(cmd.target, here) else null)
-            ?: bestMatch(cmd.target, here)
-            ?: (if (!cmd.nearest) nearest(cmd.target, here) else null)
-            ?: return say("I couldn't find ${cmd.target}. Try saying it another way, or the street address.")
         val d = Geo.distance(here, place.pos)
         say("${mode.label} guidance to ${place.name}${place.address.takeIf { it.isNotBlank() && it != place.name }?.let { ", $it" } ?: ""}, ${Geo.distanceWords(d, s.units)} away.")
         withContext(Dispatchers.Main) {
@@ -300,10 +374,10 @@ class CommandRunner(private val app: TrekerApp) {
             LiveItem.INTERSECTIONS to listOf("intersections?", "cross streets?"), LiveItem.PLACES to listOf("places", "points? of interest", "businesses"),
         )
 
-        const val HELP = "You can say, for example: where am I. Get me driving directions to the nearest gas station. Walking directions to 1303 Emily Morgan Circle. " +
+        const val HELP = "Talk naturally, in as few words as you like. For example: McDonald's. Nearest gas station. Drive home. Where's the closest pharmacy, then go. where am I. Get me driving directions to the nearest gas station. Walking directions to 1303 Emily Morgan Circle. " +
             "Getting warmer to Starbucks. Take me home. Repeat. How far. List the directions. Recalculate. Stop navigation. " +
             "Switch to motorized, pedestrian or automatic. Pause, or mute. Resume, or unmute. What's around me. Nearest intersection. " +
-            "Turn the wand on or off. Save this spot as home. Call Aira, or call Be My Eyes. Turn off street names. Turn on traffic lights while guiding. " +
+            "Turn the wand on or off. Beacon on the nearest bus stop. Beacon off. Where's the beacon. Save this spot as home. Call Aira, or call Be My Eyes. Turn off street names. Turn on traffic lights while guiding. " +
             "Speak faster or slower. Speech rate 3. Louder or quieter. Audio ducking strong. Use clock face directions. Use meters. " +
             "Avoid highways. Street verbosity detailed. Open the camera to find the door. Go to settings. Check for updates. " +
             "Go to sleep when you're done, or stop listening to turn voice control off."

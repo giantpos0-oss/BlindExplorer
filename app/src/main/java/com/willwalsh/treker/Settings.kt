@@ -61,6 +61,14 @@ enum class ArrivalDistance(val label: String, val meters: Double) {
     WIDE("About 50 feet or 15 meters", 15.3),
 }
 
+/** How long voice control waits in silence before deciding you've finished speaking. */
+enum class ListenPause(val label: String, val ms: Long) {
+    SHORT("Short", 800),
+    NORMAL("Normal", 1500),
+    LONG("Long", 2500),
+    VERY_LONG("Very long", 4000),
+}
+
 /** A sighted helper on a video call for the last few feet, offered when a route ends. */
 enum class ArrivalHelp(val label: String, val pkg: String?) {
     OFF("Off", null),
@@ -148,6 +156,7 @@ class Settings(context: Context) {
     var audioDucking by enumPref("audio_ducking", AudioDucking.OFF)
     var voiceBoost by enumPref("voice_boost", VoiceBoost.MEDIUM)
     var voiceControl by bool("voice_control", false)
+    var listenPause by enumPref("listen_pause", ListenPause.NORMAL)
 
     // Routes
     var routeType by enumPref("route_type", RouteType.FASTEST)

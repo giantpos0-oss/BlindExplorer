@@ -135,6 +135,10 @@ fun placeActions(app: TrekerApp, activity: Activity?, place: Place, inFavorites:
         AppNav.routePage.value = null
         AppNav.tab.value = Tab.EXPLORE; app.guidance.start(place, m)
     })
+    list.add("Beacon on this place" to {
+        AppNav.routePage.value = null
+        AppNav.tab.value = Tab.EXPLORE; app.beacon.start(place)
+    })
     list.add("Virtual map exploration" to {
         AppNav.tab.value = Tab.BROWSE
         AppNav.browseFrom.value = place

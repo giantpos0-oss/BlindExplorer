@@ -116,7 +116,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         override fun onPartialResult(hypothesis: String?) {
             val p = textOf(hypothesis, "partial").trim()
             main.removeCallbacks(quickWake)
-            if (p == "wake up" && !app.speaker.speaking) main.postDelayed(quickWake, 300)
+            if (p == "wake up" && !app.speaker.speaking) main.postDelayed(quickWake, 200)
         }
         override fun onResult(hypothesis: String?) {
             main.removeCallbacks(quickWake)
@@ -184,14 +184,17 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
             override fun onPartialResults(partialResults: Bundle?) {
                 val p = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                 main.removeCallbacks(quickSleep)
-                if (p.isNotBlank() && CommandParser.parse(p) == Command.Sleep) { sleepHeard = p; main.postDelayed(quickSleep, 300) }
+                if (p.isNotBlank() && CommandParser.parse(p) == Command.Sleep) { sleepHeard = p; main.postDelayed(quickSleep, 120) }
             }
             override fun onEvent(eventType: Int, params: Bundle?) {}
         })
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1200)
+            // How long a pause ends what you're saying: longer for slow speech or stuttering.
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, app.settings.listenPause.ms)
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, app.settings.listenPause.ms)
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 0L)
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
         // Tell the recognizer which words to expect: commands, settings and your favorites' names.
@@ -227,10 +230,25 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         main.postDelayed({ listenForCommand() }, 250)
     }
 
-    private fun handle(text: String) {
+    /** The start of something said slowly, waiting for the rest. */
+    private var carry = ""
+    private var carryAt = 0L
+
+    private fun handle(said: String) {
         if (state.value != State.AWAKE) return
         stopListening()
         lastHeardAt = System.currentTimeMillis()
+        // Said in pieces, with a pause in the middle: "directions to the ... McDonald's".
+        val joined = if (carry.isNotBlank() && System.currentTimeMillis() - carryAt < 10_000) "$carry $said" else said
+        val wasCarrying = carry.isNotBlank()
+        carry = ""
+        if (!wasCarrying && CommandParser.unfinished(joined)) {
+            carry = joined; carryAt = System.currentTimeMillis()
+            heard.value = "$joined ..."
+            main.postDelayed({ listenForCommand() }, 100)
+            return
+        }
+        val text = joined
         heard.value = text
         val cmd = CommandParser.parse(text)
         when (cmd) {

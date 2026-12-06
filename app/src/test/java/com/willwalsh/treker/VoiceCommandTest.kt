@@ -37,4 +37,20 @@ class VoiceCommandTest {
         org.junit.Assert.assertEquals(Command.OpenTab("favorites"), CommandParser.parse("go to the favorites tab please"))
         org.junit.Assert.assertEquals("where am I", CommandParser.pickBest(listOf("where am high", "where am I")))
     }
+
+    @Test fun fewWordsAndStutters() {
+        assertEquals(Command.Place("mcdonald's"), p("McDonald's"))
+        assertEquals(Command.Navigate(null, "gas station", true), p("nearest gas station"))
+        assertEquals(Command.Navigate("motorized", "home", false), p("drive home"))
+        assertEquals(Command.Navigate(null, "walmart", false), p("g- g- go to Walmart"))
+        assertEquals(Command.Navigate(null, "mcdonald's", true), p("um uh the the nearest McDonald's"))
+        assertEquals(Command.WhereAmI, p("wh where am I"))
+        assertEquals(Command.Repeat, p("reapeat"))
+        assertEquals(Command.Find("pharmacy", true), p("where's the closest pharmacy"))
+        assertEquals(Command.Yes, p("take me there"))
+        assertEquals(Command.Beacon("bus stop", true), p("set a beacon on the nearest bus stop"))
+        assertEquals(Command.BeaconOff, p("stop beacon"))
+        assertEquals(Command.Camera("door"), p("find the door"))
+        assertEquals(true, CommandParser.unfinished("directions to the"))
+    }
 }

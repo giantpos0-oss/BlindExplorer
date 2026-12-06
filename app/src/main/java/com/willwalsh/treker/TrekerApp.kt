@@ -30,6 +30,7 @@ class TrekerApp : Application() {
     lateinit var walker: VirtualWalker
     lateinit var guidance: Guidance
     lateinit var voice: com.willwalsh.treker.voice.VoiceControl
+    lateinit var beacon: com.willwalsh.treker.explore.Beacon
 
     /** Pause or resume live exploration and route guidance together. */
     fun togglePause() {
@@ -66,6 +67,7 @@ class TrekerApp : Application() {
         walker = VirtualWalker(this)
         guidance = Guidance(this, scope)
         com.willwalsh.treker.ui.AppNav.guiding = { guidance.active.value }
+        beacon = com.willwalsh.treker.explore.Beacon(this, scope)
         voice = com.willwalsh.treker.voice.VoiceControl(this, scope)
         // Reports made without internet go out the next time BlindExplorer starts.
         if (Reports.waiting > 0) scope.launch { Reports.sendWaiting() }
