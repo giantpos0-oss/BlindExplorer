@@ -1,5 +1,14 @@
 # BlindExplorer release notes
 
+## Version 0.7.0
+
+- Voice control rebuilt the way Voice Companion does it, with Parakeet. The microphone now stays open the whole time, so the start or end of what you say is no longer cut off. The quick recognizer acts on wake up and go to sleep the moment it hears them, and Parakeet, a far more accurate speech model, writes down what you said, names and addresses included.
+- Parakeet is about 670 megabytes. It downloads once, on Wi-Fi, and picks up where it left off if interrupted. Voice control works meanwhile, less accurately.
+- You can say wake up and a command in one breath, like wake up, where am I.
+- A travel mode and a place works: pedestrian to Wesco Donut, motorized to the airport.
+- Kinds of place on their own, like car wash or bus stop, go to the nearest one instead of being taken as commands.
+- Places whose names are heard slightly wrong are still found.
+
 ## Version 0.6.0
 
 - The beacon: beeps that get higher and faster as you get closer to a place, doubled when you're facing it, and from its direction in headphones. Start it with Beacon on this place in a place's actions, Beacon on destination during guidance, or by voice. It says the distance now and then, and turns off with three rising beeps when you get there.

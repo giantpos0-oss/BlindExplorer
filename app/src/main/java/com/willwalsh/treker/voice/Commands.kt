@@ -153,6 +153,9 @@ object CommandParser {
                 return Command.Find(what.replace(Regex("^(?:the|a|an)\\s+"), ""), m.groupValues[1].isNotBlank() || !Regex("\\d").containsMatchIn(what))
         }
 
+        // A kind of place on its own, before its words are taken as commands: "car wash", "bus stop".
+        t.replace(Regex("^(?:the |a |an )"), "").let { k -> if (k in PLACE_KINDS || k.removeSuffix("s") in PLACE_KINDS) return Command.Place(k) }
+
         // Tabs, before "go to ..." is taken as a destination.
         Regex("^(?:please )?(?:go to|open|show( me)?|switch to|take me to)(?: the)? (explore|map browsing|browse|go to|favorites|favourites|settings and help|settings|help|active route|updates|offline maps)(?: tab| screen| page)?(?: please)?$")
             .find(t)?.let { return Command.OpenTab(it.groupValues[2]) }
@@ -180,7 +183,8 @@ object CommandParser {
             }
         }
         // Fewer words: "drive mcdonald's", "walk gas station", "navigate walmart", "directions home".
-        Regex("^(?:(walk|walking|drive|driving|navigate|directions|route|head|go|take me|guide me|warmer|getting warmer|transit|bus)\\s+)(?:(?:the|a|an)\\s+)?(nearest |closest )?(.+)$").find(t)?.let { m ->
+        // Also a travel mode first: "pedestrian to Wesco Donut", "motorized mode to the airport", "by car to Walmart".
+        Regex("^(?:(walk|walking|pedestrian|on foot|drive|driving|motorized|motorised|by car|navigate|directions|route|head|go|take me|guide me|warmer|getting warmer|transit|public transit)\\s+)(?:mode\\s+)?(?:(?:to|towards|toward)\\s+)?(?:(?:the|a|an)\\s+)?(nearest |closest )?(.+)$").find(t)?.let { m ->
             val what = m.groupValues[3].trim()
             val tabs = setOf("explore", "settings", "help", "favorites", "favourites", "browse", "map browsing", "updates", "offline maps", "sleep", "back to sleep")
             if (what !in tabs && what.split(" ").size <= 6 && !Regex("^(mode|instead|now|please|on|off|faster|slower)$").matches(what))
@@ -304,7 +308,7 @@ object CommandParser {
     )
 
     /** Edit distance, for misheard words: "reapeat" is still repeat. */
-    private fun distance(a: String, b: String): Int {
+    fun distance(a: String, b: String): Int {
         val d = IntArray(b.length + 1) { it }
         for (i in 1..a.length) {
             var prev = d[0]; d[0] = i
@@ -330,6 +334,9 @@ object CommandParser {
         for ((keys, make) in KEYWORDS) for (w in words) if (keys.any { near(w, it) }) return make(t)
         return null
     }
+
+    /** Kinds of place the runner can find the nearest of; the same list as CommandRunner's. */
+    val PLACE_KINDS = setOf("gas station", "gas", "restaurant", "fast food", "coffee", "coffee shop", "cafe", "pharmacy", "drugstore", "grocery store", "grocery", "supermarket", "atm", "bank", "hospital", "doctor", "bus stop", "park", "library", "post office", "hotel", "bar", "pizza", "school", "church", "gym", "dentist", "hardware store", "convenience store", "car wash", "restroom", "bathroom", "parking")
 
     /** Words that change a setting. Without one of these, a sentence isn't taken as a setting. */
     val SETTING_ACTION = Regex("\\b(turn|switch|set|use|enable|disable|avoid|prefer|allow|make|change|put|increase|decrease|raise|lower|announce|announcing|stop avoiding|on|off)\\b")

@@ -107,6 +107,32 @@ class CommandRunner(private val app: TrekerApp) {
             ?: (if (nearest || looksLikeKind(target)) nearest(target, here) else null)
             ?: bestMatch(target, here)
             ?: (if (!nearest) nearest(target, here) else null)
+            ?: soundsLike(target, here)
+
+    /**
+     * A place whose name is spelled a little differently from what was heard: "Westco Donut" finds
+     * Wesco Donut, "Rids Grill" finds Red's Grill. Nearest first, within 25 miles.
+     */
+    private suspend fun soundsLike(what: String, here: com.willwalsh.treker.data.LatLon): Place? = withContext(Dispatchers.IO) {
+        val q = plain(what).replace(" ", "")
+        if (q.length < 4) return@withContext null
+        val allowed = when { q.length >= 12 -> 3; q.length >= 7 -> 2; else -> 1 }
+        for (r in listOf(5000.0, 15000.0, 40000.0)) {
+            val all = runCatching { Offline.pois(here, r) }.getOrDefault(emptyList())
+            var best: Place? = null
+            var bestScore = allowed + 1
+            for (p in all) {
+                val n = plain(p.name).replace(" ", "")
+                if (n.isEmpty() || kotlin.math.abs(n.length - q.length) > allowed + 8) continue
+                // The whole name, or its start, for names with more after: "Wesco Donuts and Kolaches".
+                var score = CommandParser.distance(q, n)
+                for (len in (q.length - 1)..(q.length + 2)) if (len in 1 until n.length) score = minOf(score, CommandParser.distance(q, n.substring(0, len)) + 1)
+                if (score < bestScore) { best = p; bestScore = score }   // the list is nearest first: ties keep the nearer
+            }
+            if (best != null) return@withContext best
+        }
+        null
+    }
 
     private suspend fun navigate(cmd: Command.Navigate) {
         val here = app.location.fix.value?.pos ?: return say("Your location isn't known yet. Wait for GPS and try again.")
@@ -121,6 +147,7 @@ class CommandRunner(private val app: TrekerApp) {
         val here = app.location.fix.value?.pos ?: return say("Sorry, I didn't get that. I heard: $text.")
         val p = favorite(text) ?: (if (looksLikeKind(text)) nearest(text, here) else null) ?: exactNearby(text, here)
             ?: (if (Regex("^\\d+ ").containsMatchIn(text)) runCatching { Offline.search(text, here).firstOrNull { it.kind == "Address" } }.getOrNull() else null)
+            ?: soundsLike(text, here)
             ?: return say("Sorry, I didn't get that. I heard: $text. Say what can I say for a list.")
         go(p, null)
     }

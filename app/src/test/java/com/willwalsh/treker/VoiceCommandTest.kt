@@ -53,4 +53,12 @@ class VoiceCommandTest {
         assertEquals(Command.Camera("door"), p("find the door"))
         assertEquals(true, CommandParser.unfinished("directions to the"))
     }
+
+    @Test fun travelModeThenPlace() {
+        assertEquals(Command.Navigate("pedestrian", "westco donut", false), p("Pedestrian to Westco Donut."))
+        assertEquals(Command.TravelMode("pedestrian"), p("switch to pedestrian"))
+        assertEquals(Command.Place("car wash"), p("car wash"))
+        assertEquals(Command.Place("bus stop"), p("bus stop"))
+        assertEquals(Command.Navigate("motorized", "red's grill", false), p("Get me driving directions to Red's Grill."))
+    }
 }

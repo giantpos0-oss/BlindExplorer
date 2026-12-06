@@ -157,21 +157,23 @@ Every place in BlindExplorer, whether a search result, a place nearby or a favor
 
 # Voice control
 
-You can run BlindExplorer by voice. Switch on Voice control, right under What's Around wand on the Explore tab, or in Settings and help, Voice control. The first time, Android asks to let BlindExplorer use the microphone, and BlindExplorer downloads its voice model, about 40 megabytes, once.
+You can run BlindExplorer by voice. Switch on Voice control, right under What's Around wand on the Explore tab, or in Settings and help, Voice control. The first time, Android asks to let BlindExplorer use the microphone. BlindExplorer then downloads two speech models, once: a quick one, about 40 megabytes, right away, and an accurate one, about 670 megabytes, the next time you're on Wi-Fi. Voice control works while the accurate one downloads, just less accurately. The Voice control page shows how far the download has got, and BlindExplorer says when it's ready. If the download is interrupted, it carries on where it left off.
 
 How it works:
 
-- Say wake up on its own, clearly, with a short pause after it. BlindExplorer plays two rising beeps, and is listening. Wake up in the middle of a sentence, or something that only sounds like it, doesn't count, and neither does BlindExplorer's own voice.
+- Say wake up. BlindExplorer plays two rising beeps as soon as it hears it, and is listening. You can also say it in one breath with a command, like wake up, where am I. Wake up in the middle of a sentence doesn't count, and neither does BlindExplorer's own voice.
 - Say what you want. When it's done, it listens for the next command, so you can give as many as you like.
-- Say go to sleep when you're done. BlindExplorer plays two falling beeps. After two quiet minutes it goes to sleep by itself, with the same falling beeps.
+- Say go to sleep when you're done. BlindExplorer plays two falling beeps as soon as it hears it. After two quiet minutes it goes to sleep by itself, with the same falling beeps.
 - Say stop listening to turn voice control off.
 
-BlindExplorer stops listening while it's talking, so it doesn't hear itself. Listening for wake up happens on your phone, with BlindExplorer's own speech recognizer, which only listens for those two words and sends nothing anywhere. Commands are heard by your phone's own on-device speech recognizer when it has one, which is best with street names and addresses, and otherwise by BlindExplorer's own. Voice control keeps listening with the screen off, as long as BlindExplorer is running; listening all the time uses some battery.
+How it listens: the microphone stays open the whole time, so nothing you say is cut off between commands. Two speech recognizers work together, both on your phone, sending nothing anywhere, the same way as in Voice Companion. The quick one, Vosk, hears every word as you say it: it acts on wake up and go to sleep at once, and tells when you've finished speaking. The accurate one, Parakeet, then writes down exactly what you said, including names and addresses. Simple commands like where am I don't need Parakeet, so they're instant. If a place's name is heard slightly wrong, like Westco Donut for Wesco Donut, BlindExplorer still finds the nearest place with a name that close.
+
+BlindExplorer doesn't listen while it's talking, so it doesn't hear itself; wait for it to finish before you speak. Voice control keeps listening with the screen off, as long as BlindExplorer is running; listening all the time uses some battery.
 
 Talk to it the way you'd talk to a person, in as few words as you like. You don't need exact commands. Um, uh, repeated words and broken-off starts of words are ignored, so g- g- go to the uh Walmart works. One or two words are often enough:
 
 - A place on its own: McDonald's, gas station, home, or a street address. BlindExplorer starts guidance to the nearest one, using your travel mode. Only a place with exactly that name, or that kind of place, counts; if nothing matches, it says what it heard.
-- Nearest pharmacy. Drive home. Walk McDonald's. Gas station walking.
+- Nearest pharmacy. Drive home. Walk McDonald's. Gas station walking. Pedestrian to Wesco Donut. Motorized to the airport.
 - Where's the closest pharmacy, or find a Starbucks: BlindExplorer says where it is, how far and which way, then say go for directions, or beacon for the beacon.
 - Where, repeat, again, far, stop, mute, talk, drive, walk, around, corner, help, louder, faster, sleep.
 - Drive, or walk, during guidance switches the route over to driving or walking.

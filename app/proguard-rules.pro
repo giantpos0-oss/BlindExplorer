@@ -13,3 +13,6 @@
 -keep class com.sun.jna.** { *; }
 -keep class org.vosk.** { *; }
 -dontwarn java.awt.**
+
+# sherpa-onnx calls into Kotlin classes from its native code.
+-keep class com.k2fsa.sherpa.onnx.** { *; }
