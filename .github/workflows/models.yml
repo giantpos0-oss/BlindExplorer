@@ -1,6 +1,8 @@
-# Copies the offline speech recognition model BlindExplorer's voice control uses (Vosk, Apache 2.0)
-# onto the "models" release, so the app downloads it from GitHub. Run by hand when the model changes.
-name: Publish voice model
+# Copies the offline speech recognition models BlindExplorer's voice control uses onto the "models"
+# release, so the app downloads them from GitHub. Run by hand when a model changes.
+# - Vosk small English (Apache 2.0, Alpha Cephei): listens for "wake up" and for the end of each command.
+# - Parakeet TDT 0.6B v3, int8 (CC-BY-4.0, NVIDIA; ONNX export by k2-fsa sherpa-onnx): what each command says.
+name: Publish voice models
 on: workflow_dispatch
 permissions:
   contents: write
@@ -12,8 +14,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fL --retry 5 -o vosk-model-small-en-us-0.15.zip https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
-          ls -la vosk-model-small-en-us-0.15.zip
+          set -e
           gh release view models -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-            gh release create models -R "$GITHUB_REPOSITORY" --title "Voice model" --notes "Offline speech recognition model for voice control (Vosk small English, Apache 2.0, by Alpha Cephei)."
-          gh release upload models vosk-model-small-en-us-0.15.zip -R "$GITHUB_REPOSITORY" --clobber
+            gh release create models -R "$GITHUB_REPOSITORY" --title "Voice models" --notes "Offline speech recognition models for voice control."
+          curl -fL --retry 5 -o vosk-model-small-en-us-0.15.zip https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+          curl -fL --retry 5 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2 | tar xj
+          d=sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8
+          for f in encoder.int8.onnx decoder.int8.onnx joiner.int8.onnx tokens.txt; do cp "$d/$f" "parakeet-v3-$f"; done
+          ls -la vosk-model-small-en-us-0.15.zip parakeet-v3-*
+          gh release edit models -R "$GITHUB_REPOSITORY" --title "Voice models" --notes "Offline speech recognition for BlindExplorer voice control. Vosk small English (Apache 2.0, Alpha Cephei). Parakeet TDT 0.6B v3 int8 (CC-BY-4.0, NVIDIA), ONNX export by the sherpa-onnx project."
+          gh release upload models vosk-model-small-en-us-0.15.zip parakeet-v3-encoder.int8.onnx parakeet-v3-decoder.int8.onnx parakeet-v3-joiner.int8.onnx parakeet-v3-tokens.txt -R "$GITHUB_REPOSITORY" --clobber
