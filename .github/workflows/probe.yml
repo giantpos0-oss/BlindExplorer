@@ -20,7 +20,7 @@ jobs:
           import sys, os, duckdb
           rel=sys.argv[1]; q=os.environ["Q"].lower(); la=float(os.environ["LAT"]); lo=float(os.environ["LON"])
           c=duckdb.connect(); c.execute("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
-          for r in c.execute(f"""SELECT names.primary, categories.primary, confidence, operating_status, addresses[1].freeform, sources[1].dataset, bbox.ymin, bbox.xmin
+          for r in c.execute(f"""SELECT names.primary, COALESCE(basic_category, taxonomy.primary), confidence, operating_status, addresses[1].freeform, sources[1].dataset, bbox.ymin, bbox.xmin
             FROM read_parquet('s3://overturemaps-us-west-2/release/{rel}/theme=places/type=place/*', hive_partitioning=1)
             WHERE bbox.ymin BETWEEN {la-0.1} AND {la+0.1} AND bbox.xmin BETWEEN {lo-0.1} AND {lo+0.1}
               AND (lower(names.primary) LIKE '%{q}%' OR lower(addresses[1].freeform) LIKE '%741%90a%' OR lower(addresses[1].freeform) LIKE '%741%90 a%')""").fetchall(): print(r)
