@@ -28,8 +28,15 @@ class CommandRunner(private val app: TrekerApp) {
     private val s get() = app.settings
     private fun say(text: String) = app.speaker.say(text, true)
 
-    suspend fun run(cmd: Command) {
+    suspend fun run(cmd: Command, text: String = "") {
         val g = app.guidance
+        // Just asked how to get there: "walking", "drive", "by bus" answers it.
+        awaitingMode?.let { p ->
+            awaitingMode = null
+            val m = CommandParser.modeIn(CommandParser.clean(text))
+            if (m != null && text.trim().split(Regex("\\s+")).size <= 6) return go(p, m)
+            if (cmd == Command.No || cmd == Command.StopGuidance) return say("Okay.")
+        }
         when (cmd) {
             Command.Sleep, Command.VoiceOff -> {}
             Command.Help -> say(HELP)
@@ -73,8 +80,21 @@ class CommandRunner(private val app: TrekerApp) {
             Command.BeaconOff -> if (app.beacon.active) app.beacon.stop() else say("No beacon on.")
             Command.BeaconWhere -> app.beacon.tell()
             is Command.Find -> find(cmd)
-            Command.Yes -> offered?.let { p -> offered = null; go(p, null) } ?: say("Nothing to say yes to. What would you like?")
-            Command.No -> { offered = null; say("Okay.") }
+            Command.Yes -> {
+                val pend = pending
+                when {
+                    pend != null && pend.places.size == 1 -> { pending = null; perform(pend.places[0], pend.intent, pend.mode) }
+                    pend != null -> say("Which one? Say the number, one to ${pend.places.size}.")
+                    offered != null -> { val p = offered!!; offered = null; go(p, null) }
+                    else -> say("Nothing to say yes to. What would you like?")
+                }
+            }
+            Command.No -> { offered = null; pending = null; say("Okay.") }
+            is Command.Choose -> {
+                val pend = pending
+                if (pend == null || cmd.n > pend.places.size) say("There's no number ${cmd.n} to choose.")
+                else { pending = null; perform(pend.places[cmd.n - 1], pend.intent, pend.mode) }
+            }
             Command.Nothing -> {}
             is Command.ListenLonger -> {
                 val all = com.willwalsh.treker.ListenPause.entries
@@ -107,13 +127,93 @@ class CommandRunner(private val app: TrekerApp) {
             ?: (if (nearest || looksLikeKind(target)) nearest(target, here) else null)
             ?: bestMatch(target, here)
             ?: (if (!nearest) nearest(target, here) else null)
-            ?: soundsLike(target, here)
+
+    private enum class Intent { GO, FIND, BEACON }
+    private class Pending(val places: List<Place>, val intent: Intent, val mode: String?)
+    /** Places offered as "did you mean", or a numbered list to choose from. */
+    private var pending: Pending? = null
+    /** A place chosen, waiting for how to get there. */
+    private var awaitingMode: Place? = null
 
     /**
-     * A place whose name is spelled a little differently from what was heard: "Westco Donut" finds
-     * Wesco Donut, "Rids Grill" finds Red's Grill. Nearest first, within 25 miles.
+     * The place meant: found exactly, or else the closest matches are offered to choose from, since what was
+     * heard may be a little off, or have extra words: "La Casina Mexican restaurant" offers La Cocina.
      */
-    private suspend fun soundsLike(what: String, here: com.willwalsh.treker.data.LatLon): Place? = withContext(Dispatchers.IO) {
+    private suspend fun locate(target: String, nearest: Boolean, here: com.willwalsh.treker.data.LatLon, intent: Intent, mode: String?): Place? {
+        resolve(target, nearest, here)?.let { return it }
+        val c = candidates(target, here)
+        if (c.isEmpty()) { say("I couldn't find $target. Try saying it another way, or the street address."); return null }
+        pending = Pending(c, intent, mode)
+        if (c.size == 1) say("I didn't find $target exactly. Did you mean ${describe(c[0], here)}? Say yes, or no.")
+        else say("I didn't find $target exactly. Closest matches: " + c.mapIndexed { i, p -> "${i + 1}, ${describe(p, here)}" }.joinToString(". ") +
+            ". Which one? Say the number.")
+        return null
+    }
+
+    private fun describe(p: Place, here: com.willwalsh.treker.data.LatLon): String =
+        listOfNotNull(p.name, p.kind.takeIf { it.isNotBlank() && !p.name.contains(it, true) && it != "Address" }?.lowercase(),
+            Geo.distanceWords(Geo.distance(here, p.pos), s.units)).joinToString(", ")
+
+    private suspend fun perform(p: Place, intent: Intent, mode: String?) = when (intent) {
+        Intent.GO -> go(p, mode)
+        Intent.FIND -> tellAbout(p)
+        Intent.BEACON -> withContext(Dispatchers.Main) { app.beacon.start(p) }
+    }
+
+    /** Words often said after a name that aren't part of it: "La Cocina Mexican restaurant". */
+    private val GENERIC = setOf("restaurant", "restaurants", "cafe", "store", "shop", "place", "bar", "diner", "eatery", "location",
+        "branch", "the", "a", "mexican", "italian", "chinese", "japanese", "thai", "indian", "vietnamese", "american", "korean",
+        "greek", "tex", "mex", "seafood", "food", "kitchen", "near", "me", "nearby", "please", "here", "one", "on", "in")
+
+    /**
+     * Up to three places whose names are close to what was heard, with or without the extra words at the end,
+     * best match first, then nearest; one per name. Within 25 miles.
+     */
+    private suspend fun candidates(what: String, here: com.willwalsh.treker.data.LatLon): List<Place> = withContext(Dispatchers.IO) {
+        val words = plain(what).split(" ").filter { it.isNotBlank() }
+        val variants = ArrayList<String>()
+        var w = words
+        while (w.isNotEmpty()) {
+            variants.add(w.joinToString(""))
+            if (w.size == 1 || w.last() !in GENERIC) break
+            w = w.dropLast(1)
+        }
+        val hints = words.filter { it in GENERIC && it.length > 3 }
+        if (variants.isEmpty() || variants.all { it.length < 4 }) return@withContext emptyList()
+        fun allowed(q: String) = when { q.length >= 12 -> 3; q.length >= 7 -> 2; else -> 1 }
+        fun bigrams(s: String) = (0 until s.length - 1).map { s.substring(it, it + 2) }.toSet()
+        val vb = variants.map { bigrams(it) }
+        for (r in listOf(8000.0, 40000.0)) {
+            val all = runCatching { Offline.pois(here, r) }.getOrDefault(emptyList())
+            val found = ArrayList<Triple<Place, Double, Int>>()   // place, score, order (nearest first)
+            for ((i, p) in all.withIndex()) {
+                val n = plain(p.name).replace(" ", "")
+                if (n.length < 3) continue
+                val nb = bigrams(n)
+                var best = Double.MAX_VALUE
+                for ((k, q) in variants.withIndex()) {
+                    if (q.length < 4 || kotlin.math.abs(n.length - q.length) > allowed(q) + 12) continue
+                    // A quick look first: enough letter pairs in common to be worth comparing.
+                    if (nb.intersect(vb[k]).size * 2 < minOf(vb[k].size, nb.size)) continue
+                    var score = CommandParser.distance(q, n).toDouble()
+                    for (len in (q.length - 1)..(q.length + 2)) if (len in 1 until n.length) score = minOf(score, CommandParser.distance(q, n.substring(0, len)) + 1.0)
+                    if (score <= allowed(q)) best = minOf(best, score)
+                }
+                if (best == Double.MAX_VALUE) continue
+                // The extra words said, like Mexican restaurant, match its kind: a little better.
+                if (hints.any { p.kind.lowercase().contains(it) }) best -= 0.5
+                found.add(Triple(p, best, i))
+            }
+            if (found.isNotEmpty()) {
+                return@withContext found.sortedWith(compareBy({ it.second }, { it.third }))
+                    .distinctBy { plain(it.first.name) }.take(3).map { it.first }
+            }
+        }
+        emptyList()
+    }
+
+    /** Kept for reference; candidates() replaced it. */
+    @Suppress("unused") private suspend fun soundsLike(what: String, here: com.willwalsh.treker.data.LatLon): Place? = withContext(Dispatchers.IO) {
         val q = plain(what).replace(" ", "")
         if (q.length < 4) return@withContext null
         val allowed = when { q.length >= 12 -> 3; q.length >= 7 -> 2; else -> 1 }
@@ -137,8 +237,7 @@ class CommandRunner(private val app: TrekerApp) {
     private suspend fun navigate(cmd: Command.Navigate) {
         val here = app.location.fix.value?.pos ?: return say("Your location isn't known yet. Wait for GPS and try again.")
         say("Looking for ${cmd.target}.")
-        val place = resolve(cmd.target, cmd.nearest, here)
-            ?: return say("I couldn't find ${cmd.target}. Try saying it another way, or the street address.")
+        val place = locate(cmd.target, cmd.nearest, here, Intent.GO, cmd.mode) ?: return
         go(place, cmd.mode)
     }
 
@@ -147,8 +246,13 @@ class CommandRunner(private val app: TrekerApp) {
         val here = app.location.fix.value?.pos ?: return say("Sorry, I didn't get that. I heard: $text.")
         val p = favorite(text) ?: (if (looksLikeKind(text)) nearest(text, here) else null) ?: exactNearby(text, here)
             ?: (if (Regex("^\\d+ ").containsMatchIn(text)) runCatching { Offline.search(text, here).firstOrNull { it.kind == "Address" } }.getOrNull() else null)
-            ?: soundsLike(text, here)
-            ?: return say("Sorry, I didn't get that. I heard: $text. Say what can I say for a list.")
+            ?: run {
+                val c = candidates(text, here)
+                if (c.isEmpty()) return say("Sorry, I didn't get that. I heard: $text. Say what can I say for a list.")
+                pending = Pending(c, Intent.GO, null)
+                return say(if (c.size == 1) "Did you mean ${describe(c[0], here)}? Say yes, or no."
+                    else "Did you mean: " + c.mapIndexed { i, x -> "${i + 1}, ${describe(x, here)}" }.joinToString(". ") + ". Say the number.")
+            }
         go(p, null)
     }
 
@@ -163,7 +267,12 @@ class CommandRunner(private val app: TrekerApp) {
 
     private suspend fun find(cmd: Command.Find) {
         val f = app.location.fix.value ?: return say("Your location isn't known yet. Wait for GPS and try again.")
-        val p = resolve(cmd.target, cmd.nearest, f.pos) ?: return say("I couldn't find ${cmd.target}.")
+        val p = locate(cmd.target, cmd.nearest, f.pos, Intent.FIND, null) ?: return
+        tellAbout(p)
+    }
+
+    private fun tellAbout(p: Place) {
+        val f = app.location.fix.value ?: return say("Your location isn't known yet.")
         offered = p
         val d = Geo.distance(f.pos, p.pos)
         val dir = app.explorer.direction(f, p.pos)
@@ -174,14 +283,19 @@ class CommandRunner(private val app: TrekerApp) {
     private suspend fun beacon(cmd: Command.Beacon) {
         val f = app.location.fix.value
         val p = if (cmd.target == null) app.guidance.destination.value ?: offered
-            else f?.let { resolve(cmd.target, cmd.nearest, it.pos) }
-        if (p == null) return say(if (cmd.target == null) "Beacon on what? Say beacon on, and a place." else "I couldn't find ${cmd.target}.")
+            else f?.let { locate(cmd.target, cmd.nearest, it.pos, Intent.BEACON, null) ?: return }
+        if (p == null) return say(if (cmd.target == null) "Beacon on what? Say beacon on, and a place." else "Your location isn't known yet.")
         offered = null
         withContext(Dispatchers.Main) { app.beacon.start(p) }
     }
 
     private suspend fun go(place: Place, wanted: String?) {
         val here = app.location.fix.value?.pos ?: return say("Your location isn't known yet. Wait for GPS and try again.")
+        // How to get there wasn't said: ask.
+        if (wanted == null) {
+            awaitingMode = place
+            return say("${place.name}, ${Geo.distanceWords(Geo.distance(here, place.pos), s.units)} away. Walking, driving, public transit, or getting warmer?")
+        }
         val mode = when (wanted) {
             "warmer" -> TravelMode.WARMER; "transit" -> TravelMode.TRANSIT
             "motorized" -> TravelMode.MOTORIZED; "pedestrian" -> TravelMode.PEDESTRIAN

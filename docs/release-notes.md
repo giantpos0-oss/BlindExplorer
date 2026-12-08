@@ -1,5 +1,11 @@
 # BlindExplorer release notes
 
+## Version 0.8.1
+
+- TalkBack and SandFly stay quick with voice control on. Between things you say, voice control now rests instead of listening hard all the time; it no longer uses the phone's echo canceller, which put the phone's sound through extra processing; and Parakeet uses half as much of the processor when writing down a command.
+- Voice control asks how you want to get there when you don't say, like take me to Walmart: walking, driving, public transit, or getting warmer.
+- When a place isn't found exactly, voice control offers the closest matches to choose from, even with extra words said after the name: La Casina Mexican restaurant offers La Cocina. Answer yes or no, or the number from the list.
+
 ## Version 0.8.0
 
 - A much smaller app download. Voice control's speech engines are no longer part of the app; they download only if you switch voice control on.

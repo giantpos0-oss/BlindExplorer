@@ -61,4 +61,10 @@ class VoiceCommandTest {
         assertEquals(Command.Place("bus stop"), p("bus stop"))
         assertEquals(Command.Navigate("motorized", "red's grill", false), p("Get me driving directions to Red's Grill."))
     }
+
+    @Test fun choosingFromAList() {
+        assertEquals(Command.Choose(2), p("number two"))
+        assertEquals(Command.Choose(1), p("the first one"))
+        assertEquals(Command.Navigate(null, "la casina mexican restaurant", false), p("take me to La Casina Mexican restaurant"))
+    }
 }

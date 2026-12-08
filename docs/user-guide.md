@@ -183,6 +183,8 @@ Talk to it the way you'd talk to a person, in as few words as you like. You don'
 - Where, repeat, again, far, stop, mute, talk, drive, walk, around, corner, help, louder, faster, sleep.
 - Drive, or walk, during guidance switches the route over to driving or walking.
 - Yes, go or take me there accepts what was just offered; no says never mind; thanks does nothing.
+- If you don't say how to get there, like take me to Walmart, BlindExplorer asks: walking, driving, public transit, or getting warmer? Answer with a word, like walking or drive.
+- If a place isn't found exactly, perhaps because it was heard a little wrong or with extra words, like La Casina Mexican restaurant, BlindExplorer offers the closest matches: one as did you mean, answered with yes or no, or up to three in a numbered list, answered with the number, like two or the first one.
 
 If you speak slowly, stutter or need time to think, set Pause before I stop listening, on the Voice control page, to Long or Very long, or say listen longer. If you stop in the middle, like directions to the, BlindExplorer waits for the rest.
 

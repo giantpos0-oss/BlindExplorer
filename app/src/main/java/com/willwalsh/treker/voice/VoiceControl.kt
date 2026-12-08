@@ -158,11 +158,8 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                     .takeIf { it.state == AudioRecord.STATE_INITIALIZED }
             }.getOrNull()
             val rec = open(MediaRecorder.AudioSource.VOICE_RECOGNITION) ?: open(MediaRecorder.AudioSource.MIC)
-            val aec = rec?.let { r ->
-                if (android.media.audiofx.AcousticEchoCanceler.isAvailable())
-                    runCatching { android.media.audiofx.AcousticEchoCanceler.create(r.audioSessionId)?.apply { enabled = true } }.getOrNull()
-                else null
-            }
+            // No echo canceller: attached to the microphone, it puts the phone's sound output through extra
+            // processing, which delays TalkBack and SandFly. BlindExplorer's own words are filtered out instead.
             if (rec == null || rec.state != AudioRecord.STATE_INITIALIZED) {
                 main.post { status.value = "The microphone isn't available."; app.speaker.say(status.value, true); stop(say = false) }
                 return@Thread
@@ -171,6 +168,8 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
             val buf = ShortArray(chunk)
             // The last second, so the first word is never clipped when an utterance starts.
             val preRoll = ArrayDeque<ShortArray>()
+            var noise = 200.0            // the room's background level, learned as it goes
+            var quietChunks = 0          // chunks of silence in a row, between utterances
             var talkingAtStart = false   // BlindExplorer was talking when this utterance started
             var interrupted = false      // and you talked over it
             val utterance = ArrayList<ShortArray>()
@@ -195,6 +194,21 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
 
                     preRoll.addLast(piece); while (preRoll.size > 25) preRoll.removeFirst()
                     if (inSpeech) utterance.add(piece)
+
+                    // In silence between utterances, the recognizer rests, so voice control uses almost no
+                    // processor time and never holds up TalkBack or SandFly. When sound comes back, it's given
+                    // the last second, so the first word isn't lost.
+                    var level = 0.0
+                    for (x in piece) level += x.toDouble() * x
+                    level = Math.sqrt(level / piece.size)
+                    val idle = !inSpeech && partial.isEmpty() && !talking
+                    if (idle && level < maxOf(180.0, noise * 2.2)) {
+                        noise = noise * 0.97 + level * 0.03
+                        if (++quietChunks > 12) continue           // half a second of quiet: rest
+                    } else {
+                        if (quietChunks > 12) for (c in preRoll.toList().dropLast(1)) vr.acceptWaveForm(c, c.size)
+                        quietChunks = 0
+                    }
 
                     if (!vr.acceptWaveForm(piece, piece.size)) {
                         val p = textOf(vr.partialResult, "partial")
@@ -257,7 +271,6 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                     }
                 }
             } finally {
-                runCatching { aec?.release() }
                 runCatching { rec.stop() }; rec.release()
                 runCatching { vr.close() }
             }
@@ -383,7 +396,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
             else -> {}
         }
         scope.launch {
-            runCatching { runner.run(cmd) }.onFailure { app.speaker.say("Sorry, that didn't work: ${it.message ?: "unknown problem"}.", true) }
+            runCatching { runner.run(cmd, joined) }.onFailure { app.speaker.say("Sorry, that didn't work: ${it.message ?: "unknown problem"}.", true) }
         }
     }
 
@@ -552,7 +565,8 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                     }
                     tokens = "$d/tokens.txt"
                     modelType = "nemo_transducer"
-                    numThreads = 4
+                    // Two threads, not four, so a command never takes the whole processor from the screen reader.
+                    numThreads = 2
                 }
                 val config = OfflineRecognizerConfig().apply {
                     featConfig = FeatureConfig().apply { sampleRate = 16000; featureDim = 80 }

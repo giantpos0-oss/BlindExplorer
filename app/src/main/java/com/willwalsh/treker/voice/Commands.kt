@@ -49,6 +49,8 @@ sealed class Command {
     object Nothing : Command()
     /** Wait longer, or less long, before deciding you've finished speaking. */
     data class ListenLonger(val longer: Boolean) : Command()
+    /** "Number two", "the first one": picks from a list BlindExplorer just read out. */
+    data class Choose(val n: Int) : Command()
     /** Words that aren't a command: maybe the name of a place, like "McDonald's" or "gas station". */
     data class Place(val text: String) : Command()
     /** Anything else: matched against every setting by name by the runner. */
@@ -126,6 +128,10 @@ object CommandParser {
 
         if (whole("yes", "yeah", "yep", "yup", "sure", "ok go", "okay go", "go", "go there", "take me there", "let's go", "lets go", "start",
                 "start it", "do it", "yes please", "yes go", "correct", "that one", "go ahead")) return Command.Yes
+        Regex("^(?:number |option |the |it's |its )?(one|1|first|two|2|second|three|3|third|four|4|fourth|five|5|fifth)(?: one)?$").find(t)?.let { m ->
+            val n = when (m.groupValues[1]) { "one", "1", "first" -> 1; "two", "2", "second" -> 2; "three", "3", "third" -> 3; "four", "4", "fourth" -> 4; else -> 5 }
+            return Command.Choose(n)
+        }
         if (whole("no", "nope", "no thanks", "not that one", "wrong", "cancel that")) return Command.No
         if (whole("what", "huh", "what did you say")) return Command.Repeat
         if (whole("thanks", "thank you", "wake up", "i am here", "hello", "hi", "thank you very much", "ok", "okay", "cool", "great", "got it", "alright", "all right", "good")) return Command.Nothing
