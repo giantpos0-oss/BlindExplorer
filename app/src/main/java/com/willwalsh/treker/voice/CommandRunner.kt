@@ -319,6 +319,10 @@ class CommandRunner(private val app: TrekerApp) {
         val on = !off && has("on", "enable", "announce", "start announcing", "show", "unmute")
         val guiding = has("while guiding", "during guidance", "while guided", "when guided", "on routes?", "while navigating")
 
+        // Speech recognition: "use Parakeet", "switch to phone recognition".
+        if (has("parakeet", "parrot ?keet")) { app.voice.setEngine(com.willwalsh.treker.SpeechEngine.PARAKEET); return say("Speech recognition: Parakeet.") }
+        if (has("phone'?s? (speech )?recogni\\w*", "phone speech")) { app.voice.setEngine(com.willwalsh.treker.SpeechEngine.PHONE); return say("Speech recognition: your phone's.") }
+
         // Announcements, on or off.
         val item = LIVE_WORDS.entries.firstOrNull { (_, words) -> words.any { has(it) } }?.key
         if (item != null && (on || off)) {

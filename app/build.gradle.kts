@@ -3,6 +3,12 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
+buildscript {
+    // Rewrites one call in sherpa-onnx's classes; see redirectLoadLibrary.
+    repositories { mavenCentral() }
+    dependencies { classpath("org.ow2.asm:asm:9.7.1") }
+}
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -10,40 +16,109 @@ plugins {
 }
 
 /**
- * sherpa-onnx (Apache 2.0, k2-fsa), which runs the Parakeet speech model for voice control. Its Android
- * library comes from its GitHub release. Only the arm64 part is kept. Its ONNX Runtime library, newer
- * than the camera's, is the one packaged, so both the camera and voice control use it.
+ * Voice control's speech engines, kept out of the app so it stays small; BlindExplorer downloads them
+ * only when voice control is turned on (see voice/VoiceLibs.kt):
+ *
+ * - sherpa-onnx (Apache 2.0, k2-fsa) runs the Parakeet speech model. Its Android library comes from its
+ *   GitHub release. Its Kotlin classes stay in the app, changed only so they load their native library
+ *   from the download instead of from the app. Its ONNX Runtime library, newer than the camera's, is the
+ *   one packaged, so both the camera and voice control use it.
+ * - Vosk (Apache 2.0, Alpha Cephei) listens for wake up and go to sleep. Its native library is left out
+ *   of the app the same way.
+ *
+ * The native libraries are zipped into build/voice-libs, published by the build workflow on the
+ * "models" release, and checked against their SHA-256 when downloaded.
  */
 val sherpaVersion = "2.0.3"
+val voskVersion = "0.3.47"
 val sherpaDir = layout.buildDirectory.dir("sherpa").get().asFile
 val sherpaAar = File(sherpaDir, "sherpa-onnx-$sherpaVersion-arm64.aar")
 val sherpaJni = File(sherpaDir, "jniLibs")
-fun prepareSherpa() {
-    val ort = File(sherpaJni, "arm64-v8a/libonnxruntime.so")
-    if (sherpaAar.exists() && ort.exists()) return
-    sherpaDir.mkdirs()
-    val full = File(sherpaDir, "sherpa-onnx-$sherpaVersion.aar")
-    if (!full.exists() || full.length() < 1_000_000) {
-        val url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/v$sherpaVersion/sherpa-onnx-$sherpaVersion.aar"
-        URI(url).toURL().openStream().use { input -> full.outputStream().use { input.copyTo(it) } }
+val voiceLibsDir = layout.buildDirectory.dir("voice-libs").get().asFile
+val sherpaZip = "voice-libs-sherpa-$sherpaVersion-arm64.zip"
+val voskZip = "voice-libs-vosk-$voskVersion-arm64.zip"
+
+fun download(url: String, to: File) {
+    if (to.exists() && to.length() > 100_000) return
+    to.parentFile.mkdirs()
+    URI(url).toURL().openStream().use { input -> to.outputStream().use { input.copyTo(it) } }
+}
+
+fun sha256(f: File): String = java.security.MessageDigest.getInstance("SHA-256").digest(f.readBytes()).joinToString("") { "%02x".format(it) }
+
+fun zipOne(so: File, zip: File) {
+    ZipOutputStream(zip.outputStream()).use { out ->
+        out.putNextEntry(ZipEntry(so.name)); so.inputStream().use { it.copyTo(out) }; out.closeEntry()
     }
-    ZipFile(full).use { zip ->
-        ZipOutputStream(sherpaAar.outputStream()).use { out ->
-            for (e in zip.entries()) {
-                if (e.name.startsWith("jni/") && !e.name.startsWith("jni/arm64-v8a/")) continue
-                if (e.name == "jni/arm64-v8a/libonnxruntime.so") {
-                    ort.parentFile.mkdirs()
-                    zip.getInputStream(e).use { input -> ort.outputStream().use { input.copyTo(it) } }
-                    continue
+}
+
+/** System.loadLibrary in sherpa-onnx's classes becomes NativeLibs.loadLibrary, which loads the download. */
+fun redirectLoadLibrary(bytes: ByteArray): ByteArray {
+    val reader = org.objectweb.asm.ClassReader(bytes)
+    val writer = org.objectweb.asm.ClassWriter(reader, 0)
+    reader.accept(object : org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9, writer) {
+        override fun visitMethod(access: Int, name: String?, desc: String?, sig: String?, ex: Array<out String>?): org.objectweb.asm.MethodVisitor {
+            val mv = super.visitMethod(access, name, desc, sig, ex)
+            return object : org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9, mv) {
+                override fun visitMethodInsn(op: Int, owner: String?, n: String?, d: String?, itf: Boolean) {
+                    if (op == org.objectweb.asm.Opcodes.INVOKESTATIC && owner == "java/lang/System" && n == "loadLibrary")
+                        super.visitMethodInsn(op, "com/willwalsh/treker/voice/NativeLibs", "loadLibrary", d, false)
+                    else super.visitMethodInsn(op, owner, n, d, itf)
                 }
-                out.putNextEntry(ZipEntry(e.name))
-                if (!e.isDirectory) zip.getInputStream(e).use { it.copyTo(out) }
-                out.closeEntry()
+            }
+        }
+    }, 0)
+    return writer.toByteArray()
+}
+
+fun prepareVoice(): Pair<String, String> {
+    val ort = File(sherpaJni, "arm64-v8a/libonnxruntime.so")
+    val sherpaSo = File(voiceLibsDir, "libsherpa-onnx-jni.so")
+    val voskSo = File(voiceLibsDir, "libvosk.so")
+    if (!(sherpaAar.exists() && ort.exists() && sherpaSo.exists())) {
+        val full = File(sherpaDir, "sherpa-onnx-$sherpaVersion.aar")
+        download("https://github.com/k2-fsa/sherpa-onnx/releases/download/v$sherpaVersion/sherpa-onnx-$sherpaVersion.aar", full)
+        voiceLibsDir.mkdirs()
+        ZipFile(full).use { zip ->
+            ZipOutputStream(sherpaAar.outputStream()).use { out ->
+                for (e in zip.entries()) {
+                    when {
+                        e.name == "jni/arm64-v8a/libonnxruntime.so" -> { ort.parentFile.mkdirs(); zip.getInputStream(e).use { i -> ort.outputStream().use { i.copyTo(it) } } }
+                        e.name == "jni/arm64-v8a/libsherpa-onnx-jni.so" -> zip.getInputStream(e).use { i -> sherpaSo.outputStream().use { i.copyTo(it) } }
+                        e.name.startsWith("jni/") -> {}
+                        e.name == "classes.jar" -> {
+                            val inner = java.io.ByteArrayOutputStream()
+                            java.util.zip.ZipInputStream(zip.getInputStream(e)).use { zin ->
+                                ZipOutputStream(inner).use { zout ->
+                                    while (true) {
+                                        val c = zin.nextEntry ?: break
+                                        zout.putNextEntry(ZipEntry(c.name))
+                                        if (!c.isDirectory) {
+                                            val b = zin.readBytes()
+                                            zout.write(if (c.name.endsWith(".class")) redirectLoadLibrary(b) else b)
+                                        }
+                                        zout.closeEntry()
+                                    }
+                                }
+                            }
+                            out.putNextEntry(ZipEntry(e.name)); out.write(inner.toByteArray()); out.closeEntry()
+                        }
+                        else -> { out.putNextEntry(ZipEntry(e.name)); if (!e.isDirectory) zip.getInputStream(e).use { it.copyTo(out) }; out.closeEntry() }
+                    }
+                }
             }
         }
     }
+    if (!voskSo.exists()) {
+        val aar = File(sherpaDir, "vosk-android-$voskVersion.aar")
+        download("https://repo1.maven.org/maven2/com/alphacephei/vosk-android/$voskVersion/vosk-android-$voskVersion.aar", aar)
+        ZipFile(aar).use { zip -> zip.getInputStream(zip.getEntry("jni/arm64-v8a/libvosk.so")).use { i -> voskSo.outputStream().use { i.copyTo(it) } } }
+    }
+    zipOne(sherpaSo, File(voiceLibsDir, sherpaZip))
+    zipOne(voskSo, File(voiceLibsDir, voskZip))
+    return sha256(sherpaSo) to sha256(voskSo)
 }
-prepareSherpa()
+val (sherpaSha, voskSha) = prepareVoice()
 
 android {
     namespace = "com.willwalsh.treker"
@@ -66,11 +141,16 @@ android {
         applicationId = "com.willwalsh.treker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 38
-        versionName = "0.7.3"
+        versionCode = 39
+        versionName = "0.8.0"
         // Only 64-bit ARM, which every Android phone from the last several years uses. Including the
         // routing engine for every processor type made the download nearly 500 megabytes.
         ndk { abiFilters += listOf("arm64-v8a") }
+        // The voice engines BlindExplorer downloads, and their checksums (see prepareVoice).
+        buildConfigField("String", "SHERPA_LIBS", "\"$sherpaZip\"")
+        buildConfigField("String", "SHERPA_SHA256", "\"$sherpaSha\"")
+        buildConfigField("String", "VOSK_LIBS", "\"$voskZip\"")
+        buildConfigField("String", "VOSK_SHA256", "\"$voskSha\"")
     }
 
     // Release builds are signed with Treker's own key (GitHub secret TREKER_SIGNING), so every new
@@ -113,7 +193,10 @@ android {
     packaging {
         resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
         jniLibs {
-            useLegacyPackaging = false
+            // Compressed in the app, so the download is much smaller; Android unpacks them when installing.
+            useLegacyPackaging = true
+            // Vosk's native library is downloaded with voice control instead (see prepareVoice).
+            excludes += "lib/arm64-v8a/libvosk.so"
             // The camera's ONNX Runtime and sherpa-onnx's: one copy, sherpa-onnx's newer one (see above).
             pickFirsts += "lib/arm64-v8a/libonnxruntime.so"
             pickFirsts += "lib/arm64-v8a/libonnxruntime4j_jni.so"

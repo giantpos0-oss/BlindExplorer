@@ -1,5 +1,12 @@
 # BlindExplorer release notes
 
+## Version 0.8.0
+
+- A much smaller app download. Voice control's speech engines are no longer part of the app; they download only if you switch voice control on.
+- The first time you switch voice control on, you choose its speech recognition: your phone's own, about 50 megabytes, or Parakeet, the most accurate, about 720 megabytes. Change it any time on the Voice control page, or by saying use Parakeet or use phone recognition. If you already downloaded Parakeet, voice control keeps using it.
+- With your phone's speech recognition chosen, a button deletes Parakeet to free about 700 megabytes.
+- Places: when two businesses of the same sort, like two restaurants, are listed at the same address and spot with no suite, only the one confirmed most recently is kept, so old businesses that have been replaced drop off. This arrives with the next map update. Hwy 90 Alt and Hwy 90A are now treated as the same road when matching addresses.
+
 ## Version 0.7.3
 
 - Fixes TalkBack and SandFly being slow to respond while voice control was on. Voice control was asking the speech engine, which screen readers share, many times a second whether BlindExplorer was talking, and it used the phone's voice-call microphone, which puts the phone's audio into call processing. Neither happens now, and voice control's listening runs at a lower priority than everything else.

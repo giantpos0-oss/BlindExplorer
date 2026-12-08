@@ -59,6 +59,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
 
     private val main = Handler(Looper.getMainLooper())
     private val runner = CommandRunner(app)
+    private val libs = VoiceLibs(app.filesDir)
     private var vosk: Model? = null
     @Volatile private var parakeet: OfflineRecognizer? = null
     @Volatile private var running = false
@@ -86,13 +87,17 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         com.willwalsh.treker.explore.ExploreService.refreshForeground(app)
         scope.launch {
             try {
+                withContext(Dispatchers.IO) {
+                    if (!libs.voskReady) status.value = "Downloading voice control's speech engine."
+                    libs.ensureVosk()
+                }
                 if (!voskReady) downloadVosk()
                 if (vosk == null) vosk = withContext(Dispatchers.IO) { Model(voskRoot().path) }
                 state.value = State.SLEEPING
                 status.value = "Asleep. Say wake up."
                 app.speaker.say("Voice control on. Say wake up, then what you want.", true)
                 startMic()
-                launch { prepareParakeet() }
+                if (app.settings.speechEngine == com.willwalsh.treker.SpeechEngine.PARAKEET) launch { prepareParakeet() }
             } catch (e: Exception) {
                 status.value = "Voice control couldn't start: ${e.message ?: "unknown problem"}."
                 app.speaker.say(status.value, true)
@@ -287,8 +292,13 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         var text = voskText
         val quick = CommandParser.parse(voskText)
         if (!simple(quick)) {
-            parakeet?.let { pk ->
-                runCatching { transcribe(pk, speechSpan(audio)) }.getOrNull()?.takeIf { it.isNotBlank() }?.let { t ->
+            // The chosen engine's words: Parakeet, or the phone's own recognizer given this recording.
+            val pk = parakeet.takeIf { app.settings.speechEngine == com.willwalsh.treker.SpeechEngine.PARAKEET }
+            val heard = if (pk != null) runCatching { transcribe(pk, speechSpan(audio)) }.getOrNull()
+                else if (app.settings.speechEngine == com.willwalsh.treker.SpeechEngine.PHONE) runCatching { transcribeWithPhone(speechSpan(audio)) }.getOrNull()
+                else null
+            heard?.takeIf { it.isNotBlank() }?.let { t ->
+                run {
                     // After "wake up" in the same breath, just the part after it.
                     text = if (afterWake) Regex("^.*?\\bwake up\\b[\\s,.!]*", RegexOption.IGNORE_CASE).replace(t, "") else t
                     // Over BlindExplorer's speech, Parakeet may also have caught some of its words first:
@@ -378,6 +388,11 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     }
 
     init {
+        // Parakeet already downloaded before there was a choice: keep using it.
+        if (!app.settings.speechEngineChosen && parakeetDir.exists() && parakeetDir.listFiles()?.isNotEmpty() == true) {
+            app.settings.speechEngine = com.willwalsh.treker.SpeechEngine.PARAKEET
+            app.settings.speechEngineChosen = true
+        }
         // Two quiet minutes awake and it goes back to sleep by itself.
         scope.launch {
             while (true) {
@@ -422,10 +437,97 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     }
 
     /** Gets Parakeet the first time, on Wi-Fi, picking up where it left off if interrupted; then loads it. */
+    /** Switches speech recognition, getting Parakeet first if needed, or freeing its memory. */
+    fun setEngine(e: com.willwalsh.treker.SpeechEngine) {
+        app.settings.speechEngine = e
+        app.settings.speechEngineChosen = true
+        if (e == com.willwalsh.treker.SpeechEngine.PARAKEET) {
+            if (state.value != State.OFF) scope.launch { prepareParakeet() }
+        } else {
+            parakeet?.let { pk -> parakeet = null; worker.execute { runCatching { pk.release() } } }
+            modelStatus.value = ""
+        }
+    }
+
+    val parakeetDownloaded get() = parakeetDir.exists() && (parakeetDir.listFiles()?.isNotEmpty() == true)
+
+    /** Deletes Parakeet's 670 megabytes; it downloads again if chosen again. */
+    fun deleteParakeet() {
+        if (app.settings.speechEngine == com.willwalsh.treker.SpeechEngine.PARAKEET) setEngine(com.willwalsh.treker.SpeechEngine.PHONE)
+        parakeetDir.deleteRecursively()
+        libs.deleteSherpa()
+        modelStatus.value = "Parakeet deleted."
+    }
+
+    // ---------------------------------------------------------------- the phone's own recognizer
+
+    /**
+     * The phone's on-device speech recognizer, given the recording of what was said (Android 13 and later),
+     * so the microphone stays BlindExplorer's and nothing is cut off. Nothing leaves the phone.
+     */
+    private fun transcribeWithPhone(audio: ShortArray): String? {
+        if (android.os.Build.VERSION.SDK_INT < 33 || audio.size < 1600) return null
+        if (!android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(app)) return null
+        val done = java.util.concurrent.CountDownLatch(1)
+        var out: String? = null
+        val pipe = android.os.ParcelFileDescriptor.createPipe()
+        var sr: android.speech.SpeechRecognizer? = null
+        main.post {
+            runCatching {
+                val r = android.speech.SpeechRecognizer.createOnDeviceSpeechRecognizer(app)
+                sr = r
+                r.setRecognitionListener(object : android.speech.RecognitionListener {
+                    override fun onResults(b: android.os.Bundle?) {
+                        out = CommandParser.pickBest(b?.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION).orEmpty())
+                        done.countDown()
+                    }
+                    override fun onError(error: Int) { done.countDown() }
+                    override fun onReadyForSpeech(p: android.os.Bundle?) {}
+                    override fun onBeginningOfSpeech() {}
+                    override fun onRmsChanged(v: Float) {}
+                    override fun onBufferReceived(b: ByteArray?) {}
+                    override fun onEndOfSpeech() {}
+                    override fun onPartialResults(b: android.os.Bundle?) {}
+                    override fun onEvent(t: Int, b: android.os.Bundle?) {}
+                })
+                val intent = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_AUDIO_SOURCE, pipe[0])
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, 16000)
+                    .putStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_BIASING_STRINGS,
+                        ArrayList(BIAS + app.favorites.items.map { it.name }.take(50)))
+                r.startListening(intent)
+            }.onFailure { done.countDown() }
+        }
+        // The recording, then a second of silence so it knows you've finished, then the end.
+        Thread {
+            runCatching {
+                android.os.ParcelFileDescriptor.AutoCloseOutputStream(pipe[1]).use { o ->
+                    val bytes = java.nio.ByteBuffer.allocate((audio.size + 16000) * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                    for (s in audio) bytes.putShort(s)
+                    o.write(bytes.array())
+                }
+            }
+        }.start()
+        done.await(8, java.util.concurrent.TimeUnit.SECONDS)
+        main.post { runCatching { sr?.destroy() } }
+        runCatching { pipe[0].close() }
+        return out
+    }
+
     private suspend fun prepareParakeet() {
         if (parakeet != null) return
+        withContext(Dispatchers.IO) { runCatching { libs.ensureSherpa() } }.onFailure {
+            modelStatus.value = "Parakeet's engine couldn't download: ${it.message}. Using the quick model meanwhile."
+            return
+        }
         var told = false
         while (!parakeetReady && state.value != State.OFF) {
+            if (app.settings.speechEngine != com.willwalsh.treker.SpeechEngine.PARAKEET) return
             if (!onWifi()) {
                 modelStatus.value = "The accurate speech model, about 670 megabytes, downloads when you're on Wi-Fi. Until then, voice control uses the quick model only."
                 if (!told) { told = true; app.speaker.say("The accurate speech model will download when you're on Wi-Fi.") }
@@ -509,6 +611,13 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         /** Said over BlindExplorer, these just stop its speech. */
         val HUSH = setOf("stop", "quiet", "be quiet", "shh", "shush", "hush", "silence", "stop talking", "shut up", "enough",
             "okay", "ok", "thanks", "thank you", "stop it", "never mind", "nevermind", "pause", "wait")
+        /** Words and phrases the phone's recognizer should expect. */
+        val BIAS = listOf(
+            "wake up", "go to sleep", "where am I", "repeat", "how far", "recalculate", "stop navigation", "directions to",
+            "driving directions to", "walking directions to", "getting warmer to", "take me home", "take me to", "the nearest",
+            "pedestrian", "motorized", "mute", "unmute", "what's around me", "beacon on", "call Aira", "call Be My Eyes",
+            "turn off", "turn on", "street names", "intersections", "traffic lights", "verbosity", "audio ducking",
+        )
         const val BASE = "https://github.com/giantpos0-oss/BlindExplorer/releases/download/models/"
         /** Parakeet's files and their smallest acceptable sizes. */
         val PARAKEET_FILES = listOf(

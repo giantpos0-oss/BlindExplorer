@@ -4,6 +4,18 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,10 +38,36 @@ fun VoiceControlSwitch() {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) v.start() else app.speaker.say("Voice control needs the microphone. You can allow it in your phone's settings for BlindExplorer.", true)
     }
+    val choosing = remember { mutableStateOf(false) }
+    fun go() { if (v.hasMicPermission) v.start() else ask.launch(Manifest.permission.RECORD_AUDIO) }
     SwitchRow("Voice control", v.state.value != VoiceControl.State.OFF) { on ->
         if (!on) v.stop()
-        else if (v.hasMicPermission) v.start()
-        else ask.launch(Manifest.permission.RECORD_AUDIO)
+        else if (!app.settings.speechEngineChosen) choosing.value = true
+        else go()
+    }
+    // The first time: which speech recognition to download.
+    if (choosing.value) {
+        var pick by remember { mutableStateOf(app.settings.speechEngine) }
+        AlertDialog(
+            onDismissRequest = { choosing.value = false },
+            title = { Text("Choose speech recognition") },
+            text = {
+                Column(Modifier.selectableGroup()) {
+                    Text("Voice control downloads what it needs now. You can change this later in Settings and help, Voice control.", fontSize = 16.sp)
+                    for (e in com.willwalsh.treker.SpeechEngine.entries) {
+                        Row(Modifier.fillMaxWidth().selectable(selected = pick == e, role = Role.RadioButton) { pick = e }.padding(vertical = 8.dp)) {
+                            RadioButton(selected = pick == e, onClick = null)
+                            Column(Modifier.padding(start = 8.dp)) {
+                                Text(e.label, fontSize = 18.sp)
+                                Text(e.about, fontSize = 15.sp)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { choosing.value = false; v.setEngine(pick); go() }) { Text("Continue") } },
+            dismissButton = { TextButton(onClick = { choosing.value = false }) { Text("Cancel") } },
+        )
     }
 }
 
@@ -43,6 +81,10 @@ fun VoiceControlSection() {
         if (v.modelStatus.value.isNotBlank()) Text(v.modelStatus.value, fontSize = 16.sp)
         if (v.heard.value.isNotBlank()) Text("Last heard: ${v.heard.value}", fontSize = 16.sp)
         val s = app.settings
+        Choices("Speech recognition", com.willwalsh.treker.SpeechEngine.entries.map { it to it.label }, s.speechEngine) { v.setEngine(it) }
+        Text(s.speechEngine.about, fontSize = 16.sp)
+        if (s.speechEngine != com.willwalsh.treker.SpeechEngine.PARAKEET && v.parakeetDownloaded)
+            BigButton("Delete Parakeet, freeing about 700 megabytes") { v.deleteParakeet() }
         Choices("Pause before I stop listening", com.willwalsh.treker.ListenPause.entries.map { it to it.label }, s.listenPause) { s.listenPause = it }
         Text("How long a pause means you've finished speaking. Choose Long or Very long if you speak slowly, stutter, or need time to think. " +
             "If you stop in the middle, like directions to the, BlindExplorer waits for the rest.", fontSize = 16.sp)

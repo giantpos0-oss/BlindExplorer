@@ -70,6 +70,16 @@ jobs:
       # Publish the signed APK as a public download (no GitHub sign-in needed):
       # https://github.com/<owner>/<repo>/releases/latest/download/Treker.apk
       # Only builds signed with Treker's own key are published, so every published version installs over the last.
+      # Voice control's speech engines, downloaded by the app only when voice control is turned on.
+      - name: Publish voice engines
+        if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && env.TREKER_KEYSTORE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          have=$(gh release view models --json assets -q '.assets[].name')
+          for z in app/build/voice-libs/*.zip; do
+            echo "$have" | grep -qx "$(basename "$z")" || gh release upload models "$z"
+          done
       - name: Publish download
         if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && env.TREKER_KEYSTORE != ''
         env:

@@ -508,6 +508,7 @@ def address_key(addr):
     if not addr:
         return ""
     a = re.split(r"\b(?:ste|suite|unit|apt|#)\b", addr.lower())[0]
+    a = re.sub(r"\b(\d+)\s+(?:alt|alternate)\b", r"\1a", a)   # Hwy 90 Alt is Hwy 90A
     words = [w for w in re.split(r"[^a-z0-9]+", a) if w and w not in STREET_WORDS]
     if len(words) < 2 or not words[0][0].isdigit():
         return ""
@@ -568,6 +569,32 @@ def source_names(raw):
     return out
 
 
+def last_update(sources):
+    """When any source last confirmed an Overture place, as an ISO date string; "" if unknown."""
+    import json
+    try:
+        items = json.loads(sources) if sources else []
+    except ValueError:
+        return ""
+    times = [str(it.get("update_time") or "") for it in (items if isinstance(items, list) else [items]) if isinstance(it, dict)]
+    return max(times, default="")
+
+
+def has_unit(addr):
+    import re
+    return bool(addr) and bool(re.search(r"\b(?:ste|suite|unit|apt|bldg|building|space|spc)\b|#\s*\w", addr.lower()))
+
+
+FOOD_WORDS = ("restaurant", "food", "cafe", "coffee", "bar", "pub", "grill", "pizza", "diner", "bakery", "taco",
+              "burger", "bistro", "eatery", "kitchen", "steak", "barbecue", "bbq", "sandwich", "donut", "ice cream")
+
+
+def kind_family(kind):
+    """Businesses that replace each other: any eating or drinking place counts as one sort."""
+    k = (kind or "").lower()
+    return "food" if any(w in k for w in FOOD_WORDS) else k
+
+
 def merge_places(db, path):
     """
     Adds businesses and other places from Overture Maps (Foursquare, Microsoft, Meta, BrightQuery and
@@ -581,6 +608,8 @@ def merge_places(db, path):
       again; its address and phone fill in what OpenStreetMap lacks.
     - Overture places that are the same as each other are kept once.
     - OpenStreetMap places mapped twice (a point and a building, say) are kept once.
+    - Stale places: when businesses of the same sort, like two restaurants, share one address, no suite
+      and the same spot, one has replaced the other. Only the one confirmed most recently is kept.
     """
     import csv, json, math
     from collections import Counter, defaultdict
@@ -652,6 +681,7 @@ def merge_places(db, path):
     added = []
     agrid = defaultdict(list)
     new = []
+    osm_seen = {}   # OpenStreetMap place -> when Overture's matching record was last updated
     for conf, name, lat, lon, r in rows:
         status = (r.get("operating_status") or "").lower()
         cat = (r.get("category") or "").lower()
@@ -681,6 +711,7 @@ def merge_places(db, path):
             continue
         if match is not None:
             stats["matched osm"] += 1
+            osm_seen[match] = max(osm_seen.get(match, ""), last_update(sources))
             o = osm[match]
             if not o[4]:
                 street = (r.get("street") or "").strip()
@@ -702,8 +733,33 @@ def merge_places(db, path):
         if any(same_place(added[i]) for i in near(agrid, lat, lon, 3)):
             stats["overture duplicates"] += 1; continue
         agrid[key(lat, lon)].append(len(added)); added.append((name, lat, lon, akey))
-        new.append((name, overture_kind(cat), lat, lon, street))
+        new.append((name, overture_kind(cat), lat, lon, street, last_update(sources)))
         stats["added"] += 1
+
+    # Stale places: the same address, no suite, the same spot and the same sort of business, under
+    # different names: keep the one confirmed most recently.
+    cands = [("new", i, n, k, la, lo, a, u) for i, (n, k, la, lo, a, u) in enumerate(new)]
+    cands += [("osm", q, osm[q][0], osm[q][1], osm[q][2], osm[q][3], osm[q][4], u) for q, u in osm_seen.items() if q not in drop]
+    groups = defaultdict(list)
+    for c in cands:
+        akey = address_key(c[6])
+        if akey and c[7] and not has_unit(c[6]) and not is_big(c[3]):
+            groups[(akey, kind_family(c[3]))].append(c)
+    stale_new = set()
+    for g in groups.values():
+        if len(g) < 2:
+            continue
+        g.sort(key=lambda c: c[7], reverse=True)
+        keep = g[0]
+        for c in g[1:]:
+            if same_name(c[2], keep[2]) or dist(c[4], c[5], keep[4], keep[5]) > 40:
+                continue
+            stats["stale, replaced at the same address"] += 1
+            if c[0] == "new":
+                stale_new.add(c[1])
+            else:
+                drop.add(c[1])
+    new = [x[:5] for i, x in enumerate(new) if i not in stale_new]
 
     if drop:
         db.executemany("DELETE FROM pois WHERE id = ?", [(i,) for i in drop])

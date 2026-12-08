@@ -157,7 +157,12 @@ Every place in BlindExplorer, whether a search result, a place nearby or a favor
 
 # Voice control
 
-You can run BlindExplorer by voice. Switch on Voice control, right under What's Around wand on the Explore tab, or in Settings and help, Voice control. The first time, Android asks to let BlindExplorer use the microphone. BlindExplorer then downloads two speech models, once: a quick one, about 40 megabytes, right away, and an accurate one, about 670 megabytes, the next time you're on Wi-Fi. Voice control works while the accurate one downloads, just less accurately. The Voice control page shows how far the download has got, and BlindExplorer says when it's ready. If the download is interrupted, it carries on where it left off.
+You can run BlindExplorer by voice. Switch on Voice control, right under What's Around wand on the Explore tab, or in Settings and help, Voice control. The first time you switch it on, BlindExplorer asks which speech recognition to use, since voice control isn't part of the app download and is downloaded only if you use it:
+
+- Your phone's speech recognition: uses the speech recognition built into your phone, on the phone. About 50 megabytes to download.
+- Parakeet: the most accurate, especially with names and addresses. About 720 megabytes, downloaded on Wi-Fi, and it uses more of the phone's memory. Voice control works while it downloads, just less accurately. If the download is interrupted, it carries on where it left off.
+
+Then Android asks to let BlindExplorer use the microphone. You can change speech recognition later on the Voice control page, under Speech recognition, or say use Parakeet, or use phone recognition. With your phone's speech recognition chosen, Delete Parakeet, freeing about 700 megabytes, removes Parakeet if it was downloaded. Your phone's speech recognition needs Android 13 or later; on older phones, voice control uses its quick recognizer only.
 
 How it works:
 
@@ -166,7 +171,7 @@ How it works:
 - Say go to sleep when you're done. BlindExplorer plays two falling beeps as soon as it hears it. After two quiet minutes it goes to sleep by itself, with the same falling beeps.
 - Say stop listening to turn voice control off.
 
-How it listens: the microphone stays open the whole time, so nothing you say is cut off between commands. Two speech recognizers work together, both on your phone, sending nothing anywhere, the same way as in Voice Companion. The quick one, Vosk, hears every word as you say it: it acts on wake up and go to sleep at once, and tells when you've finished speaking. The accurate one, Parakeet, then writes down exactly what you said, including names and addresses. Simple commands like where am I don't need Parakeet, so they're instant. If a place's name is heard slightly wrong, like Westco Donut for Wesco Donut, BlindExplorer still finds the nearest place with a name that close.
+How it listens: the microphone stays open the whole time, so nothing you say is cut off between commands. Two speech recognizers work together, both on your phone, sending nothing anywhere, the same way as in Voice Companion. The quick one, Vosk, hears every word as you say it: it acts on wake up and go to sleep at once, and tells when you've finished speaking. Then the speech recognition you chose, Parakeet or your phone's, writes down exactly what you said, including names and addresses. Simple commands like where am I don't need Parakeet, so they're instant. If a place's name is heard slightly wrong, like Westco Donut for Wesco Donut, BlindExplorer still finds the nearest place with a name that close.
 
 You can talk over BlindExplorer, like in Voice Companion: as soon as it hears your first word, it stops talking and listens. Say stop, quiet, or okay over it to just stop the speech. It uses the phone's echo cancellation and knows what it has just said, so its own voice heard back through the microphone isn't taken as a command. Voice control keeps listening with the screen off, as long as BlindExplorer is running; listening all the time uses some battery.
 

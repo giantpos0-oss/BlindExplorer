@@ -61,6 +61,12 @@ enum class ArrivalDistance(val label: String, val meters: Double) {
     WIDE("About 50 feet or 15 meters", 15.3),
 }
 
+/** Which speech recognizer writes down what you say to voice control. */
+enum class SpeechEngine(val label: String, val about: String) {
+    PHONE("Your phone's speech recognition", "Uses the speech recognition built into your phone, on the phone. About 50 megabytes to download."),
+    PARAKEET("Parakeet", "The most accurate, especially with names and addresses. About 720 megabytes to download, on Wi-Fi, and uses more memory."),
+}
+
 /** How long voice control waits in silence before deciding you've finished speaking. */
 enum class ListenPause(val label: String, val ms: Long) {
     SHORT("Short", 800),
@@ -157,6 +163,8 @@ class Settings(context: Context) {
     var voiceBoost by enumPref("voice_boost", VoiceBoost.MEDIUM)
     var voiceControl by bool("voice_control", false)
     var listenPause by enumPref("listen_pause", ListenPause.NORMAL)
+    var speechEngine by enumPref("speech_engine", SpeechEngine.PHONE)
+    var speechEngineChosen by bool("speech_engine_chosen", false)
 
     // Routes
     var routeType by enumPref("route_type", RouteType.FASTEST)
