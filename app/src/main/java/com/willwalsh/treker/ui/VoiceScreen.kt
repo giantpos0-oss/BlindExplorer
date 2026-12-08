@@ -42,12 +42,12 @@ fun VoiceControlSwitch() {
     fun go() { if (v.hasMicPermission) v.start() else ask.launch(Manifest.permission.RECORD_AUDIO) }
     SwitchRow("Voice control", v.state.value != VoiceControl.State.OFF) { on ->
         if (!on) v.stop()
-        else if (!app.settings.speechEngineChosen) choosing.value = true
+        else if (!app.settings.recognizerChosen) choosing.value = true
         else go()
     }
     // The first time: which speech recognition to download.
     if (choosing.value) {
-        var pick by remember { mutableStateOf(app.settings.speechEngine) }
+        var pick by remember { mutableStateOf(app.settings.recognizer) }
         AlertDialog(
             onDismissRequest = { choosing.value = false },
             title = { Text("Choose speech recognition") },
@@ -81,9 +81,9 @@ fun VoiceControlSection() {
         if (v.modelStatus.value.isNotBlank()) Text(v.modelStatus.value, fontSize = 16.sp)
         if (v.heard.value.isNotBlank()) Text("Last heard: ${v.heard.value}", fontSize = 16.sp)
         val s = app.settings
-        Choices("Speech recognition", com.willwalsh.treker.SpeechEngine.entries.map { it to it.label }, s.speechEngine) { v.setEngine(it) }
-        Text(s.speechEngine.about, fontSize = 16.sp)
-        if (s.speechEngine != com.willwalsh.treker.SpeechEngine.PARAKEET && v.parakeetDownloaded)
+        Choices("Speech recognition", com.willwalsh.treker.SpeechEngine.entries.map { it to it.label }, s.recognizer) { v.setEngine(it) }
+        Text(s.recognizer.about, fontSize = 16.sp)
+        if (s.recognizer != com.willwalsh.treker.SpeechEngine.PARAKEET && v.parakeetDownloaded)
             BigButton("Delete Parakeet, freeing about 700 megabytes") { v.deleteParakeet() }
         Choices("Pause before I stop listening", com.willwalsh.treker.ListenPause.entries.map { it to it.label }, s.listenPause) { s.listenPause = it }
         Text("How long a pause means you've finished speaking. Choose Long or Very long if you speak slowly, stutter, or need time to think. " +

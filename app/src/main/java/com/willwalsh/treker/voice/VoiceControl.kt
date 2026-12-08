@@ -97,7 +97,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                 status.value = "Asleep. Say wake up."
                 app.speaker.say("Voice control on. Say wake up, then what you want.", true)
                 startMic()
-                if (app.settings.speechEngine == com.willwalsh.treker.SpeechEngine.PARAKEET) launch { prepareParakeet() }
+                if (app.settings.recognizer == com.willwalsh.treker.SpeechEngine.PARAKEET) launch { prepareParakeet() }
             } catch (e: Exception) {
                 status.value = "Voice control couldn't start: ${e.message ?: "unknown problem"}."
                 app.speaker.say(status.value, true)
@@ -293,9 +293,9 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         val quick = CommandParser.parse(voskText)
         if (!simple(quick)) {
             // The chosen engine's words: Parakeet, or the phone's own recognizer given this recording.
-            val pk = parakeet.takeIf { app.settings.speechEngine == com.willwalsh.treker.SpeechEngine.PARAKEET }
+            val pk = parakeet.takeIf { app.settings.recognizer == com.willwalsh.treker.SpeechEngine.PARAKEET }
             val heard = if (pk != null) runCatching { transcribe(pk, speechSpan(audio)) }.getOrNull()
-                else if (app.settings.speechEngine == com.willwalsh.treker.SpeechEngine.PHONE) runCatching { transcribeWithPhone(speechSpan(audio)) }.getOrNull()
+                else if (app.settings.recognizer == com.willwalsh.treker.SpeechEngine.PHONE) runCatching { transcribeWithPhone(speechSpan(audio)) }.getOrNull()
                 else null
             heard?.takeIf { it.isNotBlank() }?.let { t ->
                 run {
@@ -389,9 +389,9 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
 
     init {
         // Parakeet already downloaded before there was a choice: keep using it.
-        if (!app.settings.speechEngineChosen && parakeetDir.exists() && parakeetDir.listFiles()?.isNotEmpty() == true) {
-            app.settings.speechEngine = com.willwalsh.treker.SpeechEngine.PARAKEET
-            app.settings.speechEngineChosen = true
+        if (!app.settings.recognizerChosen && parakeetDir.exists() && parakeetDir.listFiles()?.isNotEmpty() == true) {
+            app.settings.recognizer = com.willwalsh.treker.SpeechEngine.PARAKEET
+            app.settings.recognizerChosen = true
         }
         // Two quiet minutes awake and it goes back to sleep by itself.
         scope.launch {
@@ -439,8 +439,8 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     /** Gets Parakeet the first time, on Wi-Fi, picking up where it left off if interrupted; then loads it. */
     /** Switches speech recognition, getting Parakeet first if needed, or freeing its memory. */
     fun setEngine(e: com.willwalsh.treker.SpeechEngine) {
-        app.settings.speechEngine = e
-        app.settings.speechEngineChosen = true
+        app.settings.recognizer = e
+        app.settings.recognizerChosen = true
         if (e == com.willwalsh.treker.SpeechEngine.PARAKEET) {
             if (state.value != State.OFF) scope.launch { prepareParakeet() }
         } else {
@@ -453,7 +453,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
 
     /** Deletes Parakeet's 670 megabytes; it downloads again if chosen again. */
     fun deleteParakeet() {
-        if (app.settings.speechEngine == com.willwalsh.treker.SpeechEngine.PARAKEET) setEngine(com.willwalsh.treker.SpeechEngine.PHONE)
+        if (app.settings.recognizer == com.willwalsh.treker.SpeechEngine.PARAKEET) setEngine(com.willwalsh.treker.SpeechEngine.PHONE)
         parakeetDir.deleteRecursively()
         libs.deleteSherpa()
         modelStatus.value = "Parakeet deleted."
@@ -527,7 +527,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         }
         var told = false
         while (!parakeetReady && state.value != State.OFF) {
-            if (app.settings.speechEngine != com.willwalsh.treker.SpeechEngine.PARAKEET) return
+            if (app.settings.recognizer != com.willwalsh.treker.SpeechEngine.PARAKEET) return
             if (!onWifi()) {
                 modelStatus.value = "The accurate speech model, about 670 megabytes, downloads when you're on Wi-Fi. Until then, voice control uses the quick model only."
                 if (!told) { told = true; app.speaker.say("The accurate speech model will download when you're on Wi-Fi.") }

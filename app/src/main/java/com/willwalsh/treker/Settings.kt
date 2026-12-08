@@ -163,8 +163,8 @@ class Settings(context: Context) {
     var voiceBoost by enumPref("voice_boost", VoiceBoost.MEDIUM)
     var voiceControl by bool("voice_control", false)
     var listenPause by enumPref("listen_pause", ListenPause.NORMAL)
-    var speechEngine by enumPref("speech_engine", SpeechEngine.PHONE)
-    var speechEngineChosen by bool("speech_engine_chosen", false)
+    var recognizer by enumPref("recognizer", SpeechEngine.PHONE)
+    var recognizerChosen by bool("recognizer_chosen", false)
 
     // Routes
     var routeType by enumPref("route_type", RouteType.FASTEST)
