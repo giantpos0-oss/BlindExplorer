@@ -1,5 +1,11 @@
 # BlindExplorer release notes
 
+## Version 0.8.2
+
+- Voice control finds street addresses by voice. Spoken house numbers, like sixteen oh nine Malibu Bay Court, become 1609 Malibu Bay Court, and a house number and street is looked up only as an address, never as a business.
+- Travel mode on the Explore tab is now one button that says the current mode; each tap moves to the next one and says it.
+- Voice control now listens through the phone's own microphone without the phone's speech processing, and never through a Bluetooth headset's microphone, to keep TalkBack and SandFly from lagging.
+
 ## Version 0.8.1
 
 - TalkBack and SandFly stay quick with voice control on. Between things you say, voice control now rests instead of listening hard all the time; it no longer uses the phone's echo canceller, which put the phone's sound through extra processing; and Parakeet uses half as much of the processor when writing down a command.

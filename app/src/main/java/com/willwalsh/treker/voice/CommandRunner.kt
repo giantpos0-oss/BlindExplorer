@@ -139,7 +139,18 @@ class CommandRunner(private val app: TrekerApp) {
      * The place meant: found exactly, or else the closest matches are offered to choose from, since what was
      * heard may be a little off, or have extra words: "La Casina Mexican restaurant" offers La Cocina.
      */
+    /** "1609 Malibu Bay Court": a house number and a street, looked up as an address, never as a business. */
+    private fun isAddress(t: String) = Regex("^\\d+[a-z]?\\s+\\S").containsMatchIn(t.trim())
+
+    private suspend fun address(target: String, here: com.willwalsh.treker.data.LatLon): Place? {
+        val found = runCatching { Offline.search(target, here) }.getOrDefault(emptyList())
+        return found.firstOrNull { it.kind.startsWith("Address") } ?: found.firstOrNull { it.kind.startsWith("Street") }
+    }
+
     private suspend fun locate(target: String, nearest: Boolean, here: com.willwalsh.treker.data.LatLon, intent: Intent, mode: String?): Place? {
+        if (isAddress(target)) {
+            return address(target, here) ?: run { say("I couldn't find the address $target. Try saying it again, with the street name clearly."); null }
+        }
         resolve(target, nearest, here)?.let { return it }
         val c = candidates(target, here)
         if (c.isEmpty()) { say("I couldn't find $target. Try saying it another way, or the street address."); return null }
@@ -245,7 +256,7 @@ class CommandRunner(private val app: TrekerApp) {
     private suspend fun place(text: String) {
         val here = app.location.fix.value?.pos ?: return say("Sorry, I didn't get that. I heard: $text.")
         val p = favorite(text) ?: (if (looksLikeKind(text)) nearest(text, here) else null) ?: exactNearby(text, here)
-            ?: (if (Regex("^\\d+ ").containsMatchIn(text)) runCatching { Offline.search(text, here).firstOrNull { it.kind == "Address" } }.getOrNull() else null)
+            ?: (if (isAddress(text)) address(text, here) ?: return say("I couldn't find the address $text. Try saying it again, with the street name clearly.") else null)
             ?: run {
                 val c = candidates(text, here)
                 if (c.isEmpty()) return say("Sorry, I didn't get that. I heard: $text. Say what can I say for a list.")

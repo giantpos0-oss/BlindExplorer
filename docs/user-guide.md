@@ -34,7 +34,7 @@ Below that is a line saying how good the GPS signal is.
 
 - Where am I says where you are, in HumanWare's style: the way you're heading, then Near and your address with the number first, and your city, then the next intersection along your street, how far it is, how many ways it has, and the two streets. For example: Heading north. Near 1303 Emily Morgan Circle, Richmond. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place. If you're standing still, the heading comes from the way the top of your phone points. Shaking the phone does the same as this button. While you're being guided, Where am I tells you about your route instead, as described under Active route tab. How much Where am I says is set in Settings and help, Announcements and verbosity, Where am I: Brief gives only the heading and the address; Normal, the default, adds the city and the next intersection; Detailed also adds the neighborhood, zip code, county and state, and how accurate GPS is.
 - Voice control, right under What's Around wand: switch it on to run BlindExplorer by voice. See Voice control below.
-- Travel mode, right under Where am I: three choices, of which one is selected. Automatic, from your speed, is the default; Always pedestrian; or Always motorized. It decides how intersections are announced, as described below.
+- Travel mode, right under Where am I: a button that says the current mode, like Travel mode: Automatic. Each tap moves to the next mode, Automatic, Pedestrian, then Motorized, and says it. Pedestrian and Motorized stay until you change them.
 - Camera: crosswalk, door and traffic lights opens the Camera screen, described under Camera below.
 - Save this spot as a favorite saves where you are straight away, named by its street address, and says so. You can rename it on the Favorites tab.
 - Places nearby lists the places around you, nearest first. Each place has actions, described under Place actions below.
@@ -177,7 +177,7 @@ You can talk over BlindExplorer, like in Voice Companion: as soon as it hears yo
 
 Talk to it the way you'd talk to a person, in as few words as you like. You don't need exact commands. Um, uh, repeated words and broken-off starts of words are ignored, so g- g- go to the uh Walmart works. One or two words are often enough:
 
-- A place on its own: McDonald's, gas station, home, or a street address. BlindExplorer starts guidance to the nearest one, using your travel mode. Only a place with exactly that name, or that kind of place, counts; if nothing matches, it says what it heard.
+- A place on its own: McDonald's, gas station, home, or a street address. A house number and street, like 1609 Malibu Bay Court, is always looked up as an address, however the number is said: sixteen oh nine, one six zero nine, or sixteen hundred nine. BlindExplorer starts guidance to the nearest one, using your travel mode. Only a place with exactly that name, or that kind of place, counts; if nothing matches, it says what it heard.
 - Nearest pharmacy. Drive home. Walk McDonald's. Gas station walking. Pedestrian to Wesco Donut. Motorized to the airport.
 - Where's the closest pharmacy, or find a Starbucks: BlindExplorer says where it is, how far and which way, then say go for directions, or beacon for the beacon.
 - Where, repeat, again, far, stop, mute, talk, drive, walk, around, corner, help, louder, faster, sleep.

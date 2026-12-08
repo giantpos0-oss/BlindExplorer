@@ -157,7 +157,16 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                 AudioRecord(source, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, rate * 2))
                     .takeIf { it.state == AudioRecord.STATE_INITIALIZED }
             }.getOrNull()
-            val rec = open(MediaRecorder.AudioSource.VOICE_RECOGNITION) ?: open(MediaRecorder.AudioSource.MIC)
+            // The raw microphone when the phone has it, else the plain one: neither turns on the phone's speech
+            // processing, which can change how all of the phone's sound is handled, screen readers included.
+            val am = app.getSystemService(android.media.AudioManager::class.java)
+            val raw = am?.getProperty(android.media.AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED) == "true"
+            val rec = (if (raw) open(MediaRecorder.AudioSource.UNPROCESSED) else null)
+                ?: open(MediaRecorder.AudioSource.MIC) ?: open(MediaRecorder.AudioSource.VOICE_RECOGNITION)
+            // Always the phone's own microphone, never a Bluetooth headset's: using a headset's microphone
+            // switches it to call mode, which delays everything you hear through it.
+            rec?.let { r -> am?.getDevices(android.media.AudioManager.GET_DEVICES_INPUTS)
+                ?.firstOrNull { it.type == android.media.AudioDeviceInfo.TYPE_BUILTIN_MIC }?.let { r.preferredDevice = it } }
             // No echo canceller: attached to the microphone, it puts the phone's sound output through extra
             // processing, which delays TalkBack and SandFly. BlindExplorer's own words are filtered out instead.
             if (rec == null || rec.state != AudioRecord.STATE_INITIALIZED) {
@@ -202,7 +211,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                     for (x in piece) level += x.toDouble() * x
                     level = Math.sqrt(level / piece.size)
                     val idle = !inSpeech && partial.isEmpty() && !talking
-                    if (idle && level < maxOf(180.0, noise * 2.2)) {
+                    if (idle && level < maxOf(90.0, noise * 2.2)) {
                         noise = noise * 0.97 + level * 0.03
                         if (++quietChunks > 12) continue           // half a second of quiet: rest
                     } else {

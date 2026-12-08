@@ -76,23 +76,13 @@ fun ExploreScreen() {
         BigButton("Where am I") { scope.launch { app.speaker.say(app.explorer.whereAmI(), true) } }
 
         // Travel mode, right here rather than in settings: walking or in a vehicle changes how
-        // intersections are announced. A radio group, one choice selected.
+        // intersections are announced. One button; each tap moves to the next mode and says it.
         var travel by remember { mutableStateOf(s.travelMode) }
-        Text("Travel mode", fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-            modifier = Modifier.padding(top = 10.dp).semantics { heading() })
-        Column(Modifier.selectableGroup()) {
-            for (m in com.willwalsh.treker.TravelModeSetting.entries) {
-                androidx.compose.foundation.layout.Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                        .selectable(selected = travel == m, role = androidx.compose.ui.semantics.Role.RadioButton) {
-                            travel = m; s.travelMode = m
-                        },
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                ) {
-                    androidx.compose.material3.RadioButton(selected = travel == m, onClick = null)
-                    Text(m.label, fontSize = 18.sp, modifier = Modifier.padding(start = 12.dp))
-                }
-            }
+        BigButton("Travel mode: ${travel.label}") {
+            val all = com.willwalsh.treker.TravelModeSetting.entries
+            travel = all[(all.indexOf(travel) + 1) % all.size]
+            s.travelMode = travel
+            app.speaker.say("Travel mode: ${travel.label}.", true)
         }
         BigButton("Camera: crosswalk, door and traffic lights") { AppNav.camera.value = com.willwalsh.treker.camera.CameraMode.CROSSWALK }
         BigButton("Save this spot as a favorite") {

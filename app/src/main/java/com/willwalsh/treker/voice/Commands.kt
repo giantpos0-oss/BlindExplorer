@@ -70,7 +70,73 @@ object CommandParser {
 
     fun normalize(raw: String): String = raw.lowercase()
         .replace("’", "'").replace("what's", "what is").replace("where's", "where is").replace("i'm", "i am")
+        .replace(Regex("(\\d),(\\d{3})"), "$1$2")                     // 1,609 is 1609
         .replace(Regex("[^a-z0-9' ]"), " ").replace(Regex("\\s+"), " ").trim()
+        .let { houseNumbers(it) }
+
+    private val UNITS = mapOf("zero" to 0, "oh" to 0, "o" to 0, "one" to 1, "two" to 2, "three" to 3, "four" to 4, "five" to 5,
+        "six" to 6, "seven" to 7, "eight" to 8, "nine" to 9)
+    private val TEENS = mapOf("ten" to 10, "eleven" to 11, "twelve" to 12, "thirteen" to 13, "fourteen" to 14, "fifteen" to 15,
+        "sixteen" to 16, "seventeen" to 17, "eighteen" to 18, "nineteen" to 19)
+    private val TENS = mapOf("twenty" to 20, "thirty" to 30, "forty" to 40, "fifty" to 50, "sixty" to 60, "seventy" to 70,
+        "eighty" to 80, "ninety" to 90)
+
+    /**
+     * House numbers said in words become digits, the way people say them: "sixteen oh nine Malibu Bay
+     * Court" and "one six zero nine" are 1609, "twelve thirty four" is 1234, "two hundred twelve" is 212,
+     * and "16 09" is 1609. Only a number at the start, or after "to" or "at", and followed by a street name.
+     */
+    fun houseNumbers(t: String): String {
+        val w = t.split(" ").toMutableList()
+        var i = 0
+        while (i < w.size) {
+            val afterRoad = i > 0 && w[i - 1] in setOf("fm", "hwy", "highway", "route", "interstate", "road", "sr", "cr", "us")
+            val atStart = i == 0 || w[i - 1] in setOf("to", "at", "is", "address") || afterRoad
+            fun isNum(x: String) = x in UNITS || x in TEENS || x in TENS || x == "hundred" || x == "thousand" || x.all { it.isDigit() }
+            if (!atStart || !isNum(w[i]) || (w[i] in setOf("o", "oh") )) { i++; continue }
+            var j = i
+            while (j < w.size && isNum(w[j])) j++
+            // A street name after it, not just a number ("number two", "speech rate three").
+            if ((j >= w.size && !afterRoad) || j - i < 1 || (j - i == 1 && w[i].none { it.isDigit() } && w[i] !in TEENS && w[i] !in TENS)) { i = j; continue }
+            val digits = spokenNumber(w.subList(i, j).toList())
+            if (digits != null) { for (k in i until j) w.removeAt(i); w.add(i, digits); i++ } else i = j
+        }
+        return w.joinToString(" ")
+    }
+
+    private fun spokenNumber(run: List<String>): String? {
+        if (run.all { it.all { c -> c.isDigit() } }) return run.joinToString("")      // "16 09"
+        if (run.any { it.any { c -> c.isDigit() } }) return null
+        if ("hundred" in run || "thousand" in run) {
+            var total = 0; var cur = 0
+            for (x in run) when {
+                x in UNITS -> cur += UNITS[x]!!
+                x in TEENS -> cur += TEENS[x]!!
+                x in TENS -> cur += TENS[x]!!
+                x == "hundred" -> cur = maxOf(cur, 1) * 100
+                x == "thousand" -> { total += maxOf(cur, 1) * 1000; cur = 0 }
+            }
+            return (total + cur).toString()
+        }
+        // Pieces said one after another: "sixteen" "oh nine", "twenty" "five", "one" "six" "zero" "nine".
+        val out = StringBuilder()
+        var k = 0
+        while (k < run.size) {
+            val x = run[k]
+            when {
+                x in TENS -> {
+                    val next = run.getOrNull(k + 1)
+                    if (next != null && next in UNITS && UNITS[next]!! > 0 && next !in setOf("o", "oh")) { out.append(TENS[x]!! + UNITS[next]!!); k += 2 }
+                    else { out.append(TENS[x]!!); k++ }
+                }
+                x in TEENS -> { out.append(TEENS[x]!!); k++ }
+                x in setOf("oh", "o") && run.getOrNull(k + 1) in UNITS -> { out.append("0").append(UNITS[run[k + 1]]!!); k += 2 }
+                x in UNITS -> { out.append(UNITS[x]!!); k++ }
+                else -> return null
+            }
+        }
+        return out.toString().ifEmpty { null }
+    }
 
     /** Fillers that carry no meaning, said at the start or anywhere. */
     private val FILLERS = Regex("\\b(um+|uh+|uhm+|er+m?|ah+|hmm+|mm+|you know|i mean|okay so|so um)\\b")
