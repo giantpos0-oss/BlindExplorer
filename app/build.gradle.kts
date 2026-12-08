@@ -1,4 +1,7 @@
+import java.io.ByteArrayOutputStream
 import java.net.URI
+import java.security.MessageDigest
+import java.util.zip.ZipInputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
@@ -44,7 +47,7 @@ fun download(url: String, to: File) {
     URI(url).toURL().openStream().use { input -> to.outputStream().use { input.copyTo(it) } }
 }
 
-fun sha256(f: File): String = java.security.MessageDigest.getInstance("SHA-256").digest(f.readBytes()).joinToString("") { "%02x".format(it) }
+fun sha256(f: File): String = MessageDigest.getInstance("SHA-256").digest(f.readBytes()).joinToString("") { "%02x".format(it) }
 
 fun zipOne(so: File, zip: File) {
     ZipOutputStream(zip.outputStream()).use { out ->
@@ -87,8 +90,8 @@ fun prepareVoice(): Pair<String, String> {
                         e.name == "jni/arm64-v8a/libsherpa-onnx-jni.so" -> zip.getInputStream(e).use { i -> sherpaSo.outputStream().use { i.copyTo(it) } }
                         e.name.startsWith("jni/") -> {}
                         e.name == "classes.jar" -> {
-                            val inner = java.io.ByteArrayOutputStream()
-                            java.util.zip.ZipInputStream(zip.getInputStream(e)).use { zin ->
+                            val inner = ByteArrayOutputStream()
+                            ZipInputStream(zip.getInputStream(e)).use { zin ->
                                 ZipOutputStream(inner).use { zout ->
                                     while (true) {
                                         val c = zin.nextEntry ?: break
