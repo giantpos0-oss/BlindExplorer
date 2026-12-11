@@ -2,6 +2,8 @@
 
 ## Version 0.8.3
 
+- Places: when the same business is listed twice at the same street address, even far apart, only one is kept, the one at the address's real position. This arrives with the map update rebuilding now.
+
 - At start, BlindExplorer says only: Welcome to Blind Explorer. On, your street. Your city. GPS ready. Voice control and map updates no longer speak at start.
 - The notification now reads: Blind Explorer is running. Tap to go into the app or use the notification actions for more options.
 - The Go to tab no longer has the reminder that guidance is running or the button back to it; the Active route tab is at the bottom left.

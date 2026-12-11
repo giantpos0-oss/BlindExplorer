@@ -610,6 +610,9 @@ def merge_places(db, path):
     - OpenStreetMap places mapped twice (a point and a building, say) are kept once.
     - Stale places: when businesses of the same sort, like two restaurants, share one address, no suite
       and the same spot, one has replaced the other. Only the one confirmed most recently is kept.
+    - The same name at the same street address, however far apart: one listing was put in the wrong
+      place. Only one is kept: OpenStreetMap's if it has it, otherwise the one nearest that address's
+      real position on the map, otherwise the first.
     """
     import csv, json, math
     from collections import Counter, defaultdict
@@ -760,6 +763,51 @@ def merge_places(db, path):
             else:
                 drop.add(c[1])
     new = [x[:5] for i, x in enumerate(new) if i not in stale_new]
+
+    # Same name, same street address, any distance: one listing is misplaced.
+    def name_key(n):
+        return " ".join(sorted(name_tokens(n)))
+    osm_at = set()
+    for q, (n, k, la, lo, a) in osm.items():
+        if q not in drop and address_key(a):
+            osm_at.add((name_key(n), address_key(a)))
+    groups = defaultdict(list)
+    keep_new = []
+    for i, x in enumerate(new):
+        akey = address_key(x[4])
+        if not akey or not name_tokens(x[0]):
+            keep_new.append(x); continue
+        nk = (name_key(x[0]), akey)
+        if nk in osm_at:
+            stats["same name and address as OpenStreetMap, misplaced"] += 1
+            continue
+        groups[nk].append(x)
+    def address_point(addr, la, lo):
+        """Where the map's own address point for [addr] is, within about 30 km of (la, lo)."""
+        import re
+        m = re.match(r"\s*(\d+[a-z]?)\b", (addr or "").lower())
+        if not m:
+            return None
+        want = address_key(addr)
+        for num, street, alat, alon in db.execute(
+                "SELECT number, street, lat, lon FROM addresses WHERE number = ? AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?",
+                (m.group(1), la - 0.3, la + 0.3, lo - 0.3, lo + 0.3)):
+            if address_key(f"{num} {street}") == want:
+                return alat, alon
+        return None
+    dup_groups = sum(1 for g in groups.values() if len(g) > 1)
+    if dup_groups:
+        db.execute("CREATE INDEX IF NOT EXISTS tmp_address_number ON addresses(number)")
+    for nk, g in groups.items():
+        if len(g) == 1:
+            keep_new.append(g[0]); continue
+        pt = address_point(g[0][4], g[0][2], g[0][3])
+        best = min(g, key=lambda x: dist(x[2], x[3], pt[0], pt[1])) if pt else g[0]
+        keep_new.append(best)
+        stats["same name and address, misplaced copy"] += len(g) - 1
+    new = keep_new
+    if dup_groups:
+        db.execute("DROP INDEX IF EXISTS tmp_address_number")
 
     if drop:
         db.executemany("DELETE FROM pois WHERE id = ?", [(i,) for i in drop])
