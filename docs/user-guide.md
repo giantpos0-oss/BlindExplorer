@@ -365,7 +365,7 @@ Shake and What's Around wand: shake for Where am I on or off, how hard to shake 
 Back up and restore: saves your favorites, your settings, and your map reports and fixes in one file, kept wherever you choose, such as your phone's storage or Google Drive.
 
 - Include offline maps: off at first. Switch it on to put your downloaded maps in the backup too; it then says how big they are. A backup with maps is large and takes a while, and maps can also simply be downloaded again.
-- Back up to a file: you choose where to save it. The name starts as BlindExplorer backup and the date.
+- Back up to a file: you choose where to save it. The name starts as BlindExplorer backup and the date. Without maps it's one small .json file, like SandFly's backups; with maps it's a .zip file, since maps are far too big for a .json file.
 - Restore from a backup file: you choose the file, and BlindExplorer asks Restore this backup? The backup's favorites are added to the ones you already have, without doubles. Your settings, and your maps if the backup has them, are replaced. BlindExplorer then says what it restored and closes; open it again to use what was restored.
 - Use it to move to a new phone: back up on the old one, then restore on the new one.
 

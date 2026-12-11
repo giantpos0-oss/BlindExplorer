@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.9.1
+
+- Backups are now one small .json file, like SandFly's. Only a backup that includes offline maps is a .zip file, since maps are far too big for .json. Restore reads either kind.
+
 ## Version 0.9.0
 
 - Back up and restore, in Settings and help: save your favorites, settings, and map reports and fixes, and if you like your offline maps, in one file kept wherever you choose. Restore it on this phone or a new one; favorites are added to yours, and settings and maps are replaced.
