@@ -362,6 +362,13 @@ Units and directions:
 
 Shake and What's Around wand: shake for Where am I on or off, how hard to shake (light, medium or firm), vibration, and how far What's Around wand looks, from 50 to 500 meters.
 
+Back up and restore: saves your favorites, your settings, and your map reports and fixes in one file, kept wherever you choose, such as your phone's storage or Google Drive.
+
+- Include offline maps: off at first. Switch it on to put your downloaded maps in the backup too; it then says how big they are. A backup with maps is large and takes a while, and maps can also simply be downloaded again.
+- Back up to a file: you choose where to save it. The name starts as BlindExplorer backup and the date.
+- Restore from a backup file: you choose the file, and BlindExplorer asks Restore this backup? The backup's favorites are added to the ones you already have, without doubles. Your settings, and your maps if the backup has them, are replaced. BlindExplorer then says what it restored and closes; open it again to use what was restored.
+- Use it to move to a new phone: back up on the old one, then restore on the new one.
+
 Offline maps: download, update and delete maps. Maps you've downloaded come first, in alphabetical order. Each has a Delete button, saying Delete and the map's name, and an Update button only when a newer build of that map is ready, with the date it was built. Below them is every other map, in alphabetical order, each with a Download button saying how big it is, and which one covers where you are. When BlindExplorer starts, it checks for newer builds of your maps. On Wi-Fi it updates them by itself, quietly; on mobile data the Offline maps page shows an Update button. Maps are rebuilt every month.
 
 Map reports and fixes: described above.

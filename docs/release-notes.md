@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.9.0
+
+- Back up and restore, in Settings and help: save your favorites, settings, and map reports and fixes, and if you like your offline maps, in one file kept wherever you choose. Restore it on this phone or a new one; favorites are added to yours, and settings and maps are replaced.
+
 ## Version 0.8.3
 
 - Places: when the same business is listed twice at the same street address, even far apart, only one is kept, the one at the address's real position. This arrives with the map update rebuilding now.

@@ -120,6 +120,11 @@ class ExploreService : LifecycleService() {
     companion object {
         private const val CHANNEL = "explore"
         private const val ACTION_STOP = "stop"
+
+        /** Closes BlindExplorer completely, as Stop in the notification does. */
+        fun quit(context: Context) {
+            context.startService(Intent(context, ExploreService::class.java).setAction(ACTION_STOP))
+        }
         private const val ACTION_PAUSE = "pause"
 
         private var instance: ExploreService? = null

@@ -1,0 +1,96 @@
+package com.willwalsh.treker.ui
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.willwalsh.treker.TrekerApp
+import com.willwalsh.treker.backup.Backup
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/** Back up favorites, settings and, if wanted, maps to a file; restore them from one. */
+@Composable
+fun BackupSection() {
+    val app = LocalContext.current.applicationContext as TrekerApp
+    val scope = rememberCoroutineScope()
+    val status = remember { mutableStateOf("") }
+    val busy = remember { mutableStateOf(false) }
+    val withMaps = remember { mutableStateOf(false) }
+    val restoreFrom = remember { mutableStateOf<android.net.Uri?>(null) }
+    val mapsSize = remember { Backup.mapsSize() }
+
+    fun run(work: suspend () -> String, after: (() -> Unit)? = null) {
+        busy.value = true
+        scope.launch {
+            val msg = runCatching { withContext(Dispatchers.IO) { work() } }.getOrElse { "That didn't work: ${it.message ?: "unknown problem"}." }
+            status.value = msg; busy.value = false
+            app.speaker.say(msg, true)
+            after?.invoke()
+        }
+    }
+
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) {
+            status.value = "Backing up."
+            run({ Backup.export(app, uri, withMaps.value) { status.value = it } })
+        }
+    }
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) restoreFrom.value = uri }
+
+    Column {
+        Text("Save your favorites, settings, and map reports and fixes in one file, kept wherever you choose: on your phone, " +
+            "in Google Drive or another app. Restore it on this phone or a new one.", fontSize = 16.sp)
+        SwitchRow("Include offline maps, ${sizeWords(mapsSize)}", withMaps.value) { withMaps.value = it }
+        if (withMaps.value) Text("With maps, the backup is large and takes a while; maps can also simply be downloaded again.", fontSize = 15.sp)
+        BigButton(if (busy.value) "Working…" else "Back up to a file") {
+            if (!busy.value) save.launch("BlindExplorer backup " + SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) + ".zip")
+        }
+        BigButton("Restore from a backup file") { if (!busy.value) open.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }
+        if (status.value.isNotBlank()) Text(status.value, fontSize = 17.sp,
+            modifier = Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite })
+    }
+
+    restoreFrom.value?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { restoreFrom.value = null },
+            title = { Text("Restore this backup?") },
+            text = { Text("Its favorites are added to yours. Your settings, and maps if it has them, are replaced. " +
+                "BlindExplorer then closes; open it again to use what was restored.", fontSize = 16.sp) },
+            confirmButton = { TextButton(onClick = {
+                restoreFrom.value = null
+                status.value = "Restoring."
+                run({ Backup.import(app, uri) { status.value = it } + " BlindExplorer will now close. Open it again." }) {
+                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                        com.willwalsh.treker.explore.ExploreService.quit(app)
+                    }, 5000)
+                }
+            }) { Text("Restore") } },
+            dismissButton = { TextButton(onClick = { restoreFrom.value = null }) { Text("Cancel") } },
+        )
+    }
+}
+
+private fun sizeWords(bytes: Long): String = when {
+    bytes >= 1_000_000_000 -> "%.1f gigabytes".format(bytes / 1e9)
+    bytes >= 1_000_000 -> "${bytes / 1_000_000} megabytes"
+    else -> "none downloaded"
+}
