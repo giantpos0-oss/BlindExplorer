@@ -48,23 +48,29 @@ fun BackupSection() {
         }
     }
 
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+    val onSaved: (android.net.Uri?) -> Unit = { uri ->
         if (uri != null) {
             status.value = "Backing up."
             run({ Backup.export(app, uri, withMaps.value) { status.value = it } })
         }
     }
+    val saveJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json"), onSaved)
+    val saveZip = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip"), onSaved)
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) restoreFrom.value = uri }
 
     Column {
         Text("Save your favorites, settings, and map reports and fixes in one file, kept wherever you choose: on your phone, " +
             "in Google Drive or another app. Restore it on this phone or a new one.", fontSize = 16.sp)
         SwitchRow("Include offline maps, ${sizeWords(mapsSize)}", withMaps.value) { withMaps.value = it }
-        if (withMaps.value) Text("With maps, the backup is large and takes a while; maps can also simply be downloaded again.", fontSize = 15.sp)
+        Text(if (withMaps.value) "With maps, the backup is a large .zip file and takes a while; maps can also simply be downloaded again."
+            else "The backup is one small .json file.", fontSize = 15.sp)
         BigButton(if (busy.value) "Working…" else "Back up to a file") {
-            if (!busy.value) save.launch("BlindExplorer backup " + SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) + ".zip")
+            if (!busy.value) {
+                val name = Backup.fileName(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()), withMaps.value)
+                if (withMaps.value) saveZip.launch(name) else saveJson.launch(name)
+            }
         }
-        BigButton("Restore from a backup file") { if (!busy.value) open.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }
+        BigButton("Restore from a backup file") { if (!busy.value) open.launch(arrayOf("application/json", "application/zip", "application/octet-stream", "text/plain", "*/*")) }
         if (status.value.isNotBlank()) Text(status.value, fontSize = 17.sp,
             modifier = Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite })
     }
