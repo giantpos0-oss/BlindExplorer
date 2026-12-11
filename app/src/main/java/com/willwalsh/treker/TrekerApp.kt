@@ -77,7 +77,7 @@ class TrekerApp : Application() {
             val caps = cm?.getNetworkCapabilities(cm.activeNetwork)
             if (caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) != true) return@launch
             val unmetered = caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
-            com.willwalsh.treker.data.Regions.updateInstalled(unmetered) { speaker.say(it) }
+            com.willwalsh.treker.data.Regions.updateInstalled(unmetered) { android.util.Log.i("BlindExplorer", it) }
         }
     }
 }

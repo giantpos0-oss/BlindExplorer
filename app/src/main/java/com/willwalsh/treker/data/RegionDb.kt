@@ -146,6 +146,19 @@ class RegionDb(val file: File) {
         return best
     }
 
+    /** The street of the nearest mapped house within [maxMeters], with no preference for any street. */
+    fun nearestAddressStreet(p: LatLon, maxMeters: Double): String? {
+        var best: String? = null
+        var bestD = maxMeters
+        db.rawQuery("SELECT street, lat, lon FROM addresses WHERE cell IN (${cellList(p, maxMeters)})", null).use { c ->
+            while (c.moveToNext()) {
+                val d = Geo.distance(p, LatLon(c.getDouble(1), c.getDouble(2)))
+                if (d < bestD) { bestD = d; best = tidyStreet(c.getString(0)) }
+            }
+        }
+        return best
+    }
+
     private fun hasTable(name: String) = runCatching {
         db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", arrayOf(name)).use { it.moveToFirst() }
     }.getOrDefault(false)

@@ -35,8 +35,9 @@ class ExploreService : LifecycleService() {
         val pause = PendingIntent.getService(this, 2, Intent(this, ExploreService::class.java).setAction(ACTION_PAUSE), PendingIntent.FLAG_IMMUTABLE)
         val n: Notification = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setContentTitle("BlindExplorer is exploring")
-            .setContentText("Live exploration is announcing where you are.")
+            .setContentTitle("Blind Explorer is running")
+            .setContentText("Tap to go into the app or use the notification actions for more options.")
+            .setStyle(NotificationCompat.BigTextStyle().bigText("Blind Explorer is running. Tap to go into the app or use the notification actions for more options."))
             .setContentIntent(open)
             .addAction(0, "Pause or resume", pause)
             .addAction(0, "Stop BlindExplorer", stop)
@@ -45,7 +46,7 @@ class ExploreService : LifecycleService() {
         notification = n
         runCatching { ServiceCompat.startForeground(this, 7, n, types(app)) }.onFailure { stopSelf(); return }
         // Voice control was on when BlindExplorer was last closed: listen again.
-        if (app.settings.voiceControl && app.voice.hasMicPermission) app.voice.start()
+        if (app.settings.voiceControl && app.voice.hasMicPermission) app.voice.start(announce = false)
         app.location.start()
         lifecycleScope.launch { app.location.fix.collect { f -> if (f != null) app.explorer.onFix(f) } }
         // Shake the phone to hear where you are, even with the screen off or in another app.

@@ -1,5 +1,14 @@
 # BlindExplorer release notes
 
+## Version 0.8.3
+
+- At start, BlindExplorer says only: Welcome to Blind Explorer. On, your street. Your city. GPS ready. Voice control and map updates no longer speak at start.
+- The notification now reads: Blind Explorer is running. Tap to go into the app or use the notification actions for more options.
+- The Go to tab no longer has the reminder that guidance is running or the button back to it; the Active route tab is at the bottom left.
+- A city, or other area, is no longer announced again while you're still in it, such as after briefly passing outside its limits.
+- With street names switched off for guidance, the street you're on is no longer announced as if it were a cross street when driving.
+- Standing still at a house, the street you're on is that house's street, not a nearer street behind it.
+
 ## Version 0.8.2
 
 - Voice control finds street addresses by voice. Spoken house numbers, like sixteen oh nine Malibu Bay Court, become 1609 Malibu Bay Court, and a house number and street is looked up only as an address, never as a business.

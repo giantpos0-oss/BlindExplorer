@@ -79,7 +79,8 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
 
     // ---------------------------------------------------------------- on and off
 
-    fun start() {
+    /** [announce] false at app start, where only the welcome is spoken. */
+    fun start(announce: Boolean = true) {
         if (state.value != State.OFF) return
         if (!hasMicPermission) { status.value = "Voice control needs permission to use the microphone."; app.speaker.say(status.value, true); return }
         state.value = State.PREPARING
@@ -95,7 +96,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                 if (vosk == null) vosk = withContext(Dispatchers.IO) { Model(voskRoot().path) }
                 state.value = State.SLEEPING
                 status.value = "Asleep. Say wake up."
-                app.speaker.say("Voice control on. Say wake up, then what you want.", true)
+                if (announce) app.speaker.say("Voice control on. Say wake up, then what you want.", true)
                 startMic()
                 if (app.settings.recognizer == com.willwalsh.treker.SpeechEngine.PARAKEET) launch { prepareParakeet() }
             } catch (e: Exception) {

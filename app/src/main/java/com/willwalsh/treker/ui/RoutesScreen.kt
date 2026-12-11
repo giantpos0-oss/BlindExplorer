@@ -76,11 +76,6 @@ fun RoutesScreen() {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-        if (g.active.value) {
-            Text("Guidance is running. Its controls are on the Active route tab.", fontSize = 16.sp)
-            BigButton("Go to Active route") { AppNav.tab.value = Tab.EXPLORE }
-        }
-
         Heading("Where to?")
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(

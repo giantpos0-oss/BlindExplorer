@@ -12,7 +12,13 @@ The first time you open BlindExplorer, it asks for permission to use your locati
 
 Next, download the map for your area. Go to the Settings and help tab, find Offline maps, and choose the map that says it covers where you are. Maps are large, so use Wi-Fi. You can keep using your phone while it downloads, and BlindExplorer says when the map is ready. If there's no map for where you are, the Explore tab says so and has a Get the offline map button.
 
-When BlindExplorer starts, it says where you are once, as soon as it knows: your street, address, city, zip code and so on, whatever your announcement switches are set to. After that, the switches decide what's announced as things change.
+When BlindExplorer starts, it says just this, as soon as GPS is ready: Welcome to Blind Explorer. On, and your street. Your city. GPS ready. After that, your announcement switches decide what's announced as things change.
+
+While it's running, its notification reads: Blind Explorer is running. Tap to go into the app or use the notification actions for more options. The actions are Pause or resume, and Stop BlindExplorer.
+
+A city, county, neighborhood or other area is announced once as you enter it. A moment where it isn't known, such as just outside city limits, doesn't make it new again; only a different name is announced.
+
+Standing still at a house, the street you're on is that house's street, even when another street, behind the back yard say, is closer.
 
 Live exploration starts straight away and keeps running when the screen is off or you're in another app. While it runs, Android shows a BlindExplorer notification with two buttons: Pause or resume, which does the same as Pause at the top of the screen, and Stop BlindExplorer, which stops GPS, guidance and live exploration until you open BlindExplorer again. Both work from the notification shade without opening BlindExplorer. Closing BlindExplorer from your phone's recent apps list stops it completely too, the same as Stop BlindExplorer. Either way, the next time you open it, it starts fresh: on the Explore tab, with no settings screen left open, and with the startup announcement of where you are.
 
@@ -107,7 +113,7 @@ Start from my location moves you back to where you really are.
 
 Type an address or a place name in the single Address or place name field, then press Search, or the search key on the keyboard. The Clear text button right next to the field empties it and the results, and puts you back in the field to type something new. A whole address goes in the one field, for example 123 Main Street, Springfield, Illinois. You can also type a business name or a kind of place, like coffee. Results are listed with their distance from you. Each result has the place actions below.
 
-When you start guidance, BlindExplorer takes you to the Active route tab, which takes the Explore tab's place at the bottom left until guidance stops. The Go to tab then also has a Go to Active route button above the search.
+When you start guidance, BlindExplorer takes you to the Active route tab, which takes the Explore tab's place at the bottom left until guidance stops.
 
 
 # Active route tab
@@ -356,7 +362,7 @@ Units and directions:
 
 Shake and What's Around wand: shake for Where am I on or off, how hard to shake (light, medium or firm), vibration, and how far What's Around wand looks, from 50 to 500 meters.
 
-Offline maps: download, update and delete maps. Maps you've downloaded come first, in alphabetical order. Each has a Delete button, saying Delete and the map's name, and an Update button only when a newer build of that map is ready, with the date it was built. Below them is every other map, in alphabetical order, each with a Download button saying how big it is, and which one covers where you are. When BlindExplorer starts, it checks for newer builds of your maps. On Wi-Fi it updates them by itself and says so; on mobile data it just tells you a newer map is ready. Maps are rebuilt every month.
+Offline maps: download, update and delete maps. Maps you've downloaded come first, in alphabetical order. Each has a Delete button, saying Delete and the map's name, and an Update button only when a newer build of that map is ready, with the date it was built. Below them is every other map, in alphabetical order, each with a Download button saying how big it is, and which one covers where you are. When BlindExplorer starts, it checks for newer builds of your maps. On Wi-Fi it updates them by itself, quietly; on mobile data the Offline maps page shows an Update button. Maps are rebuilt every month.
 
 Map reports and fixes: described above.
 

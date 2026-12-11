@@ -69,12 +69,20 @@ object Offline {
             .take(50)
     }
 
+    /** The street of the house you're standing at, if there's one within [maxMeters]. */
+    suspend fun addressStreetAt(p: LatLon, maxMeters: Double): String? = withContext(Dispatchers.IO) {
+        regionFor(p)?.let { r -> runCatching { r.nearestAddressStreet(p, maxMeters) }.getOrNull() }
+    }
+
     /** Where [p] is, from boundaries, the nearest address and the nearest street. */
     suspend fun areaInfo(p: LatLon, streetsHere: StreetArea? = null, course: Double? = null): AreaInfo? = withContext(Dispatchers.IO) {
         val r = regionFor(p) ?: return@withContext null
         val areas = runCatching { r.areasAt(p) }.getOrDefault(emptyMap())
-        val street = (streetsHere ?: runCatching { r.streetArea(p, 150.0) }.getOrNull())
-            ?.nearestStreet(p, course)?.takeIf { it.second < 30 }?.first?.name
+        val area = streetsHere ?: runCatching { r.streetArea(p, 150.0) }.getOrNull()
+        // Standing still at a house: the street that house is on, if it's close by, over a nearer back street.
+        val homeStreet = (if (course == null) runCatching { r.nearestAddressStreet(p, 20.0) }.getOrNull() else null)
+            ?.takeIf { h -> area?.streetCandidates(p, course)?.any { it.way.name.equals(h, true) && it.distance < 60 } == true }
+        val street = homeStreet ?: area?.nearestStreet(p, course)?.takeIf { it.second < 30 }?.first?.name
         // A mapped house close by wins; otherwise the house number is worked out from the street's ranges.
         val addr = runCatching { r.nearestAddress(p, maxMeters = 50.0, street = street) }.getOrNull()
         val est = if (addr == null) runCatching { r.estimateAddress(p, street) }.getOrNull() else null

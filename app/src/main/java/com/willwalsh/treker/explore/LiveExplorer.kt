@@ -116,6 +116,8 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
 
     // Country, state, county, city, neighborhood, zip and address, from the offline map.
     private var lastLookupInfo: AreaInfo? = null
+    /** The last name said for each kind of area. */
+    private val spokenAreas = HashMap<LiveItem, String>()
 
     private fun checkArea(fix: Fix) {
         val now = System.currentTimeMillis()
@@ -135,7 +137,9 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                 announcedArea = raw
                 lastLookupInfo = raw
                 if (raw.street != null && street.value == null) street.value = raw.street
-                say(whereAmI())
+                raw.city?.let { spokenAreas[LiveItem.CITY] = it }
+                // At start, just this: welcome, the street, the city, and that GPS is ready.
+                say(listOfNotNull("Welcome to Blind Explorer.", raw.street?.let { "On $it." }, raw.city?.let { "$it." }, "GPS ready.").joinToString(" "))
                 return@launch
             }
             val old = announcedArea
@@ -160,8 +164,12 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
             val info = stable
             val parts = ArrayList<String>()
             val v = settings.areaVerbosity
+            // A name is said once when you enter it: a stretch where it isn't known (outside city limits for
+            // a moment, say) doesn't make it new again. Only a different name is.
             fun changed(item: LiveItem, new: String?, prev: String?, detailed: String) {
-                if (on(item) && !new.isNullOrBlank() && new != prev) parts.add(if (v == Verbosity.DETAILED) detailed else new)
+                if (new.isNullOrBlank() || new == prev || spokenAreas[item].equals(new, ignoreCase = true)) return
+                spokenAreas[item] = new
+                if (on(item)) parts.add(if (v == Verbosity.DETAILED) detailed else new)
             }
             changed(LiveItem.COUNTRY, info.country, old?.country, "Entering ${info.country}")
             changed(LiveItem.STATE, info.state, old?.state, "Entering the state of ${info.state}")
@@ -188,6 +196,16 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
      * nearest street. With a rougher fix (up to about 100 feet), only when the nearest street is clearly
      * closer than any other, by at least half the GPS error. Otherwise BlindExplorer says nothing.
      */
+    /**
+     * Standing at a house, slowly or not at all: the street of that house's address, if it's one of the
+     * streets close by. Back yards and side streets can be nearer than the street a house is on.
+     */
+    private suspend fun preferHome(map: com.willwalsh.treker.data.StreetArea, fix: Fix): com.willwalsh.treker.data.StreetArea.Candidate? {
+        if (inVehicle() || fix.speed > 1.5f || fix.accuracy > 25f) return null
+        val home = runCatching { Offline.addressStreetAt(fix.pos, 20.0) }.getOrNull() ?: return null
+        return map.streetCandidates(fix.pos, fix.course).firstOrNull { it.way.name.equals(home, true) && it.distance < 60 }
+    }
+
     private fun confidentStreet(map: com.willwalsh.treker.data.StreetArea, fix: Fix): com.willwalsh.treker.data.StreetArea.Candidate? {
         val acc = fix.accuracy.toDouble()
         if (acc > 30) return null
@@ -219,9 +237,11 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         streetJob = scope.launch {
             val map = StreetMap.around(fix.pos) ?: return@launch
             // With a weak GPS signal, BlindExplorer stays quiet about streets and intersections rather
-            // than risk naming the wrong one.
-            if (on(LiveItem.STREET)) {
-                val near = confidentStreet(map, fix)
+            // than risk naming the wrong one. The street you're on is always kept track of, even with
+            // street names switched off: intersections need it, so the street you're on isn't announced
+            // as the cross street.
+            run {
+                val near = preferHome(map, fix) ?: confidentStreet(map, fix)
                 val name = near?.way?.name
                 // Back on the street you were already on: whatever else was building up starts over.
                 if (near != null && name == street.value) { pendingStreet = null; pendingStreetCount = 0 }
@@ -231,7 +251,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                     if (name == pendingStreet) pendingStreetCount++ else { pendingStreet = name; pendingStreetCount = 1; pendingStreetSince = now }
                     if (pendingStreetCount >= 3) {
                         street.value = name
-                        say(when (settings.streetVerbosity) {
+                        if (on(LiveItem.STREET)) say(when (settings.streetVerbosity) {
                             Verbosity.BRIEF -> name
                             Verbosity.NORMAL -> "On $name"
                             Verbosity.DETAILED -> "On $name" + (near.way.kind.let { streetKind(it) }?.let { ", $it" } ?: "")
@@ -259,7 +279,9 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                     val light = if (on(LiveItem.TRAFFIC_LIGHTS) && signalAt(i.pos)) " Traffic light." else ""
                     if (driving) {
                         // Like HumanWare in a vehicle: only the cross street, not the one you're on.
-                        val cross = i.streets.firstOrNull { it != here } ?: return@launch
+                        // Not the street you're on, nor the one the route has you on.
+                        val routeNow = app.guidance.routeStreets()
+                        val cross = i.streets.firstOrNull { s -> s != here && routeNow.none { it.equals(s, true) } } ?: return@launch
                         lastIntersection.value = cross
                         say("$cross.$light")
                     } else {
