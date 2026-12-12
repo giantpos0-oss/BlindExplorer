@@ -50,7 +50,8 @@ class VoiceCommandTest {
         assertEquals(Command.Yes, p("take me there"))
         assertEquals(Command.Beacon("bus stop", true), p("set a beacon on the nearest bus stop"))
         assertEquals(Command.BeaconOff, p("stop beacon"))
-        assertEquals(Command.Camera("door"), p("find the door"))
+        assertEquals(Command.FindDoor(null), p("find the door"))
+        assertEquals(Command.FindDoor("pulido's"), p("I am looking for Pulido's, help me find the door"))
         assertEquals(true, CommandParser.unfinished("directions to the"))
     }
 
