@@ -49,6 +49,8 @@ sealed class Command {
     object Nothing : Command()
     /** Wait longer, or less long, before deciding you've finished speaking. */
     data class ListenLonger(val longer: Boolean) : Command()
+    /** Open the camera to find a place's door, by its sign or house number; null means the destination. */
+    data class FindDoor(val target: String?) : Command()
     /** "Number two", "the first one": picks from a list BlindExplorer just read out. */
     data class Choose(val n: Int) : Command()
     /** Words that aren't a command: maybe the name of a place, like "McDonald's" or "gas station". */
@@ -204,6 +206,14 @@ object CommandParser {
         if (has("(listen|wait) (longer|more|a bit longer|longer for me)", "give me more time", "i (talk|speak) slow(ly)?", "slow speaker"))
             return Command.ListenLonger(true)
         if (has("(listen|wait) (less|shorter|less long)", "stop waiting so long")) return Command.ListenLonger(false)
+
+        // Finding the door: "I'm looking for Pulido's, help me find the door", "find the entrance to 104 Ranch House Road".
+        if (has("(find|show me|where is|where's|locate|help me find|help me with)( the| a)? (front )?(door|entrance|way in)", "find the sign")) {
+            val after = Regex("\\b(?:door|entrance|way in|sign)\\s+(?:to|for|of|at|into)\\s+(?:the\\s+)?(.+)$").find(t)?.groupValues?.get(1)
+            val before = Regex("^(?:i am |i'm |im |we are |we're )?(?:looking for|trying to find|going to|at|here at|outside)\\s+(?:the\\s+)?(.+?)\\s+(?:and\\s+)?(?:can you\\s+)?(?:help me|please|now)?\\s*(?:find|locate|show me)").find(t)?.groupValues?.get(1)
+            val target = (after ?: before)?.trim()?.removeSuffix(" please")?.takeIf { it.isNotBlank() && it !in setOf("it", "there", "here", "this place") }
+            return Command.FindDoor(target)
+        }
 
         // Beacon.
         if (has("beacon", "beep(ing)? (to|toward|towards|at|on)", "sonar")) {

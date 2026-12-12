@@ -112,6 +112,7 @@ class CommandRunner(private val app: TrekerApp) {
             is Command.OpenTab -> openTab(cmd.tab)
             is Command.Navigate -> navigate(cmd)
             is Command.CallHelp -> callHelp(cmd.which)
+            is Command.FindDoor -> findDoor(cmd.target)
             is Command.Other -> other(cmd.text)
         }
     }
@@ -128,7 +129,7 @@ class CommandRunner(private val app: TrekerApp) {
             ?: bestMatch(target, here)
             ?: (if (!nearest) nearest(target, here) else null)
 
-    private enum class Intent { GO, FIND, BEACON }
+    private enum class Intent { GO, FIND, BEACON, DOOR }
     private class Pending(val places: List<Place>, val intent: Intent, val mode: String?)
     /** Places offered as "did you mean", or a numbered list to choose from. */
     private var pending: Pending? = null
@@ -161,14 +162,19 @@ class CommandRunner(private val app: TrekerApp) {
         return null
     }
 
-    private fun describe(p: Place, here: com.willwalsh.treker.data.LatLon): String =
+    private suspend fun describe(p: Place, here: com.willwalsh.treker.data.LatLon): String =
         listOfNotNull(p.name, p.kind.takeIf { it.isNotBlank() && !p.name.contains(it, true) && it != "Address" }?.lowercase(),
-            Geo.distanceWords(Geo.distance(here, p.pos), s.units)).joinToString(", ")
+            far(p, here)).joinToString(", ")
+
+    /** The real distance by road or on foot, as guidance would go; the straight line if there's no route. */
+    private suspend fun far(p: Place, here: com.willwalsh.treker.data.LatLon): String =
+        com.willwalsh.treker.nav.RoadDistance.words(app, com.willwalsh.treker.nav.RoadDistance.of(app, p), Geo.distance(here, p.pos)).orEmpty()
 
     private suspend fun perform(p: Place, intent: Intent, mode: String?) = when (intent) {
         Intent.GO -> go(p, mode)
         Intent.FIND -> tellAbout(p)
         Intent.BEACON -> withContext(Dispatchers.Main) { app.beacon.start(p) }
+        Intent.DOOR -> openDoorCamera(p)
     }
 
     /** Words often said after a name that aren't part of it: "La Cocina Mexican restaurant". */
@@ -282,12 +288,11 @@ class CommandRunner(private val app: TrekerApp) {
         tellAbout(p)
     }
 
-    private fun tellAbout(p: Place) {
+    private suspend fun tellAbout(p: Place) {
         val f = app.location.fix.value ?: return say("Your location isn't known yet.")
         offered = p
-        val d = Geo.distance(f.pos, p.pos)
         val dir = app.explorer.direction(f, p.pos)
-        say(listOf(p.name, p.address.takeIf { it.isNotBlank() && it != p.name }, Geo.distanceWords(d, s.units), dir.ifBlank { null })
+        say(listOf(p.name, p.address.takeIf { it.isNotBlank() && it != p.name }, far(p, f.pos), dir.ifBlank { null })
             .filterNotNull().joinToString(", ") + ". Say go for directions, or beacon.")
     }
 
@@ -305,7 +310,7 @@ class CommandRunner(private val app: TrekerApp) {
         // How to get there wasn't said: ask.
         if (wanted == null) {
             awaitingMode = place
-            return say("${place.name}, ${Geo.distanceWords(Geo.distance(here, place.pos), s.units)} away. Walking, driving, public transit, or getting warmer?")
+            return say("${place.name}, ${Geo.distanceWords(Geo.distance(here, place.pos), s.units)} in a straight line. Walking, driving, public transit, or getting warmer?")
         }
         val mode = when (wanted) {
             "warmer" -> TravelMode.WARMER; "transit" -> TravelMode.TRANSIT
@@ -313,7 +318,8 @@ class CommandRunner(private val app: TrekerApp) {
             else -> if (s.travelMode == TravelModeSetting.MOTORIZED || app.explorer.inVehicle()) TravelMode.MOTORIZED else TravelMode.PEDESTRIAN
         }
         val d = Geo.distance(here, place.pos)
-        say("${mode.label} guidance to ${place.name}${place.address.takeIf { it.isNotBlank() && it != place.name }?.let { ", $it" } ?: ""}, ${Geo.distanceWords(d, s.units)} away.")
+        // The route's own length is said when guidance starts; a straight-line distance here would contradict it.
+        say("${mode.label} guidance to ${place.name}${place.address.takeIf { it.isNotBlank() && it != place.name }?.let { ", $it" } ?: ""}.")
         withContext(Dispatchers.Main) {
             AppNav.routePage.value = null
             AppNav.tab.value = Tab.EXPLORE
@@ -381,6 +387,34 @@ class CommandRunner(private val app: TrekerApp) {
             .firstOrNull { plain(it.name).startsWith(name) }?.let { return@withContext it }
         // Beyond 25 miles, search the whole map, nearest first.
         bestMatch(what, here)
+    }
+
+    /** "Help me find the door": the camera reads signs and house numbers, and says when it sees this place's. */
+    private suspend fun findDoor(target: String?) {
+        val p = if (target == null) AppNav.doorTarget ?: app.guidance.destination.value ?: app.guidance.lastArrived ?: offered
+        else {
+            val here = app.location.fix.value?.pos ?: return say("Your location isn't known yet.")
+            locate(target, false, here, Intent.DOOR, null) ?: return
+        }
+        if (p == null) return say("Which place? Say, for example, I'm looking for Pulido's, help me find the door.")
+        openDoorCamera(p)
+    }
+
+    private suspend fun openDoorCamera(p: Place) {
+        AppNav.doorTarget = p
+        val number = Regex("^\\s*(\\d{1,6}[A-Za-z]?)\\b").find(p.address.ifBlank { p.name })?.groupValues?.get(1)
+        val business = !Regex("^\\s*\\d").containsMatchIn(p.name) && p.kind != "Address" && p.kind != "Saved spot"
+        val what = when {
+            business && number != null -> "the ${p.name} sign or the number $number"
+            business -> "the ${p.name} sign"
+            number != null -> "house number $number"
+            else -> p.name
+        }
+        withContext(Dispatchers.Main) {
+            AppNav.camera.value = com.willwalsh.treker.camera.CameraMode.DOOR
+        }
+        say("Finding the door. The camera is looking for $what. Hold the phone up, point it at doors, walls and signs, and turn slowly. " +
+            "BlindExplorer must be open on screen.")
     }
 
     private fun callHelp(which: String?) {
@@ -533,7 +567,7 @@ class CommandRunner(private val app: TrekerApp) {
         const val HELP = "Talk naturally, in as few words as you like. For example: McDonald's. Nearest gas station. Drive home. Where's the closest pharmacy, then go. where am I. Get me driving directions to the nearest gas station. Walking directions to 1303 Emily Morgan Circle. " +
             "Getting warmer to Starbucks. Take me home. Repeat. How far. List the directions. Recalculate. Stop navigation. " +
             "Switch to motorized, pedestrian or automatic. Pause, or mute. Resume, or unmute. What's around me. Nearest intersection. " +
-            "Turn the wand on or off. Beacon on the nearest bus stop. Beacon off. Where's the beacon. Save this spot as home. Call Aira, or call Be My Eyes. Turn off street names. Turn on traffic lights while guiding. " +
+            "I'm looking for Pulido's, help me find the door. Turn the wand on or off. Beacon on the nearest bus stop. Beacon off. Where's the beacon. Save this spot as home. Call Aira, or call Be My Eyes. Turn off street names. Turn on traffic lights while guiding. " +
             "Speak faster or slower. Speech rate 3. Louder or quieter. Audio ducking strong. Use clock face directions. Use meters. " +
             "Avoid highways. Street verbosity detailed. Open the camera to find the door. Go to settings. Check for updates. " +
             "Go to sleep when you're done, or stop listening to turn voice control off."

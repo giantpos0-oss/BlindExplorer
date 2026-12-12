@@ -168,6 +168,8 @@ class Settings(context: Context) {
 
     // Routes
     var routeType by enumPref("route_type", RouteType.FASTEST)
+    /** Public transit: the longest walk to the first stop, and from the last stop to where you're going, in minutes. */
+    var transitWalkMinutes by int("transit_walk_minutes", 15)
     var avoidHighways by bool("avoid_highways", false)
     var avoidTolls by bool("avoid_tolls", false)
     var avoidFerries by bool("avoid_ferries", false)

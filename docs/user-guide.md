@@ -113,6 +113,8 @@ Start from my location moves you back to where you really are.
 
 Type an address or a place name in the single Address or place name field, then press Search, or the search key on the keyboard. The Clear text button right next to the field empties it and the results, and puts you back in the field to type something new. A whole address goes in the one field, for example 123 Main Street, Springfield, Illinois. You can also type a business name or a kind of place, like coffee. Results are listed with their distance from you. Each result has the place actions below.
 
+Distances in lists, in search results, Favorites and Places nearby, are the real distance along the route BlindExplorer would take: by road when you're driving or your travel mode is Motorized, like 12 miles by road, and along paths when walking, like 1.2 miles walking. It works these out one by one just after the list appears; until then, or where there's no route, it gives the distance in a straight line, like 8 miles in a straight line.
+
 When you start guidance, BlindExplorer takes you to the Active route tab, which takes the Explore tab's place at the bottom left until guidance stops.
 
 
@@ -140,7 +142,7 @@ The Camera screen helps with the last steps, using the phone's back camera. Ever
 At the top are three choices; pick one:
 
 - Crosswalk: stand at the curb and hold the phone upright at chest height, screen toward you, tipped down a little so the camera sees the crosswalk. BlindExplorer beeps and says Crosswalk when it finds one, then which way to turn so you face straight along it, for example Turn left 8 degrees, or Straight. It keeps telling you about every second and a half, so you can keep checking while you cross. It works with striped zebra crossings and with crossings marked by two lines. If the phone isn't tipped down enough, it says Tip the phone down toward the crosswalk. If it loses the crosswalk, it says No crosswalk in view.
-- Find the door: point the camera at doors, walls and signs, and turn slowly. BlindExplorer reads house numbers and signs it sees, and which way they are, for example 1307, slightly left. While you're being guided, it beeps and says when it sees your destination's house number or name, for example 1303 found, ahead. At the end of a walking route, BlindExplorer reminds you of this.
+- Find the door: point the camera at doors, walls and signs, and turn slowly. BlindExplorer reads house numbers and signs it sees, and which way they are, for example 1307, slightly left. While you're being guided, and after a route has ended, it beeps and says when it sees your destination's house number or name, for example 1303 found, ahead. With voice control, say I'm looking for Pulido's, help me find the door, or find the entrance to 1609 Malibu Bay Court, or just help me find the door for where your route took you. BlindExplorer opens the camera and says what it's looking for: a business's sign or its number, or a house's number. BlindExplorer must be open on screen for the camera to work.
 - Traffic lights: point the camera across the street toward the corner. BlindExplorer beeps and says Traffic light, and which way, when it sees one. It says it again every few seconds while the light stays in view.
 
 Please keep in mind:
@@ -156,7 +158,7 @@ Every place in BlindExplorer, whether a search result, a place nearby or a favor
 - Start in getting warmer mode: no route, just how far the place is and which way, for the last stretch or across an open space like a parking lot or a park. See Getting warmer below.
 - Start in pedestrian mode: walking turn-by-turn guidance.
 - Start in motorized mode: driving turn-by-turn guidance, for when you're a passenger or for trips by car.
-- Start in public transit mode: walking to the stop, which bus or train to take, and a warning before your stop.
+- Start in public transit mode: walking to the stop, which bus or train to take, and a warning before your stop, then walking the rest of the way. Both walking parts are guided turn by turn, like pedestrian guidance. How far you're willing to walk to and from stops is set in Settings and help, Routes, under Public transit: walk to and from stops, up to; 15 minutes at first, from 5 to 45.
 - Virtual map exploration: opens Map browsing starting at that place.
 - Add to favorites, or Remove from favorites if it's already saved.
 - Rename, for favorites: give it your own name, like Home, then choose Save name.
@@ -200,7 +202,7 @@ More examples, in your own words:
 - Going places: Get me driving directions to the nearest gas station. Walking directions to 2416 Brazos Street. Getting warmer to the closest Starbucks. Take me to a pharmacy by car. Transit directions to the Houston Zoo. Take me home, for a favorite called Home. If you don't say how, BlindExplorer uses your travel mode. A name like McDonald's finds the nearest place with exactly that name, not something like McDonald's Mobile Homes; nearest means the closest one, looking up to about 25 miles away first.
 - During guidance: Repeat, or what's next. How far. List the directions. Recalculate. Stop navigation.
 - Where you are: Where am I. What's around me. Nearest intersection.
-- Help at the door: Call Aira. Call Be My Eyes.
+- Help at the door: Call Aira. Call Be My Eyes. I'm looking for Pulido's, help me find the door. Find the entrance.
 - Beacon: Beacon on McDonald's. Beacon on the nearest bus stop. Beacon, during guidance, for the destination. Where's the beacon. Beacon off.
 - Exploring: Switch to motorized, pedestrian or automatic. Pause, or mute. Resume, or unmute. Turn the wand on or off. Save this spot as home. Open the camera to find the door.
 - Announcements: Turn off street names. Turn on traffic lights. Turn off places while guiding. Any of the Announce while moving items works the same way.

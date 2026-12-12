@@ -85,7 +85,8 @@ class Router(private val context: Context) {
                 .put("costing_options", JSONObject().put(costing, costingOptions(walking, settings)))
                 .put("units", if (settings.units == Units.METERS) "kilometers" else "miles")
                 .put("directions_options", JSONObject().put("language", "en-US"))
-            val raw = try { engineFor(from).routeRaw(req.toString()) } catch (e: Exception) {
+            // One route at a time: guidance and the distances in lists share the engine.
+            val raw = try { synchronized(this@Router) { engineFor(from).routeRaw(req.toString()) } } catch (e: Exception) {
                 throw Exception(friendly(e.message))
             }
             parse(JSONObject(raw))

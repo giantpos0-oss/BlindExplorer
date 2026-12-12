@@ -259,7 +259,8 @@ private class Brain(context: Context, private val app: TrekerApp) {
         val lines = result.lines.filter { it.confidence > 0.6f && it.text.isNotBlank() }
         if (lines.isEmpty()) { show("No writing in view."); return }
 
-        val dest = app.guidance.destination.value
+        // What to look for: the place asked for by voice, else the route's destination, else where the last route ended.
+        val dest = com.willwalsh.treker.ui.AppNav.doorTarget ?: app.guidance.destination.value ?: app.guidance.lastArrived
         val number = dest?.let { houseNumber(it.address) ?: houseNumber(it.name) }
         val nameWords = dest?.name?.takeIf { houseNumber(it) == null }?.let { words(it) }.orEmpty()
 

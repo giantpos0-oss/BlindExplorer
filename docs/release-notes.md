@@ -1,5 +1,11 @@
 # BlindExplorer release notes
 
+## Version 0.10.0
+
+- Distances in search results, Favorites and Places nearby are now the real distance along the route, by road when driving or along paths when walking, instead of a straight line that could be far shorter. Voice control says these too.
+- Find the door by voice: say I'm looking for Pulido's, help me find the door, or find the entrance, and the camera looks for the business's sign or the house number. It now also works after a route has ended.
+- Public transit trips walk you to the stop and from the last stop to the door, each guided turn by turn. A new setting under Routes sets how far you'll walk to and from stops, from 5 to 45 minutes.
+
 ## Version 0.9.1
 
 - Backups are now one small .json file, like SandFly's. Only a backup that includes offline maps is a .zip file, since maps are far too big for .json. Restore reads either kind.

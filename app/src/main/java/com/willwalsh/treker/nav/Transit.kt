@@ -39,8 +39,14 @@ object Transit {
     private const val BASE = "https://api.transitous.org/api"
     private val clock = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
 
-    suspend fun plan(from: LatLon, to: LatLon, units: com.willwalsh.treker.Units): TransitTrip? = withContext(Dispatchers.IO) {
-        val q = "fromPlace=${from.lat},${from.lon}&toPlace=${to.lat},${to.lon}&detailedTransfers=false&maxItineraries=3"
+    /**
+     * A trip by bus or train with walking at each end, as long as [walkMinutes] at most: walk to the stop,
+     * ride, and walk the rest of the way, each walking part guided turn by turn.
+     */
+    suspend fun plan(from: LatLon, to: LatLon, units: com.willwalsh.treker.Units, walkMinutes: Int = 15): TransitTrip? = withContext(Dispatchers.IO) {
+        val walk = walkMinutes.coerceIn(5, 60) * 60
+        val q = "fromPlace=${from.lat},${from.lon}&toPlace=${to.lat},${to.lon}&detailedTransfers=false&maxItineraries=3" +
+            "&maxPreTransitTime=$walk&maxPostTransitTime=$walk"
         val json = try { get("$BASE/v6/plan?$q") } catch (e: NotFound) { get("$BASE/v5/plan?$q") }
         val its = json.optJSONArray("itineraries") ?: return@withContext null
         // The first itinerary that actually uses transit; otherwise the first one (walking only).

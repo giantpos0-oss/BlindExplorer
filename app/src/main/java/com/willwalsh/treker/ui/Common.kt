@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -166,9 +167,11 @@ fun PlaceRow(place: Place, distance: Double?, app: TrekerApp, inFavorites: Boole
     val activity = LocalContext.current as? Activity
     var showActions by remember { mutableStateOf(false) }
     val actions = placeActions(app, activity, place, inFavorites)
+    // The real distance by road or on foot, worked out in the background; the straight line until then.
+    val road by produceState<Double?>(null, place) { value = com.willwalsh.treker.nav.RoadDistance.of(app, place) }
     val label = buildString {
         append(place.name)
-        if (distance != null) append(", ").append(Geo.distanceWords(distance, app.settings.units))
+        com.willwalsh.treker.nav.RoadDistance.words(app, road, distance)?.let { append(", ").append(it) }
         if (place.kind.isNotBlank()) append(", ").append(place.kind)
         if (place.address.isNotBlank() && place.address != place.name) append(", ").append(place.address)
     }

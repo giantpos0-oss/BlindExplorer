@@ -259,6 +259,8 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
     val active = mutableStateOf(false)
     val mode = mutableStateOf<TravelMode?>(null)
     val destination = mutableStateOf<Place?>(null)
+    /** Where the last route ended, for finding the door once guidance has finished. */
+    @Volatile var lastArrived: Place? = null
     val current = mutableStateOf("")
     val status = mutableStateOf("")
     val steps = mutableStateListOf<String>()
@@ -267,7 +269,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
     val traveled = mutableStateOf(0.0)
     private var lastTraveledAt: LatLon? = null
 
-    private val router by lazy { Router(app) }
+    val router by lazy { Router(app) }
     private var follower: RouteFollower? = null
 
     /** While guiding: the names of the street the route has you on right now. */
@@ -290,6 +292,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
     }
 
     fun start(place: Place, travel: TravelMode) {
+        com.willwalsh.treker.ui.AppNav.doorTarget = null
         stop(silent = true)
         app.location.setLowPower(false)
         val here = app.location.fix.value
@@ -529,6 +532,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
     private fun arrive() {
         val f = fixes.value
         val dest = destination.value
+        lastArrived = dest
         // The side is judged from the way you've really been moving over the last few meters, walking or
         // in a car, and where the destination is from you. If that can't be told, from the route's end.
         val here = f?.pos ?: trail.lastOrNull()
@@ -574,7 +578,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
     // ---- Public transit ----
 
     private suspend fun startTransit(from: LatLon, place: Place) {
-        val t = Transit.plan(from, place.pos, units) ?: throw Exception("No public transit trip found to ${place.name}.")
+        val t = Transit.plan(from, place.pos, units, app.settings.transitWalkMinutes) ?: throw Exception("No public transit trip found to ${place.name}.")
         if (t.legs.isEmpty()) throw Exception("No public transit trip found to ${place.name}.")
         trip = t
         status.value = "Transit trip to ${place.name}: ${t.summary}"

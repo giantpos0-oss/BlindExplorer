@@ -227,6 +227,7 @@ private fun RouteSettings() {
     val app = LocalContext.current.applicationContext as TrekerApp
     val s = app.settings
     Choices("Route type", listOf(RouteType.FASTEST to "Fastest", RouteType.SHORTEST to "Shortest distance"), s.routeType) { s.routeType = it }
+    Choices("Public transit: walk to and from stops, up to", listOf(5, 10, 15, 20, 30, 45).map { it to "$it minutes" }, s.transitWalkMinutes) { s.transitWalkMinutes = it }
 
     if (!pageShowing) return
     Text("Walking", fontSize = 19.sp, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
