@@ -10,7 +10,6 @@ import com.willwalsh.treker.Settings
 import com.willwalsh.treker.Units
 import com.willwalsh.treker.data.Geo
 import com.willwalsh.treker.data.LatLon
-import com.willwalsh.treker.data.Offline
 import com.willwalsh.treker.data.tidyStreet
 import com.willwalsh.treker.data.Offline
 import com.willwalsh.treker.data.Regions
