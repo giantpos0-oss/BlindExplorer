@@ -239,7 +239,7 @@ object CommandParser {
         t.replace(Regex("^(?:the |a |an )"), "").let { k -> if (k in PLACE_KINDS || k.removeSuffix("s") in PLACE_KINDS) return Command.Place(k) }
 
         // Tabs, before "go to ..." is taken as a destination.
-        Regex("^(?:please )?(?:go to|open|show( me)?|switch to|take me to)(?: the)? (explore|map browsing|browse|go to|favorites|favourites|settings and help|settings|help|active route|updates|offline maps)(?: tab| screen| page)?(?: please)?$")
+        Regex("^(?:please )?(?:go to|open|show( me)?|switch to|take me to)(?: the)? (explore|map browsing|browse|go to|where to|favorites|favourites|settings and help|settings|help|active route|updates|offline maps)(?: tab| screen| page)?(?: please)?$")
             .find(t)?.let { return Command.OpenTab(it.groupValues[2]) }
 
         // Home: "take me home", "walking directions home".

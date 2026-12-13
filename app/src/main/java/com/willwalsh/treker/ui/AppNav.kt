@@ -7,7 +7,7 @@ import com.willwalsh.treker.data.Place
 enum class Tab(val label: String) {
     EXPLORE("Explore"),
     BROWSE("Map browsing"),
-    ROUTES("Go to"),
+    ROUTES("Where to"),
     FAVORITES("Favorites"),
     HELP("Settings and help"),
 }

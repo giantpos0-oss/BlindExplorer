@@ -36,6 +36,8 @@ class RouteFollower(
     private val onArrive: () -> Unit,
     /** Where you're really going (the building or place itself), to tell which side of the road it's on. */
     private val destination: LatLon? = null,
+    /** Whether street names are announced while guiding: the street you've just turned onto, as the route names it. */
+    private val streetOn: () -> Boolean = { false },
 ) {
     private val pts = route.points
     /** Cumulative distance along the route at each point. */
@@ -200,8 +202,8 @@ class RouteFollower(
         toNextMeters = toTurn.coerceAtLeast(0.0)
 
         if (turnSaid) {
-            // The instruction was given at the turn; once you've made it, say what comes next.
-            if (proj > mAt + margin) completeManeuver()
+            // The instruction was given at the turn; a few meters onto the new street, say what comes next.
+            if (proj > mAt + (if (walking) 4.0 else 10.0)) completeManeuver()
             return
         }
         show(nextInstructionWords())
@@ -240,7 +242,9 @@ class RouteFollower(
         legLength = d
         toNextMeters = d
         continued = true
-        say(continueWords())
+        // The street you've just turned onto, named exactly as the instruction named it.
+        val street = route.maneuvers.getOrNull(next - 1)?.street?.takeIf { it.isNotBlank() && streetOn() }
+        say((street?.let { "On $it. " } ?: "") + continueWords())
         show(nextInstructionWords())
     }
 
@@ -274,6 +278,8 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
 
     /** While guiding: the names of the street the route has you on right now. */
     fun routeStreets(): List<String> = if (active.value) follower?.currentStreets().orEmpty() else emptyList()
+    /** Walking or driving a route: the route itself says which street you're on. */
+    val followingRoute: Boolean get() = active.value && follower != null && (mode.value == TravelMode.PEDESTRIAN || mode.value == TravelMode.MOTORIZED) && !rerouting
     private var trip: TransitTrip? = null
     private var job: Job? = null
     private var rerouting = false
@@ -351,7 +357,8 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         follower = RouteFollower(route, walking, units,
             say = { say(it) }, show = { show(it) },
             onOffRoute = { reroute(walking, onArrive) }, onArrive = onArrive,
-            destination = destination.value?.pos.takeIf { final })
+            destination = destination.value?.pos.takeIf { final },
+            streetOn = { app.settings.isOn(com.willwalsh.treker.LiveItem.STREET, true) })
         routeSide = follower?.destinationSide
         refreshSteps()
     }

@@ -116,6 +116,10 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
 
     // Country, state, county, city, neighborhood, zip and address, from the offline map.
     private var lastLookupInfo: AreaInfo? = null
+    /** The road numbers of the street you're on, to know another name for the same road isn't a new street. */
+    private var currentRefs: Set<String> = emptySet()
+    private fun refsOf(w: com.willwalsh.treker.data.Way) = w.ref.split(';').map { it.trim().uppercase() }.filter { it.isNotEmpty() }.toSet()
+
     /** The last name said for each kind of area. */
     private val spokenAreas = HashMap<LiveItem, String>()
 
@@ -240,8 +244,18 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
             // than risk naming the wrong one. The street you're on is always kept track of, even with
             // street names switched off: intersections need it, so the street you're on isn't announced
             // as the cross street.
-            run {
+            // Walking or driving a route: the route says which street you're on, and guidance names it the
+            // moment you turn onto it, exactly as the instruction did. Nothing from the map to contradict it.
+            if (app.guidance.followingRoute) {
+                app.guidance.routeStreets().firstOrNull()?.let { street.value = it; currentRefs = emptySet() }
+                pendingStreet = null; pendingStreetCount = 0
+            } else run {
                 val near = preferHome(map, fix) ?: confidentStreet(map, fix)
+                // Another name for the road you're already on (the same highway number): not a new street.
+                if (near != null && near.way.name != street.value && refsOf(near.way).any { it in currentRefs }) {
+                    pendingStreet = null; pendingStreetCount = 0
+                    return@run
+                }
                 val name = near?.way?.name
                 // Back on the street you were already on: whatever else was building up starts over.
                 if (near != null && name == street.value) { pendingStreet = null; pendingStreetCount = 0 }
@@ -249,8 +263,15 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                     // Only announce a new street once it's confirmed by 3 precise fixes in a row, so crossing
                     // a street, or one stray fix, isn't "on".
                     if (name == pendingStreet) pendingStreetCount++ else { pendingStreet = name; pendingStreetCount = 1; pendingStreetSince = now }
-                    if (pendingStreetCount >= 3) {
+                    // Announced within a few meters of turning onto it: at once when it's clearly the street
+                    // you're on (close, lined up with the way you're going, nothing else near), after a second
+                    // fix otherwise.
+                    val second = map.streetCandidates(fix.pos, fix.course).firstOrNull { it.way.name != name }
+                    val clear = fix.accuracy <= 15 && near.distance < 10 && fix.course != null &&
+                        (second == null || second.distance > near.distance * 2 + 6)
+                    if (pendingStreetCount >= (if (clear) 1 else 2)) {
                         street.value = name
+                        currentRefs = refsOf(near.way)
                         if (on(LiveItem.STREET)) say(when (settings.streetVerbosity) {
                             Verbosity.BRIEF -> name
                             Verbosity.NORMAL -> "On $name"

@@ -443,7 +443,7 @@ class CommandRunner(private val app: TrekerApp) {
         when (t) {
             "explore", "active route" -> AppNav.tab.value = Tab.EXPLORE
             "map browsing", "browse" -> AppNav.tab.value = Tab.BROWSE
-            "go to" -> AppNav.tab.value = Tab.ROUTES
+            "go to", "where to" -> AppNav.tab.value = Tab.ROUTES
             "favorites", "favourites" -> AppNav.tab.value = Tab.FAVORITES
             "updates" -> { AppNav.tab.value = Tab.HELP; AppNav.settingsPage.value = SettingsPage.UPDATES }
             "offline maps" -> { AppNav.tab.value = Tab.HELP; AppNav.settingsPage.value = SettingsPage.MAPS }

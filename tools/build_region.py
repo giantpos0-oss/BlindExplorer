@@ -156,7 +156,7 @@ class Pass2(osmium.SimpleHandler):
     def flush(self, force=False):
         c = self.db
         if force or len(self.streets) > 20000:
-            c.executemany("INSERT INTO streets VALUES (?,?,?,?)", self.streets)
+            c.executemany("INSERT INTO streets VALUES (?,?,?,?,?)", self.streets)
             c.executemany("INSERT INTO street_cells VALUES (?,?)", self.street_cells)
             self.streets.clear(); self.street_cells.clear()
         if force or len(self.pois) > 20000:
@@ -229,7 +229,8 @@ class Pass2(osmium.SimpleHandler):
                 self.junction_names[j].add(name)
             blob += struct.pack("<iii", round(lat * 1e6), round(lon * 1e6), j)
             cells.add(cell_of(lat, lon))
-        self.streets.append((sid, name, w.tags.get("highway"), bytes(blob)))
+        # The road's numbers (US 59;I 69), so the app knows a stretch named differently is the same road.
+        self.streets.append((sid, name, w.tags.get("highway"), bytes(blob), w.tags.get("ref") or ""))
         self.street_cells.extend((c, sid) for c in cells)
         self.flush()
 
@@ -848,7 +849,7 @@ def check(db):
 
 SCHEMA = """
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
-CREATE TABLE streets (id INTEGER PRIMARY KEY, name TEXT, kind TEXT, geom BLOB);
+CREATE TABLE streets (id INTEGER PRIMARY KEY, name TEXT, kind TEXT, geom BLOB, ref TEXT);
 CREATE TABLE street_cells (cell INTEGER, street INTEGER);
 CREATE TABLE junctions (id INTEGER PRIMARY KEY, lat REAL, lon REAL, names TEXT, cell INTEGER);
 CREATE TABLE signals (lat REAL, lon REAL, cell INTEGER);

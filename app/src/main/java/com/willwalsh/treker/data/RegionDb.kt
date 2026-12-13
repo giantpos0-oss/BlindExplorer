@@ -76,12 +76,17 @@ class RegionDb(val file: File) {
      * Streets around [p]. Junction nodes keep their shared id (0 and up) so streets connect;
      * other nodes get a unique negative id.
      */
+    /** Maps built from December 2026 on keep each road's numbers too. */
+    private val hasRef by lazy {
+        runCatching { db.rawQuery("PRAGMA table_info(streets)", null).use { c -> var f = false; while (c.moveToNext()) if (c.getString(1) == "ref") f = true; f } }.getOrDefault(false)
+    }
+
     fun streetArea(p: LatLon, radius: Double): StreetArea {
         val ways = ArrayList<Way>()
         val nodes = HashMap<Long, LatLon>()
         var synthetic = -1L
         db.rawQuery(
-            "SELECT s.id, s.name, s.kind, s.geom FROM streets s WHERE s.id IN " +
+            "SELECT s.id, s.name, s.kind, s.geom, ${if (hasRef) "s.ref" else "''"} FROM streets s WHERE s.id IN " +
                 "(SELECT DISTINCT street FROM street_cells WHERE cell IN (${cellList(p, radius)}))", null,
         ).use { c ->
             while (c.moveToNext()) {
@@ -94,7 +99,7 @@ class RegionDb(val file: File) {
                     nodes[id] = LatLon(lat, lon)
                     ids.add(id)
                 }
-                ways.add(Way(c.getLong(0), c.getString(1) ?: "", c.getString(2) ?: "", ids))
+                ways.add(Way(c.getLong(0), c.getString(1) ?: "", c.getString(2) ?: "", ids, c.getString(4) ?: ""))
             }
         }
         return StreetArea(p, radius, ways, nodes)

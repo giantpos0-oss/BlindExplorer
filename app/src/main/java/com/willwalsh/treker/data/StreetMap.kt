@@ -4,7 +4,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /** A street or path from OpenStreetMap. */
-data class Way(val id: Long, val name: String, val kind: String, val nodes: List<Long>)
+/** [ref] is the road's numbers, like "US 59;I 69", where the map has them: the same road under different names. */
+data class Way(val id: Long, val name: String, val kind: String, val nodes: List<Long>, val ref: String = "")
 
 /** A spot where two or more differently named streets meet. */
 data class Intersection(val node: Long, val pos: LatLon, val streets: List<String>) {

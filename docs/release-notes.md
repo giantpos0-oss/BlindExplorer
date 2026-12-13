@@ -1,5 +1,12 @@
 # BlindExplorer release notes
 
+## Version 0.11.0
+
+- The Go to tab is now called Where to.
+- While guided walking or driving, the street you turn onto is announced just after the turn, named exactly as the instruction named it, with what comes next. Street names from the map no longer contradict the route's.
+- New streets are announced much sooner, within a few steps or car lengths, walking or driving.
+- A road that changes name, like a highway with two names, is no longer announced as a new street each time; this needs the map update rebuilding now.
+
 ## Version 0.10.0
 
 - Distances in search results, Favorites and Places nearby are now the real distance along the route, by road when driving or along paths when walking, instead of a straight line that could be far shorter. Voice control says these too.

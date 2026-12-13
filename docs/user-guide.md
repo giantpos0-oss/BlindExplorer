@@ -4,7 +4,7 @@ BlindExplorer is a GPS app for blind people on Android. It tells you where you a
 
 BlindExplorer works offline. Its maps come from OpenStreetMap and are downloaded to your phone, one region at a time, so live exploration, What's Around wand, map browsing, search and walking and driving guidance all work without an internet connection. Only public transit trips need the internet.
 
-There are five tabs across the bottom of the screen, from left to right: Explore, Map browsing, Go to, Favorites, and Settings and help.
+There are five tabs across the bottom of the screen, from left to right: Explore, Map browsing, Where to, Favorites, and Settings and help.
 
 # Getting started
 
@@ -46,6 +46,8 @@ Below that is a line saying how good the GPS signal is.
 - Places nearby lists the places around you, nearest first. Each place has actions, described under Place actions below.
 
 # Announce while moving
+
+A new street is announced within a few steps or car lengths of turning onto it: at once when it's clearly the street you're on, otherwise after one more GPS reading. Another name for the same road, such as a highway that's Southwest Freeway in one stretch and Interstate 69 in the next, isn't announced as a new street.
 
 On the Explore tab, under Announce while moving, each piece of information live exploration can announce has its own switch:
 
@@ -109,7 +111,7 @@ While map gestures is off, the same moves are in your screen reader's actions on
 
 Start from my location moves you back to where you really are.
 
-# Go to tab
+# Where to tab
 
 Type an address or a place name in the single Address or place name field, then press Search, or the search key on the keyboard. The Clear text button right next to the field empties it and the results, and puts you back in the field to type something new. A whole address goes in the one field, for example 123 Main Street, Springfield, Illinois. You can also type a business name or a kind of place, like coffee. Results are listed with their distance from you. Each result has the place actions below.
 
@@ -208,7 +210,7 @@ More examples, in your own words:
 - Announcements: Turn off street names. Turn on traffic lights. Turn off places while guiding. Any of the Announce while moving items works the same way.
 - Speech: Speak faster, or slower. Speech rate 3. Louder, or quieter. Audio ducking strong. Voice boost high. Pitch higher.
 - Settings: Use clock face directions. Use meters. Avoid highways, or allow tolls. Shortest route. Street verbosity detailed. Where am I brief. GPS accuracy medium. Arrival distance close. Shake strength firm. Vibration off.
-- The app: Go to settings, favorites or map browsing. Check for updates. Update maps. What can I say, for the list.
+- The app: Go to settings, where to, favorites or map browsing. Check for updates. Update maps. What can I say, for the list.
 
 BlindExplorer only changes a setting when you ask it to, with words like turn on, turn off, set, use, avoid or switch. If it doesn't understand, it says what it heard and changes nothing, so you can try again another way.
 
@@ -251,6 +253,8 @@ Getting warmer is the first of the guidance modes. Instead of a route along stre
 It starts by saying Getting warmer guidance. To. and the place, and how far and which way. Then it tells you again whenever the distance or the way changes, at most every 3 seconds, and at least every 15 seconds. When you arrive, it says You have arrived at your destination, and the side, then Route deactivated. The Active route tab works as usual; Where am I says Getting warmer. To. the place, and how far and which way.
 
 # Guidance
+
+While you're guided walking or driving, with street names on in Announce while guiding, the street you turn onto is announced a few steps or car lengths after the turn, named exactly as the instruction named it, together with what comes next: On Barnard Street. Continue for 2 miles. Then, turn right onto Hereford Street. Street names from the map aren't announced while you're on the route, so they can't disagree with the instructions.
 
 Pedestrian and motorized guidance work offline. When a route starts, BlindExplorer says the kind of guidance, where to, and how long the route is, then the first instruction and how far it is to the first turn. For example: Motorized guidance. To. Corner Cafe. Route length, 4.2 miles. Head southeast on Emily Morgan Circle. Continue for 0.3 miles. Then, turn left onto Southern Place. Public transit routes start with Public transit guidance. To. and the destination in the same way.
 
