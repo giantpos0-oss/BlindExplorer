@@ -244,12 +244,9 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
             // than risk naming the wrong one. The street you're on is always kept track of, even with
             // street names switched off: intersections need it, so the street you're on isn't announced
             // as the cross street.
-            // Walking or driving a route: the route says which street you're on, and guidance names it the
-            // moment you turn onto it, exactly as the instruction did. Nothing from the map to contradict it.
-            if (app.guidance.followingRoute) {
-                app.guidance.routeStreets().firstOrNull()?.let { street.value = it; currentRefs = emptySet() }
-                pendingStreet = null; pendingStreetCount = 0
-            } else run {
+            // The same in live exploration and while guided: the map names the street, and guidance's
+            // instructions use the map's names too (see Router.mapNames), so they always agree.
+            run {
                 val near = preferHome(map, fix) ?: confidentStreet(map, fix)
                 // Another name for the road you're already on (the same highway number): not a new street.
                 if (near != null && near.way.name != street.value && refsOf(near.way).any { it in currentRefs }) {

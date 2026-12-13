@@ -242,9 +242,7 @@ class RouteFollower(
         legLength = d
         toNextMeters = d
         continued = true
-        // The street you've just turned onto, named exactly as the instruction named it.
-        val street = route.maneuvers.getOrNull(next - 1)?.street?.takeIf { it.isNotBlank() && streetOn() }
-        say((street?.let { "On $it. " } ?: "") + continueWords())
+        say(continueWords())
         show(nextInstructionWords())
     }
 

@@ -254,7 +254,7 @@ It starts by saying Getting warmer guidance. To. and the place, and how far and 
 
 # Guidance
 
-While you're guided walking or driving, with street names on in Announce while guiding, the street you turn onto is announced a few steps or car lengths after the turn, named exactly as the instruction named it, together with what comes next: On Barnard Street. Continue for 2 miles. Then, turn right onto Hereford Street. Street names from the map aren't announced while you're on the route, so they can't disagree with the instructions.
+Street names are the same everywhere: guidance's instructions name each street the way the offline map does, the same name live exploration announces. While you're guided, a new street is announced exactly as in live exploration, if street names are on in Announce while guiding.
 
 Pedestrian and motorized guidance work offline. When a route starts, BlindExplorer says the kind of guidance, where to, and how long the route is, then the first instruction and how far it is to the first turn. For example: Motorized guidance. To. Corner Cafe. Route length, 4.2 miles. Head southeast on Emily Morgan Circle. Continue for 0.3 miles. Then, turn left onto Southern Place. Public transit routes start with Public transit guidance. To. and the destination in the same way.
 

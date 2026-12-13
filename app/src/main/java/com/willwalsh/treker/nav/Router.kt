@@ -11,6 +11,8 @@ import com.willwalsh.treker.Units
 import com.willwalsh.treker.data.Geo
 import com.willwalsh.treker.data.LatLon
 import com.willwalsh.treker.data.Offline
+import com.willwalsh.treker.data.tidyStreet
+import com.willwalsh.treker.data.Offline
 import com.willwalsh.treker.data.Regions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -89,7 +91,7 @@ class Router(private val context: Context) {
             val raw = try { synchronized(this@Router) { engineFor(from).routeRaw(req.toString()) } } catch (e: Exception) {
                 throw Exception(friendly(e.message))
             }
-            parse(JSONObject(raw))
+            mapNames(parse(JSONObject(raw)))
         }
 
     /** The route settings, in Valhalla's terms. */
@@ -115,6 +117,38 @@ class Router(private val context: Context) {
         msg.contains("No suitable edges", true) || msg.contains("171") -> "Couldn't find a street or path near the start or the destination."
         msg.contains("exceeds", true) -> "That destination is too far for the offline map."
         else -> "Couldn't make a route: $msg"
+    }
+
+    /**
+     * Each turn's street named as the offline map names it, the same name live exploration says: of the
+     * names the route gives a street (Valhalla may give "US 67" and "Big Bend Trail"), the one the map
+     * uses for the road there, matched by name or by road number. Unchanged where the map doesn't match.
+     */
+    private fun mapNames(route: Route): Route {
+        val pts = route.points
+        val fixed = route.maneuvers.map { m ->
+            val names = (listOf(m.street) + m.otherStreets).filter { it.isNotBlank() }
+            if (names.isEmpty() || pts.isEmpty()) return@map m
+            // A point about 20 meters into the new street, and the way it runs there.
+            var i = m.shapeIndex.coerceIn(0, pts.size - 1)
+            var walked = 0.0
+            while (i < pts.size - 1 && walked < 20) { walked += Geo.distance(pts[i], pts[i + 1]); i++ }
+            val at = pts[i]
+            val prev = pts[(i - 1).coerceAtLeast(0)]
+            val bearing = if (Geo.distance(prev, at) > 1) Geo.bearing(prev, at) else null
+            val area = runCatching { Offline.regionFor(at)?.streetArea(at, 80.0) }.getOrNull() ?: return@map m
+            fun norm(s: String) = tidyStreet(s).lowercase().replace(Regex("[^a-z0-9 ]"), "").replace(Regex("\\s+"), " ").trim()
+            val wanted = names.map { norm(it) }.toSet()
+            val match = area.streetCandidates(at, bearing).firstOrNull { c ->
+                c.distance < 25 && (norm(c.way.name) in wanted ||
+                    c.way.ref.split(';').map { norm(it) }.any { it.isNotEmpty() && it in wanted })
+            } ?: return@map m
+            val mapName = match.way.name
+            if (mapName.equals(m.street, true)) m
+            else m.copy(street = mapName, otherStreets = names.filterNot { it.equals(mapName, true) },
+                text = m.text.replace(m.street, mapName), verbalBefore = m.verbalBefore.replace(m.street, mapName))
+        }
+        return Route(route.points, fixed, route.lengthMeters, route.seconds)
     }
 
     private fun parse(o: JSONObject): Route {
