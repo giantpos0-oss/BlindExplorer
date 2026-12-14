@@ -51,6 +51,7 @@ class TrekerApp : Application() {
             BuildConfig.VERSION_NAME, android.R.drawable.stat_sys_download_done, MainActivity::class.java)
         // Check now, then every 15 minutes in the background: a notification as soon as a new version is out.
         com.willwalsh.treker.update.Updater.schedule()
+        com.willwalsh.treker.data.MapUpdates.schedule(this)
         scope.launch { runCatching { com.willwalsh.treker.update.Updater.checkQuietly() } }
         settings = Settings(this)
         // Pause lasts until you resume or BlindExplorer restarts; it's never left on by accident.
@@ -77,7 +78,7 @@ class TrekerApp : Application() {
             val caps = cm?.getNetworkCapabilities(cm.activeNetwork)
             if (caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) != true) return@launch
             val unmetered = caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
-            com.willwalsh.treker.data.Regions.updateInstalled(unmetered) { android.util.Log.i("BlindExplorer", it) }
+            com.willwalsh.treker.data.MapUpdates.check(this@TrekerApp)
         }
     }
 }

@@ -1,5 +1,10 @@
 # BlindExplorer release notes
 
+## Version 0.11.2
+
+- Map updates: BlindExplorer now checks for newer maps every six hours, even when closed, and notifies you. On Wi-Fi it updates them by itself, then tells you which ones were updated; tap the notification for Offline maps. A new switch, Update maps automatically on Wi-Fi, is on at first.
+- Offline maps now checks for newer maps each time you open it, so the Update button appears as soon as a map is rebuilt, with no need to delete the map first. A Check for map updates button says whether any are ready.
+
 ## Version 0.11.1
 
 - The Go to tab is now called Where to.

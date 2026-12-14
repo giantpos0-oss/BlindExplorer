@@ -24,13 +24,22 @@ fun OfflineMapsSection() {
     val app = LocalContext.current.applicationContext as TrekerApp
     // Bumped after a download or delete so the installed list redraws.
     var version by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { if (Regions.catalog.value.isEmpty()) Regions.loadCatalog() }
+    // Fresh each time the page opens, so a map rebuilt since BlindExplorer started shows its Update button.
+    LaunchedEffect(Unit) { Regions.loadCatalog(); version++ }
 
     val catalog = Regions.catalog.value
     val here = app.location.fix.value?.pos
     val installed = remember(version) { Offline.installed }.sortedBy { it.name }
     if (Regions.catalogStatus.value.isNotBlank()) Text(Regions.catalogStatus.value, fontSize = 16.sp)
     if (catalog.isEmpty()) BigButton("Check for maps") { app.scope.launch { Regions.loadCatalog() } }
+    else BigButton("Check for map updates") {
+        app.scope.launch {
+            Regions.loadCatalog(); version++
+            val n = Regions.catalog.value.count { Regions.hasUpdate(it) }
+            app.speaker.say(if (n == 0) "Your maps are up to date." else if (n == 1) "A newer map is ready below." else "$n newer maps are ready below.", true)
+        }
+    }
+    SwitchRow("Update maps automatically on Wi-Fi", app.settings.autoUpdateMaps) { app.settings.autoUpdateMaps = it }
 
     // Your maps first, in alphabetical order: Delete, and Update only when there's a newer map.
     if (installed.isEmpty()) Text("No maps downloaded yet. BlindExplorer needs the map for your area to work.", fontSize = 16.sp)
