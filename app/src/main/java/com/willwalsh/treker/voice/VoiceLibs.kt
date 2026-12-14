@@ -17,10 +17,12 @@ class VoiceLibs(private val filesDir: File) {
 
     private fun ready(so: String, sha: String) = File(dir, so).let { it.exists() && sha256(it) == sha }
 
-    val voskReady get() = ready("libvosk.so", BuildConfig.VOSK_SHA256)
-    val sherpaReady get() = ready("libsherpa-onnx-jni.so", BuildConfig.SHERPA_SHA256)
+    // The Play Store version has both built in.
+    val voskReady get() = BuildConfig.PLAY || ready("libvosk.so", BuildConfig.VOSK_SHA256)
+    val sherpaReady get() = BuildConfig.PLAY || ready("libsherpa-onnx-jni.so", BuildConfig.SHERPA_SHA256)
 
     fun ensureVosk() {
+        if (BuildConfig.PLAY) return
         if (!voskReady) fetch(BuildConfig.VOSK_LIBS, "libvosk.so", BuildConfig.VOSK_SHA256)
         // Vosk finds its library through JNA, by name; loading it here first makes that find this one.
         System.setProperty("jna.library.path", dir.path)
@@ -31,7 +33,7 @@ class VoiceLibs(private val filesDir: File) {
         if (!sherpaReady) fetch(BuildConfig.SHERPA_LIBS, "libsherpa-onnx-jni.so", BuildConfig.SHERPA_SHA256)
     }
 
-    fun deleteSherpa() { File(dir, "libsherpa-onnx-jni.so").delete() }
+    fun deleteSherpa() { if (!BuildConfig.PLAY) File(dir, "libsherpa-onnx-jni.so").delete() }
 
     private fun fetch(zip: String, so: String, sha: String) {
         dir.mkdirs()

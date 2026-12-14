@@ -38,11 +38,11 @@ jobs:
           else
             echo "::warning::No TREKER_SIGNING secret: release build uses a temporary debug key"
           fi
-      - name: Build debug and release APKs
+      - name: Build the APKs, and the Play Store app bundle
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew --no-daemon --continue testDebugUnitTest assembleDebug assembleRelease 2>&1 | tee build.log
+          ./gradlew --no-daemon --continue testGithubDebugUnitTest assembleGithubDebug assembleGithubRelease bundlePlayRelease 2>&1 | tee build.log
       # Turn compiler errors into annotations, which can be read without opening the logs.
       - name: Report build errors
         if: failure()
@@ -56,7 +56,7 @@ jobs:
           done
       - name: Report which key signed the release
         run: |
-          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          apk=$(ls app/build/outputs/apk/github/release/*.apk | head -1)
           signer=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
           cert=$("$signer" verify --print-certs "$apk" | grep -m1 "SHA-256" | sed 's/.*: //')
           echo "::notice title=Release signing certificate::SHA-256 $cert"
@@ -65,8 +65,9 @@ jobs:
         with:
           name: Treker-apks
           path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
+            app/build/outputs/apk/github/debug/*.apk
+            app/build/outputs/apk/github/release/*.apk
+            app/build/outputs/bundle/playRelease/*.aab
       # Publish the signed APK as a public download (no GitHub sign-in needed):
       # https://github.com/<owner>/<repo>/releases/latest/download/Treker.apk
       # Only builds signed with Treker's own key are published, so every published version installs over the last.
@@ -86,11 +87,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ver=$(grep -m1 'versionName' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
-          cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" BlindExplorer.apk
+          cp "$(ls app/build/outputs/apk/github/release/*.apk | head -1)" BlindExplorer.apk
+          # For the Play Store: uploaded in Play Console, signed with the upload key (this same key).
+          cp "$(ls app/build/outputs/bundle/playRelease/*.aab | head -1)" BlindExplorer-Play.aab
           # The old file name stays too, so links to Treker.apk keep working.
           cp BlindExplorer.apk Treker.apk
           if gh release view "v$ver" >/dev/null 2>&1; then
-            gh release upload "v$ver" BlindExplorer.apk Treker.apk --clobber
+            gh release upload "v$ver" BlindExplorer.apk Treker.apk BlindExplorer-Play.aab --clobber
           else
-            gh release create "v$ver" BlindExplorer.apk Treker.apk --title "BlindExplorer $ver" --notes "Install BlindExplorer.apk on your Android phone. What is new: https://github.com/${{ github.repository }}/blob/main/docs/release-notes.md" --latest
+            gh release create "v$ver" BlindExplorer.apk Treker.apk BlindExplorer-Play.aab --title "BlindExplorer $ver" --notes "Install BlindExplorer.apk on your Android phone. What is new: https://github.com/${{ github.repository }}/blob/main/docs/release-notes.md" --latest
           fi

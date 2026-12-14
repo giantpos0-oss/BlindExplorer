@@ -58,7 +58,7 @@ class CommandRunner(private val app: TrekerApp) {
                 say(if (list.isEmpty()) "No places found nearby." else list.joinToString(". ") { (p, d) -> "${p.name}, ${Geo.distanceWords(d, s.units)}" } + ".")
             }
             Command.NearestIntersection -> say(app.explorer.nearestIntersection())
-            Command.CheckUpdates -> com.willwalsh.treker.update.Updater.checkNow().also { say(com.willwalsh.treker.update.Updater.status.value) }
+            Command.CheckUpdates -> if (com.willwalsh.treker.BuildConfig.PLAY) say(PLAY_UPDATES) else com.willwalsh.treker.update.Updater.checkNow().also { say(com.willwalsh.treker.update.Updater.status.value) }
             Command.UpdateMaps -> { say("Checking for newer maps."); com.willwalsh.treker.data.Regions.updateInstalled(true) { say(it) } }
             Command.Faster -> setRate(s.speechRate + 0.5f)
             Command.Slower -> setRate(s.speechRate - 0.5f)
@@ -445,7 +445,7 @@ class CommandRunner(private val app: TrekerApp) {
             "map browsing", "browse" -> AppNav.tab.value = Tab.BROWSE
             "go to", "where to" -> AppNav.tab.value = Tab.ROUTES
             "favorites", "favourites" -> AppNav.tab.value = Tab.FAVORITES
-            "updates" -> { AppNav.tab.value = Tab.HELP; AppNav.settingsPage.value = SettingsPage.UPDATES }
+            "updates" -> if (com.willwalsh.treker.BuildConfig.PLAY) say(PLAY_UPDATES) else { AppNav.tab.value = Tab.HELP; AppNav.settingsPage.value = SettingsPage.UPDATES }
             "offline maps" -> { AppNav.tab.value = Tab.HELP; AppNav.settingsPage.value = SettingsPage.MAPS }
             else -> { AppNav.tab.value = Tab.HELP; AppNav.settingsPage.value = SettingsPage.MAIN }
         }
@@ -573,3 +573,5 @@ class CommandRunner(private val app: TrekerApp) {
             "Go to sleep when you're done, or stop listening to turn voice control off."
     }
 }
+
+private const val PLAY_UPDATES = "This copy of BlindExplorer is updated by the Play Store."

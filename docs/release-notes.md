@@ -1,5 +1,11 @@
 # BlindExplorer release notes
 
+## Version 0.12.0
+
+- BlindExplorer is getting ready for the Google Play Store. Nothing changes in this download from GitHub.
+- The Play Store version is updated by the Play Store, so it has no Updates page, and voice control's speech engines are built into it.
+- BlindExplorer now has a privacy policy, describing what leaves your phone and when.
+
 ## Version 0.11.2
 
 - Map updates: BlindExplorer now checks for newer maps every six hours, even when closed, and notifies you. On Wi-Fi it updates them by itself, then tells you which ones were updated; tap the notification for Offline maps. A new switch, Update maps automatically on Wi-Fi, is on at first.

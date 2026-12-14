@@ -12,6 +12,7 @@ object NativeLibs {
 
     @JvmStatic
     fun loadLibrary(name: String) {
+        if (com.willwalsh.treker.BuildConfig.PLAY) { System.loadLibrary(name); return }
         val f = dir?.let { File(it, "lib$name.so") }
         if (f != null && f.exists()) System.load(f.path) else System.loadLibrary(name)
     }

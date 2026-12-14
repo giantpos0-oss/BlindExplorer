@@ -123,6 +123,12 @@ fun prepareVoice(): Pair<String, String> {
 }
 val (sherpaSha, voskSha) = prepareVoice()
 
+/** The Play Store version has the voice engines built in, since Play doesn't allow apps to download code. */
+val playJni = layout.buildDirectory.dir("play-jni").get().asFile.also { d ->
+    File(d, "arm64-v8a").mkdirs()
+    File(voiceLibsDir, "libsherpa-onnx-jni.so").copyTo(File(d, "arm64-v8a/libsherpa-onnx-jni.so"), overwrite = true)
+}
+
 android {
     namespace = "com.willwalsh.treker"
     compileSdk = 36
@@ -144,8 +150,8 @@ android {
         applicationId = "com.willwalsh.treker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 48
-        versionName = "0.11.2"
+        versionCode = 49
+        versionName = "0.12.0"
         // Only 64-bit ARM, which every Android phone from the last several years uses. Including the
         // routing engine for every processor type made the download nearly 500 megabytes.
         ndk { abiFilters += listOf("arm64-v8a") }
@@ -154,6 +160,16 @@ android {
         buildConfigField("String", "SHERPA_SHA256", "\"$sherpaSha\"")
         buildConfigField("String", "VOSK_LIBS", "\"$voskZip\"")
         buildConfigField("String", "VOSK_SHA256", "\"$voskSha\"")
+    }
+
+    // Two versions from the same code:
+    // - github: the download on GitHub, which updates itself and downloads voice control's engines.
+    // - play: the Google Play Store version (an app bundle), with the engines built in and updates left
+    //   to the Play Store, as Play's rules require.
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") { dimension = "store"; buildConfigField("boolean", "PLAY", "false") }
+        create("play") { dimension = "store"; buildConfigField("boolean", "PLAY", "true") }
     }
 
     // Release builds are signed with Treker's own key (GitHub secret TREKER_SIGNING), so every new
@@ -191,21 +207,28 @@ android {
     sourceSets { getByName("main") {
         assets.srcDir(rootProject.file("docs"))
         jniLibs.srcDir(sherpaJni)
-    } }
+    }
+    getByName("play") { jniLibs.srcDir(playJni) } }
     androidResources { noCompress += listOf("onnx") }
     packaging {
         resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
         jniLibs {
             // Compressed in the app, so the download is much smaller; Android unpacks them when installing.
             useLegacyPackaging = true
-            // Vosk's native library is downloaded with voice control instead (see prepareVoice).
-            excludes += "lib/arm64-v8a/libvosk.so"
             // The camera's ONNX Runtime and sherpa-onnx's: one copy, sherpa-onnx's newer one (see above).
             pickFirsts += "lib/arm64-v8a/libonnxruntime.so"
             pickFirsts += "lib/arm64-v8a/libonnxruntime4j_jni.so"
         }
     }
     testOptions { unitTests.isReturnDefaultValues = true }
+}
+
+// The GitHub version downloads Vosk's native library with voice control instead (see prepareVoice);
+// the Play version keeps it.
+androidComponents {
+    onVariants(selector().withFlavor("store" to "github")) { v ->
+        v.packaging.jniLibs.excludes.add("lib/arm64-v8a/libvosk.so")
+    }
 }
 
 kotlin {

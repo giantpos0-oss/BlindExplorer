@@ -388,6 +388,7 @@ Updates: keeps BlindExplorer itself up to date, straight from its GitHub page.
 - When a new version is available, it says which, with two buttons below: View release notes opens the release notes for everything that's new since your version, on their own screen, with a Download and install update button at the end; use Navigate up or Back to return. Download and install update downloads the update straight away. Android then asks you to confirm the install. The first time, Android asks you to allow BlindExplorer to install apps: turn on Allow from this source, come back, and choose Download and install update again.
 - Check for updates automatically is on to start with. BlindExplorer checks when it starts, and about every 15 minutes in the background, even when it isn't open, as long as you're online. As soon as there's a new version, it sends a notification saying BlindExplorer and the new version is available. Tap the notification to go straight to the release notes, with the Download and install update button. You're only notified once for each new version.
 - Your maps, favorites and settings stay as they are when you update.
+- If you got BlindExplorer from the Google Play Store, there's no Updates page: the Play Store keeps BlindExplorer up to date, and saying check for updates tells you so. Voice control's speech engines are also built into the Play Store version, so only the speech recognition you choose is downloaded.
 
 User guide: this guide.
 
