@@ -5,6 +5,9 @@ name: Play Store screenshots
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   screenshots:
     runs-on: ubuntu-latest
@@ -30,12 +33,16 @@ jobs:
           arch: x86_64
           profile: pixel_7_pro
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -memory 4096 -cores 4 -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             adb install -r -g app/build/outputs/apk/github/debug/*.apk
             python3 tools/screenshots.py
-      - uses: actions/upload-artifact@v4
+      # Kept on the "play-assets" release, so they can be downloaded without signing in.
+      - name: Publish screenshots
         if: always()
-        with:
-          name: screenshots
-          path: screenshots/
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls screenshots/*.png || exit 0
+          gh release view play-assets >/dev/null 2>&1 || gh release create play-assets --title "Play Store pictures" --notes "Screenshots for the Play Store listing." --prerelease
+          gh release upload play-assets screenshots/*.png --clobber

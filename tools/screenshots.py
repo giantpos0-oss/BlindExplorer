@@ -36,7 +36,17 @@ def find(text, exact=False, wait=20):
         time.sleep(1)
     return None
 
+def clear_anr():
+    """The emulator is slow, so Android sometimes shows "isn't responding": choose Wait."""
+    for label, b in nodes():
+        if "isn't responding" in label or label.startswith("Wait|"):
+            for l2, b2 in nodes():
+                if l2.startswith("Wait|"):
+                    adb("shell", "input", "tap", str((b2[0] + b2[2]) // 2), str((b2[1] + b2[3]) // 2)); time.sleep(2)
+            return
+
 def tap(text, exact=False, wait=20):
+    clear_anr()
     b = find(text, exact, wait)
     if not b:
         print(f"Couldn't find {text!r}. On screen:", [l for l, _ in nodes() if l != "|"][:60]); return False
@@ -61,8 +71,13 @@ WALK = [(38.89350, -77.02195), (38.89420, -77.02195), (38.89500, -77.02195), (38
 geo(*WALK[0])
 for p in ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS", "ACCESS_BACKGROUND_LOCATION"]:
     adb("shell", "pm", "grant", PKG, f"android.permission.{p}", check=False)
-adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
-time.sleep(15)
+# Let the emulator settle, then start BlindExplorer and wait until its tabs show.
+time.sleep(60); clear_anr()
+adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity")
+for _ in range(30):
+    clear_anr()
+    if find("Settings and help", exact=True, wait=5): break
+    time.sleep(5)
 for _ in range(3):  # Any permission or first-run prompt.
     for b in ["While using the app", "Allow", "OK", "Continue", "Not now"]:
         if find(b, exact=True, wait=2): tap(b, exact=True)
