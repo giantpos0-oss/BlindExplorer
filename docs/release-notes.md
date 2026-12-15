@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.12.1
+
+- Offline maps: "covers where you are" now marks the one map you most likely want. Before, near a border it could mark a neighbouring state's map, for example Virginia instead of Washington, D.C.
+
 ## Version 0.12.0
 
 - BlindExplorer is getting ready for the Google Play Store. Nothing changes in this download from GitHub.

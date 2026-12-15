@@ -52,10 +52,10 @@ def tap(text, exact=False, wait=20):
         print(f"Couldn't find {text!r}. On screen:", [l for l, _ in nodes() if l != "|"][:60]); return False
     adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2)); time.sleep(2); return True
 
-def scroll_to(text, tries=12):
+def scroll_to(text, tries=40):
     for _ in range(tries):
         if find(text, wait=2): return True
-        adb("shell", "input", "swipe", "540", "1800", "540", "700", "300"); time.sleep(1)
+        adb("shell", "input", "swipe", "540", "1800", "540", "1000", "400"); time.sleep(1)
     return False
 
 def to_top():

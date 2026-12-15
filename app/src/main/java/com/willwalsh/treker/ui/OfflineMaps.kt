@@ -61,7 +61,10 @@ fun OfflineMapsSection() {
 
     // Then every other map, in alphabetical order.
     val ids = installed.map { it.id }.toSet()
-    for (r in catalog.filter { it.id !in ids }.sortedBy { it.name }) RegionButton(r, here?.let { r.covers(it) } == true, onDone = { version++ })
+    // Map boxes overlap near borders (Virginia's box takes in Washington, D.C.), so only the smallest map
+    // around you is marked as covering where you are.
+    val yours = here?.let { h -> catalog.filter { it.covers(h) }.minByOrNull { (it.maxLat - it.minLat) * (it.maxLon - it.minLon) } }
+    for (r in catalog.filter { it.id !in ids }.sortedBy { it.name }) RegionButton(r, r.id == yours?.id, onDone = { version++ })
 }
 
 @Composable
