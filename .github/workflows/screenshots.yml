@@ -1,6 +1,6 @@
 name: Play Store screenshots
 
-# Run by hand: builds BlindExplorer, runs it on an emulator in Washington, D.C., and saves the
+# Run by hand: builds the Play Store version of BlindExplorer, runs it on an emulator in Washington, D.C., and saves the
 # screenshots (see tools/screenshots.py) as a download on the run.
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - name: Build
-        run: chmod +x gradlew && ./gradlew --no-daemon assembleGithubDebug
+        run: chmod +x gradlew && ./gradlew --no-daemon assemblePlayDebug
       - name: Let the emulator use hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -35,7 +35,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -memory 4096 -cores 4 -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            adb install -r -g app/build/outputs/apk/github/debug/*.apk
+            adb install -r -g app/build/outputs/apk/play/debug/*.apk
             python3 tools/screenshots.py
       # Kept on the "play-assets" release, so they can be downloaded without signing in.
       - name: Publish screenshots

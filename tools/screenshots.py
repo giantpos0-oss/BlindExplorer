@@ -58,6 +58,14 @@ def scroll_to(text, tries=12):
         adb("shell", "input", "swipe", "540", "1800", "540", "700", "300"); time.sleep(1)
     return False
 
+def to_top():
+    for _ in range(8): adb("shell", "input", "swipe", "540", "700", "540", "2400", "150")
+    time.sleep(1)
+
+def hide_keyboard():
+    if "mInputShown=true" in adb("shell", "dumpsys", "input_method", check=False):
+        adb("shell", "input", "keyevent", "BACK"); time.sleep(2)
+
 def shot(name):
     time.sleep(3)
     with open(f"{OUT}/{name}.png", "wb") as f:
@@ -68,7 +76,7 @@ def shot(name):
 WALK = [(38.89350, -77.02195), (38.89420, -77.02195), (38.89500, -77.02195), (38.89580, -77.02195),
         (38.89660, -77.02195), (38.89740, -77.02195), (38.89800, -77.02195)]
 
-geo(*WALK[0])
+for _ in range(3): geo(*WALK[0]); time.sleep(1)
 for p in ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS", "ACCESS_BACKGROUND_LOCATION"]:
     adb("shell", "pm", "grant", PKG, f"android.permission.{p}", check=False)
 # Let the emulator settle, then start BlindExplorer and wait until its tabs show.
@@ -87,23 +95,26 @@ tap("Settings and help", exact=True)
 scroll_to("Offline maps"); tap("Offline maps", exact=True)
 scroll_to("Washington, D.C."); tap("Download Washington, D.C. map")
 end = time.time() + 900
-while time.time() < end and not find("Delete Washington, D.C. map", wait=5): time.sleep(10)
-adb("shell", "input", "swipe", "540", "700", "540", "1800", "300"); adb("shell", "input", "swipe", "540", "700", "540", "1800", "300")
-shot("5-offline-maps")
+while time.time() < end:
+    to_top()
+    if find("Delete Washington, D.C. map", wait=3): break
+    time.sleep(15)
+print("Location:", [l for l in adb("shell", "dumpsys", "location", check=False).splitlines() if "last location" in l.lower()][:3])
+to_top(); shot("5-offline-maps")
 adb("shell", "input", "keyevent", "BACK"); time.sleep(2)
-shot("4-settings")
+to_top(); shot("4-settings")
 
 # Explore, walking.
 tap("Explore", exact=True)
 for p in WALK:
     geo(*p); time.sleep(4)
-shot("1-explore")
+to_top(); shot("1-explore")
 
 # Where to: a search.
 tap("Where to", exact=True)
 if tap("Address or place name"):
     adb("shell", "input", "text", "museum"); adb("shell", "input", "keyevent", "ENTER"); time.sleep(8)
-    adb("shell", "input", "keyevent", "BACK"); time.sleep(2)
+    hide_keyboard()
 shot("2-where-to")
 
 tap("Map browsing", exact=True)
