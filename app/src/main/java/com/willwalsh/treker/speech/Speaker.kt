@@ -89,11 +89,12 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         tts.setSpeechRate(rate)
         tts.setPitch(pitch)
         tts.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) {}
-            override fun onDone(utteranceId: String?) { finished(utteranceId); idle() }
+            override fun onStart(utteranceId: String?) { log("start: $utteranceId") }
+            override fun onDone(utteranceId: String?) { log("done: $utteranceId"); finished(utteranceId); idle() }
             @Deprecated("Deprecated in Android")
-            override fun onError(utteranceId: String?) { finished(utteranceId); idle() }
-            override fun onStop(utteranceId: String?, interrupted: Boolean) { finished(utteranceId); idle() }
+            override fun onError(utteranceId: String?) { cutOff(utteranceId, "error"); finished(utteranceId); idle() }
+            override fun onError(utteranceId: String?, errorCode: Int) { cutOff(utteranceId, "error $errorCode"); finished(utteranceId); idle() }
+            override fun onStop(utteranceId: String?, interrupted: Boolean) { cutOff(utteranceId, if (interrupted) "stopped mid-sentence" else "dropped"); finished(utteranceId); idle() }
         })
         engines.clear()
         engines.addAll(tts.engines.map { it.name to it.label })
@@ -138,25 +139,86 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         lastText = text; lastTextTime = now
         synchronized(recent) { recent.addLast(now to text); while (recent.size > 8) recent.removeFirst() }
         if (!ready) { if (pending.size < 3) pending.add(text to interrupt); return }
+        if (interrupt) { sayAsked(text); return }
         // Never let announcements pile up: if two are already waiting, the newest replaces them. But an
         // automatic announcement never cuts off something you asked for: it waits until that's finished.
         val asked = askedId != null
-        val mode = if (interrupt || (inFlight.get() >= 2 && !asked)) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-        if (mode == TextToSpeech.QUEUE_FLUSH) inFlight.set(0)
-        inFlight.incrementAndGet()
-        val params = Bundle().apply {
-            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, settings.speechVolume)
-            if (enhancer != null) putInt(TextToSpeech.Engine.KEY_PARAM_SESSION_ID, session)
-        }
-        applyBoost()
-        ducker.begin()
-        val id = "t-${System.nanoTime()}"
-        lastId = id
-        if (interrupt) askedId = id
-        if (tts.speak(text, mode, params, id) != TextToSpeech.SUCCESS) { finished(id); idle() }
+        val mode = if (inFlight.get() >= 2 && !asked) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+        if (mode == TextToSpeech.QUEUE_FLUSH) { inFlight.set(0); log("flush for: ${text.take(40)}") }
+        speakOne(text, mode, "t-${System.nanoTime()}")
     }
 
-    fun stop() { if (ready) tts.stop(); inFlight.set(0); lastId = null; askedId = null; ducker.end() }
+    private fun params() = Bundle().apply {
+        putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, settings.speechVolume)
+        if (enhancer != null) putInt(TextToSpeech.Engine.KEY_PARAM_SESSION_ID, session)
+    }
+
+    private fun speakOne(text: String, mode: Int, id: String) {
+        inFlight.incrementAndGet()
+        applyBoost()
+        ducker.begin()
+        lastId = id
+        if (tts.speak(text, mode, params(), id) != TextToSpeech.SUCCESS) { log("speak refused: $id"); finished(id); idle() }
+    }
+
+    /*
+     * Something you asked for (Where am I, a command's answer). It's said one sentence at a time, and if the
+     * speech engine stops it part way for any reason other than BlindExplorer itself (some engines, Vocalizer
+     * among them, can be stopped by other apps' speech or audio), it picks up again from the sentence that
+     * was cut off, so you always hear all of it.
+     */
+    private val askedLock = Any()
+    private var askedGen = 0
+    private var askedParts: List<String> = emptyList()
+    private var askedRetries = 0
+
+    private fun sayAsked(text: String) {
+        val parts = text.split(Regex("(?<=[.!?])\\s+")).map { it.trim() }.filter { it.isNotEmpty() }
+        val gen: Int
+        synchronized(askedLock) { gen = ++askedGen; askedParts = parts; askedRetries = 0 }
+        inFlight.set(0)
+        log("asked: ${text.take(60)}")
+        speakParts(gen, 0, TextToSpeech.QUEUE_FLUSH)
+    }
+
+    private fun speakParts(gen: Int, from: Int, firstMode: Int) {
+        val parts = synchronized(askedLock) { if (gen != askedGen) return; askedParts }
+        for (i in from until parts.size) {
+            val id = "a-$gen-$i"
+            if (i == parts.size - 1) askedId = id
+            speakOne(parts[i], if (i == from) firstMode else TextToSpeech.QUEUE_ADD, id)
+        }
+    }
+
+    /** An utterance ended without finishing. If it was part of something you asked for, and BlindExplorer didn't stop it, say the rest. */
+    private fun cutOff(id: String?, why: String) {
+        log("$why: $id")
+        if (id == null || !id.startsWith("a-")) return
+        val (g, i) = id.removePrefix("a-").split("-").let { (it[0].toIntOrNull() ?: return) to (it[1].toIntOrNull() ?: return) }
+        synchronized(askedLock) {
+            if (g != askedGen || askedRetries >= 3) return
+            askedRetries++
+            askedGen++   // later stop notices for this same speech are ignored
+            val newGen = askedGen
+            askedParts = askedParts.drop(i)
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                log("resuming at part $i")
+                speakParts(newGen, 0, TextToSpeech.QUEUE_ADD)
+            }, 150)
+        }
+    }
+
+    /** The last few things that happened to BlindExplorer's speech, for tracking down problems. */
+    private val events = ArrayDeque<String>()
+    private val clock = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US)
+    fun log(e: String) = synchronized(events) { events.addLast("${clock.format(java.util.Date())} $e"); while (events.size > 60) events.removeFirst() }
+    fun speechLog(): String = synchronized(events) { events.joinToString("\n") }
+
+    fun stop() {
+        synchronized(askedLock) { askedGen++ }
+        log("stop")
+        if (ready) tts.stop(); inFlight.set(0); lastId = null; askedId = null; ducker.end()
+    }
 
     /** What was said in the last 20 seconds, so voice control can tell BlindExplorer's own voice from yours. */
     private val recent = ArrayDeque<Pair<Long, String>>()

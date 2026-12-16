@@ -1,5 +1,10 @@
 # BlindExplorer release notes
 
+## Version 0.12.3
+
+- Where am I, and anything else you ask for, is now said one sentence at a time. If the speech engine stops it part way, for any reason, BlindExplorer picks up again from the sentence that was cut off, so you hear all of it. This was happening with Vocalizer, right after the heading.
+- New Copy speech log button in the speech settings, under Test speech. If speech still gets cut off, press it and paste the log into a message, so the cause can be found.
+
 ## Version 0.12.2
 
 - Where am I, and anything else you ask for, is no longer cut off by live exploration announcements. They now wait until it's finished.

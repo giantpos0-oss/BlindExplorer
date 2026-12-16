@@ -342,6 +342,7 @@ Speech: BlindExplorer's own voice, which speaks live exploration, What's Around 
 - Speech rate, from half speed to 8 times normal speed, in steps of a half. How fast it actually goes depends on your speech engine; some engines stop getting faster before 8.
 - Pitch and volume.
 - Test speech plays a sample announcement.
+- Copy speech log copies a list of what BlindExplorer's speech did in the last little while, such as each sentence starting, finishing or being cut off. Paste it into an email or message if you're reporting a speech problem.
 - Audio ducking: Off, Light, Medium or Strong. Off to start with. When it's on, music, podcasts and other audio are turned down while BlindExplorer's own voice speaks, for every announcement, in the app or in the background: streets, intersections, Where am I, route guidance and the rest, and come back up half a second after it stops. It uses Android's standard way of asking other apps to lower their sound, so how far they go down is up to Android and the app playing; Medium and Strong also lift BlindExplorer's voice further above the music. It never changes your phone's volume settings, so your screen reader has no volume changes to announce, and your screen reader's own speech isn't affected.
 - Voice boost: Off, Light, Medium or Strong. Medium to start with. Makes BlindExplorer's own voice louder than your media volume alone would, without changing any volume setting. If BlindExplorer is still too quiet, also check your media volume, which is what BlindExplorer's voice follows.
 

@@ -155,6 +155,12 @@ private fun SpeechSettings() {
         Text("BlindExplorer's own voice speaks live exploration, What's Around wand and guidance, so it works with the screen off. " +
             "It's separate from your screen reader's voice.", fontSize = 16.sp)
         BigButton("Test speech") { sp.say("This is BlindExplorer. Approaching Main Street and Oak Avenue, 100 feet.", true) }
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        BigButton("Copy speech log") {
+            val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("BlindExplorer speech log", sp.speechLog().ifBlank { "Nothing yet." }))
+            sp.say("Speech log copied. Paste it into a message to send it.", true)
+        }
     }
 
     Choices("Speech engine", listOf("" to "Phone's default engine") + sp.engines.toList(), s.speechEngine) {
