@@ -132,15 +132,14 @@ print("sqlite:", r.stdout.strip(), r.stderr.strip())
 print("maps:", adb("shell", "run-as", PKG, "ls", "-la", "files/maps"))
 print("jobs:", [l for l in adb("shell", "dumpsys", "jobscheduler").splitlines() if PKG in l and "JOB #" in l][:10])
 with Scene("5-datasync", "Data sync service: a newer offline map\ndownloads in the background as\n\"Updating maps\", even with the app closed."):
-    # BlindExplorer in the background (not force-stopped, which would cancel its background jobs).
-    adb("shell", "input", "keyevent", "HOME"); time.sleep(2)
-    # WorkManager's periodic map check is job 0; run it now instead of waiting six hours.
-    jobs = set(re.findall(r"JOB #u\d+a\d+/(\d+):[^\n]*" + PKG, adb("shell", "dumpsys", "jobscheduler"))) | {"0"}
-    for j in jobs:
-        r = subprocess.run(["adb", "shell", "cmd", "jobscheduler", "run", "-f", PKG, j], capture_output=True, text=True)
-        print("Run job", j, r.stdout.strip(), r.stderr.strip())
+    # Reset WorkManager's schedule, so the six-hourly map check runs as soon as BlindExplorer starts,
+    # then leave BlindExplorer in the background.
+    adb("shell", "am", "force-stop", PKG)
+    print("reset:", adb("shell", "run-as", PKG, "sh", "-c", "rm -f databases/androidx.work.workdb*; ls databases"))
+    adb("shell", "am", "start", "-n", f"{PKG}/.MainActivity"); time.sleep(4)
+    adb("shell", "input", "keyevent", "HOME"); time.sleep(1)
     adb("shell", "cmd", "statusbar", "expand-notifications")
-    for _ in range(12): time.sleep(2)
+    for _ in range(15): time.sleep(2)
     adb("shell", "cmd", "statusbar", "collapse")
 
 open(f"{OUT}/list.txt", "w").write("".join(f"file '{os.path.basename(c)}'\n" for c in clips))
