@@ -177,12 +177,15 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                 if (on(item)) parts.add(if (v == Verbosity.DETAILED) detailed else new)
             }
             changed(LiveItem.COUNTRY, info.country, old?.country, "Entering ${info.country}")
-            changed(LiveItem.STATE, info.state, old?.state, "Entering the state of ${info.state}")
+            val inUs = info.country == null || info.country == "United States"
+            changed(LiveItem.STATE, info.state, old?.state, if (inUs) "Entering the state of ${info.state}" else "Entering ${info.state}")
             changed(LiveItem.COUNTY, info.county, old?.county, "Entering ${info.county}")
             changed(LiveItem.CITY, info.city, old?.city, "Entering ${info.city}")
             changed(LiveItem.NEIGHBORHOOD, info.neighborhood, old?.neighborhood, "Neighborhood: ${info.neighborhood}")
-            if (on(LiveItem.ZIP) && !info.zip.isNullOrBlank() && info.zip != old?.zip)
-                parts.add(if (v == Verbosity.BRIEF) spellZip(info.zip) else "zip code ${spellZip(info.zip)}")
+            // A U.K. postcode changes every few houses, so only its first part (SG1, the postcode district) is announced.
+            val zipNow = postcodeArea(info.zip)
+            if (on(LiveItem.ZIP) && !zipNow.isNullOrBlank() && zipNow != postcodeArea(old?.zip))
+                parts.add(if (v == Verbosity.BRIEF) spellZip(zipNow) else "${zipWord(zipNow)} ${spellZip(zipNow)}")
             if (on(LiveItem.ADDRESS) && !gpsWeak && !info.address.isNullOrBlank() && info.address != old?.address)
                 parts.add(addressWords(info, v == Verbosity.BRIEF))
             if (parts.isNotEmpty()) say(parts.joinToString(", "))
@@ -190,7 +193,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         }
     }
 
-    private fun spellZip(z: String) = z.toCharArray().joinToString(" ")
+    private fun spellZip(z: String) = z.toCharArray().filter { it != ' ' }.joinToString(" ")
 
     // Street names and intersections, from OpenStreetMap.
     private var lastStreetCheckAt: LatLon? = null
@@ -507,3 +510,12 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
             .map { it to Geo.distance(fix.pos, it.pos) }
     }
 }
+
+/** The part of a postcode worth announcing while moving: all of a U.S. zip code, the first half of a U.K. postcode. */
+fun postcodeArea(zip: String?): String? {
+    val z = zip?.trim()?.uppercase() ?: return null
+    return if (z.any { it.isLetter() } && ' ' in z) z.substringBefore(' ') else z
+}
+
+/** "zip code" for U.S. zip codes, "postcode" for ones with letters in them. */
+fun zipWord(zip: String): String = if (zip.any { it.isLetter() }) "postcode" else "zip code"

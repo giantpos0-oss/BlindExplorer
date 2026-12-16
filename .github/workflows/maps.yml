@@ -1,9 +1,10 @@
 # Builds BlindExplorer's offline maps from OpenStreetMap and publishes them on the "maps" release.
 #
 # From the Actions tab, run "Build offline maps":
-#   - leave "only" empty to build every U.S. region in tools/us-regions.json (all 50 states,
-#     Washington D.C., Puerto Rico and the U.S. Virgin Islands), or
-#   - put one id from that file in "only", e.g. us-texas, to rebuild just that one.
+#   - leave "only" empty to build every region in tools/*-regions.json: tools/us-regions.json (all 50
+#     states, Washington D.C., Puerto Rico and the U.S. Virgin Islands) and tools/uk-regions.json
+#     (England's counties, Scotland and Wales), or
+#   - put ids in "only", e.g. us-texas or gb-hertfordshire, or a group such as group:United Kingdom.
 # It also runs by itself on the 1st of each month so maps stay current.
 #
 # Each region is a street database (tools/build_region.py) plus Valhalla routing tiles.
@@ -14,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: Region ids to build, comma separated, or all-but:id,id (empty builds all U.S. regions)
+        description: Region ids to build, comma separated, group:Name, or all-but:id,id (empty builds every region)
         required: false
         default: ""
   schedule:
@@ -39,19 +40,21 @@ jobs:
           ONLY: ${{ inputs.only }}
         run: |
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
-          import json, os
-          regions = json.load(open("tools/us-regions.json"))
+          import glob, json, os
+          regions = [r for f in sorted(glob.glob("tools/*-regions.json")) for r in json.load(open(f))]
           only = (os.environ.get("ONLY") or "").strip()
           if only:
               # One id, several ids separated by commas, or "all-but:" followed by ids to skip.
-              if only.startswith("all-but:"):
+              if only.startswith("group:"):
+                  regions = [r for r in regions if r.get("group") == only[6:].strip()]
+              elif only.startswith("all-but:"):
                   skip = {x.strip() for x in only[8:].split(",")}
                   regions = [r for r in regions if r["id"] not in skip]
               else:
                   want = {x.strip() for x in only.split(",")}
                   regions = [r for r in regions if r["id"] in want]
               if not regions:
-                  raise SystemExit(f"No regions match {only} in tools/us-regions.json")
+                  raise SystemExit(f"No regions match {only} in tools/*-regions.json")
           print("regions=" + json.dumps(regions))
           EOF
       - name: Make sure the maps release exists
@@ -75,6 +78,9 @@ jobs:
       ID: ${{ matrix.region.id }}
       NAME: ${{ matrix.region.name }}
       GROUP: ${{ matrix.region.group }}
+      COUNTRY: ${{ matrix.region.country || 'United States' }}
+      CC: ${{ matrix.region.cc || 'US' }}
+      FIPS: ${{ matrix.region.fips }}
     steps:
       - uses: actions/checkout@v4
 
@@ -138,12 +144,14 @@ jobs:
 
       # Zip code, state, county and city areas from the U.S. Census Bureau (public domain), cached.
       - name: Census areas cache
+        if: matrix.region.fips
         uses: actions/cache@v4
         with:
           path: census
           key: census-tl_2025-addr-${{ matrix.region.fips }}
 
       - name: Download Census areas
+        if: matrix.region.fips
         env:
           FIPS: ${{ matrix.region.fips }}
         run: |
@@ -176,6 +184,13 @@ jobs:
           ls census/addr/*.shp | wc -l
           ls -la census
 
+      # Outside the U.S., the region's outline comes from Geofabrik's .poly file for the extract.
+      - name: Region outline
+        if: ${{ !matrix.region.fips }}
+        run: |
+          curl -fL --retry 8 --retry-delay 30 --retry-all-errors -o work/region.poly "https://download.geofabrik.de/${{ matrix.region.path }}.poly"
+          head -3 work/region.poly
+
       # Real address points from Overture Maps (mostly OpenAddresses, i.e. county address data), so house
       # numbers are exact where they exist. Optional: if it fails, house numbers are estimated instead.
       - name: Download address points
@@ -183,25 +198,21 @@ jobs:
         env:
           FIPS: ${{ matrix.region.fips }}
         run: |
-          pip install duckdb pyshp >/dev/null
+          pip install duckdb pyshp shapely >/dev/null
           rel=$(curl -fsL "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/?list-type=2&prefix=release/&delimiter=/" \
             | grep -o '<Prefix>release/[^<]*/</Prefix>' | sed 's#<Prefix>release/##; s#/</Prefix>##' | sort | tail -1)
           echo "Overture release: $rel"
           python3 - "$rel" <<'PY'
           import sys, os, duckdb, shapefile
           rel = sys.argv[1]
-          r = shapefile.Reader("census/tl_2025_us_state.shp")
-          f = [x[0] for x in r.fields[1:]]
-          for sr in r.iterShapeRecords():
-              if sr.record[f.index("STATEFP")] == os.environ["FIPS"]:
-                  x0, y0, x1, y1 = sr.shape.bbox
-                  break
+          sys.path.insert(0, "tools"); from region_shape import region_shape
+          x0, y0, x1, y1 = region_shape().bounds
           con = duckdb.connect()
           con.execute("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
           con.execute(f"""COPY (
               SELECT number, street, unit, postcode, bbox.ymin AS lat, bbox.xmin AS lon
               FROM read_parquet('s3://overturemaps-us-west-2/release/{rel}/theme=addresses/type=address/*', hive_partitioning=1)
-              WHERE country = 'US' AND bbox.xmin BETWEEN {x0} AND {x1} AND bbox.ymin BETWEEN {y0} AND {y1}
+              WHERE country = '{os.environ["CC"]}' AND bbox.xmin BETWEEN {x0} AND {x1} AND bbox.ymin BETWEEN {y0} AND {y1}
           ) TO 'work/points.csv' (HEADER)""")
           print(con.execute("SELECT COUNT(*) FROM read_csv_auto('work/points.csv')").fetchone()[0], "address points")
           PY
@@ -222,11 +233,8 @@ jobs:
           from shapely.geometry import shape
           from shapely import contains_xy, prepare
           rel = sys.argv[1]
-          r = shapefile.Reader("census/tl_2025_us_state.shp")
-          f = [x[0] for x in r.fields[1:]]
-          for sr in r.iterShapeRecords():
-              if sr.record[f.index("STATEFP")] == os.environ["FIPS"]:
-                  state = shape(sr.shape.__geo_interface__); break
+          sys.path.insert(0, "tools"); from region_shape import region_shape
+          state = region_shape()
           x0, y0, x1, y1 = state.bounds
           con = duckdb.connect()
           con.execute("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
@@ -242,7 +250,7 @@ jobs:
           inside = contains_xy(state, df["lon"].to_numpy(), df["lat"].to_numpy())
           df = df[inside]
           df.to_csv("work/places.csv", index=False)
-          print(len(df), "places in the state")
+          print(len(df), "places in the region")
           print(df["operating_status"].value_counts(dropna=False).to_string())
           print(df["confidence"].describe().to_string())
           print(df["sources"].head(3).to_string())
@@ -251,10 +259,14 @@ jobs:
       - name: Build street database
         run: |
           pip install osmium shapely numpy pyshp
-          python3 tools/build_region.py work/region.osm.pbf "work/$ID.db" --id "$ID" --name "$NAME" --country "United States" \
-            --zcta census/tl_2025_us_zcta520.shp \
-            --census census/tl_2025_us_state.shp census/tl_2025_us_county.shp $(ls census/tl_2025_${{ matrix.region.fips }}_place.shp 2>/dev/null) \
-            --addrfeat census/addr/*.shp $( [ -s work/points.csv ] && echo "--points work/points.csv" ) \
+          census=()
+          if [ -n "$FIPS" ]; then
+            census=(--zcta census/tl_2025_us_zcta520.shp
+              --census census/tl_2025_us_state.shp census/tl_2025_us_county.shp $(ls census/tl_2025_${FIPS}_place.shp 2>/dev/null)
+              --addrfeat census/addr/*.shp)
+          fi
+          python3 tools/build_region.py work/region.osm.pbf "work/$ID.db" --id "$ID" --name "$NAME" --country "$COUNTRY" \
+            "${census[@]}" $( [ -s work/points.csv ] && echo "--points work/points.csv" ) \
             $( [ -s work/places.csv ] && echo "--places work/places.csv" )
           gzip -6 -c "work/$ID.db" > "work/$ID.db.gz"
 

@@ -139,7 +139,7 @@ fun liveValue(app: TrekerApp, item: LiveItem): String? {
         LiveItem.CITY -> a?.city
         LiveItem.NEIGHBORHOOD -> a?.neighborhood
         // Digits spaced out so it's read as a zip code, not a number.
-        LiveItem.ZIP -> a?.zip?.toCharArray()?.joinToString(" ")
+        LiveItem.ZIP -> a?.zip?.toCharArray()?.filter { it != ' ' }?.joinToString(" ")
         LiveItem.STREET -> app.explorer.street.value
         LiveItem.ADDRESS -> a?.address
         LiveItem.INTERSECTIONS -> app.explorer.lastIntersection.value

@@ -1,5 +1,12 @@
 # BlindExplorer release notes
 
+## Version 0.12.6
+
+- Offline maps for the United Kingdom: each county of England, plus Scotland and Wales, in Offline maps under United Kingdom. Northern Ireland isn't available yet.
+- U.K. postcodes are said as postcodes, not zip codes. While you're moving, only the first half is announced, like S G 1, since the full postcode changes every few houses.
+- Outside the United States, entering England, Scotland or Wales is announced without the words the state of.
+- The live exploration switch Zip code is now called Zip code or postcode.
+
 ## Version 0.12.5
 
 - Fixed: Where am I and other speech getting cut off when voice control is on and BlindExplorer talks through the phone's speaker. The microphone was hearing BlindExplorer's own voice and taking it as a command. Now, through the phone's speaker, voice control ignores everything while BlindExplorer talks, and for a moment after, except stop, quiet, hush or cancel said on their own. With headphones or a Bluetooth speaker, you can still talk over it with any command.

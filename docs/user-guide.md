@@ -56,7 +56,7 @@ On the Explore tab, under Announce while moving, each piece of information live 
 - County
 - City or town
 - Neighborhood
-- Zip code
+- Zip code or postcode
 - Street name
 - Nearest street address
 - Approaching intersections
@@ -296,6 +296,8 @@ BlindExplorer is built so it doesn't tell you something wrong with confidence.
 - A trail or footpath, such as one behind your house, is only named when you're on it; otherwise the street nearby wins.
 - A divided road, with separate lanes each way, is announced as one intersection, not two.
 - Zip codes come from the U.S. Census Bureau's zip code areas, so they're right even where no one has mapped addresses.
+- In the United Kingdom, a postcode changes every few houses, so while you're moving only its first half is announced, like postcode S G 1, when you enter a new postcode district. Where am I, at Detailed, says the whole postcode.
+- Outside the United States, England, Scotland and Wales are announced as you enter them, without the words the state of.
 - The nearest street address is taken from the street you're on. BlindExplorer uses the real address points counties publish, where there are any, out to about 160 feet from you, so your own house number is still right indoors, when GPS can be 50 feet or more off. A house on the street you're on is chosen over a closer one on the next street, like a neighbor behind your back fence. Where there are no address points, BlindExplorer works out your house number from the Census Bureau's house number ranges for your street and which side of it you're on, and says near in front of it, for example near 1303 Emily Morgan Circle.
 - Outside city limits, as in many neighborhoods, BlindExplorer gives the city your mail goes to, like Richmond. Communities the Census Bureau names but that aren't cities, like Pecan Grove, are said as the neighborhood instead, so the city doesn't keep switching between them.
 - A new city, neighborhood, zip code or address is only announced once two lookups in a row agree on it, so standing near a boundary or a rough GPS fix doesn't make it flip back and forth.
@@ -379,7 +381,7 @@ Back up and restore: saves your favorites, your settings, and your map reports a
 - Restore from a backup file: you choose the file, and BlindExplorer asks Restore this backup? The backup's favorites are added to the ones you already have, without doubles. Your settings, and your maps if the backup has them, are replaced. BlindExplorer then says what it restored and closes; open it again to use what was restored.
 - Use it to move to a new phone: back up on the old one, then restore on the new one.
 
-Offline maps: download, update and delete maps. Maps you've downloaded come first, in alphabetical order. Each has a Delete button, saying Delete and the map's name, and an Update button only when a newer build of that map is ready, with the date it was built. Below them is every other map, in alphabetical order, each with a Download button saying how big it is, and which one covers where you are. At the top of the page are Check for map updates, which says whether newer maps are ready, and the switch Update maps automatically on Wi-Fi, on at first. The page checks for newer maps each time you open it, so an Update button appears as soon as a map has been rebuilt; updating keeps your map until the new one is ready, with no need to delete it first.
+Offline maps: download, update and delete maps. Maps are available for every U.S. state, Washington D.C., Puerto Rico and the U.S. Virgin Islands, and in the United Kingdom for each county of England, and for Scotland and Wales. Northern Ireland isn't available yet. Maps you've downloaded come first, in alphabetical order. Each has a Delete button, saying Delete and the map's name, and an Update button only when a newer build of that map is ready, with the date it was built. Below them is every other map, in alphabetical order, each with a Download button saying how big it is, and which one covers where you are. At the top of the page are Check for map updates, which says whether newer maps are ready, and the switch Update maps automatically on Wi-Fi, on at first. The page checks for newer maps each time you open it, so an Update button appears as soon as a map has been rebuilt; updating keeps your map until the new one is ready, with no need to delete it first.
 
 BlindExplorer also checks for newer builds of your maps every six hours, and when it starts, even when it's closed. On Wi-Fi, with Update maps automatically on, it downloads them by itself, showing Updating maps in the notification shade, then a notification saying which maps were updated. Otherwise a notification says which newer maps are ready. Tapping either opens Offline maps. Maps are rebuilt every month, and sometimes in between when something is fixed.
 
@@ -409,7 +411,7 @@ When something goes wrong, send the logs soon after, while it's still recent.
 
 # Where the information comes from
 
-Map data © OpenStreetMap contributors, available under the Open Database License. Streets, intersections, places and addresses come from OpenStreetMap. Businesses and other places also come from Overture Maps, which combines Foursquare, Microsoft, Meta, business registries and others, under the CDLA Permissive 2.0 license; exact house numbers come from Overture's address points. State, county, city and zip code areas, and the house number ranges used to work out addresses, come from the U.S. Census Bureau. Routes are made on your phone by the Valhalla routing engine. On the Camera screen, text is read with PaddleOCR and traffic lights are spotted with YOLOX-Nano, both open source under the Apache 2.0 license, running on your phone with ONNX Runtime. Public transit trips come from Transitous, a free community service using open timetable data; its data sources are listed at transitous.org/sources, and the Settings and help tab has a button that opens that page.
+Map data © OpenStreetMap contributors, available under the Open Database License. Streets, intersections, places and addresses come from OpenStreetMap. Businesses and other places also come from Overture Maps, which combines Foursquare, Microsoft, Meta, business registries and others, under the CDLA Permissive 2.0 license; exact house numbers come from Overture's address points. In the United States, state, county, city and zip code areas, and the house number ranges used to work out addresses, come from the U.S. Census Bureau. Elsewhere, areas come from OpenStreetMap. Routes are made on your phone by the Valhalla routing engine. On the Camera screen, text is read with PaddleOCR and traffic lights are spotted with YOLOX-Nano, both open source under the Apache 2.0 license, running on your phone with ONNX Runtime. Public transit trips come from Transitous, a free community service using open timetable data; its data sources are listed at transitous.org/sources, and the Settings and help tab has a button that opens that page.
 
 How places are put together, so there's one entry for each real place:
 

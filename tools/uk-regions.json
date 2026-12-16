@@ -1,0 +1,394 @@
+[
+ {
+  "path": "europe/united-kingdom/england/bedfordshire",
+  "id": "gb-bedfordshire",
+  "name": "Bedfordshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/berkshire",
+  "id": "gb-berkshire",
+  "name": "Berkshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/bristol",
+  "id": "gb-bristol",
+  "name": "Bristol",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/buckinghamshire",
+  "id": "gb-buckinghamshire",
+  "name": "Buckinghamshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/cambridgeshire",
+  "id": "gb-cambridgeshire",
+  "name": "Cambridgeshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/cheshire",
+  "id": "gb-cheshire",
+  "name": "Cheshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/cornwall",
+  "id": "gb-cornwall",
+  "name": "Cornwall",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/cumbria",
+  "id": "gb-cumbria",
+  "name": "Cumbria",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/derbyshire",
+  "id": "gb-derbyshire",
+  "name": "Derbyshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/devon",
+  "id": "gb-devon",
+  "name": "Devon",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/dorset",
+  "id": "gb-dorset",
+  "name": "Dorset",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/durham",
+  "id": "gb-durham",
+  "name": "Durham",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/east-sussex",
+  "id": "gb-east-sussex",
+  "name": "East Sussex",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/east-yorkshire-with-hull",
+  "id": "gb-east-yorkshire-with-hull",
+  "name": "East Yorkshire with Hull",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/essex",
+  "id": "gb-essex",
+  "name": "Essex",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/gloucestershire",
+  "id": "gb-gloucestershire",
+  "name": "Gloucestershire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/greater-london",
+  "id": "gb-greater-london",
+  "name": "Greater London",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/greater-manchester",
+  "id": "gb-greater-manchester",
+  "name": "Greater Manchester",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/hampshire",
+  "id": "gb-hampshire",
+  "name": "Hampshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/herefordshire",
+  "id": "gb-herefordshire",
+  "name": "Herefordshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/hertfordshire",
+  "id": "gb-hertfordshire",
+  "name": "Hertfordshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/isle-of-wight",
+  "id": "gb-isle-of-wight",
+  "name": "Isle of Wight",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/kent",
+  "id": "gb-kent",
+  "name": "Kent",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/lancashire",
+  "id": "gb-lancashire",
+  "name": "Lancashire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/leicestershire",
+  "id": "gb-leicestershire",
+  "name": "Leicestershire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/lincolnshire",
+  "id": "gb-lincolnshire",
+  "name": "Lincolnshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/merseyside",
+  "id": "gb-merseyside",
+  "name": "Merseyside",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/norfolk",
+  "id": "gb-norfolk",
+  "name": "Norfolk",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/north-yorkshire",
+  "id": "gb-north-yorkshire",
+  "name": "North Yorkshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/northamptonshire",
+  "id": "gb-northamptonshire",
+  "name": "Northamptonshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/northumberland",
+  "id": "gb-northumberland",
+  "name": "Northumberland",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/nottinghamshire",
+  "id": "gb-nottinghamshire",
+  "name": "Nottinghamshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/oxfordshire",
+  "id": "gb-oxfordshire",
+  "name": "Oxfordshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/rutland",
+  "id": "gb-rutland",
+  "name": "Rutland",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/shropshire",
+  "id": "gb-shropshire",
+  "name": "Shropshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/somerset",
+  "id": "gb-somerset",
+  "name": "Somerset",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/south-yorkshire",
+  "id": "gb-south-yorkshire",
+  "name": "South Yorkshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/staffordshire",
+  "id": "gb-staffordshire",
+  "name": "Staffordshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/suffolk",
+  "id": "gb-suffolk",
+  "name": "Suffolk",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/surrey",
+  "id": "gb-surrey",
+  "name": "Surrey",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/tyne-and-wear",
+  "id": "gb-tyne-and-wear",
+  "name": "Tyne and Wear",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/warwickshire",
+  "id": "gb-warwickshire",
+  "name": "Warwickshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/west-midlands",
+  "id": "gb-west-midlands",
+  "name": "West Midlands",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/west-sussex",
+  "id": "gb-west-sussex",
+  "name": "West Sussex",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/west-yorkshire",
+  "id": "gb-west-yorkshire",
+  "name": "West Yorkshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/wiltshire",
+  "id": "gb-wiltshire",
+  "name": "Wiltshire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/england/worcestershire",
+  "id": "gb-worcestershire",
+  "name": "Worcestershire",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/scotland",
+  "id": "gb-scotland",
+  "name": "Scotland",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ },
+ {
+  "path": "europe/united-kingdom/wales",
+  "id": "gb-wales",
+  "name": "Wales",
+  "group": "United Kingdom",
+  "country": "United Kingdom",
+  "cc": "GB"
+ }
+]

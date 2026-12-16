@@ -97,7 +97,7 @@ enum class LiveItem(val key: String, val label: String, val defaultOn: Boolean) 
     COUNTY("county", "County", false),
     CITY("city", "City or town", true),
     NEIGHBORHOOD("neighborhood", "Neighborhood", false),
-    ZIP("zip", "Zip code", true),
+    ZIP("zip", "Zip code or postcode", true),
     STREET("street", "Street name", true),
     ADDRESS("address", "Nearest street address", false),
     INTERSECTIONS("intersections", "Approaching intersections", true),
