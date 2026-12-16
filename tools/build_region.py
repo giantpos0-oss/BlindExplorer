@@ -34,6 +34,9 @@ def cell_of(lat, lon):
     return int((lat + 90) / CELL) * 100000 + int((lon + 180) / CELL)
 
 
+# How far a town or village mapped only as a point is taken to reach, in kilometres.
+TOWN_RADIUS = {"city": 5.0, "town": 2.0, "village": 0.8, "hamlet": 0.3}
+
 SKIP_HIGHWAY = {"proposed", "construction", "abandoned", "platform", "raceway", "bus_guideway",
                 "elevator", "razed", "disused", "no", "via_ferrata"}
 
@@ -208,6 +211,10 @@ class Pass2(osmium.SimpleHandler):
         place = tags.get("place")
         if place in ("neighbourhood", "suburb", "quarter") and tags.get("name"):
             self.place_nodes.append(("neighborhood", tags.get("name"), lat, lon))
+        elif place in TOWN_RADIUS and tags.get("name"):
+            # In much of the world (most of the U.K.), towns and villages are only a point on the map, with no
+            # boundary. They become a circle the size of a typical place of that kind; the smallest wins.
+            self.place_nodes.append((place, tags.get("name"), lat, lon))
         self.add_poi_or_address(tags, lat, lon, f"node/{n.id}")
 
     def way(self, w):
@@ -920,9 +927,17 @@ def main():
     db.executemany("INSERT INTO junctions VALUES (?,?,?,?,?)", rows)
 
     # Neighborhoods mapped only as points become small round areas (about 600 m across).
-    for level, name, lat, lon in p2.place_nodes:
-        from shapely.geometry import Point
-        p2.areas.append((level, name, Point(lon, lat).buffer(0.004, quad_segs=4)))
+    import math
+    from shapely.affinity import scale as stretch
+    from shapely.geometry import Point
+    for kind, name, lat, lon in p2.place_nodes:
+        if kind == "neighborhood":
+            p2.areas.append(("neighborhood", name, Point(lon, lat).buffer(0.004, quad_segs=4)))
+        else:
+            # Kilometres to degrees: the same distance east-west as north-south.
+            r = TOWN_RADIUS[kind] / 111.0
+            circle = stretch(Point(lon, lat).buffer(r, quad_segs=8), xfact=1 / max(0.2, math.cos(math.radians(lat))), yfact=1)
+            p2.areas.append(("city", name, circle))
 
     b = p2.bbox
     if args.zcta:

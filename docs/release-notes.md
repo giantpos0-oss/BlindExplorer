@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.12.8
+
+- U.K. maps now know the town or village you're in, even where the map only has a point for it with no boundary, which is most of them. Download your U.K. map again once it's been rebuilt, or wait for the update.
+
 ## Version 0.12.7
 
 - New Open source licenses button on the Settings and help tab, under Help. It credits every open source project and data source in BlindExplorer, says what each is used for, and has each one's full license text.
