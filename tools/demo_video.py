@@ -125,26 +125,14 @@ with Scene("4-location", "Location service (navigation): streets\nare announced 
     adb("shell", "cmd", "statusbar", "expand-notifications"); time.sleep(6)
     adb("shell", "cmd", "statusbar", "collapse")
 
-with Scene("5-microphone", "Microphone service: with voice control\non, BlindExplorer listens for the wake\nword \"wake up\". A notification shows."):
-    adb("shell", "am", "start", "-n", f"{PKG}/.MainActivity"); time.sleep(3)
-    tap("Explore", exact=True); to_top()
-    tap("Voice control"); tap("Continue", exact=True, wait=8)
-    end = time.time() + 240
-    while time.time() < end and find("Downloading", wait=3): time.sleep(5)
-    time.sleep(5)
-    adb("shell", "input", "keyevent", "HOME"); time.sleep(2)
-    adb("shell", "cmd", "statusbar", "expand-notifications"); time.sleep(6)
-    adb("shell", "cmd", "statusbar", "collapse")
-print("Crashes so far:", [l for l in adb("logcat", "-d", "-b", "crash").splitlines()][:60])
-print("Voice log:", [l for l in adb("logcat", "-d").splitlines() if "BlindExplorer" in l or "Voice" in l or "vosk" in l.lower()][-40:])
-
 # Make the installed D.C. map look old, so the background check finds a newer one.
 adb("shell", "run-as", PKG, "sqlite3", "files/maps/us-district-of-columbia.db", "UPDATE meta SET value='2000-01-01' WHERE key='built'")
-with Scene("6-datasync", "Data sync service: a newer offline map\ndownloads in the background as\n\"Updating maps\", even with the app closed."):
+with Scene("5-datasync", "Data sync service: a newer offline map\ndownloads in the background as\n\"Updating maps\", even with the app closed."):
     # BlindExplorer in the background (not force-stopped, which would cancel its background jobs).
     adb("shell", "input", "keyevent", "HOME"); time.sleep(2)
-    jobs = re.findall(r"JOB #u\d+a\d+/(\d+):[^\n]*" + PKG, adb("shell", "dumpsys", "jobscheduler"))
-    for j in set(jobs): adb("shell", "cmd", "jobscheduler", "run", "-f", PKG, j)
+    # WorkManager's periodic map check is job 0; run it now instead of waiting six hours.
+    jobs = set(re.findall(r"JOB #u\d+a\d+/(\d+):[^\n]*" + PKG, adb("shell", "dumpsys", "jobscheduler"))) | {"0"}
+    for j in jobs: print("Run job", j, adb("shell", "cmd", "jobscheduler", "run", "-f", PKG, j).strip())
     adb("shell", "cmd", "statusbar", "expand-notifications")
     for _ in range(12): time.sleep(2)
     adb("shell", "cmd", "statusbar", "collapse")
