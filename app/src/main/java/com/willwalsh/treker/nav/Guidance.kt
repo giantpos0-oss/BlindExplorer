@@ -49,6 +49,7 @@ class RouteFollower(
     private var seg = 0
     private var proj = 0.0
     private var offCount = 0
+    private var offSince = 0L
     private var wrongWayCount = 0
     private var arrived = false
     /** The instruction for the next maneuver has been said at the turn; waiting for you to make it. */
@@ -174,15 +175,31 @@ class RouteFollower(
         proj = along[seg] + StreetArea.projectT(f.pos, pts[seg], pts[seg + 1]) * (along[seg + 1] - along[seg])
         remainingMeters = (total - proj).coerceAtLeast(0.0)
 
-        // Off the route: clearly away from it for a few fixes in a row.
-        val offLimit = (if (walking) 20.0 else 35.0) + f.accuracy.coerceAtMost(if (walking) 20f else 25f)
-        if (bestD > offLimit) { if (++offCount >= (if (walking) 3 else 2)) { offCount = 0; onOffRoute(); return } } else offCount = 0
+        // Off the route: clearly away from it for a while. In a vehicle, a highway's frontage road or express
+        // lanes run 30 to 80 meters from the main lanes, and GPS can put you on the wrong one for a few seconds:
+        // still heading the way the route goes, you're only off it when you're well away (100 meters) or stay
+        // away for 15 seconds; heading another way, after 45 meters for 4 seconds.
+        val now = System.currentTimeMillis()
+        val course0 = f.course
+        val parallel = !walking && course0 != null && Math.abs(Geo.angleDiff(course0, Geo.bearing(pts[bestSeg], pts[bestSeg + 1]))).let { minOf(it, 180 - it) } < 25
+        val offLimit = if (walking) 20.0 + f.accuracy.coerceAtMost(20f) else 35.0 + f.accuracy.coerceAtMost(25f)
+        if (bestD > offLimit) {
+            if (offSince == 0L) offSince = now
+            offCount++
+            val away = now - offSince
+            val gone = when {
+                walking -> offCount >= 3
+                parallel -> bestD > 100 || (offCount >= 6 && away >= 15_000)
+                else -> bestD > 80 || (offCount >= 3 && away >= 4_000)
+            }
+            if (gone) { offCount = 0; offSince = 0L; onOffRoute(); return }
+        } else { offCount = 0; offSince = 0L }
         // Going the wrong way along the route, like a missed turn followed by turning around.
         val course = f.course
         if (course != null && f.speed > (if (walking) 0.8f else 3f)) {
             val segBearing = Geo.bearing(pts[seg], pts[seg + 1])
             if (Math.abs(Geo.angleDiff(course, segBearing)) > 120) {
-                if (++wrongWayCount >= (if (walking) 6 else 3)) { wrongWayCount = 0; onOffRoute(); return }
+                if (++wrongWayCount >= (if (walking) 6 else 5)) { wrongWayCount = 0; onOffRoute(); return }
             } else wrongWayCount = 0
         }
 

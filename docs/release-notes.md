@@ -1,5 +1,11 @@
 # BlindExplorer release notes
 
+## Version 0.12.9
+
+- Fixed: in a vehicle, the street you're on no longer flips back and forth between a highway and its frontage road, or to a road you pass over or under. A new street has to hold for several seconds first.
+- Fixed: cities no longer keep being announced where city limits zigzag, like Houston, Richmond and Katy along the Grand Parkway. A city is announced once you've been in it a while, and not again if you come back to it within 10 minutes.
+- Fixed: route guidance in a vehicle no longer says Off route, recalculating just because GPS put you on a road running alongside your route for a moment.
+
 ## Version 0.12.8
 
 - U.K. maps now know the town or village you're in, even where the map only has a point for it with no boundary, which is most of them. Download your U.K. map again once it's been rebuilt, or wait for the update.

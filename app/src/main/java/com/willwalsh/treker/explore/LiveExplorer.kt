@@ -44,6 +44,19 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     private var pendingStreet: String? = null
     private var pendingStreetCount = 0
     private var pendingStreetSince = 0L
+    /** The street before this one, and when it changed: switching straight back takes more convincing. */
+    private var previousStreet: String? = null
+    private var streetChangedAt = 0L
+    /** Names and highway numbers seen for the same road (TX 99 is West Grand Parkway South), by name. */
+    private val sameRoad = HashMap<String, MutableSet<String>>()
+    private fun rememberNames(w: com.willwalsh.treker.data.Way) {
+        val names = refsOf(w).map { it } + w.name.uppercase()
+        for (n in names) sameRoad.getOrPut(n) { HashSet() }.addAll(names)
+    }
+    private fun recentNames(name: String): Set<String> =
+        sameRoad[name.uppercase()].orEmpty().flatMap { sameRoad[it].orEmpty() }.toSet()
+    /** A road named only by its number, like TX 99: its number counts as the name. */
+    private fun previousRefName(w: com.willwalsh.treker.data.Way): String? = w.name.uppercase().takeIf { refsOf(w).isEmpty() }
     private val announcedIntersections = HashMap<Long, Long>()
     private val announcedPlaces = HashMap<String, Long>()
     private var streetJob: Job? = null
@@ -123,6 +136,11 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
 
     /** The last name said for each kind of area. */
     private val spokenAreas = HashMap<LiveItem, String>()
+    /** A new area name not yet announced: where and when it was first seen. */
+    private data class AreaPending(val name: String, val since: Long, val where: LatLon)
+    private val areaPending = HashMap<LiveItem, AreaPending>()
+    /** For each kind of area, when you last left each name, to stay quiet when you come back to it soon after. */
+    private val recentAreas = HashMap<LiveItem, HashMap<String, Long>>()
 
     private fun checkArea(fix: Fix) {
         val now = System.currentTimeMillis()
@@ -142,7 +160,12 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                 announcedArea = raw
                 lastLookupInfo = raw
                 if (raw.street != null && street.value == null) street.value = raw.street
+                // Where you start counts as already said, for every kind of area.
+                raw.country?.let { spokenAreas[LiveItem.COUNTRY] = it }
+                raw.state?.let { spokenAreas[LiveItem.STATE] = it }
+                raw.county?.let { spokenAreas[LiveItem.COUNTY] = it }
                 raw.city?.let { spokenAreas[LiveItem.CITY] = it }
+                raw.neighborhood?.let { spokenAreas[LiveItem.NEIGHBORHOOD] = it }
                 // At start, just this: welcome, the street, the city, and that GPS is ready.
                 say(listOfNotNull("Welcome to Blind Explorer.", raw.street?.let { "On $it." }, raw.city?.let { "$it." }, "GPS ready.").joinToString(" "))
                 return@launch
@@ -172,8 +195,23 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
             // A name is said once when you enter it: a stretch where it isn't known (outside city limits for
             // a moment, say) doesn't make it new again. Only a different name is.
             fun changed(item: LiveItem, new: String?, prev: String?, detailed: String) {
-                if (new.isNullOrBlank() || new == prev || spokenAreas[item].equals(new, ignoreCase = true)) return
+                // Compared with what was last said, not the last lookup: a name still waiting to be confirmed must
+                // keep counting even though the lookups already agree on it.
+                if (new.isNullOrBlank() || spokenAreas[item].equals(new, ignoreCase = true)) { areaPending.remove(item); return }
+                // Where boundaries zigzag (cities along a highway, like Houston, Richmond and Katy on the Grand
+                // Parkway), a place is only announced once you've stayed in it a while: about half a kilometer
+                // or 45 seconds in a vehicle, 50 meters or 20 seconds on foot. And one you were in during the last
+                // 10 minutes isn't announced again: you've just come back to it.
+                val p = areaPending[item]
+                val pending = if (p != null && p.name.equals(new, true)) p else AreaPending(new, now, fix.pos).also { areaPending[item] = it }
+                val (needMeters, needMs) = if (inVehicle()) 500.0 to 45_000L else 50.0 to 20_000L
+                if (Geo.distance(pending.where, fix.pos) < needMeters && now - pending.since < needMs) return
+                areaPending.remove(item)
+                val recent = recentAreas.getOrPut(item) { HashMap() }
+                spokenAreas[item]?.let { recent[it.lowercase()] = now }
                 spokenAreas[item] = new
+                val lastHere = recent[new.lowercase()]
+                if (lastHere != null && now - lastHere < 600_000) return
                 if (on(item)) parts.add(if (v == Verbosity.DETAILED) detailed else new)
             }
             changed(LiveItem.COUNTRY, info.country, old?.country, "Entering ${info.country}")
@@ -217,7 +255,12 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     private fun confidentStreet(map: com.willwalsh.treker.data.StreetArea, fix: Fix): com.willwalsh.treker.data.StreetArea.Candidate? {
         val acc = fix.accuracy.toDouble()
         if (acc > 30) return null
-        val c = map.streetCandidates(fix.pos, fix.course)
+        val driving = inVehicle()
+        val c = map.streetCandidates(fix.pos, fix.course).filter { cand ->
+            // In a vehicle at speed, only a street running the way you're going can be the one you're on:
+            // a bridge overhead or a cross street you pass under or over isn't.
+            !(driving && fix.course != null && fix.speed > 5f && (cand.turn ?: 0.0) > 30)
+        }
         val best = c.firstOrNull() ?: return null
         val reach = 20 + acc / 2
         // Being guided: the street the route has you on wins whenever it's close enough to be true,
@@ -253,7 +296,9 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
             run {
                 val near = preferHome(map, fix) ?: confidentStreet(map, fix)
                 // Another name for the road you're already on (the same highway number): not a new street.
-                if (near != null && near.way.name != street.value && refsOf(near.way).any { it in currentRefs }) {
+                if (near != null && near.way.name != street.value &&
+                    (refsOf(near.way).any { it in currentRefs } || near.way.name.uppercase() in currentRefs ||
+                        street.value?.let { cur -> recentNames(cur).any { it.equals(near.way.name, true) } } == true)) {
                     pendingStreet = null; pendingStreetCount = 0
                     return@run
                 }
@@ -268,11 +313,23 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                     // you're on (close, lined up with the way you're going, nothing else near), after a second
                     // fix otherwise.
                     val second = map.streetCandidates(fix.pos, fix.course).firstOrNull { it.way.name != name }
-                    val clear = fix.accuracy <= 15 && near.distance < 10 && fix.course != null &&
+                    val driving = inVehicle()
+                    val clear = !driving && fix.accuracy <= 15 && near.distance < 10 && fix.course != null &&
                         (second == null || second.distance > near.distance * 2 + 6)
-                    if (pendingStreetCount >= (if (clear) 1 else 2)) {
+                    // In a vehicle, roads run side by side (a highway and its frontage road, express lanes), and
+                    // GPS drifts between them: a new street must hold for several fixes over several seconds, and
+                    // going back to the street you just left takes longer still.
+                    val backAgain = name == previousStreet && now - streetChangedAt < 60_000
+                    val confirmed = when {
+                        clear -> pendingStreetCount >= 1
+                        !driving -> pendingStreetCount >= 2
+                        else -> pendingStreetCount >= (if (backAgain) 6 else 4) && now - pendingStreetSince >= (if (backAgain) 15_000 else 6_000)
+                    }
+                    if (confirmed) {
+                        previousStreet = street.value; streetChangedAt = now
+                        rememberNames(near.way)
                         street.value = name
-                        currentRefs = refsOf(near.way)
+                        currentRefs = refsOf(near.way) + setOfNotNull(previousRefName(near.way))
                         if (on(LiveItem.STREET)) say(when (settings.streetVerbosity) {
                             Verbosity.BRIEF -> name
                             Verbosity.NORMAL -> "On $name"

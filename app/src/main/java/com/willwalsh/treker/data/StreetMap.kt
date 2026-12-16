@@ -194,7 +194,8 @@ class StreetArea(val center: LatLon, val radius: Double, val ways: List<Way>, va
         streetCandidates(p, course).firstOrNull()?.let { it.way to it.distance }
 
     /** A street near you: [score] is the distance with the walking-direction and path adjustments. */
-    data class Candidate(val way: Way, val score: Double, val distance: Double)
+    /** [turn]: how far, in degrees, the street's nearest stretch is from the way you're going (0 to 90), or null. */
+    data class Candidate(val way: Way, val score: Double, val distance: Double, val turn: Double? = null)
 
     /** The best match for each differently named street near [p], best first. */
     fun streetCandidates(p: LatLon, course: Double? = null, within: Double = 80.0): List<Candidate> {
@@ -207,16 +208,18 @@ class StreetArea(val center: LatLon, val radius: Double, val ways: List<Way>, va
                 val d = distanceToSegment(p, a, b)
                 if (d > within) continue
                 var score = d
+                var turn: Double? = null
                 // A footpath or trail only wins when you're right on it; otherwise a real street nearby
                 // is almost always where you are (sidewalks and back-yard trails run beside streets).
                 if (w.kind in PATH_KINDS && d > 6) score += 12.0
                 if (course != null && d < 40) {
                     val diff = Math.abs(Geo.angleDiff(course, Geo.bearing(a, b)))
                     val along = minOf(diff, 180 - diff) // either direction along the street
+                    turn = along
                     if (along > 35) score += 15.0
                 }
                 val prev = best[w.name]
-                if (prev == null || score < prev.score) best[w.name] = Candidate(w, score, d)
+                if (prev == null || score < prev.score) best[w.name] = Candidate(w, score, d, turn)
             }
         }
         return best.values.sortedBy { it.score }
