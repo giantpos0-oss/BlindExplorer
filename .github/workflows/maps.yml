@@ -253,6 +253,11 @@ jobs:
           df = df[inside]
           df.to_csv("work/places.csv", index=False)
           print(len(df), "places in the region")
+          if len(df) == 0:
+              # An empty answer usually means Overture's newest release was still being uploaded: say so, and fail
+              # this optional step visibly, so the map is still built and the missing places are easy to spot.
+              print(f"::warning title=No Overture places::{os.environ.get('NAME')} got no places from Overture release {rel}")
+              sys.exit(1)
           print(df["operating_status"].value_counts(dropna=False).to_string())
           print(df["confidence"].describe().to_string())
           print(df["sources"].head(3).to_string())
