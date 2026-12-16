@@ -179,14 +179,14 @@ class RouteFollower(
         // lanes run 30 to 80 meters from the main lanes, and GPS can put you on the wrong one for a few seconds:
         // still heading the way the route goes, you're only off it when you're well away (100 meters) or stay
         // away for 15 seconds; heading another way, after 45 meters for 4 seconds.
-        val now = System.currentTimeMillis()
+        val clock = System.currentTimeMillis()
         val course0 = f.course
         val parallel = !walking && course0 != null && Math.abs(Geo.angleDiff(course0, Geo.bearing(pts[bestSeg], pts[bestSeg + 1]))).let { minOf(it, 180 - it) } < 25
         val offLimit = if (walking) 20.0 + f.accuracy.coerceAtMost(20f) else 35.0 + f.accuracy.coerceAtMost(25f)
         if (bestD > offLimit) {
-            if (offSince == 0L) offSince = now
+            if (offSince == 0L) offSince = clock
             offCount++
-            val away = now - offSince
+            val away = clock - offSince
             val gone = when {
                 walking -> offCount >= 3
                 parallel -> bestD > 100 || (offCount >= 6 && away >= 15_000)
