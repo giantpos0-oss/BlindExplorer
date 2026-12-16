@@ -70,15 +70,21 @@ class Scene:
         time.sleep(3)
         adb("shell", "pkill", "-INT", "screenrecord"); time.sleep(3); self.p.wait(timeout=30)
         raw = f"{OUT}/{self.name}-raw.mp4"; adb("pull", f"/sdcard/{self.name}.mp4", raw)
-        cap = f"{OUT}/{self.name}.txt"; open(cap, "w").write(self.caption)
         out = f"{OUT}/{self.name}.mp4"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-vf",
-            f"scale=720:-2,fps=30,drawtext=fontfile={FONT}:textfile={cap}:fontsize=30:fontcolor=white:line_spacing=8:"
-            "box=1:boxcolor=0x0D47A1@0.92:boxborderw=18:x=(w-text_w)/2:y=60",
+        # One drawtext per caption line (a newline inside drawtext shows as a box), over a blue band.
+        lines = self.caption.split("\n")
+        vf = f"scale=720:-2,fps=30,drawbox=x=0:y=40:w=iw:h={30 + 38 * len(lines)}:color=0x0D47A1@0.94:t=fill"
+        for i, line in enumerate(lines):
+            f = f"{OUT}/{self.name}-{i}.txt"; open(f, "w").write(line)
+            vf += f",drawtext=fontfile={FONT}:textfile={f}:fontsize=26:fontcolor=white:x=(w-text_w)/2:y={55 + 38 * i}"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-vf", vf,
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p", "-an", out], check=True)
         clips.append(out); print("Recorded", self.name)
 
-# Setup, off camera: permissions, location in Washington, D.C., and the D.C. map.
+# Setup, off camera: no "isn't responding" popups (the emulator is slow), permissions, location in
+# Washington, D.C., and the D.C. map.
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+adb("shell", "settings", "put", "global", "anr_show_background", "0")
 WALK = [(38.89350, -77.02195), (38.89500, -77.02195), (38.89660, -77.02195), (38.89800, -77.02195)]
 for _ in range(3): geo(*WALK[0]); time.sleep(1)
 for p in ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS", "RECORD_AUDIO"]:
@@ -97,29 +103,29 @@ while time.time() < end:
     time.sleep(15)
 adb("shell", "input", "keyevent", "BACK"); time.sleep(2)
 
-with Scene("1-open", "BlindExplorer is a GPS app for blind\nand low-vision people.\nThis video shows each permission it uses."):
+with Scene("1-open", "BlindExplorer: GPS for blind and\nlow-vision people. This video shows\neach permission it uses."):
     tap("Explore", exact=True); to_top(); time.sleep(4)
 
-with Scene("2-accessibility", "Accessibility service:\nthe user turns on\n\"BlindExplorer map gestures\"\nin Android's accessibility settings."):
+with Scene("2-accessibility", "Accessibility service: the user turns on\n\"BlindExplorer map gestures\" in\nAndroid's accessibility settings."):
     adb("shell", "am", "start", "-a", "android.settings.ACCESSIBILITY_SETTINGS"); time.sleep(4)
     scroll_to("BlindExplorer map gestures"); tap("BlindExplorer map gestures"); time.sleep(2)
     tap("Use BlindExplorer map gestures") or tap("BlindExplorer map gestures", wait=5)
     time.sleep(2); tap("Allow", exact=True, wait=8); time.sleep(3)
 
-with Scene("3-gestures", "Map gestures in use:\nswipes on the map browsing area\ngo to BlindExplorer, not the screen reader,\nto step along streets and intersections."):
+with Scene("3-gestures", "Map gestures in use: swipes on the map\nbrowsing area go to BlindExplorer, not\nthe screen reader, to step along streets."):
     adb("shell", "am", "start", "-n", f"{PKG}/.MainActivity"); time.sleep(4)
     tap("Map browsing", exact=True); tap("Start from my location", wait=10); time.sleep(3)
     for d in [("540", "2300", "540", "1900"), ("540", "2300", "540", "1900"), ("300", "2100", "800", "2100"), ("540", "2300", "540", "1900")]:
         adb("shell", "input", "swipe", *d, "200"); time.sleep(3)
 
-with Scene("4-location", "Location foreground service (navigation):\nlive exploration keeps announcing streets\nwith the screen off or another app open.\nA notification shows while it runs."):
+with Scene("4-location", "Location service (navigation): streets\nare announced with the screen off or\nanother app open. A notification shows."):
     tap("Explore", exact=True); to_top()
     for p in WALK: geo(*p); time.sleep(3)
     adb("shell", "input", "keyevent", "HOME"); time.sleep(2)
     adb("shell", "cmd", "statusbar", "expand-notifications"); time.sleep(6)
     adb("shell", "cmd", "statusbar", "collapse")
 
-with Scene("5-microphone", "Microphone foreground service:\nwith voice control on, BlindExplorer listens\nfor the wake word \"wake up\",\nwith a notification showing."):
+with Scene("5-microphone", "Microphone service: with voice control\non, BlindExplorer listens for the wake\nword \"wake up\". A notification shows."):
     adb("shell", "am", "start", "-n", f"{PKG}/.MainActivity"); time.sleep(3)
     tap("Explore", exact=True); to_top()
     tap("Voice control"); tap("Continue", exact=True, wait=8)
@@ -132,7 +138,7 @@ with Scene("5-microphone", "Microphone foreground service:\nwith voice control o
 
 # Make the installed D.C. map look old, so the background check finds a newer one.
 adb("shell", "run-as", PKG, "sqlite3", "files/maps/us-district-of-columbia.db", "UPDATE meta SET value='2000-01-01' WHERE key='built'")
-with Scene("6-datasync", "Data sync foreground service:\na newer offline map downloads in the background\nas \"Updating maps\", even with the app closed."):
+with Scene("6-datasync", "Data sync service: a newer offline map\ndownloads in the background as\n\"Updating maps\", even with the app closed."):
     adb("shell", "am", "force-stop", PKG); time.sleep(2)
     jobs = re.findall(r"JOB #u\d+a\d+/(\d+):[^\n]*" + PKG, adb("shell", "dumpsys", "jobscheduler"))
     for j in set(jobs): adb("shell", "cmd", "jobscheduler", "run", "-f", PKG, j)
