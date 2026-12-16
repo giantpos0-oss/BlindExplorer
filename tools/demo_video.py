@@ -126,13 +126,19 @@ with Scene("4-location", "Location service (navigation): streets\nare announced 
     adb("shell", "cmd", "statusbar", "collapse")
 
 # Make the installed D.C. map look old, so the background check finds a newer one.
-adb("shell", "run-as", PKG, "sqlite3", "files/maps/us-district-of-columbia.db", "UPDATE meta SET value='2000-01-01' WHERE key='built'")
+r = subprocess.run(["adb", "shell", "run-as", PKG, "sqlite3", "files/maps/us-district-of-columbia.db",
+    "\"UPDATE meta SET value='2000-01-01' WHERE key='built'; SELECT value FROM meta WHERE key='built';\""], capture_output=True, text=True)
+print("sqlite:", r.stdout.strip(), r.stderr.strip())
+print("maps:", adb("shell", "run-as", PKG, "ls", "-la", "files/maps"))
+print("jobs:", [l for l in adb("shell", "dumpsys", "jobscheduler").splitlines() if PKG in l and "JOB #" in l][:10])
 with Scene("5-datasync", "Data sync service: a newer offline map\ndownloads in the background as\n\"Updating maps\", even with the app closed."):
     # BlindExplorer in the background (not force-stopped, which would cancel its background jobs).
     adb("shell", "input", "keyevent", "HOME"); time.sleep(2)
     # WorkManager's periodic map check is job 0; run it now instead of waiting six hours.
     jobs = set(re.findall(r"JOB #u\d+a\d+/(\d+):[^\n]*" + PKG, adb("shell", "dumpsys", "jobscheduler"))) | {"0"}
-    for j in jobs: print("Run job", j, adb("shell", "cmd", "jobscheduler", "run", "-f", PKG, j).strip())
+    for j in jobs:
+        r = subprocess.run(["adb", "shell", "cmd", "jobscheduler", "run", "-f", PKG, j], capture_output=True, text=True)
+        print("Run job", j, r.stdout.strip(), r.stderr.strip())
     adb("shell", "cmd", "statusbar", "expand-notifications")
     for _ in range(12): time.sleep(2)
     adb("shell", "cmd", "statusbar", "collapse")
