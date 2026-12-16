@@ -135,11 +135,14 @@ with Scene("5-microphone", "Microphone service: with voice control\non, BlindExp
     adb("shell", "input", "keyevent", "HOME"); time.sleep(2)
     adb("shell", "cmd", "statusbar", "expand-notifications"); time.sleep(6)
     adb("shell", "cmd", "statusbar", "collapse")
+print("Crashes so far:", [l for l in adb("logcat", "-d", "-b", "crash").splitlines()][:60])
+print("Voice log:", [l for l in adb("logcat", "-d").splitlines() if "BlindExplorer" in l or "Voice" in l or "vosk" in l.lower()][-40:])
 
 # Make the installed D.C. map look old, so the background check finds a newer one.
 adb("shell", "run-as", PKG, "sqlite3", "files/maps/us-district-of-columbia.db", "UPDATE meta SET value='2000-01-01' WHERE key='built'")
 with Scene("6-datasync", "Data sync service: a newer offline map\ndownloads in the background as\n\"Updating maps\", even with the app closed."):
-    adb("shell", "am", "force-stop", PKG); time.sleep(2)
+    # BlindExplorer in the background (not force-stopped, which would cancel its background jobs).
+    adb("shell", "input", "keyevent", "HOME"); time.sleep(2)
     jobs = re.findall(r"JOB #u\d+a\d+/(\d+):[^\n]*" + PKG, adb("shell", "dumpsys", "jobscheduler"))
     for j in set(jobs): adb("shell", "cmd", "jobscheduler", "run", "-f", PKG, j)
     adb("shell", "cmd", "statusbar", "expand-notifications")
@@ -149,4 +152,5 @@ with Scene("6-datasync", "Data sync service: a newer offline map\ndownloads in t
 open(f"{OUT}/list.txt", "w").write("".join(f"file '{os.path.basename(c)}'\n" for c in clips))
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", f"{OUT}/list.txt", "-c", "copy",
     f"{OUT}/blindexplorer-permissions-demo.mp4"], check=True)
+print("Map update log:", [l for l in adb("logcat", "-d").splitlines() if "WM-" in l or "MapUpdate" in l][-30:])
 print("Done")
