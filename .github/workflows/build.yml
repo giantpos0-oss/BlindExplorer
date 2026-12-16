@@ -20,6 +20,9 @@ jobs:
             echo "::error title=Release notes missing::docs/release-notes.md has no '## Version $ver' heading. Add notes for $ver, and update docs/user-guide.md for any change people will notice."
             exit 1
           fi
+      # The full license text of every open source project in the app, for Open source licenses on the Help tab.
+      - name: Gather open source licenses
+        run: python3 tools/licenses.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -69,7 +72,7 @@ jobs:
             app/build/outputs/apk/github/release/*.apk
             app/build/outputs/bundle/playRelease/*.aab
       # Publish the signed APK as a public download (no GitHub sign-in needed):
-      # https://github.com/<owner>/<repo>/releases/latest/download/Treker.apk
+      # https://github.com/<owner>/<repo>/releases/latest/download/BlindExplorer.apk
       # Only builds signed with Treker's own key are published, so every published version installs over the last.
       # Voice control's speech engines, downloaded by the app only when voice control is turned on.
       - name: Publish voice engines
@@ -90,10 +93,8 @@ jobs:
           cp "$(ls app/build/outputs/apk/github/release/*.apk | head -1)" BlindExplorer.apk
           # For the Play Store: uploaded in Play Console, signed with the upload key (this same key).
           cp "$(ls app/build/outputs/bundle/playRelease/*.aab | head -1)" BlindExplorer-Play.aab
-          # The old file name stays too, so links to Treker.apk keep working.
-          cp BlindExplorer.apk Treker.apk
           if gh release view "v$ver" >/dev/null 2>&1; then
-            gh release upload "v$ver" BlindExplorer.apk Treker.apk BlindExplorer-Play.aab --clobber
+            gh release upload "v$ver" BlindExplorer.apk BlindExplorer-Play.aab --clobber
           else
-            gh release create "v$ver" BlindExplorer.apk Treker.apk BlindExplorer-Play.aab --title "BlindExplorer $ver" --notes "Install BlindExplorer.apk on your Android phone. What is new: https://github.com/${{ github.repository }}/blob/main/docs/release-notes.md" --latest
+            gh release create "v$ver" BlindExplorer.apk BlindExplorer-Play.aab --title "BlindExplorer $ver" --notes "Install BlindExplorer.apk on your Android phone. What is new: https://github.com/${{ github.repository }}/blob/main/docs/release-notes.md" --latest
           fi

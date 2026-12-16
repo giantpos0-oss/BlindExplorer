@@ -27,6 +27,7 @@ enum class SettingsPage(val title: String) {
     VOICE("Voice control"),
     BACKUP("Back up and restore"),
     GUIDE("User guide"),
+    LICENSES("Open source licenses"),
 }
 
 /** Which tab is showing, and a place to start map browsing from. */

@@ -71,6 +71,7 @@ fun HelpSettingsScreen() {
                 }
                 Heading("Help")
                 BigButton(Page.GUIDE.title) { AppNav.openPage(Page.GUIDE) }
+                BigButton(Page.LICENSES.title) { AppNav.openPage(Page.LICENSES) }
                 BigButton("Send logs") {
                     val sp = (context.applicationContext as com.willwalsh.treker.TrekerApp).speaker
                     sp.say("Gathering logs.", true)
@@ -103,6 +104,13 @@ fun HelpSettingsScreen() {
             Page.GESTURES -> GestureSettings()
             Page.MAPS -> OfflineMapsSection()
             Page.REPORTS -> ReportsSection()
+            Page.LICENSES -> {
+                val text = remember {
+                    runCatching { context.assets.open("open-source-licenses.md").bufferedReader().use { it.readText() } }
+                        .getOrDefault("# Open source licenses\n\nThe licenses are listed in the user guide, under Where the information comes from.")
+                }
+                GuideText(text)
+            }
             Page.GUIDE -> {
                 val guide = remember { runCatching { context.assets.open("user-guide.md").bufferedReader().use { it.readText() } }.getOrDefault("") }
                 GuideText(guide)

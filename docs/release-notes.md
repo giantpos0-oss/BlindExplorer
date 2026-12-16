@@ -1,5 +1,11 @@
 # BlindExplorer release notes
 
+## Version 0.12.7
+
+- New Open source licenses button on the Settings and help tab, under Help. It credits every open source project and data source in BlindExplorer, says what each is used for, and has each one's full license text.
+- The user guide's Where the information comes from now also credits the speech recognition: Vosk, and NVIDIA's Parakeet model.
+- New versions are now only published as BlindExplorer.apk. The old copy under the name Treker.apk is no longer added.
+
 ## Version 0.12.6
 
 - Offline maps for the United Kingdom: each county of England, plus Scotland and Wales, in Offline maps under United Kingdom. Northern Ireland isn't available yet.

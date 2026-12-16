@@ -398,6 +398,8 @@ Updates: keeps BlindExplorer itself up to date, straight from its GitHub page.
 
 User guide: this guide.
 
+Open source licenses: who made each open source part of BlindExplorer and the data it uses, what each is for, and its full license text.
+
 # Sending logs when something goes wrong
 
 BlindExplorer keeps a log of what it does: what it said and when speech was cut off, what voice control heard and which command it ran, Where am I and shakes, GPS turning on and off, guidance, map updates, errors and crashes. It also includes Android's own log for BlindExplorer, plus your phone model, Android version, speech engine and which screen readers are on. The log stays on your phone. It only leaves when you send it yourself.
@@ -411,7 +413,7 @@ When something goes wrong, send the logs soon after, while it's still recent.
 
 # Where the information comes from
 
-Map data © OpenStreetMap contributors, available under the Open Database License. Streets, intersections, places and addresses come from OpenStreetMap. Businesses and other places also come from Overture Maps, which combines Foursquare, Microsoft, Meta, business registries and others, under the CDLA Permissive 2.0 license; exact house numbers come from Overture's address points. In the United States, state, county, city and zip code areas, and the house number ranges used to work out addresses, come from the U.S. Census Bureau. Elsewhere, areas come from OpenStreetMap. Routes are made on your phone by the Valhalla routing engine. On the Camera screen, text is read with PaddleOCR and traffic lights are spotted with YOLOX-Nano, both open source under the Apache 2.0 license, running on your phone with ONNX Runtime. Public transit trips come from Transitous, a free community service using open timetable data; its data sources are listed at transitous.org/sources, and the Settings and help tab has a button that opens that page.
+Map data © OpenStreetMap contributors, available under the Open Database License. The full list of open source projects and their licenses is under Open source licenses on the Settings and help tab. Streets, intersections, places and addresses come from OpenStreetMap. Businesses and other places also come from Overture Maps, which combines Foursquare, Microsoft, Meta, business registries and others, under the CDLA Permissive 2.0 license; exact house numbers come from Overture's address points. In the United States, state, county, city and zip code areas, and the house number ranges used to work out addresses, come from the U.S. Census Bureau. Elsewhere, areas come from OpenStreetMap. Routes are made on your phone by the Valhalla routing engine, under the MIT license. On the Camera screen, text is read with PaddleOCR and traffic lights are spotted with YOLOX-Nano, both open source under the Apache 2.0 license, running on your phone with ONNX Runtime, by Microsoft, under the MIT license. Voice control's quick speech recognizer is Vosk, by Alpha Cephei, under the Apache 2.0 license. The accurate one, Parakeet TDT 0.6B v3, is a speech recognition model by NVIDIA, used under the Creative Commons Attribution 4.0 license, in a version made by the sherpa-onnx project, which runs it on your phone under the Apache 2.0 license. Public transit trips come from Transitous, a free community service using open timetable data; its data sources are listed at transitous.org/sources, and the Settings and help tab has a button that opens that page.
 
 How places are put together, so there's one entry for each real place:
 
