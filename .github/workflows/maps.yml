@@ -123,9 +123,10 @@ jobs:
           fi
           echo "Downloading $url"
           # Geofabrik sometimes refuses GitHub's machines for a while: keep trying for about 45 minutes.
-          curl -fL --retry 20 --retry-delay 120 --retry-all-errors --connect-timeout 60 \
+          # A download that stalls (under 20 KB a second for 90 seconds) is dropped and tried again.
+          curl -fL --retry 20 --retry-delay 120 --retry-all-errors --connect-timeout 60 --speed-limit 20000 --speed-time 90 \
             -o work/region.osm.pbf "$url" \
-          || curl -fL --retry 4 --retry-delay 60 --retry-all-errors --connect-timeout 60 \
+          || curl -fL --retry 4 --retry-delay 60 --retry-all-errors --connect-timeout 60 --speed-limit 20000 --speed-time 90 \
             -o work/region.osm.pbf "https://download.openstreetmap.fr/extracts/${{ matrix.region.path }}-latest.osm.pbf" \
           || { [ -s cached-osm/region.osm.pbf ] && echo "Download failed: using the last extract that downloaded." \
                && cp cached-osm/region.osm.pbf work/region.osm.pbf; } \
