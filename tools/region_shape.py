@@ -14,9 +14,14 @@ def region_shape():
             if sr.record[f.index("STATEFP")] == fips:
                 return shape(sr.shape.__geo_interface__)
         raise SystemExit(f"No Census state {fips}")
+    return read_poly("work/region.poly")
+
+
+def read_poly(path):
+    from shapely.geometry import Polygon, MultiPolygon
     # Osmosis .poly: a name line, then sections of "lon lat" lines each ending in END; a section whose
     # name starts with ! is a hole in the one before it.
-    lines = [l.strip() for l in open("work/region.poly") if l.strip()]
+    lines = [l.strip() for l in open(path) if l.strip()]
     parts, holes, i = [], [], 1
     while i < len(lines) and lines[i] != "END":
         name = lines[i]; i += 1

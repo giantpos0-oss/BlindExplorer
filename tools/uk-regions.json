@@ -5,7 +5,8 @@
   "name": "Bedfordshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/berkshire",
@@ -13,7 +14,8 @@
   "name": "Berkshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/bristol",
@@ -21,7 +23,8 @@
   "name": "Bristol",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/buckinghamshire",
@@ -29,7 +32,8 @@
   "name": "Buckinghamshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/cambridgeshire",
@@ -37,7 +41,8 @@
   "name": "Cambridgeshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/cheshire",
@@ -45,7 +50,8 @@
   "name": "Cheshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/cornwall",
@@ -53,7 +59,8 @@
   "name": "Cornwall",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/cumbria",
@@ -61,7 +68,8 @@
   "name": "Cumbria",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/derbyshire",
@@ -69,7 +77,8 @@
   "name": "Derbyshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/devon",
@@ -77,7 +86,8 @@
   "name": "Devon",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/dorset",
@@ -85,7 +95,8 @@
   "name": "Dorset",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/durham",
@@ -93,7 +104,8 @@
   "name": "Durham",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/east-sussex",
@@ -101,7 +113,8 @@
   "name": "East Sussex",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/east-yorkshire-with-hull",
@@ -109,7 +122,8 @@
   "name": "East Yorkshire with Hull",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/essex",
@@ -117,7 +131,8 @@
   "name": "Essex",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/gloucestershire",
@@ -125,7 +140,8 @@
   "name": "Gloucestershire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/greater-london",
@@ -133,7 +149,8 @@
   "name": "Greater London",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/greater-manchester",
@@ -141,7 +158,8 @@
   "name": "Greater Manchester",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/hampshire",
@@ -149,7 +167,8 @@
   "name": "Hampshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/herefordshire",
@@ -157,7 +176,8 @@
   "name": "Herefordshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/hertfordshire",
@@ -165,7 +185,8 @@
   "name": "Hertfordshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/isle-of-wight",
@@ -173,7 +194,8 @@
   "name": "Isle of Wight",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/kent",
@@ -181,7 +203,8 @@
   "name": "Kent",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/lancashire",
@@ -189,7 +212,8 @@
   "name": "Lancashire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/leicestershire",
@@ -197,7 +221,8 @@
   "name": "Leicestershire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/lincolnshire",
@@ -205,7 +230,8 @@
   "name": "Lincolnshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/merseyside",
@@ -213,7 +239,8 @@
   "name": "Merseyside",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/norfolk",
@@ -221,7 +248,8 @@
   "name": "Norfolk",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/north-yorkshire",
@@ -229,7 +257,8 @@
   "name": "North Yorkshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/northamptonshire",
@@ -237,7 +266,8 @@
   "name": "Northamptonshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/northumberland",
@@ -245,7 +275,8 @@
   "name": "Northumberland",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/nottinghamshire",
@@ -253,7 +284,8 @@
   "name": "Nottinghamshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/oxfordshire",
@@ -261,7 +293,8 @@
   "name": "Oxfordshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/rutland",
@@ -269,7 +302,8 @@
   "name": "Rutland",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/shropshire",
@@ -277,7 +311,8 @@
   "name": "Shropshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/somerset",
@@ -285,7 +320,8 @@
   "name": "Somerset",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/south-yorkshire",
@@ -293,7 +329,8 @@
   "name": "South Yorkshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/staffordshire",
@@ -301,7 +338,8 @@
   "name": "Staffordshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/suffolk",
@@ -309,7 +347,8 @@
   "name": "Suffolk",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/surrey",
@@ -317,7 +356,8 @@
   "name": "Surrey",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/tyne-and-wear",
@@ -325,7 +365,8 @@
   "name": "Tyne and Wear",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/warwickshire",
@@ -333,7 +374,8 @@
   "name": "Warwickshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/west-midlands",
@@ -341,7 +383,8 @@
   "name": "West Midlands",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/west-sussex",
@@ -349,7 +392,8 @@
   "name": "West Sussex",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/west-yorkshire",
@@ -357,7 +401,8 @@
   "name": "West Yorkshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/wiltshire",
@@ -365,7 +410,8 @@
   "name": "Wiltshire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/england/worcestershire",
@@ -373,7 +419,8 @@
   "name": "Worcestershire",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "England"
  },
  {
   "path": "europe/united-kingdom/scotland",
@@ -381,7 +428,8 @@
   "name": "Scotland",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "Scotland"
  },
  {
   "path": "europe/united-kingdom/wales",
@@ -389,6 +437,7 @@
   "name": "Wales",
   "group": "United Kingdom",
   "country": "United Kingdom",
-  "cc": "GB"
+  "cc": "GB",
+  "state": "Wales"
  }
 ]

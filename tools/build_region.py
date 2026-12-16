@@ -887,6 +887,8 @@ def main():
     ap.add_argument("--census", nargs="*", default=[],
                     help="Census shapefiles for state, county and city areas (tl_*_state, tl_*_county, tl_*_place)")
     ap.add_argument("--country", help="Country name for the whole region, e.g. United States")
+    ap.add_argument("--state", help="State or nation for the whole region when the extract cuts its boundary off, e.g. England")
+    ap.add_argument("--outline", help="Osmosis .poly outline of the region, used as the --state area")
     ap.add_argument("--addrfeat", nargs="*", default=[], help="Census ADDRFEAT shapefiles: house number ranges along streets")
     ap.add_argument("--places", help="CSV of places from Overture Maps, merged with OpenStreetMap's without duplicates")
     ap.add_argument("--points", help="CSV of address points (number,street,unit,postcode,lat,lon), e.g. from Overture Maps")
@@ -931,6 +933,17 @@ def main():
         found = list(census_areas(path, b, level))
         if found:
             p2.areas = [a for a in p2.areas if a[0] != level and not (level == "city" and a[0] == "cdp")] + found
+    if args.state:
+        # A county extract cuts the boundary of the nation around it, so the area is the region's own outline.
+        if args.outline:
+            import os
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from region_shape import read_poly
+            geom = read_poly(args.outline)
+        else:
+            geom = box(b[1] - 0.05, b[0] - 0.05, b[3] + 0.05, b[2] + 0.05)
+        p2.areas = [a for a in p2.areas if a[0] != "state"]
+        p2.areas.append(("state", args.state, geom))
     if args.country:
         p2.areas = [a for a in p2.areas if a[0] != "country"]
         p2.areas.append(("country", args.country, box(b[1] - 0.5, b[0] - 0.5, b[3] + 0.5, b[2] + 0.5)))

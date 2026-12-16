@@ -81,6 +81,7 @@ jobs:
       COUNTRY: ${{ matrix.region.country || 'United States' }}
       CC: ${{ matrix.region.cc || 'US' }}
       FIPS: ${{ matrix.region.fips }}
+      STATE: ${{ matrix.region.state }}
     steps:
       - uses: actions/checkout@v4
 
@@ -267,6 +268,7 @@ jobs:
           fi
           python3 tools/build_region.py work/region.osm.pbf "work/$ID.db" --id "$ID" --name "$NAME" --country "$COUNTRY" \
             "${census[@]}" $( [ -s work/points.csv ] && echo "--points work/points.csv" ) \
+            ${STATE:+--state "$STATE"} $( [ -n "$STATE" ] && [ -s work/region.poly ] && echo "--outline work/region.poly" ) \
             $( [ -s work/places.csv ] && echo "--places work/places.csv" )
           gzip -6 -c "work/$ID.db" > "work/$ID.db.gz"
 
