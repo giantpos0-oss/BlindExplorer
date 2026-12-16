@@ -225,7 +225,10 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                         preRoll.clear()
                         continue
                     }
-                    val talking = app.speaker.speaking
+                    // Through the loudspeaker, the microphone hears BlindExplorer's voice and its echo for a
+                    // moment after; recognizers mishear it as other words. So it counts as talking a bit longer.
+                    val loud = app.speaker.onLoudspeaker
+                    val talking = if (loud) app.speaker.talkingWithin(800) else app.speaker.speaking
 
                     preRoll.addLast(piece); while (preRoll.size > 25) preRoll.removeFirst()
                     if (inSpeech) utterance.add(piece)
@@ -257,7 +260,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                         // Talking over BlindExplorer, like in Voice Companion: a command stops its speech at
                         // once. Its own voice heard back through the microphone is often misheard as other
                         // words, so only something that is a command (or stop, quiet, wait) counts.
-                        if (state.value == State.AWAKE && talking && p.isNotEmpty() && !interrupted && overSpeech(p)) {
+                        if (state.value == State.AWAKE && talking && p.isNotEmpty() && !interrupted && overSpeech(p, loud)) {
                             interrupted = true
                             com.willwalsh.treker.diag.AppLog.i("Voice", "Talked over speech: $p")
                             app.speaker.stop()
@@ -286,10 +289,16 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                     val audio = join(utterance)
                     val wasInterrupted = interrupted
                     val echoRisk = talkingAtStart || talking
+                    val endLoud = loud
                     utterance.clear(); inSpeech = false; partial = ""; interrupted = false; talkingAtStart = false
                     if (text.isBlank()) { if (state.value == State.AWAKE) main.post { nothingHeard() }; continue }
-                    // BlindExplorer's own words heard back, with nothing of yours: ignored.
-                    if (echoRisk && !wasInterrupted && yours(text).none { it.length >= 3 }) continue
+                    // BlindExplorer's own words heard back, with nothing of yours: ignored. Through the loudspeaker,
+                    // anything heard while it talks is ignored, unless you stopped it first with stop or quiet:
+                    // its own voice, misheard, would otherwise be taken as a command and cut it off.
+                    if (echoRisk && !wasInterrupted && (endLoud || yours(text).none { it.length >= 3 })) {
+                        com.willwalsh.treker.diag.AppLog.i("Voice", "Ignored, heard while speaking: $text")
+                        continue
+                    }
                     // "Stop", "quiet" and the like, said over BlindExplorer: the speech stopped, and that's all.
                     if (wasInterrupted && CommandParser.clean(text) in HUSH) continue
                     when (state.value) {
@@ -318,9 +327,11 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     }
 
     /** The words heard that BlindExplorer hasn't just said itself. */
-    private fun overSpeech(heard: String): Boolean {
+    private fun overSpeech(heard: String, loud: Boolean): Boolean {
         val mine = yours(heard)
         if (mine.isEmpty()) return false
+        // Through the loudspeaker, only stop, quiet and the like cut BlindExplorer off, and only said on their own.
+        if (loud) return mine.size <= 2 && mine.any { it in LOUD_STOP_WORDS }
         if (mine.any { it in STOP_WORDS }) return true
         return mine.size >= 2 && CommandParser.parse(mine.joinToString(" ")) !is Command.Other
     }
@@ -690,4 +701,5 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     }
 }
 
+private val LOUD_STOP_WORDS = setOf("stop", "quiet", "hush", "shush", "cancel")
 private val STOP_WORDS = setOf("stop", "quiet", "okay", "wait", "hush", "shush", "enough", "cancel")

@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.12.5
+
+- Fixed: Where am I and other speech getting cut off when voice control is on and BlindExplorer talks through the phone's speaker. The microphone was hearing BlindExplorer's own voice and taking it as a command. Now, through the phone's speaker, voice control ignores everything while BlindExplorer talks, and for a moment after, except stop, quiet, hush or cancel said on their own. With headphones or a Bluetooth speaker, you can still talk over it with any command.
+
 ## Version 0.12.4
 
 - New Send logs and Copy logs buttons, under Help on the Settings and help tab. They gather one log for the whole app: speech, voice control, Where am I, shakes, GPS, guidance, map updates, errors and crashes, plus your phone and speech engine details. Send logs opens the share menu with the log attached as a text file.

@@ -79,8 +79,11 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
     @Volatile private var lastId: String? = null
     /** Something you asked for (Where am I, a command's answer), still being said: never cut off by automatic announcements. */
     @Volatile private var askedId: String? = null
+    /** When BlindExplorer last stopped talking: its voice can still be echoing in the room for a moment. */
+    @Volatile var stoppedTalkingAt = 0L
+        private set
     private fun finished(id: String?) {
-        if (id != null && id == lastId) lastId = null
+        if (id != null && id == lastId) { lastId = null; stoppedTalkingAt = System.currentTimeMillis() }
         if (id != null && id == askedId) askedId = null
     }
 
@@ -262,6 +265,32 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
      * TalkBack and SandFly also use, and voice control asks many times a second, which slowed them down.
      */
     val speaking: Boolean get() = lastId != null
+
+    /** Talking, or stopped less than [ms] ago. */
+    fun talkingWithin(ms: Long): Boolean = lastId != null || System.currentTimeMillis() - stoppedTalkingAt < ms
+
+    /**
+     * Whether BlindExplorer's voice comes out of the phone's own loudspeaker, where the microphone hears it,
+     * rather than headphones, earbuds, a Bluetooth speaker or hearing aids.
+     */
+    @Volatile private var loudCheckedAt = 0L
+    @Volatile private var loudCached = true
+    /** Checked at most every 2 seconds: voice control asks many times a second. */
+    val onLoudspeaker: Boolean get() {
+        val now = System.currentTimeMillis()
+        if (now - loudCheckedAt > 2000) { loudCheckedAt = now; loudCached = checkLoudspeaker() }
+        return loudCached
+    }
+    private fun checkLoudspeaker(): Boolean = runCatching {
+        val outs = am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS)
+        val private = setOf(
+            android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES, android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET,
+            android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+            android.media.AudioDeviceInfo.TYPE_USB_HEADSET, android.media.AudioDeviceInfo.TYPE_HEARING_AID,
+            android.media.AudioDeviceInfo.TYPE_BLE_HEADSET, android.media.AudioDeviceInfo.TYPE_BLE_SPEAKER,
+        )
+        outs.none { it.type in private }
+    }.getOrDefault(true)
 
     @Suppress("DEPRECATION")
     fun tick(ms: Long = 30) {
