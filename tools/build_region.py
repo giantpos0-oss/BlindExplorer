@@ -18,6 +18,7 @@ Map data © OpenStreetMap contributors, ODbL.
 """
 import argparse
 import datetime
+import os
 import sqlite3
 import struct
 import sys
@@ -963,6 +964,12 @@ def main():
     db.executemany("INSERT INTO areas VALUES (?,?,?,?,?,?,?,?)", arows)
 
     b = p2.bbox
+    if args.outline:
+        # Long ways and relations reach well outside a county extract; what the map covers is its outline.
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from region_shape import read_poly
+        x0, y0, x1, y1 = read_poly(args.outline).bounds
+        b = [max(b[0], y0), max(b[1], x0), min(b[2], y1), min(b[3], x1)]
     meta = {
         "id": args.id, "name": args.name, "format": "1",
         "minlat": b[0], "minlon": b[1], "maxlat": b[2], "maxlon": b[3],
