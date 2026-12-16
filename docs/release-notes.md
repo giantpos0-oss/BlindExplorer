@@ -1,5 +1,11 @@
 # BlindExplorer release notes
 
+## Version 0.12.2
+
+- Where am I, and anything else you ask for, is no longer cut off by live exploration announcements. They now wait until it's finished.
+- Voice control no longer stops BlindExplorer mid-sentence because it heard BlindExplorer's own voice. Only a command, or stop, quiet or okay, cuts it off.
+- If another app takes the microphone, such as a phone call or a screen recording, voice control now tells you it can't hear you, instead of going quietly deaf.
+
 ## Version 0.12.1
 
 - Offline maps: "covers where you are" now marks the one map you most likely want. Before, near a border it could mark a neighbouring state's map, for example Virginia instead of Washington, D.C.

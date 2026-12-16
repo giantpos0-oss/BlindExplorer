@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
+import android.os.Build
 import android.media.MediaRecorder
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -187,6 +188,26 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
             var partial = ""
             var partialSince = 0L
             rec.startRecording()
+            // Android lets only one app hear the microphone at a time. When another takes it (a call,
+            // a screen recording with sound, another voice assistant), say so once, instead of going deaf.
+            val silencedCallback = if (Build.VERSION.SDK_INT >= 29) object : android.media.AudioManager.AudioRecordingCallback() {
+                var told = false
+                override fun onRecordingConfigChanged(configs: MutableList<android.media.AudioRecordingConfiguration>) {
+                    val mine = configs.firstOrNull { it.clientAudioSessionId == rec.audioSessionId } ?: return
+                    if (mine.isClientSilenced && !told) {
+                        told = true
+                        main.post {
+                            status.value = "Another app is using the microphone, so voice control can't hear you."
+                            app.speaker.say("Another app is using the microphone, so voice control can't hear you until it stops.")
+                        }
+                    } else if (!mine.isClientSilenced && told) {
+                        told = false
+                        main.post { status.value = if (state.value == State.AWAKE) "Awake. Say what you want, or go to sleep." else "Asleep. Say wake up." }
+                    }
+                }
+            } else null
+            val audioManager = app.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
+            if (silencedCallback != null) runCatching { audioManager.registerAudioRecordingCallback(silencedCallback, android.os.Handler(android.os.Looper.getMainLooper())) }
             try {
                 while (running && !Thread.currentThread().isInterrupted) {
                     val n = rec.read(buf, 0, chunk)
@@ -229,9 +250,10 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                         }
                         if (p != partial) { partial = p; partialSince = now }
 
-                        // Talking over BlindExplorer, like in Voice Companion: your first real word stops
-                        // its speech at once. Words it's saying itself, heard back, don't count.
-                        if (state.value == State.AWAKE && talking && p.isNotEmpty() && !interrupted && yours(p).let { m -> m.any { it.length >= 3 } || m.size >= 2 }) {
+                        // Talking over BlindExplorer, like in Voice Companion: a command stops its speech at
+                        // once. Its own voice heard back through the microphone is often misheard as other
+                        // words, so only something that is a command (or stop, quiet, wait) counts.
+                        if (state.value == State.AWAKE && talking && p.isNotEmpty() && !interrupted && overSpeech(p)) {
                             interrupted = true
                             app.speaker.stop()
                             // Start this utterance over from a second back, without BlindExplorer's words before yours.
@@ -281,6 +303,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                     }
                 }
             } finally {
+                if (silencedCallback != null) runCatching { audioManager.unregisterAudioRecordingCallback(silencedCallback) }
                 runCatching { rec.stop() }; rec.release()
                 runCatching { vr.close() }
             }
@@ -289,6 +312,13 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     }
 
     /** The words heard that BlindExplorer hasn't just said itself. */
+    private fun overSpeech(heard: String): Boolean {
+        val mine = yours(heard)
+        if (mine.isEmpty()) return false
+        if (mine.any { it in STOP_WORDS }) return true
+        return mine.size >= 2 && CommandParser.parse(mine.joinToString(" ")) !is Command.Other
+    }
+
     private fun yours(heard: String): List<String> {
         val own = app.speaker.recentWords()
         return heard.split(" ").filter { it.isNotBlank() && it != "[unk]" && it !in own }
@@ -652,3 +682,5 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         )
     }
 }
+
+private val STOP_WORDS = setOf("stop", "quiet", "okay", "wait", "hush", "shush", "enough", "cancel")

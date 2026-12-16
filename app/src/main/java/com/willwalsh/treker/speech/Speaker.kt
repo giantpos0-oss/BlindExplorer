@@ -77,7 +77,12 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
 
     /** The last utterance queued; speaking until it's done. Kept here, so asking costs nothing. */
     @Volatile private var lastId: String? = null
-    private fun finished(id: String?) { if (id != null && id == lastId) lastId = null }
+    /** Something you asked for (Where am I, a command's answer), still being said: never cut off by automatic announcements. */
+    @Volatile private var askedId: String? = null
+    private fun finished(id: String?) {
+        if (id != null && id == lastId) lastId = null
+        if (id != null && id == askedId) askedId = null
+    }
 
     private fun setUp() {
         applyAudio()
@@ -133,8 +138,10 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         lastText = text; lastTextTime = now
         synchronized(recent) { recent.addLast(now to text); while (recent.size > 8) recent.removeFirst() }
         if (!ready) { if (pending.size < 3) pending.add(text to interrupt); return }
-        // Never let announcements pile up: if two are already waiting, the newest replaces them.
-        val mode = if (interrupt || inFlight.get() >= 2) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+        // Never let announcements pile up: if two are already waiting, the newest replaces them. But an
+        // automatic announcement never cuts off something you asked for: it waits until that's finished.
+        val asked = askedId != null
+        val mode = if (interrupt || (inFlight.get() >= 2 && !asked)) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
         if (mode == TextToSpeech.QUEUE_FLUSH) inFlight.set(0)
         inFlight.incrementAndGet()
         val params = Bundle().apply {
@@ -145,10 +152,11 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         ducker.begin()
         val id = "t-${System.nanoTime()}"
         lastId = id
+        if (interrupt) askedId = id
         if (tts.speak(text, mode, params, id) != TextToSpeech.SUCCESS) { finished(id); idle() }
     }
 
-    fun stop() { if (ready) tts.stop(); inFlight.set(0); lastId = null; ducker.end() }
+    fun stop() { if (ready) tts.stop(); inFlight.set(0); lastId = null; askedId = null; ducker.end() }
 
     /** What was said in the last 20 seconds, so voice control can tell BlindExplorer's own voice from yours. */
     private val recent = ArrayDeque<Pair<Long, String>>()
