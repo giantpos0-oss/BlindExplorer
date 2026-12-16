@@ -117,6 +117,7 @@ class LocationHub(context: Context) {
 
     @SuppressLint("MissingPermission")
     private fun request(precise: Boolean) {
+        com.willwalsh.treker.diag.AppLog.i("GPS", if (precise) "Precise GPS on" else "Low-power GPS (still for 2 minutes)")
         lowPower = !precise
         runCatching {
             val all = lm.allProviders
@@ -133,11 +134,12 @@ class LocationHub(context: Context) {
                 val providers = if (precise) listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER) else listOf(LocationManager.NETWORK_PROVIDER)
                 for (p in providers) if (p in all) lm.requestLocationUpdates(p, if (precise) 1000L else 15_000L, 0f, listener, Looper.getMainLooper())
             }
-        }.onFailure { running = false }
+        }.onFailure { running = false; com.willwalsh.treker.diag.AppLog.e("GPS", "Couldn't start location updates", it) }
     }
 
     fun stop() {
         if (!running) return
+        com.willwalsh.treker.diag.AppLog.i("GPS", "GPS off")
         running = false
         lm.removeUpdates(listener)
     }

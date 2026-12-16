@@ -47,6 +47,7 @@ class TrekerApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.willwalsh.treker.diag.AppLog.init(this)
         // The Play Store version is updated by the Play Store only.
         if (!BuildConfig.PLAY) com.willwalsh.treker.update.Updater.configure(this, "giantpos0-oss/BlindExplorer", "BlindExplorer.apk", "BlindExplorer",
             BuildConfig.VERSION_NAME, android.R.drawable.stat_sys_download_done, MainActivity::class.java)

@@ -71,6 +71,21 @@ fun HelpSettingsScreen() {
                 }
                 Heading("Help")
                 BigButton(Page.GUIDE.title) { AppNav.openPage(Page.GUIDE) }
+                BigButton("Send logs") {
+                    val sp = (context.applicationContext as com.willwalsh.treker.TrekerApp).speaker
+                    sp.say("Gathering logs.", true)
+                    Thread {
+                        runCatching { com.willwalsh.treker.diag.AppLog.share(context) }
+                            .onFailure { com.willwalsh.treker.diag.AppLog.e("App", "Send logs failed", it); sp.say("Couldn't open the share menu. Try Copy logs.", true) }
+                    }.start()
+                }
+                BigButton("Copy logs") {
+                    val sp = (context.applicationContext as com.willwalsh.treker.TrekerApp).speaker
+                    Thread {
+                        com.willwalsh.treker.diag.AppLog.copy(context)
+                        sp.say("Logs copied. Paste them into a message to send them.", true)
+                    }.start()
+                }
                 Heading("Map data")
                 Text("Map data © OpenStreetMap contributors, available under the Open Database License. " +
                     "Routes by Valhalla. Public transit trips by Transitous, transitous.org, from open timetable data. " +
@@ -155,12 +170,6 @@ private fun SpeechSettings() {
         Text("BlindExplorer's own voice speaks live exploration, What's Around wand and guidance, so it works with the screen off. " +
             "It's separate from your screen reader's voice.", fontSize = 16.sp)
         BigButton("Test speech") { sp.say("This is BlindExplorer. Approaching Main Street and Oak Avenue, 100 feet.", true) }
-        val ctx = androidx.compose.ui.platform.LocalContext.current
-        BigButton("Copy speech log") {
-            val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-            cm.setPrimaryClip(android.content.ClipData.newPlainText("BlindExplorer speech log", sp.speechLog().ifBlank { "Nothing yet." }))
-            sp.say("Speech log copied. Paste it into a message to send it.", true)
-        }
     }
 
     Choices("Speech engine", listOf("" to "Phone's default engine") + sp.engines.toList(), s.speechEngine) {

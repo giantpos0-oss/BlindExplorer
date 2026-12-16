@@ -342,7 +342,6 @@ Speech: BlindExplorer's own voice, which speaks live exploration, What's Around 
 - Speech rate, from half speed to 8 times normal speed, in steps of a half. How fast it actually goes depends on your speech engine; some engines stop getting faster before 8.
 - Pitch and volume.
 - Test speech plays a sample announcement.
-- Copy speech log copies a list of what BlindExplorer's speech did in the last little while, such as each sentence starting, finishing or being cut off. Paste it into an email or message if you're reporting a speech problem.
 - Audio ducking: Off, Light, Medium or Strong. Off to start with. When it's on, music, podcasts and other audio are turned down while BlindExplorer's own voice speaks, for every announcement, in the app or in the background: streets, intersections, Where am I, route guidance and the rest, and come back up half a second after it stops. It uses Android's standard way of asking other apps to lower their sound, so how far they go down is up to Android and the app playing; Medium and Strong also lift BlindExplorer's voice further above the music. It never changes your phone's volume settings, so your screen reader has no volume changes to announce, and your screen reader's own speech isn't affected.
 - Voice boost: Off, Light, Medium or Strong. Medium to start with. Makes BlindExplorer's own voice louder than your media volume alone would, without changing any volume setting. If BlindExplorer is still too quiet, also check your media volume, which is what BlindExplorer's voice follows.
 
@@ -394,6 +393,17 @@ Updates: keeps BlindExplorer itself up to date, straight from its GitHub page.
 - If you got BlindExplorer from the Google Play Store, there's no Updates page: the Play Store keeps BlindExplorer up to date, and saying check for updates tells you so. Voice control's speech engines are also built into the Play Store version, so only the speech recognition you choose is downloaded.
 
 User guide: this guide.
+
+# Sending logs when something goes wrong
+
+BlindExplorer keeps a log of what it does: what it said and when speech was cut off, what voice control heard and which command it ran, Where am I and shakes, GPS turning on and off, guidance, map updates, errors and crashes. It also includes Android's own log for BlindExplorer, plus your phone model, Android version, speech engine and which screen readers are on. The log stays on your phone. It only leaves when you send it yourself.
+
+Both buttons are under Help on the Settings and help tab:
+
+- Send logs gathers the log into a text file and opens the share menu, so you can send it by email or any app.
+- Copy logs copies the same log, to paste into a message.
+
+When something goes wrong, send the logs soon after, while it's still recent.
 
 # Where the information comes from
 

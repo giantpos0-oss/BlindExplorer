@@ -109,6 +109,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     }
 
     private fun say(text: String) {
+        com.willwalsh.treker.diag.AppLog.i("Explore", "Announce: $text")
         history.add(0, text)
         while (history.size > 50) history.removeAt(history.size - 1)
         app.speaker.say(text)
@@ -444,6 +445,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
      * During route guidance it's the route version instead ([com.willwalsh.treker.nav.Guidance.whereAmIOnRoute]).
      */
     suspend fun whereAmI(): String {
+        com.willwalsh.treker.diag.AppLog.i("Explore", "Where am I asked")
         if (app.guidance.active.value) return app.guidance.whereAmIOnRoute()
         val fix = app.location.fix.value ?: return "No GPS position yet."
         val parts = ArrayList<String>()

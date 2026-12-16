@@ -52,6 +52,7 @@ class ExploreService : LifecycleService() {
         // Shake the phone to hear where you are, even with the screen off or in another app.
         shake = ShakeDetector(this, { app.settings.shakeStrength.g },
             onShake = {
+                com.willwalsh.treker.diag.AppLog.i("Explore", "Shake")
                 if (app.settings.shakeWhereAmI) {
                     if (app.settings.vibrate) app.speaker.tick(60)
                     lifecycleScope.launch { app.speaker.say(app.explorer.whereAmI(), interrupt = true) }
@@ -95,6 +96,7 @@ class ExploreService : LifecycleService() {
     }
 
     private fun shutDown() {
+        com.willwalsh.treker.diag.AppLog.i("App", "Stopped from the notification or recent apps")
         val app = application as TrekerApp
         app.whatsAround.stop()
         app.guidance.stop(silent = true)

@@ -121,6 +121,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     private fun wake() {
         if (state.value != State.SLEEPING) return
         state.value = State.AWAKE
+        com.willwalsh.treker.diag.AppLog.i("Voice", "Awake")
         status.value = "Awake. Say what you want, or go to sleep."
         lastHeardAt = System.currentTimeMillis()
         app.speaker.stop()
@@ -131,6 +132,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     private fun sleep() {
         if (state.value != State.AWAKE) return
         state.value = State.SLEEPING
+        com.willwalsh.treker.diag.AppLog.i("Voice", "Asleep")
         status.value = "Asleep. Say wake up."
         carry = ""
         app.speaker.stop()
@@ -172,6 +174,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
             // No echo canceller: attached to the microphone, it puts the phone's sound output through extra
             // processing, which delays TalkBack and SandFly. BlindExplorer's own words are filtered out instead.
             if (rec == null || rec.state != AudioRecord.STATE_INITIALIZED) {
+                com.willwalsh.treker.diag.AppLog.e("Voice", "Microphone not available")
                 main.post { status.value = "The microphone isn't available."; app.speaker.say(status.value, true); stop(say = false) }
                 return@Thread
             }
@@ -196,6 +199,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                     val mine = configs.firstOrNull { it.clientAudioSessionId == rec.audioSessionId } ?: return
                     if (mine.isClientSilenced && !told) {
                         told = true
+                        com.willwalsh.treker.diag.AppLog.i("Voice", "Microphone taken by another app")
                         main.post {
                             status.value = "Another app is using the microphone, so voice control can't hear you."
                             app.speaker.say("Another app is using the microphone, so voice control can't hear you until it stops.")
@@ -255,6 +259,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                         // words, so only something that is a command (or stop, quiet, wait) counts.
                         if (state.value == State.AWAKE && talking && p.isNotEmpty() && !interrupted && overSpeech(p)) {
                             interrupted = true
+                            com.willwalsh.treker.diag.AppLog.i("Voice", "Talked over speech: $p")
                             app.speaker.stop()
                             // Start this utterance over from a second back, without BlindExplorer's words before yours.
                             vr.reset(); for (c in preRoll) vr.acceptWaveForm(c, c.size)
@@ -277,6 +282,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
 
                     // The end of an utterance.
                     val text = textOf(vr.result, "text")
+                    if (text.isNotBlank()) com.willwalsh.treker.diag.AppLog.i("Voice", "Heard (${state.value}): $text")
                     val audio = join(utterance)
                     val wasInterrupted = interrupted
                     val echoRisk = talkingAtStart || talking
@@ -436,7 +442,8 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
             else -> {}
         }
         scope.launch {
-            runCatching { runner.run(cmd, joined) }.onFailure { app.speaker.say("Sorry, that didn't work: ${it.message ?: "unknown problem"}.", true) }
+            com.willwalsh.treker.diag.AppLog.i("Voice", "Command: $cmd from \"$joined\"")
+            runCatching { runner.run(cmd, joined) }.onFailure { com.willwalsh.treker.diag.AppLog.e("Voice", "Command failed: $cmd", it) }.onFailure { app.speaker.say("Sorry, that didn't work: ${it.message ?: "unknown problem"}.", true) }
         }
     }
 

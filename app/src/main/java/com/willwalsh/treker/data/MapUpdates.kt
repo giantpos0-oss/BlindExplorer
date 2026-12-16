@@ -85,7 +85,7 @@ object MapUpdates {
         val failed = ArrayList<String>()
         for (r in newer) {
             foreground?.invoke("Updating the ${r.name} map.")
-            runCatching { Regions.download(r) }.onSuccess { done.add(r.name) }.onFailure { failed.add(r.name) }
+            runCatching { Regions.download(r) }.onSuccess { done.add(r.name); com.willwalsh.treker.diag.AppLog.i("Maps", "Updated ${r.name}") }.onFailure { failed.add(r.name); com.willwalsh.treker.diag.AppLog.e("Maps", "Update failed: ${r.name}", it) }
         }
         if (done.isNotEmpty()) notify(context, "Maps updated: ${done.joinToString(", ")}",
             "Updated: ${done.joinToString(", ")}." + if (failed.isNotEmpty()) " Didn't update: ${failed.joinToString(", ")}; tap to try in Offline maps." else "")

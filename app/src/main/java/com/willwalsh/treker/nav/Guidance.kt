@@ -287,7 +287,9 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
     private val units get() = app.settings.units
 
     /** While paused, guidance keeps following you and the screen keeps updating, but nothing is said. */
-    private fun say(text: String, interrupt: Boolean = false) { if (app.settings.liveExploration) app.speaker.say(text, interrupt) }
+    private fun say(text: String, interrupt: Boolean = false) {
+        com.willwalsh.treker.diag.AppLog.i("Guidance", (if (interrupt) "Say now: " else "Say: ") + text)
+        if (app.settings.liveExploration) app.speaker.say(text, interrupt) }
     private fun show(text: String) { current.value = text; refreshSteps() }
 
     private fun refreshSteps() {

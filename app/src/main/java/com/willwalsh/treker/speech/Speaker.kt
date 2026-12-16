@@ -208,11 +208,7 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         }
     }
 
-    /** The last few things that happened to BlindExplorer's speech, for tracking down problems. */
-    private val events = ArrayDeque<String>()
-    private val clock = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US)
-    fun log(e: String) = synchronized(events) { events.addLast("${clock.format(java.util.Date())} $e"); while (events.size > 60) events.removeFirst() }
-    fun speechLog(): String = synchronized(events) { events.joinToString("\n") }
+    fun log(e: String) = com.willwalsh.treker.diag.AppLog.i("Speech", e)
 
     fun stop() {
         synchronized(askedLock) { askedGen++ }

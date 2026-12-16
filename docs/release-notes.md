@@ -1,5 +1,10 @@
 # BlindExplorer release notes
 
+## Version 0.12.4
+
+- New Send logs and Copy logs buttons, under Help on the Settings and help tab. They gather one log for the whole app: speech, voice control, Where am I, shakes, GPS, guidance, map updates, errors and crashes, plus your phone and speech engine details. Send logs opens the share menu with the log attached as a text file.
+- These replace the Copy speech log button from version 0.12.3, which only covered speech.
+
 ## Version 0.12.3
 
 - Where am I, and anything else you ask for, is now said one sentence at a time. If the speech engine stops it part way, for any reason, BlindExplorer picks up again from the sentence that was cut off, so you hear all of it. This was happening with Vocalizer, right after the heading.
