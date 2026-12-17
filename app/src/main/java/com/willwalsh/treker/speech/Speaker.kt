@@ -141,6 +141,13 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         if (!interrupt && text == lastText && now - lastTextTime < 10_000) return
         lastText = text; lastTextTime = now
         synchronized(recent) { recent.addLast(now to text); while (recent.size > 8) recent.removeFirst() }
+        addHistory(text)
+        // Braille: everything BlindExplorer says also goes to the screen reader, for a braille display.
+        if (settings.brailleOutput != com.willwalsh.treker.BrailleOutput.OFF && ScreenReaders.running(app)) {
+            ScreenReaders.announce(app, text)
+            log("to screen reader: ${text.take(60)}")
+            if (settings.brailleOutput == com.willwalsh.treker.BrailleOutput.SCREEN_READER_ONLY) return
+        }
         if (!ready) { if (pending.size < 3) pending.add(text to interrupt); return }
         if (interrupt) { sayAsked(text); return }
         // Never let announcements pile up: if two are already waiting, the newest replaces them. But an
@@ -299,12 +306,73 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
     }
 
     fun shutdown() { tts.stop(); tts.shutdown() }
+
+    /**
+     * Everything BlindExplorer has said, newest first: live exploration, guidance, Where am I, answers to
+     * commands. Shown as Recent announcements on the Explore tab, so it can be read again, on a braille
+     * display too, at your own pace.
+     */
+    val history = androidx.compose.runtime.mutableStateListOf<String>()
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private fun addHistory(text: String) {
+        main.post {
+            if (history.firstOrNull() == text) return@post
+            history.add(0, text)
+            while (history.size > 50) history.removeAt(history.size - 1)
+        }
+    }
+}
+
+/**
+ * The screen readers BlindExplorer knows, and sending text to whichever is running. TalkBack shows it on a
+ * connected braille display. SandFly, Jieshuo, Prudence and Samsung's Voice Assistant get it too, and
+ * speak or braille it as they're set up to.
+ */
+object ScreenReaders {
+    private val KNOWN = setOf(
+        "com.google.android.marvin.talkback",   // TalkBack, with its braille display support
+        "io.github.aaron_gh.sandfly",           // SandFly
+        "com.samsung.android.accessibility.talkback", "com.samsung.accessibility", // Samsung Voice Assistant
+        "com.nirenr.talkman",                   // Jieshuo
+        "com.dianming.phoneapp",                // Dianming
+        "com.prudence.reader",                  // Prudence
+        "com.android.brltty", "org.a11y.brltty.android", // BRLTTY, braille only
+    )
+
+    fun running(context: Context): Boolean {
+        val am = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+        if (!am.isEnabled) return false
+        if (am.isTouchExplorationEnabled) return true
+        // SandFly and some others don't always turn on Android's explore-by-touch flag: look for them by name.
+        return runCatching {
+            am.getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+                .any { it.resolveInfo.serviceInfo.packageName in KNOWN ||
+                    (it.feedbackType and (android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_SPOKEN or
+                        android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_BRAILLE)) != 0 }
+        }.getOrDefault(false)
+    }
+
+    /** Sends [text] as an announcement, the way apps tell screen readers something happened. Works with the screen off. */
+    fun announce(context: Context, text: String) {
+        val am = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+        if (!am.isEnabled) return
+        runCatching {
+            @Suppress("DEPRECATION")
+            val e = if (android.os.Build.VERSION.SDK_INT >= 30) android.view.accessibility.AccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_ANNOUNCEMENT)
+                else android.view.accessibility.AccessibilityEvent.obtain(android.view.accessibility.AccessibilityEvent.TYPE_ANNOUNCEMENT)
+            e.packageName = context.packageName
+            e.className = ScreenReaders::class.java.name
+            e.text.add(text)
+            am.sendAccessibilityEvent(e)
+        }
+    }
 }
 
 /** Short on-screen feedback: through the screen reader when one is on, otherwise BlindExplorer's voice. */
 class Announcer(context: Context, private val speaker: Speaker) {
     private val am = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
-    val screenReaderOn: Boolean get() = am.isEnabled && am.isTouchExplorationEnabled
+    private val ctx = context.applicationContext
+    val screenReaderOn: Boolean get() = ScreenReaders.running(ctx)
 
     fun say(text: String, view: View?) {
         if (screenReaderOn && view != null) {

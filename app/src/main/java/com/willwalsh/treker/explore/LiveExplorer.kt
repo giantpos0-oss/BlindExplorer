@@ -28,7 +28,8 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     private val settings get() = app.settings
 
     /** What BlindExplorer last said, newest first, shown on the Explore tab. */
-    val history = mutableStateListOf<String>()
+    /** Recent announcements: everything said, kept by the speaker (see Speaker.history). */
+    val history get() = app.speaker.history
     /** Where you are, for the "Where am I" button. */
     val area = mutableStateOf<AreaInfo?>(null)
     val street = mutableStateOf<String?>(null)
@@ -123,8 +124,6 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
 
     private fun say(text: String) {
         com.willwalsh.treker.diag.AppLog.i("Explore", "Announce: $text")
-        history.add(0, text)
-        while (history.size > 50) history.removeAt(history.size - 1)
         app.speaker.say(text)
     }
 

@@ -40,6 +40,12 @@ enum class RouteType(val label: String) { FASTEST("Fastest"), SHORTEST("Shortest
 enum class AudioDucking(val label: String, val boostDb: Int) { OFF("Off", 0), LIGHT("Light", 0), MEDIUM("Medium", 4), STRONG("Strong", 8) }
 
 /** Makes BlindExplorer's own voice louder than the phone's normal level, without changing any volume setting. */
+/**
+ * Whether what BlindExplorer says also goes to your screen reader, which shows it on a braille display.
+ * Screen reader only: BlindExplorer's own voice stays quiet and the screen reader speaks and brailles it.
+ */
+enum class BrailleOutput(val label: String) { OFF("Off"), WITH_VOICE("On, with BlindExplorer's voice"), SCREEN_READER_ONLY("On, screen reader only") }
+
 enum class VoiceBoost(val label: String, val db: Int) { OFF("Off", 0), LIGHT("Light", 4), MEDIUM("Medium", 8), STRONG("Strong", 12) }
 
 enum class ShakeStrength(val label: String, val g: Float) { LIGHT("Light", 2.0f), MEDIUM("Medium", 2.6f), FIRM("Firm", 3.3f) }
@@ -161,6 +167,7 @@ class Settings(context: Context) {
     var shakeStrength by enumPref("shake_strength", ShakeStrength.MEDIUM)
     var audioDucking by enumPref("audio_ducking", AudioDucking.OFF)
     var voiceBoost by enumPref("voice_boost", VoiceBoost.MEDIUM)
+    var brailleOutput by enumPref("braille_output", BrailleOutput.OFF)
     var voiceControl by bool("voice_control", false)
     var listenPause by enumPref("listen_pause", ListenPause.NORMAL)
     var recognizer by enumPref("recognizer", SpeechEngine.PHONE)

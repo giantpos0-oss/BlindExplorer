@@ -1,5 +1,11 @@
 # BlindExplorer release notes
 
+## Version 0.12.10
+
+- New Braille display setting, with the speech settings on the Settings and help tab. When it's on, everything BlindExplorer says also goes to your screen reader, so it shows on your braille display: live exploration, intersections, Where am I, turn-by-turn directions, recalculating and arrival, even with the screen off. Choose On, with BlindExplorer's voice, or On, screen reader only, to have your screen reader speak instead of BlindExplorer.
+- Works with TalkBack, SandFly and other screen readers. SandFly is now recognised as a screen reader even when Android's explore-by-touch setting isn't on.
+- Recent announcements on the Explore tab now lists everything BlindExplorer said, including directions, Where am I and answers to commands, not just live exploration.
+
 ## Version 0.12.9
 
 - Fixed: in a vehicle, the street you're on no longer flips back and forth between a highway and its frontage road, or to a road you pass over or under. A new street has to hold for several seconds first.

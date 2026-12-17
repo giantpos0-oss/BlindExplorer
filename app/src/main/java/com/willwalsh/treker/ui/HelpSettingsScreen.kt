@@ -203,6 +203,19 @@ private fun SpeechSettings() {
     }
     if (pageShowing) Text("Audio ducking turns music, podcasts and other audio down while BlindExplorer's own voice speaks, then back up. " +
         "Medium and Strong also lift BlindExplorer's voice further above it. It never changes your phone's volume settings, and doesn't affect your screen reader.", fontSize = 16.sp)
+    Choices("Braille display", com.willwalsh.treker.BrailleOutput.entries.map { it to it.label }, s.brailleOutput) {
+        s.brailleOutput = it
+        val on = com.willwalsh.treker.speech.ScreenReaders.running(app)
+        sp.say(when {
+            it == com.willwalsh.treker.BrailleOutput.OFF -> "Braille display off. Announcements are only spoken by BlindExplorer."
+            !on -> "Braille display on. Announcements will go to your screen reader once it's running."
+            it == com.willwalsh.treker.BrailleOutput.WITH_VOICE -> "Braille display on. Announcements go to your screen reader too."
+            else -> "Braille display on. Announcements now go to your screen reader only."
+        }, true)
+    }
+    if (pageShowing) Text("Braille display sends everything BlindExplorer says, including live exploration, turn-by-turn directions and Where am I, to your screen reader as well, so it shows on your braille display. " +
+        "With BlindExplorer's voice keeps BlindExplorer's own voice too; turn your screen reader's speech off if you only want braille. Screen reader only leaves BlindExplorer quiet and lets your screen reader speak and braille it. " +
+        "If no screen reader is running, BlindExplorer always speaks.", fontSize = 16.sp)
     Choices("Voice boost", com.willwalsh.treker.VoiceBoost.entries.map { it to it.label }, s.voiceBoost) {
         s.voiceBoost = it
         sp.applyAudio()
