@@ -215,7 +215,8 @@ private fun SpeechSettings() {
     }
     if (pageShowing) Text("Braille display sends everything BlindExplorer says, including live exploration, turn-by-turn directions and Where am I, to your screen reader as well, so it shows on your braille display. " +
         "With BlindExplorer's voice keeps BlindExplorer's own voice too; turn your screen reader's speech off if you only want braille. Screen reader only leaves BlindExplorer quiet and lets your screen reader speak and braille it. " +
-        "If no screen reader is running, BlindExplorer always speaks.", fontSize = 16.sp)
+        "In your screen reader's braille display settings, turn on Show device messages, or announcements won't show in braille. " +
+        "Screen readers clear the braille display while the screen is off, so keep the screen on to read along; with the screen off, or with no screen reader running, BlindExplorer always speaks.", fontSize = 16.sp)
     Choices("Voice boost", com.willwalsh.treker.VoiceBoost.entries.map { it to it.label }, s.voiceBoost) {
         s.voiceBoost = it
         sp.applyAudio()

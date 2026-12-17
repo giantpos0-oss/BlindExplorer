@@ -143,7 +143,10 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         synchronized(recent) { recent.addLast(now to text); while (recent.size > 8) recent.removeFirst() }
         addHistory(text)
         // Braille: everything BlindExplorer says also goes to the screen reader, for a braille display.
-        if (settings.brailleOutput != com.willwalsh.treker.BrailleOutput.OFF && ScreenReaders.running(app)) {
+        // Screen readers (TalkBack, SandFly) drop announcements and clear the braille display while the
+        // screen is off, so BlindExplorer always speaks for itself then.
+        val screenOn = (app.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager).isInteractive
+        if (settings.brailleOutput != com.willwalsh.treker.BrailleOutput.OFF && screenOn && ScreenReaders.running(app)) {
             ScreenReaders.announce(app, text)
             log("to screen reader: ${text.take(60)}")
             if (settings.brailleOutput == com.willwalsh.treker.BrailleOutput.SCREEN_READER_ONLY) return

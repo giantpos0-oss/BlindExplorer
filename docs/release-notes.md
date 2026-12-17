@@ -1,5 +1,10 @@
 # BlindExplorer release notes
 
+## Version 0.12.11
+
+- Braille display, checked against SandFly's own source code. SandFly shows BlindExplorer's announcements on your braille display once Show device messages is turned on in SandFly's braille display settings. The Braille display setting and the user guide now say so.
+- While the phone's screen is off, screen readers clear the braille display and don't speak announcements. So now, while the screen is off, BlindExplorer always speaks with its own voice, even with Braille display set to On, screen reader only. You never miss a direction.
+
 ## Version 0.12.10
 
 - New Braille display setting, with the speech settings on the Settings and help tab. When it's on, everything BlindExplorer says also goes to your screen reader, so it shows on your braille display: live exploration, intersections, Where am I, turn-by-turn directions, recalculating and arrival, even with the screen off. Choose On, with BlindExplorer's voice, or On, screen reader only, to have your screen reader speak instead of BlindExplorer.
