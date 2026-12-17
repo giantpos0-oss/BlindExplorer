@@ -964,7 +964,6 @@ def main():
     if args.state:
         # A county extract cuts the boundary of the nation around it, so the area is the region's own outline.
         if args.outline:
-            import os
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             from region_shape import read_poly
             geom = read_poly(args.outline)
