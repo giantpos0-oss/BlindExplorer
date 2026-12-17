@@ -1,9 +1,10 @@
 # Builds BlindExplorer's offline maps from OpenStreetMap and publishes them on the "maps" release.
 #
 # From the Actions tab, run "Build offline maps":
-#   - leave "only" empty to build every region in tools/*-regions.json: tools/us-regions.json, tools/uk-regions.json, tools/lb-regions.json and tools/jp-regions.json (all 50
-#     states, Washington D.C., Puerto Rico and the U.S. Virgin Islands) and tools/uk-regions.json
-#     (England's counties, Scotland and Wales), or
+#   - leave "only" empty to build every region in tools/*-regions.json: tools/us-regions.json (all 50
+#     states, Washington D.C., Puerto Rico and the U.S. Virgin Islands), tools/uk-regions.json
+#     (England's counties, Scotland and Wales), tools/lb-regions.json (Lebanon) and tools/jp-regions.json
+#     (Japan's eight regions), or
 #   - put ids in "only", e.g. us-texas or gb-hertfordshire, or a group such as group:United Kingdom.
 # It also runs by itself on the 1st of each month so maps stay current.
 #
