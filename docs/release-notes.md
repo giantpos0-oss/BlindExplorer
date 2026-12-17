@@ -1,5 +1,10 @@
 # BlindExplorer release notes
 
+## Version 0.12.14
+
+- Offline maps are now grouped by country. Each country has one button, like Expand United States, 53 maps, that lists its maps, and then Collapse United States to hide them again. The country with the map for where you are says so on its button.
+- New maps for Lebanon and for Japan, in eight regions. Streets and places are named in English where the map has an English name.
+
 ## Version 0.12.13
 
 - Fixed Map Explore saying No streets found here, and searches finding nothing, when you have maps for neighbouring states downloaded. Near a state border, BlindExplorer could pick the neighbouring state's map instead of the one you're in, for example Wisconsin's map in Chicago. It now uses the map that actually has streets where you are. Thanks to Michael for sending logs.

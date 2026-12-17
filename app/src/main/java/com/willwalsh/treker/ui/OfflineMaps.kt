@@ -6,7 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -59,12 +61,24 @@ fun OfflineMapsSection() {
         }
     }
 
-    // Then every other map, in alphabetical order.
+    // Then every other map, by country: each country is one button that expands to its maps, in
+    // alphabetical order, and collapses again, so the list never runs to a hundred buttons.
     val ids = installed.map { it.id }.toSet()
     // Map boxes overlap near borders (Virginia's box takes in Washington, D.C.), so only the smallest map
     // around you is marked as covering where you are.
     val yours = here?.let { h -> catalog.filter { it.covers(h) }.minByOrNull { (it.maxLat - it.minLat) * (it.maxLon - it.minLon) } }
-    for (r in catalog.filter { it.id !in ids }.sortedBy { it.name }) RegionButton(r, r.id == yours?.id, onDone = { version++ })
+    var open by rememberSaveable { mutableStateOf(listOf<String>()) }
+    val byCountry = catalog.filter { it.id !in ids }.groupBy { it.group.ifBlank { "Other maps" } }.toSortedMap()
+    for ((country, maps) in byCountry) {
+        val expanded = country in open
+        val n = if (maps.size == 1) "1 map" else "${maps.size} maps"
+        val hint = if (!expanded && maps.any { it.id == yours?.id }) ", includes the map for where you are" else ""
+        BigButton(if (expanded) "Collapse $country" else "Expand $country, $n$hint", Modifier.padding(vertical = 2.dp)) {
+            open = if (expanded) open - country else open + country
+            app.speaker.say(if (expanded) "$country collapsed." else "$country expanded, $n.", true)
+        }
+        if (expanded) for (r in maps.sortedBy { it.name }) RegionButton(r, r.id == yours?.id, onDone = { version++ })
+    }
 }
 
 @Composable
