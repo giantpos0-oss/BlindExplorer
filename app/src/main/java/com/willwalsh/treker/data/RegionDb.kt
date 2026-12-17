@@ -52,6 +52,10 @@ class RegionDb(val file: File) {
 
     fun covers(p: LatLon) = p.lat in minLat..maxLat && p.lon in minLon..maxLon
 
+    /** Whether this map has any street within [meters] of [p]. */
+    fun hasStreetsNear(p: LatLon, meters: Double): Boolean =
+        db.rawQuery("SELECT 1 FROM street_cells WHERE cell IN (${cellList(p, meters)}) LIMIT 1", null).use { it.moveToFirst() }
+
     fun close() = db.close()
 
     companion object {

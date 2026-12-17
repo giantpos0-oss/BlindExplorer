@@ -979,6 +979,12 @@ def main():
     db.executemany("INSERT INTO areas VALUES (?,?,?,?,?,?,?,?)", arows)
 
     b = p2.bbox
+    # Long roads, rivers and relations reach far outside a state; what the map covers is the state itself,
+    # so overlapping boxes don't make the app pick a neighbouring state's map.
+    own = [g for lv, nm, g in p2.areas if lv == "state" and nm in (args.state, args.name)]
+    if own:
+        x0, y0, x1, y1 = own[0].bounds
+        b = [max(b[0], y0 - 0.05), max(b[1], x0 - 0.05), min(b[2], y1 + 0.05), min(b[3], x1 + 0.05)]
     if args.outline:
         # Long ways and relations reach well outside a county extract; what the map covers is its outline.
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

@@ -26,6 +26,7 @@ object Offline {
     fun reload() {
         regions.forEach { runCatching { it.close() } }
         regions.clear()
+        picked.clear()
         dir.listFiles { f -> f.name.endsWith(".db") }?.forEach { f ->
             runCatching { RegionDb(f) }.onSuccess { regions.add(it) }
         }
@@ -35,13 +36,30 @@ object Offline {
     fun close(id: String) {
         regions.filter { it.id == id }.forEach { runCatching { it.close() } }
         regions.removeAll { it.id == id }
+        picked.clear()
     }
 
     val installed: List<RegionDb> @Synchronized get() = regions.toList()
 
-    /** The smallest downloaded region containing [p]. */
+    /** Which region was picked for each spot (about 1 km square), so the check below runs once per spot. */
+    private val picked = HashMap<Long, RegionDb?>()
+
+    /**
+     * The downloaded region that has streets at [p]. Map boxes overlap (a neighbouring state's box can
+     * reach well over the border), so of the regions whose box contains [p], the smallest one that
+     * actually has streets within a kilometre wins; if none has, the smallest box.
+     */
     @Synchronized
-    fun regionFor(p: LatLon): RegionDb? = regions.filter { it.covers(p) }.minByOrNull { it.boxSize }
+    fun regionFor(p: LatLon): RegionDb? {
+        val covering = regions.filter { it.covers(p) }.sortedBy { it.boxSize }
+        if (covering.size <= 1) return covering.firstOrNull()
+        val key = (Math.floor(p.lat * 100) * 100_000 + Math.floor(p.lon * 100)).toLong()
+        if (picked.containsKey(key)) return picked[key]
+        val r = covering.firstOrNull { runCatching { it.hasStreetsNear(p, 1000.0) }.getOrDefault(false) } ?: covering.first()
+        if (picked.size > 2000) picked.clear()
+        picked[key] = r
+        return r
+    }
 
     fun hasMapFor(p: LatLon) = regionFor(p) != null
 

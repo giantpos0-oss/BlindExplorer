@@ -1,5 +1,10 @@
 # BlindExplorer release notes
 
+## Version 0.12.12
+
+- Fixed Map Explore saying No streets found here, and searches finding nothing, when you have maps for neighbouring states downloaded. Near a state border, BlindExplorer could pick the neighbouring state's map instead of the one you're in, for example Wisconsin's map in Chicago. It now uses the map that actually has streets where you are. Thanks to Michael for sending logs.
+- Maps built from now on also cover just their own state, so this can't happen with them.
+
 ## Version 0.12.11
 
 - Braille display, checked against SandFly's own source code. SandFly shows BlindExplorer's announcements on your braille display once Show device messages is turned on in SandFly's braille display settings. The Braille display setting and the user guide now say so.
