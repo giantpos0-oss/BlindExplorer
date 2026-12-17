@@ -1,7 +1,7 @@
 # Builds BlindExplorer's offline maps from OpenStreetMap and publishes them on the "maps" release.
 #
 # From the Actions tab, run "Build offline maps":
-#   - leave "only" empty to build every region in tools/*-regions.json: tools/us-regions.json (all 50
+#   - leave "only" empty to build every region in tools/*-regions.json: tools/us-regions.json, tools/uk-regions.json, tools/lb-regions.json and tools/jp-regions.json (all 50
 #     states, Washington D.C., Puerto Rico and the U.S. Virgin Islands) and tools/uk-regions.json
 #     (England's counties, Scotland and Wales), or
 #   - put ids in "only", e.g. us-texas or gb-hertfordshire, or a group such as group:United Kingdom.
@@ -82,6 +82,7 @@ jobs:
       CC: ${{ matrix.region.cc || 'US' }}
       FIPS: ${{ matrix.region.fips }}
       STATE: ${{ matrix.region.state }}
+      LANG_PREF: ${{ matrix.region.lang }}
     steps:
       - uses: actions/checkout@v4
 
@@ -240,8 +241,11 @@ jobs:
           x0, y0, x1, y1 = state.bounds
           con = duckdb.connect()
           con.execute("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
+          # Where the map prefers another language (lang in tools/*-regions.json), use the place's name in it if Overture has one.
+          lang = os.environ.get("LANG_PREF", "").strip()
+          name_sql = f"COALESCE(list_extract(map_extract(names.common, '{lang}'), 1), names.primary)" if lang else "names.primary"
           df = con.execute(f"""
-              SELECT id, names.primary AS name, COALESCE(basic_category, taxonomy.primary) AS category, confidence, operating_status,
+              SELECT id, {name_sql} AS name, COALESCE(basic_category, taxonomy.primary) AS category, confidence, operating_status,
                      bbox.ymin AS lat, bbox.xmin AS lon,
                      addresses[1].freeform AS street, addresses[1].locality AS city, addresses[1].postcode AS postcode,
                      CAST(to_json(sources) AS VARCHAR) AS sources
@@ -274,7 +278,8 @@ jobs:
           fi
           python3 tools/build_region.py work/region.osm.pbf "work/$ID.db" --id "$ID" --name "$NAME" --country "$COUNTRY" \
             "${census[@]}" $( [ -s work/points.csv ] && echo "--points work/points.csv" ) \
-            ${STATE:+--state "$STATE"} $( [ -n "$STATE" ] && [ -s work/region.poly ] && echo "--outline work/region.poly" ) \
+            ${STATE:+--state "$STATE"} $( [ -s work/region.poly ] && echo "--outline work/region.poly" ) \
+            ${LANG_PREF:+--lang "$LANG_PREF"} \
             $( [ -s work/places.csv ] && echo "--places work/places.csv" )
           gzip -6 -c "work/$ID.db" > "work/$ID.db.gz"
 

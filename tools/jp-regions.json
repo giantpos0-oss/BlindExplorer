@@ -1,0 +1,74 @@
+[
+ {
+  "path": "asia/japan/hokkaido",
+  "id": "jp-hokkaido",
+  "name": "Hokkaido",
+  "group": "Japan",
+  "country": "Japan",
+  "cc": "JP",
+  "lang": "en"
+ },
+ {
+  "path": "asia/japan/tohoku",
+  "id": "jp-tohoku",
+  "name": "Tohoku (Sendai)",
+  "group": "Japan",
+  "country": "Japan",
+  "cc": "JP",
+  "lang": "en"
+ },
+ {
+  "path": "asia/japan/kanto",
+  "id": "jp-kanto",
+  "name": "Kanto (Tokyo, Yokohama)",
+  "group": "Japan",
+  "country": "Japan",
+  "cc": "JP",
+  "lang": "en"
+ },
+ {
+  "path": "asia/japan/chubu",
+  "id": "jp-chubu",
+  "name": "Chubu (Nagoya)",
+  "group": "Japan",
+  "country": "Japan",
+  "cc": "JP",
+  "lang": "en"
+ },
+ {
+  "path": "asia/japan/kansai",
+  "id": "jp-kansai",
+  "name": "Kansai (Osaka, Kyoto, Kobe)",
+  "group": "Japan",
+  "country": "Japan",
+  "cc": "JP",
+  "lang": "en"
+ },
+ {
+  "path": "asia/japan/chugoku",
+  "id": "jp-chugoku",
+  "name": "Chugoku (Hiroshima)",
+  "group": "Japan",
+  "country": "Japan",
+  "cc": "JP",
+  "lang": "en"
+ },
+ {
+  "path": "asia/japan/shikoku",
+  "id": "jp-shikoku",
+  "name": "Shikoku",
+  "group": "Japan",
+  "country": "Japan",
+  "cc": "JP",
+  "lang": "en"
+ },
+ {
+  "path": "asia/japan/kyushu",
+  "id": "jp-kyushu",
+  "name": "Kyushu and Okinawa (Fukuoka)",
+  "group": "Japan",
+  "country": "Japan",
+  "cc": "JP",
+  "lang": "en"
+ }
+]

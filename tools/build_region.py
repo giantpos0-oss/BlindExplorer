@@ -41,8 +41,17 @@ SKIP_HIGHWAY = {"proposed", "construction", "abandoned", "platform", "raceway", 
                 "elevator", "razed", "disused", "no", "via_ferrata"}
 
 
+# Language to prefer for names (--lang), e.g. "en" in countries whose own script the phone's voice
+# may not read: name:en is used where mapped, the local name otherwise.
+NAME_LANG = ""
+
+
+def nm(tags):
+    return (NAME_LANG and tags.get("name:" + NAME_LANG)) or tags.get("name")
+
+
 def street_name(tags):
-    name = tags.get("name") or tags.get("ref")
+    name = nm(tags) or tags.get("ref")
     hw = tags.get("highway")
     if not hw or hw in SKIP_HIGHWAY or tags.get("area") == "yes":
         return None
@@ -178,7 +187,7 @@ class Pass2(osmium.SimpleHandler):
         b[0] = min(b[0], lat); b[1] = min(b[1], lon); b[2] = max(b[2], lat); b[3] = max(b[3], lon)
 
     def add_poi_or_address(self, tags, lat, lon, osm=""):
-        name = tags.get("name")
+        name = nm(tags)
         if name:
             kind = poi_kind(tags)
             if kind:
@@ -209,12 +218,12 @@ class Pass2(osmium.SimpleHandler):
         if tags.get("highway") == "traffic_signals" or tags.get("crossing") == "traffic_signals":
             self.signals.append((lat, lon, cell_of(lat, lon)))
         place = tags.get("place")
-        if place in ("neighbourhood", "suburb", "quarter") and tags.get("name"):
-            self.place_nodes.append(("neighborhood", tags.get("name"), lat, lon))
-        elif place in TOWN_RADIUS and tags.get("name"):
+        if place in ("neighbourhood", "suburb", "quarter") and nm(tags):
+            self.place_nodes.append(("neighborhood", nm(tags), lat, lon))
+        elif place in TOWN_RADIUS and nm(tags):
             # In much of the world (most of the U.K.), towns and villages are only a point on the map, with no
             # boundary. They become a circle the size of a typical place of that kind; the smallest wins.
-            self.place_nodes.append((place, tags.get("name"), lat, lon))
+            self.place_nodes.append((place, nm(tags), lat, lon))
         self.add_poi_or_address(tags, lat, lon, f"node/{n.id}")
 
     def way(self, w):
@@ -245,7 +254,7 @@ class Pass2(osmium.SimpleHandler):
     def area(self, a):
         tags = a.tags
         level = None
-        name = tags.get("name")
+        name = nm(tags)
         boundary = tags.get("boundary")
         if boundary == "administrative":
             level = {"2": "country", "4": "state", "6": "county", "7": "city", "8": "city",
@@ -896,11 +905,14 @@ def main():
                     help="Census shapefiles for state, county and city areas (tl_*_state, tl_*_county, tl_*_place)")
     ap.add_argument("--country", help="Country name for the whole region, e.g. United States")
     ap.add_argument("--state", help="State or nation for the whole region when the extract cuts its boundary off, e.g. England")
-    ap.add_argument("--outline", help="Osmosis .poly outline of the region, used as the --state area")
+    ap.add_argument("--outline", help="Osmosis .poly outline of the region: the --state area if given, and the map's edge")
+    ap.add_argument("--lang", default="", help="Prefer names in this language (name:xx) where mapped, e.g. en")
     ap.add_argument("--addrfeat", nargs="*", default=[], help="Census ADDRFEAT shapefiles: house number ranges along streets")
     ap.add_argument("--places", help="CSV of places from Overture Maps, merged with OpenStreetMap's without duplicates")
     ap.add_argument("--points", help="CSV of address points (number,street,unit,postcode,lat,lon), e.g. from Overture Maps")
     args = ap.parse_args()
+    global NAME_LANG
+    NAME_LANG = args.lang.strip()
 
     print("Pass 1: finding junctions", file=sys.stderr)
     p1 = Pass1()
@@ -981,7 +993,11 @@ def main():
     b = p2.bbox
     # Long roads, rivers and relations reach far outside a state; what the map covers is the state itself,
     # so overlapping boxes don't make the app pick a neighbouring state's map.
-    own = [g for lv, nm, g in p2.areas if lv == "state" and nm in (args.state, args.name)]
+    own = [g for lv, n, g in p2.areas if lv == "state" and n in (args.state, args.name)]
+    if args.outline:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from region_shape import read_poly as _rp
+        own = [_rp(args.outline)]
     if own:
         x0, y0, x1, y1 = own[0].bounds
         b = [max(b[0], y0 - 0.05), max(b[1], x0 - 0.05), min(b[2], y1 + 0.05), min(b[3], x1 + 0.05)]
