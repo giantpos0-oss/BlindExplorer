@@ -3,6 +3,7 @@
 ## Version 0.12.15
 
 - Meta glasses, a test feature in the Play Store version. In Settings and help, Meta glasses, choose Connect Meta glasses to connect BlindExplorer in the Meta AI app. Then the capture button on Ray-Ban Meta, Oakley Meta or Meta Ray-Ban Display glasses works in BlindExplorer: press it for Where am I, press and hold it to give a voice command, or press it twice to repeat the last direction. You can also say Hey Meta, start BlindExplorer.
+- Hands-free with Meta glasses: choose Allow voice control through your glasses, and voice control listens through your glasses' microphone. Say wake up, then what you want, with no phone in your hand at all.
 
 ## Version 0.12.14
 

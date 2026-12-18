@@ -82,6 +82,8 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
 
     /** [announce] false at app start, where only the welcome is spoken. */
     fun start(announce: Boolean = true) {
+        // On for Meta glasses alone so far: now the phone's microphone and speech engines too.
+        if (glassesOnly) { glassesOnly = false; state.value = State.OFF }
         if (state.value != State.OFF) return
         if (!hasMicPermission) { status.value = "Voice control needs permission to use the microphone."; app.speaker.say(status.value, true); return }
         state.value = State.PREPARING
@@ -118,6 +120,60 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         if (say) app.speaker.say("Voice control off.", true)
     }
 
+    // ---------------------------------------------------------------- Meta glasses
+
+    /** Meta glasses' own speech recognition is listening (Play Store version): the phone's microphone stands aside. */
+    @Volatile var glassesListening = false
+        private set
+    /** Voice control was off and is on only for the glasses: no phone microphone, no speech engines needed. */
+    private var glassesOnly = false
+
+    /** Meta glasses started listening. With voice control off, it comes on for them alone, asleep: say wake up. */
+    fun glassesStarted() = main.post {
+        glassesListening = true
+        if (state.value == State.OFF) {
+            glassesOnly = true
+            state.value = State.SLEEPING
+            status.value = "Listening through your Meta glasses. Asleep. Say wake up."
+        }
+        com.willwalsh.treker.diag.AppLog.i("Voice", "Listening through Meta glasses")
+    }
+
+    fun glassesStopped() = main.post {
+        glassesListening = false
+        if (glassesOnly) { glassesOnly = false; state.value = State.OFF; status.value = "Voice control is off." }
+        com.willwalsh.treker.diag.AppLog.i("Voice", "Meta glasses stopped listening")
+    }
+
+    /**
+     * A sentence heard by Meta glasses' speech recognition: the same as the phone's microphone hearing
+     * it. Wake up first, then commands, then go to sleep. The glasses' open speakers can be heard by
+     * their own microphones, so while BlindExplorer talks only words it didn't just say count.
+     */
+    fun heardOnGlasses(text: String) = main.post {
+        val said = text.trim().lowercase().replace(Regex("[.!?,]+$"), "")
+        if (said.isEmpty() || state.value == State.OFF || state.value == State.PREPARING) return@post
+        com.willwalsh.treker.diag.AppLog.i("Voice", "Heard on glasses (${state.value}): $said")
+        if (app.speaker.speaking) {
+            if (yours(said).none { it.length >= 3 }) { com.willwalsh.treker.diag.AppLog.i("Voice", "Ignored, heard while speaking: $said"); return@post }
+            if (CommandParser.clean(said) in HUSH) { app.speaker.stop(); return@post }
+            app.speaker.stop()
+        }
+        when (state.value) {
+            State.SLEEPING -> {
+                val at = said.indexOf("wake up")
+                val before = if (at >= 0) said.substring(0, at).trim() else "x"
+                if (at >= 0 && before in setOf("", "hey", "ok", "okay", "hey blind explorer", "blind explorer", "hi")) {
+                    wake()
+                    val rest = said.substring(at + 7).trim().trimStart(',', ' ')
+                    if (rest.isNotEmpty()) handle(rest)
+                }
+            }
+            State.AWAKE -> if (CommandParser.parse(said) == Command.Sleep) sleep() else handle(said)
+            else -> {}
+        }
+    }
+
     /**
      * Listen for a command now, without saying wake up: from a button, like a press on Meta glasses.
      * Starts voice control first if it's off.
@@ -125,7 +181,8 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     fun listenNow() {
         when (state.value) {
             State.SLEEPING -> wake()
-            State.OFF -> { start(); app.speaker.say("Starting voice control. Press again once it's ready.", true) }
+            State.OFF -> if (glassesListening) { glassesOnly = true; state.value = State.SLEEPING; wake() }
+                else { start(); app.speaker.say("Starting voice control. Press again once it's ready.", true) }
             else -> Unit
         }
     }
@@ -260,6 +317,8 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                         quietChunks = 0
                     }
 
+                    // Meta glasses are listening instead: the phone's microphone would hear you twice.
+                    if (glassesListening) { if (inSpeech) { vr.reset(); utterance.clear(); inSpeech = false; partial = "" }; continue }
                     if (!vr.acceptWaveForm(piece, piece.size)) {
                         val p = textOf(vr.partialResult, "partial")
                         if (p.isNotEmpty() && !inSpeech) {

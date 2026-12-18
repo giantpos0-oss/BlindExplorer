@@ -7,7 +7,7 @@
 
     <!-- Meta glasses: the toolkit needs Android 12; BlindExplorer checks that before using it, so
          older phones still install BlindExplorer, just without glasses support. -->
-    <uses-sdk tools:overrideLibrary="com.meta.wearable.dat.core, com.meta.wearable.dat.inputs, com.meta.wearable.mwdat.core, com.meta.wearable.mwdat.inputs" />
+    <uses-sdk tools:overrideLibrary="com.meta.wearable.dat.core, com.meta.wearable.dat.inputs, com.meta.wearable.mwdat.core, com.meta.wearable.mwdat.inputs, com.meta.wearable.dat.speech, com.meta.wearable.mwdat.speech" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <application>

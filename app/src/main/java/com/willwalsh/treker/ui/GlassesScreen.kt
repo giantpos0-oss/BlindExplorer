@@ -41,6 +41,7 @@ fun GlassesSection() {
                 else activity?.let { MetaGlasses.connect(it) }
             }
         } else {
+            MetaGlasses.MicrophoneButton()
             BigButton("Disconnect Meta glasses") { activity?.let { MetaGlasses.disconnect(it) } }
         }
         Text("With Ray-Ban Meta, Oakley Meta or Meta Ray-Ban Display glasses: " +
@@ -48,7 +49,9 @@ fun GlassesSection() {
             "Connect Meta glasses opens the Meta AI app to connect BlindExplorer, so your glasses' capture button works in BlindExplorer: " +
             "press it for Where am I, or on a route, where you are on it; press and hold it to give a voice command; " +
             "press it twice to repeat the last direction on a route, or otherwise pause or resume. " +
-            "You can also say Hey Meta, start BlindExplorer. This is a test feature, and needs the Meta AI app with your glasses paired, and Android 12 or newer.",
+            "You can also say Hey Meta, start BlindExplorer. " +
+            "For voice control with no hands at all, choose Allow voice control through your glasses: BlindExplorer then listens through your glasses' microphone, using the glasses' own speech recognition. Say wake up, then what you want, then go to sleep, the same as voice control on the phone. " +
+            "This is a test feature, and needs the Meta AI app with your glasses paired, and Android 12 or newer.",
             fontSize = 16.sp)
     }
 }

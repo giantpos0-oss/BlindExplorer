@@ -351,6 +351,10 @@ Once connected, whenever your glasses are with your phone, BlindExplorer says Me
 
 You can also say Hey Meta, start BlindExplorer, to bring BlindExplorer up and hear where you are.
 
+For voice control with no hands at all, choose Allow voice control through your glasses, on the Meta glasses page, once BlindExplorer is connected and your glasses are with your phone. The Meta AI app asks you to allow the microphone. From then on, whenever your glasses connect, voice control listens through your glasses' microphone, using the glasses' own speech recognition, and the phone's microphone stands aside so you're not heard twice. It works like voice control on the phone: say wake up, then what you want, for example where am I or directions to the library, and go to sleep when you're done. If voice control was off, it comes on for your glasses by itself, asleep, so say wake up first. Pressing and holding the capture button wakes it without saying wake up.
+
+So, hands-free from start to finish: say Hey Meta, start BlindExplorer; say wake up, then directions to wherever you're going; and listen to the directions through your glasses.
+
 The Meta glasses page shows how things stand, for example Glasses ready, and has Disconnect Meta glasses to undo it. BlindExplorer doesn't send Meta any usage data or crash reports.
 
 # Settings and help tab

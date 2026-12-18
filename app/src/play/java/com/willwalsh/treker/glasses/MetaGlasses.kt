@@ -6,7 +6,11 @@ import android.os.Build
 import com.meta.wearable.dat.core.Wearables
 import com.meta.wearable.dat.core.selectors.AutoDeviceSelector
 import com.meta.wearable.dat.core.session.DeviceSessionState
+import com.meta.wearable.dat.core.types.Permission
+import com.meta.wearable.dat.core.types.PermissionStatus
 import com.meta.wearable.dat.core.types.RegistrationState
+import com.meta.wearable.dat.speech.addSpeech
+import com.meta.wearable.dat.speech.removeSpeech
 import com.meta.wearable.dat.core.voiceinvocations.isVoiceInvocationsIntent
 import com.meta.wearable.dat.core.voiceinvocations.startVoiceInvocationsStream
 import com.meta.wearable.dat.core.voiceinvocations.types.actions.LaunchApp
@@ -24,6 +28,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 
 /**
  * Meta AI glasses (Ray-Ban Meta, Oakley Meta, Meta Ray-Ban Display), through Meta's Wearables Device
@@ -35,6 +41,8 @@ import kotlinx.coroutines.launch
  * - press and hold: listen for a voice command
  * - a double press: repeat the last direction, or pause and resume
  * "Hey Meta, start BlindExplorer" brings BlindExplorer forward and says where you are.
+ * With the glasses' microphone allowed, voice control listens through the glasses, using their own
+ * speech recognition: say wake up, then commands, all hands-free.
  *
  * BlindExplorer's speech already plays through the glasses like any Bluetooth headset; none of
  * this is needed for that. Every event is logged, so Send logs shows what a pair of glasses sends.
@@ -46,6 +54,10 @@ object MetaGlasses {
     private val _linked = MutableStateFlow(false)
     /** BlindExplorer is connected in the Meta AI app. */
     val linked: StateFlow<Boolean> = _linked
+
+    private val _mic = MutableStateFlow(false)
+    /** The glasses' microphone is allowed for BlindExplorer, in Meta AI. */
+    val micAllowed: StateFlow<Boolean> = _mic
 
     private lateinit var app: TrekerApp
     private var started = false
@@ -109,6 +121,7 @@ object MetaGlasses {
                         if (state == DeviceSessionState.STARTED && !said) {
                             said = true
                             attachButtons(session)
+                            attachListening(session)
                         }
                         if (state == DeviceSessionState.STOPPED) throw CancellationException("stopped")
                     }
@@ -118,6 +131,7 @@ object MetaGlasses {
             }
         } catch (_: CancellationException) {
         } finally {
+            if (listening) { listening = false; app.voice.glassesStopped() }
             runCatching { session.stop() }
             if (said) {
                 _status.value = if (_linked.value) "Connected in Meta AI. Waiting for your glasses." else "Not connected."
@@ -139,6 +153,64 @@ object MetaGlasses {
                 log("Couldn't listen to the buttons: ${error.description}")
                 _status.value = "Glasses connected, but their buttons aren't available to BlindExplorer yet."
             }
+    }
+
+    private var listening = false
+
+    /**
+     * Voice control through the glasses: their own speech recognition, when the microphone is allowed.
+     * Recognition stops after each sentence, so it's started again until the session ends.
+     */
+    private fun kotlinx.coroutines.CoroutineScope.attachListening(session: com.meta.wearable.dat.core.session.DeviceSession) = launch {
+        val allowed = runCatching { Wearables.checkPermissionStatus(Permission.MICROPHONE).getOrNull() == PermissionStatus.Granted }.getOrDefault(false)
+        _mic.value = allowed
+        if (!allowed) { log("Glasses microphone not allowed yet"); return@launch }
+        session.addSpeech()
+            .onSuccess { speech ->
+                launch { speech.errors.collect { e -> if (e != null) log("Speech error: $e") } }
+                launch {
+                    speech.transcriptions.collect { r ->
+                        if (r == null || !r.isFinal || r.text.isBlank()) return@collect
+                        app.voice.heardOnGlasses(r.text)
+                    }
+                }
+                launch {
+                    speech.state.collect { st ->
+                        log("Speech: $st")
+                        val name = st.toString().uppercase()
+                        // Finished a sentence, or stopped: listen again.
+                        if (listening && ("STOP" in name || "IDLE" in name || "COMPLETE" in name || "READY" in name)) {
+                            delay(300)
+                            speech.start().onFailure { e, _ -> log("Speech restart failed: ${e.description}") }
+                        }
+                    }
+                }
+                speech.start()
+                    .onSuccess {
+                        listening = true
+                        app.voice.glassesStarted()
+                        _status.value = "Glasses ready, listening. Say wake up, or press the capture button for Where am I."
+                    }
+                    .onFailure { e, _ -> log("Speech didn't start: ${e.description}") }
+            }
+            .onFailure { error, _ -> log("Couldn't listen through the glasses: ${error.description}") }
+    }
+
+    /** Ask Meta AI to allow BlindExplorer to use the glasses' microphone. From a button press only. */
+    @androidx.compose.runtime.Composable
+    fun MicrophoneButton() {
+        val linkedNow by linked.collectAsState()
+        val micNow by micAllowed.collectAsState()
+        val launcher = androidx.activity.compose.rememberLauncherForActivityResult(Wearables.RequestPermissionContract()) { result ->
+            result.onSuccess { st ->
+                _mic.value = st == PermissionStatus.Granted
+                log("Microphone permission: $st")
+                app.speaker.say(if (_mic.value) "Glasses microphone allowed. Voice control will listen through your glasses next time they connect." else "Glasses microphone not allowed.", true)
+            }.onFailure { e, _ -> log("Microphone permission failed: ${e.description}"); app.speaker.say("Couldn't ask Meta AI for the microphone. Are your glasses connected?", true) }
+        }
+        if (linkedNow && !micNow && started) {
+            com.willwalsh.treker.ui.BigButton("Allow voice control through your glasses") { launcher.launch(Permission.MICROPHONE) }
+        }
     }
 
     private fun onEvent(event: InputEvent) {

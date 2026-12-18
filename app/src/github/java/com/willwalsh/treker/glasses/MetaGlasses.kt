@@ -18,4 +18,5 @@ object MetaGlasses {
     fun connect(activity: Activity) {}
     fun disconnect(activity: Activity) {}
     fun onIntent(intent: Intent?) {}
+    @androidx.compose.runtime.Composable fun MicrophoneButton() {}
 }

@@ -278,6 +278,7 @@ dependencies {
     val mwdat = "1.2.0"
     "playImplementation"("com.meta.wearable:mwdat-core:$mwdat")
     "playImplementation"("com.meta.wearable:mwdat-inputs:$mwdat")
+    "playImplementation"("com.meta.wearable:mwdat-speech:$mwdat")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
