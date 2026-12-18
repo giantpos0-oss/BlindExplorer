@@ -60,6 +60,13 @@ jobs:
             msg=$(sed -e 's/%/%25/g' "$f" | sed -e ':a;N;$!ba;s/\n/%0A/g')
             echo "::error title=Build error ($f)::$msg"
           done
+      - name: Report whether Meta glasses use BlindExplorer's registered app ID
+        run: |
+          if grep -rqs 1718789603202654 app/build/intermediates/merged_manifests/playRelease app/build/intermediates/merged_manifest/playRelease; then
+            echo "::notice title=Meta glasses::Play build uses BlindExplorer's registered Meta app ID and client token"
+          else
+            echo "::warning title=Meta glasses::Play build uses Developer Mode IDs (no MWDAT_CLIENT_TOKEN secret)"
+          fi
       - name: Report which key signed the release
         run: |
           apk=$(ls app/build/outputs/apk/github/release/*.apk | head -1)
