@@ -1,5 +1,10 @@
 # BlindExplorer release notes
 
+## Version 0.12.16
+
+- Meta glasses no longer need Developer Mode in the Meta AI app. BlindExplorer is now registered with Meta, and testers on BlindExplorer's Meta tester list can connect their glasses straight away. To join the list, send Will the email address you use for your Meta account, then accept Meta's invite email.
+- If Meta AI doesn't connect BlindExplorer, for example because you're not on the tester list yet, BlindExplorer now tells you so and how to join, instead of just saying Not connected.
+
 ## Version 0.12.15
 
 - Voice control now listens through your headset's microphone when one is connected: wired, USB or Bluetooth, Meta glasses included. Before, it only ever used the phone's own microphone. It switches by itself as you connect or disconnect a headset. To keep using the phone's microphone, go to the Voice control page and set Microphone to The phone's own.

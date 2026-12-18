@@ -150,8 +150,8 @@ android {
         applicationId = "com.willwalsh.treker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 64
-        versionName = "0.12.15"
+        versionCode = 65
+        versionName = "0.12.16"
         // Only 64-bit ARM, which every Android phone from the last several years uses. Including the
         // routing engine for every processor type made the download nearly 500 megabytes.
         ndk { abiFilters += listOf("arm64-v8a") }
@@ -171,11 +171,12 @@ android {
         create("github") { dimension = "store"; buildConfigField("boolean", "PLAY", "false") }
         create("play") {
             dimension = "store"; buildConfigField("boolean", "PLAY", "true")
-            // Meta glasses: BlindExplorer's app ID and client token from Meta's Wearables Developer
-            // Center (GitHub secrets MWDAT_APPLICATION_ID and MWDAT_CLIENT_TOKEN). Without them, 0
-            // and 0, which work only with Developer Mode on in the Meta AI app.
-            manifestPlaceholders["mwdat_application_id"] = System.getenv("MWDAT_APPLICATION_ID")?.takeIf { it.isNotBlank() } ?: "0"
-            manifestPlaceholders["mwdat_client_token"] = System.getenv("MWDAT_CLIENT_TOKEN")?.takeIf { it.isNotBlank() } ?: "0"
+            // Meta glasses: BlindExplorer's app ID in Meta's Wearables Developer Center, and its client
+            // token (GitHub secret MWDAT_CLIENT_TOKEN). The real ID is used only with the token; without
+            // the token both are 0, which work only with Developer Mode on in the Meta AI app.
+            val mwdatToken = System.getenv("MWDAT_CLIENT_TOKEN")?.takeIf { it.isNotBlank() }
+            manifestPlaceholders["mwdat_application_id"] = if (mwdatToken != null) "1718789603202654" else "0"
+            manifestPlaceholders["mwdat_client_token"] = mwdatToken ?: "0"
         }
     }
 

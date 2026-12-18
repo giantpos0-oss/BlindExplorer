@@ -81,8 +81,12 @@ object MetaGlasses {
     }
 
     private fun watchRegistration() = app.scope.launch {
+        var asked = false
         Wearables.registrationState.collect { state ->
             log("Registration: $state")
+            if (state == RegistrationState.REGISTERING) asked = true
+            if (asked && state == RegistrationState.AVAILABLE) app.speaker.say(NOT_CONNECTED, true)
+            if (state != RegistrationState.REGISTERING) asked = false
             _linked.value = state == RegistrationState.REGISTERED
             _status.value = when (state) {
                 RegistrationState.REGISTERED -> "Connected in Meta AI. Waiting for your glasses."
@@ -256,6 +260,10 @@ object MetaGlasses {
             }
         }
     }
+
+    private const val NOT_CONNECTED = "Meta AI didn't connect BlindExplorer. While glasses support is being tested, " +
+        "Meta only lets testers on BlindExplorer's Meta list connect. To join, send Will the email address " +
+        "you use for your Meta account. If you're already on the list, accept the invite email from Meta first, then try again."
 
     /** Connect BlindExplorer in the Meta AI app. Opens Meta AI, which comes back here. */
     fun connect(activity: Activity) {

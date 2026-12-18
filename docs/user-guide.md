@@ -345,6 +345,8 @@ With Ray-Ban Meta, Oakley Meta or Meta Ray-Ban Display glasses paired to your ph
 
 To use your glasses' capture button in BlindExplorer as well, go to Settings and help, then Meta glasses, and choose Connect Meta glasses. BlindExplorer may ask for permission to use Bluetooth first. The Meta AI app opens to connect BlindExplorer; confirm there, and it comes back to BlindExplorer. You need the Meta AI app with your glasses paired, and Android 12 or newer.
 
+While glasses support is being tested, Meta only lets people on BlindExplorer's Meta tester list connect. To join, send Will the email address you use for your Meta account. Meta then emails you an invite; accept it before choosing Connect Meta glasses. If you're not on the list yet, BlindExplorer says Meta AI didn't connect BlindExplorer, and tells you how to join. Everything else in BlindExplorer works the same without the glasses.
+
 Once connected, whenever your glasses are with your phone, BlindExplorer says Meta glasses connected, and the capture button on your glasses does this:
 
 - Press it: Where am I. On a route, where you are on the route.
