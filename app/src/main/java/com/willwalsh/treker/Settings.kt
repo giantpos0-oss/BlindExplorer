@@ -37,6 +37,8 @@ enum class RouteType(val label: String) { FASTEST("Fastest"), SHORTEST("Shortest
  * Audio ducking: other audio is lowered while BlindExplorer speaks, and BlindExplorer's voice is lifted
  * above it by [boostDb] decibels more for the stronger levels.
  */
+/** Which microphone voice control listens through. */
+enum class VoiceMic(val label: String) { HEADSET("A headset's, when one is connected"), PHONE("The phone's own") }
 enum class AudioDucking(val label: String, val boostDb: Int) { OFF("Off", 0), LIGHT("Light", 0), MEDIUM("Medium", 4), STRONG("Strong", 8) }
 
 /** Makes BlindExplorer's own voice louder than the phone's normal level, without changing any volume setting. */
@@ -166,6 +168,7 @@ class Settings(context: Context) {
     var shakeWhereAmI by bool("shake_where_am_i", true)
     var shakeStrength by enumPref("shake_strength", ShakeStrength.MEDIUM)
     var audioDucking by enumPref("audio_ducking", AudioDucking.OFF)
+    var voiceMic by enumPref("voice_mic", VoiceMic.HEADSET)
     var voiceBoost by enumPref("voice_boost", VoiceBoost.MEDIUM)
     var brailleOutput by enumPref("braille_output", BrailleOutput.OFF)
     var voiceControl by bool("voice_control", false)

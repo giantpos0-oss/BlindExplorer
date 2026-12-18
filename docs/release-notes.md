@@ -2,6 +2,7 @@
 
 ## Version 0.12.15
 
+- Voice control now listens through your headset's microphone when one is connected: wired, USB or Bluetooth, Meta glasses included. Before, it only ever used the phone's own microphone. It switches by itself as you connect or disconnect a headset. To keep using the phone's microphone, go to the Voice control page and set Microphone to The phone's own.
 - Meta glasses, a test feature in the Play Store version. In Settings and help, Meta glasses, choose Connect Meta glasses to connect BlindExplorer in the Meta AI app. Then the capture button on Ray-Ban Meta, Oakley Meta or Meta Ray-Ban Display glasses works in BlindExplorer: press it for Where am I, press and hold it to give a voice command, or press it twice to repeat the last direction. You can also say Hey Meta, start BlindExplorer.
 - Hands-free with Meta glasses: choose Allow voice control through your glasses, and voice control listens through your glasses' microphone. Say wake up, then what you want, with no phone in your hand at all.
 

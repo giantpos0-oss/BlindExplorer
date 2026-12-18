@@ -85,6 +85,15 @@ fun VoiceControlSection() {
         Text(s.recognizer.about, fontSize = 16.sp)
         if (s.recognizer != com.willwalsh.treker.SpeechEngine.PARAKEET && v.parakeetDownloaded)
             BigButton("Delete Parakeet, freeing about 700 megabytes") { v.deleteParakeet() }
+        Choices("Microphone", com.willwalsh.treker.VoiceMic.entries.map { it to it.label }, s.voiceMic) {
+            s.voiceMic = it
+            v.restartMic()
+        }
+        if (v.micInUse.value.isNotBlank() && v.state.value != VoiceControl.State.OFF) Text("Listening through ${v.micInUse.value}.", fontSize = 16.sp)
+        Text("With A headset's, when one is connected, voice control listens through your headset's microphone whenever one is connected: " +
+            "wired, USB or Bluetooth, Meta glasses included, so you don't have to talk to your phone. It switches by itself when you connect or disconnect one. " +
+            "A Bluetooth headset has to go into call mode for its microphone, so while voice control is on, its sound may be a little lower in quality. " +
+            "Choose The phone's own to keep listening through the phone.", fontSize = 16.sp)
         Choices("Pause before I stop listening", com.willwalsh.treker.ListenPause.entries.map { it to it.label }, s.listenPause) { s.listenPause = it }
         Text("How long a pause means you've finished speaking. Choose Long or Very long if you speak slowly, stutter, or need time to think. " +
             "If you stop in the middle, like directions to the, BlindExplorer waits for the rest.", fontSize = 16.sp)
