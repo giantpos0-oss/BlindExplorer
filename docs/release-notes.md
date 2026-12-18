@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.12.15
+
+- Meta glasses, a test feature in the Play Store version. In Settings and help, Meta glasses, choose Connect Meta glasses to connect BlindExplorer in the Meta AI app. Then the capture button on Ray-Ban Meta, Oakley Meta or Meta Ray-Ban Display glasses works in BlindExplorer: press it for Where am I, press and hold it to give a voice command, or press it twice to repeat the last direction. You can also say Hey Meta, start BlindExplorer.
+
 ## Version 0.12.14
 
 - Offline maps are now grouped by country. Each country has one button, like Expand United States, 53 maps, that lists its maps, and then Collapse United States to hide them again. The country with the map for where you are says so on its button.

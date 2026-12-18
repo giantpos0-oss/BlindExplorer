@@ -72,6 +72,8 @@ class TrekerApp : Application() {
         com.willwalsh.treker.ui.AppNav.guiding = { guidance.active.value }
         beacon = com.willwalsh.treker.explore.Beacon(this, scope)
         voice = com.willwalsh.treker.voice.VoiceControl(this, scope)
+        // Meta AI glasses (Play Store version only).
+        com.willwalsh.treker.glasses.MetaGlasses.init(this)
         // Reports made without internet go out the next time BlindExplorer starts.
         if (Reports.waiting > 0) scope.launch { Reports.sendWaiting() }
         // Keep the maps current: rebuilt maps fix mistakes and add exact house numbers.

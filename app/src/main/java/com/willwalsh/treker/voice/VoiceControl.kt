@@ -118,6 +118,18 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         if (say) app.speaker.say("Voice control off.", true)
     }
 
+    /**
+     * Listen for a command now, without saying wake up: from a button, like a press on Meta glasses.
+     * Starts voice control first if it's off.
+     */
+    fun listenNow() {
+        when (state.value) {
+            State.SLEEPING -> wake()
+            State.OFF -> { start(); app.speaker.say("Starting voice control. Press again once it's ready.", true) }
+            else -> Unit
+        }
+    }
+
     private fun wake() {
         if (state.value != State.SLEEPING) return
         state.value = State.AWAKE

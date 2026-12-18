@@ -66,7 +66,7 @@ fun HelpSettingsScreen() {
                 BigButton("Open release notes in browser") { open("$REPO/release-notes.md") }
                 Text("BlindExplorer version ${BuildConfig.VERSION_NAME}", fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
                 Heading("Settings")
-                for (p in listOf(Page.VOICE, Page.SPEECH, Page.ANNOUNCEMENTS, Page.ROUTES, Page.UNITS, Page.ACCURACY, Page.GESTURES, Page.MAPS, Page.REPORTS, Page.BACKUP, Page.UPDATES).filter { !(BuildConfig.PLAY && it == Page.UPDATES) }) {
+                for (p in listOf(Page.VOICE, Page.SPEECH, Page.ANNOUNCEMENTS, Page.ROUTES, Page.UNITS, Page.ACCURACY, Page.GESTURES, Page.GLASSES, Page.MAPS, Page.REPORTS, Page.BACKUP, Page.UPDATES).filter { !(BuildConfig.PLAY && it == Page.UPDATES) && !(!BuildConfig.PLAY && it == Page.GLASSES) }) {
                     BigButton(p.title) { AppNav.openPage(p) }
                 }
                 Heading("Help")
@@ -102,6 +102,7 @@ fun HelpSettingsScreen() {
             Page.UNITS -> UnitSettings()
             Page.ACCURACY -> AccuracySettings()
             Page.GESTURES -> GestureSettings()
+            Page.GLASSES -> GlassesSection()
             Page.MAPS -> OfflineMapsSection()
             Page.REPORTS -> ReportsSection()
             Page.LICENSES -> {

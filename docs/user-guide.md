@@ -335,6 +335,24 @@ Your fixes are listed on the Settings and help tab, under Map reports and fixes,
 
 Shake your phone firmly, twice, to hear Where am I, the same as the Where am I button on the Explore tab. You can also find each of these, at any time, by moving through the switches under Announce while moving on the Explore tab. It works with the screen off and while you're in another app, as long as live exploration is running. You can switch it off, or change how hard you have to shake, in Settings and help, under Shake and What's Around wand.
 
+# Meta glasses
+
+This is in the Play Store version only, and it's a test feature.
+
+With Ray-Ban Meta, Oakley Meta or Meta Ray-Ban Display glasses paired to your phone, BlindExplorer's voice already plays through your glasses, like any Bluetooth headset. You don't need to do anything for that.
+
+To use your glasses' capture button in BlindExplorer as well, go to Settings and help, then Meta glasses, and choose Connect Meta glasses. BlindExplorer may ask for permission to use Bluetooth first. The Meta AI app opens to connect BlindExplorer; confirm there, and it comes back to BlindExplorer. You need the Meta AI app with your glasses paired, and Android 12 or newer.
+
+Once connected, whenever your glasses are with your phone, BlindExplorer says Meta glasses connected, and the capture button on your glasses does this:
+
+- Press it: Where am I. On a route, where you are on the route.
+- Press and hold it: listen for a voice command, without saying wake up. If voice control is off, this turns it on first.
+- Press it twice: on a route, repeat the last direction. Otherwise, pause or resume, like the Pause button.
+
+You can also say Hey Meta, start BlindExplorer, to bring BlindExplorer up and hear where you are.
+
+The Meta glasses page shows how things stand, for example Glasses ready, and has Disconnect Meta glasses to undo it. BlindExplorer doesn't send Meta any usage data or crash reports.
+
 # Settings and help tab
 
 At the top are Open user guide in browser and Open release notes in browser. Below them, each group of settings has its own button. Each group opens on its own page; Navigate up, at the top left of the screen, or your phone's back gesture, takes you back.
@@ -378,6 +396,7 @@ Units and directions:
 - Directions: ahead, behind, left and right, which is the default, or clock face, like 2 o'clock. Ahead means within about 15 degrees of straight ahead; ahead and slightly to the left or right, up to about 60 degrees; to the left or right, up to about 120 degrees; behind you to the left or right, up to about 165 degrees; and behind you beyond that. Both are relative to the way you're walking. When you've stopped, they're relative to the way the top of your phone points if What's Around wand is on, otherwise the way you were last walking. If BlindExplorer can't tell which way you're facing, it gives the distance without a direction rather than guess. BlindExplorer doesn't use compass directions, except that a route's first instruction can say which way to head, like Head southeast on Jane Doe Avenue.
 
 Shake and What's Around wand: shake for Where am I on or off, how hard to shake (light, medium or firm), vibration, and how far What's Around wand looks, from 50 to 500 meters.
+Meta glasses, in the Play Store version: connect your Meta AI glasses, so their capture button works in BlindExplorer. See Meta glasses, above.
 
 Back up and restore: saves your favorites, your settings, and your map reports and fixes in one file, kept wherever you choose, such as your phone's storage or Google Drive.
 

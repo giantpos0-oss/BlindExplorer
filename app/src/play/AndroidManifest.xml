@@ -1,9 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Play Store version is updated by the Play Store, so it can't install updates itself. -->
+<!-- The Play Store version is updated by the Play Store, so it can't install updates itself.
+     It also connects to Meta AI glasses, through Meta's Wearables Device Access Toolkit. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+
+    <!-- Meta glasses: the toolkit needs Android 12; BlindExplorer checks that before using it, so
+         older phones still install BlindExplorer, just without glasses support. -->
+    <uses-sdk tools:overrideLibrary="com.meta.wearable.dat.core, com.meta.wearable.dat.inputs, com.meta.wearable.mwdat.core, com.meta.wearable.mwdat.inputs" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
     <application>
         <receiver android:name=".update.InstallResult" tools:node="remove" />
+
+        <meta-data android:name="com.meta.wearable.mwdat.APPLICATION_ID" android:value="${mwdat_application_id}" />
+        <meta-data android:name="com.meta.wearable.mwdat.CLIENT_TOKEN" android:value="${mwdat_client_token}" />
+        <!-- No usage data or crash reports to Meta. -->
+        <meta-data android:name="com.meta.wearable.mwdat.ANALYTICS_OPT_OUT" android:value="true" />
+
+        <!-- Connecting hands off to the Meta AI app, which comes back by opening blindexplorer://,
+             into the same BlindExplorer rather than a second copy on top. -->
+        <activity android:name=".MainActivity" android:launchMode="singleTask" tools:replace="android:launchMode">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="blindexplorer" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

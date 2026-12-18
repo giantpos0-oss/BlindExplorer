@@ -150,8 +150,8 @@ android {
         applicationId = "com.willwalsh.treker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 63
-        versionName = "0.12.14"
+        versionCode = 64
+        versionName = "0.12.15"
         // Only 64-bit ARM, which every Android phone from the last several years uses. Including the
         // routing engine for every processor type made the download nearly 500 megabytes.
         ndk { abiFilters += listOf("arm64-v8a") }
@@ -169,7 +169,14 @@ android {
     flavorDimensions += "store"
     productFlavors {
         create("github") { dimension = "store"; buildConfigField("boolean", "PLAY", "false") }
-        create("play") { dimension = "store"; buildConfigField("boolean", "PLAY", "true") }
+        create("play") {
+            dimension = "store"; buildConfigField("boolean", "PLAY", "true")
+            // Meta glasses: BlindExplorer's app ID and client token from Meta's Wearables Developer
+            // Center (GitHub secrets MWDAT_APPLICATION_ID and MWDAT_CLIENT_TOKEN). Without them, 0
+            // and 0, which work only with Developer Mode on in the Meta AI app.
+            manifestPlaceholders["mwdat_application_id"] = System.getenv("MWDAT_APPLICATION_ID")?.takeIf { it.isNotBlank() } ?: "0"
+            manifestPlaceholders["mwdat_client_token"] = System.getenv("MWDAT_CLIENT_TOKEN")?.takeIf { it.isNotBlank() } ?: "0"
+        }
     }
 
     // Release builds are signed with Treker's own key (GitHub secret TREKER_SIGNING), so every new
@@ -265,6 +272,12 @@ dependencies {
     // Valhalla routing engine, running on the phone against the downloaded map's routing tiles.
     implementation("io.github.rallista:valhalla-mobile:0.6.6")
     implementation("io.github.rallista:valhalla-models-config:0.6.0")
+
+    // Meta AI glasses, Play Store version only: Meta's Wearables Device Access Toolkit. It's closed
+    // source under Meta's developer terms, so the GitHub version, which is all open source, leaves it out.
+    val mwdat = "1.2.0"
+    "playImplementation"("com.meta.wearable:mwdat-core:$mwdat")
+    "playImplementation"("com.meta.wearable:mwdat-inputs:$mwdat")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

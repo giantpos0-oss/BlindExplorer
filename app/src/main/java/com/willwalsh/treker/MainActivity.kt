@@ -65,6 +65,7 @@ class MainActivity : ComponentActivity() {
         refreshPermission()
         if (!hasLocation.value) requestPermissions()
         openUpdatesIfAsked(intent)
+        com.willwalsh.treker.glasses.MetaGlasses.onIntent(intent)
         setContent {
             TrekerTheme {
                 CompositionLocalProvider(LocalSettings provides app.settings) {
@@ -77,7 +78,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         openUpdatesIfAsked(intent)
+        com.willwalsh.treker.glasses.MetaGlasses.onIntent(intent)
     }
 
     /** The update notification was tapped: show Settings, Updates, with what's new. */
