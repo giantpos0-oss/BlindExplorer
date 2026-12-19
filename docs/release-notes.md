@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.12.17
+
+- Fixed BlindExplorer talking while paused. Shaking the phone says Where am I, and a phone jostled while turning the screen off or putting it in a pocket could count as a shake, even while paused. Now shaking does nothing while BlindExplorer is paused. Press Resume, or use the Where am I button, when you want to hear where you are. Thanks to Dan for the logs.
+
 ## Version 0.12.16
 
 - Meta glasses no longer need Developer Mode in the Meta AI app. BlindExplorer is now registered with Meta, and testers on BlindExplorer's Meta tester list can connect their glasses straight away. To join the list, send Will the email address you use for your Meta account, then accept Meta's invite email.

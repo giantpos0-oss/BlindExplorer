@@ -26,7 +26,7 @@ Live exploration starts straight away and keeps running when the screen is off o
 
 BlindExplorer is high contrast, so the controls are easy to tell apart. With the phone in dark mode: a black background with white writing; buttons in bright amber with black writing and a white border; switches as dark, bordered panels that turn cyan when on; and buttons that delete, remove or stop in red. In light mode: a white background with black writing, deep blue buttons with white writing, and red for delete and stop. Every heading has a colored bar under it.
 
-Across the top of every screen is a bar. It names the screen you're on and, at the top right, has Pause. Pause pauses live exploration and route guidance together, and BlindExplorer stops talking straight away. The button then says Resume. BlindExplorer always starts unpaused, even if it was paused when you closed it. GPS keeps running while paused, so the other features still work and guidance keeps following you; when you resume during guidance, BlindExplorer says the current instruction.
+Across the top of every screen is a bar. It names the screen you're on and, at the top right, has Pause. Pause pauses live exploration and route guidance together, and BlindExplorer stops talking straight away. The button then says Resume. While paused, shaking the phone doesn't say Where am I either. BlindExplorer always starts unpaused, even if it was paused when you closed it. GPS keeps running while paused, so the other features still work and guidance keeps following you; when you resume during guidance, BlindExplorer says the current instruction.
 
 On a settings page, the top bar also has Navigate up at the top left, which takes you back to Settings and help. Your phone's back gesture does the same.
 
@@ -335,7 +335,7 @@ Your fixes are listed on the Settings and help tab, under Map reports and fixes,
 
 # Shake for Where am I
 
-Shake your phone firmly, twice, to hear Where am I, the same as the Where am I button on the Explore tab. You can also find each of these, at any time, by moving through the switches under Announce while moving on the Explore tab. It works with the screen off and while you're in another app, as long as live exploration is running. You can switch it off, or change how hard you have to shake, in Settings and help, under Shake and What's Around wand.
+Shake your phone firmly, twice, to hear Where am I, the same as the Where am I button on the Explore tab. You can also find each of these, at any time, by moving through the switches under Announce while moving on the Explore tab. It works with the screen off and while you're in another app, as long as live exploration is running. While BlindExplorer is paused, shaking does nothing, so a phone jostled in your pocket or bag stays quiet; press Resume first, or use the Where am I button. You can switch it off, or change how hard you have to shake, in Settings and help, under Shake and What's Around wand.
 
 # Meta glasses
 

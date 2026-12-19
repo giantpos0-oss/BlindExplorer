@@ -52,8 +52,10 @@ class ExploreService : LifecycleService() {
         // Shake the phone to hear where you are, even with the screen off or in another app.
         shake = ShakeDetector(this, { app.settings.shakeStrength.g },
             onShake = {
-                com.willwalsh.treker.diag.AppLog.i("Explore", "Shake")
-                if (app.settings.shakeWhereAmI) {
+                // Paused means quiet: a phone jostled in a pocket or bag while paused mustn't start talking.
+                if (!app.settings.liveExploration) com.willwalsh.treker.diag.AppLog.i("Explore", "Shake ignored: paused")
+                else com.willwalsh.treker.diag.AppLog.i("Explore", "Shake")
+                if (app.settings.liveExploration && app.settings.shakeWhereAmI) {
                     if (app.settings.vibrate) app.speaker.tick(60)
                     lifecycleScope.launch { app.speaker.say(app.explorer.whereAmI(), interrupt = true) }
                 }
