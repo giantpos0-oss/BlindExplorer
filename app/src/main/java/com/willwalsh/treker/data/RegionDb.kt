@@ -56,6 +56,19 @@ class RegionDb(val file: File) {
     fun hasStreetsNear(p: LatLon, meters: Double): Boolean =
         db.rawQuery("SELECT 1 FROM street_cells WHERE cell IN (${cellList(p, meters)}) LIMIT 1", null).use { it.moveToFirst() }
 
+    /** How far the nearest street in this map is from [p], if there's one within [maxMeters]. */
+    fun nearestStreetMeters(p: LatLon, maxMeters: Double): Double? {
+        if (!hasStreetsNear(p, maxMeters)) return null
+        val a = streetArea(p, maxMeters)
+        var best = Double.MAX_VALUE
+        for (w in a.ways) {
+            val pts = w.nodes.mapNotNull { a.nodes[it] }
+            if (pts.size == 1) best = minOf(best, Geo.distance(p, pts[0]))
+            for (i in 0 until pts.size - 1) best = minOf(best, StreetArea.distanceToSegment(p, pts[i], pts[i + 1]))
+        }
+        return best.takeIf { it <= maxMeters }
+    }
+
     fun close() = db.close()
 
     companion object {

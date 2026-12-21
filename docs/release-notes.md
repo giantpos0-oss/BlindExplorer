@@ -1,5 +1,11 @@
 # BlindExplorer release notes
 
+## Version 0.12.19
+
+- Fixed Where am I saying only your heading, and no streets, places or addresses, with several neighbouring maps downloaded. Near a county or state border, BlindExplorer could use the neighbouring map, whose streets start just across a river or a field, instead of yours. It now uses the map whose streets are closest to you. Thanks to Saqib for the logs.
+- Fixed Off route. Recalculating. repeating every two seconds when the start of a walking route was some way from you, for example indoors or in a car park. A route now starts from exactly where you are, and BlindExplorer recalculates by itself at most every 15 seconds.
+- Saving your location where BlindExplorer doesn't know the address now says, for example, Saved this spot to favorites as Saved spot 1.
+
 ## Version 0.12.18
 
 - More warning before turns when walking. Get ready to now comes about 100 feet before the turn instead of 65, and the turn instruction about 5 seconds before you reach the intersection, never closer than about 50 feet, instead of about 20 feet from its middle. You hear it before the corner, not in the crosswalk.

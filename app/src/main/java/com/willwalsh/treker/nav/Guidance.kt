@@ -385,6 +385,8 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
     }
 
     private var lastWalking = true
+    private var lastRerouteAt = 0L
+
     /** Whether the route being followed ends at the destination itself (not a transit stop). */
     private var lastFinal = true
     private var lastOnArrive: () -> Unit = {}
@@ -395,6 +397,11 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
      */
     private fun reroute(walking: Boolean, onArrive: () -> Unit, manual: Boolean = false) {
         if (rerouting) return
+        // Never more than one automatic recalculation every 15 seconds: if GPS keeps putting you away from
+        // every new route (indoors, or a poor fix), you'd otherwise hear Off route. Recalculating. every 2 seconds.
+        val now = System.currentTimeMillis()
+        if (!manual && now - lastRerouteAt < 15_000) return
+        lastRerouteAt = now
         val target = destination.value?.pos ?: follower?.route?.points?.lastOrNull() ?: return
         val f = fixes.value ?: return
         rerouting = true
@@ -432,7 +439,11 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
      */
     private suspend fun routeAhead(f: Fix, target: LatLon, walking: Boolean): Route {
         val h = heading()
-        val first = router.route(f.pos, target, walking, app.settings, h)
+        // The route starts where the router joined the street network, which can be well away from you
+        // (in a building or a car park). It's followed from where you are, so you're on it from the start
+        // and not told you're off route straight away.
+        fun fromHere(r: Route) = if (Geo.distance(f.pos, r.points.firstOrNull() ?: f.pos) > 10) r.startingFrom(f.pos) else r
+        val first = fromHere(router.route(f.pos, target, walking, app.settings, h))
         if (h == null) return first
         val near = if (walking) 150.0 else 3000.0
         if (!first.uTurnWithin(near)) return first

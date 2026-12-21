@@ -30,7 +30,7 @@ fun FavoritesScreen() {
                 val info = runCatching { Offline.areaInfo(fix.pos) }.getOrNull()
                 val name = info?.address ?: info?.street ?: "Saved spot ${app.favorites.items.size + 1}"
                 app.favorites.add(Place(name, fix.pos, info?.address.orEmpty(), "Saved location"))
-                app.speaker.say("Saved $name to favorites.", true)
+                app.speaker.say(if (info?.address == null && info?.street == null) "Saved this spot to favorites as $name." else "Saved $name to favorites.", true)
             }
         }
         Heading("Favorites")

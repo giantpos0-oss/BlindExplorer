@@ -41,22 +41,28 @@ object Offline {
 
     val installed: List<RegionDb> @Synchronized get() = regions.toList()
 
-    /** Which region was picked for each spot (about 1 km square), so the check below runs once per spot. */
+    /** Which region was picked for each spot (about 200 m square), so the check below runs once per spot. */
     private val picked = HashMap<Long, RegionDb?>()
 
     /**
-     * The downloaded region that has streets at [p]. Map boxes overlap (a neighbouring state's box can
-     * reach well over the border), so of the regions whose box contains [p], the smallest one that
-     * actually has streets within a kilometre wins; if none has, the smallest box.
+     * The downloaded region that has streets at [p]. Map boxes overlap (a neighbouring state's or county's
+     * box can reach well over the border), and in the UK a county's streets can be just across a river from
+     * you, so of the regions whose box contains [p], the one whose nearest street is closest wins, the
+     * smallest box on a tie; if none has a street within 400 m, the smallest box with streets within a
+     * kilometre, then the smallest box.
      */
     @Synchronized
     fun regionFor(p: LatLon): RegionDb? {
         val covering = regions.filter { it.covers(p) }.sortedBy { it.boxSize }
         if (covering.size <= 1) return covering.firstOrNull()
-        val key = (Math.floor(p.lat * 100) * 100_000 + Math.floor(p.lon * 100)).toLong()
+        val key = (Math.floor(p.lat * 500) * 1_000_000 + Math.floor(p.lon * 500)).toLong()
         if (picked.containsKey(key)) return picked[key]
-        val r = covering.firstOrNull { runCatching { it.hasStreetsNear(p, 1000.0) }.getOrDefault(false) } ?: covering.first()
-        if (picked.size > 2000) picked.clear()
+        val near = covering.map { it to runCatching { it.nearestStreetMeters(p, 400.0) }.getOrNull() }
+        val best = near.filter { it.second != null }.minByOrNull { it.second!! }
+        val r = best?.let { b -> near.first { it.second != null && it.second!! <= b.second!! + 10 }.first }
+            ?: covering.firstOrNull { runCatching { it.hasStreetsNear(p, 1000.0) }.getOrDefault(false) }
+            ?: covering.first()
+        if (picked.size > 5000) picked.clear()
         picked[key] = r
         return r
     }
