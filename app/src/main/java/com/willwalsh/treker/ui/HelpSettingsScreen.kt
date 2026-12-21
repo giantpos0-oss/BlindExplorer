@@ -258,6 +258,8 @@ private fun AnnouncementSettings() {
         s.areaVerbosity) { s.areaVerbosity = it }
 
     if (pageShowing) SwitchRow("Announce when the GPS signal turns weak or good again", s.announceGps) { s.announceGps = it }
+    if (pageShowing) SwitchRow("Alert when you're within about 30 feet of a favorite", s.nearFavoriteAlert) { s.nearFavoriteAlert = it }
+    if (pageShowing) SwitchRow("Count down the distance to the favorite your screen reader is on", s.favoriteCountdown) { s.favoriteCountdown = it }
 }
 
 @Composable

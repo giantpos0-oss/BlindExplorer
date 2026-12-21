@@ -31,6 +31,7 @@ class TrekerApp : Application() {
     lateinit var guidance: Guidance
     lateinit var voice: com.willwalsh.treker.voice.VoiceControl
     lateinit var beacon: com.willwalsh.treker.explore.Beacon
+    lateinit var favoriteAlerts: com.willwalsh.treker.explore.FavoriteAlerts
 
     /** Pause or resume live exploration and route guidance together. */
     fun togglePause() {
@@ -71,6 +72,7 @@ class TrekerApp : Application() {
         guidance = Guidance(this, scope)
         com.willwalsh.treker.ui.AppNav.guiding = { guidance.active.value }
         beacon = com.willwalsh.treker.explore.Beacon(this, scope)
+        favoriteAlerts = com.willwalsh.treker.explore.FavoriteAlerts(this)
         voice = com.willwalsh.treker.voice.VoiceControl(this, scope)
         // Meta AI glasses (Play Store version only).
         com.willwalsh.treker.glasses.MetaGlasses.init(this)

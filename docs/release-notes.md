@@ -1,5 +1,12 @@
 # BlindExplorer release notes
 
+## Version 0.12.20
+
+- Favorites count down: while your screen reader stays on a favorite on the Favorites tab, BlindExplorer speaks its distance as it changes, like BlindSquare. Within about 30 feet it says At, and the name.
+- Near a favorite: coming within about 30 feet of any favorite while exploring plays three rising beeps and says Near, and its name, with no beacon needed. Each favorite alerts once until you've moved away.
+- The Favorites list no longer reshuffles as you walk, and nearby favorites show a straight-line distance that keeps up as you move.
+- Both can be turned off in Announcements and verbosity. Thanks to Saq for the ideas.
+
 ## Version 0.12.19
 
 - Fixed Where am I saying only your heading, and no streets, places or addresses, with several neighbouring maps downloaded. Near a county or state border, BlindExplorer could use the neighbouring map, whose streets start just across a river or a field, instead of yours. It now uses the map whose streets are closest to you. Thanks to Saqib for the logs.

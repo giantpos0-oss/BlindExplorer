@@ -171,7 +171,10 @@ fun PlaceRow(place: Place, distance: Double?, app: TrekerApp, inFavorites: Boole
     val road by produceState<Double?>(null, place) { value = com.willwalsh.treker.nav.RoadDistance.of(app, place) }
     val label = buildString {
         append(place.name)
-        com.willwalsh.treker.nav.RoadDistance.words(app, road, distance)?.let { append(", ").append(it) }
+        // Favorites close by (the last stretch to a door or a bench) show the straight-line distance, which
+        // keeps up as you move; the distance by route is only worked out again every 200 meters.
+        val nearFavorite = inFavorites && distance != null && distance < 300
+        com.willwalsh.treker.nav.RoadDistance.words(app, if (nearFavorite) null else road, distance)?.let { append(", ").append(it) }
         if (place.kind.isNotBlank()) append(", ").append(place.kind)
         if (place.address.isNotBlank() && place.address != place.name) append(", ").append(place.address)
     }

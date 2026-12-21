@@ -48,7 +48,7 @@ class ExploreService : LifecycleService() {
         // Voice control was on when BlindExplorer was last closed: listen again.
         if (app.settings.voiceControl && app.voice.hasMicPermission) app.voice.start(announce = false)
         app.location.start()
-        lifecycleScope.launch { app.location.fix.collect { f -> if (f != null) app.explorer.onFix(f) } }
+        lifecycleScope.launch { app.location.fix.collect { f -> if (f != null) { app.explorer.onFix(f); app.favoriteAlerts.onFix(f) } } }
         // Shake the phone to hear where you are, even with the screen off or in another app.
         shake = ShakeDetector(this, { app.settings.shakeStrength.g },
             onShake = {

@@ -141,6 +141,11 @@ class Beacon(private val app: TrekerApp, private val scope: CoroutineScope) {
     }
 
     /** A short tone, panned left (-1) to right (+1), on the same audio as BlindExplorer's voice. */
+    /** Three quick rising beeps, the beacon's arrival sound. */
+    suspend fun arrivalTune() {
+        tone(880.0, 0.0, 90); delay(130); tone(1175.0, 0.0, 90); delay(130); tone(1568.0, 0.0, 140); delay(200)
+    }
+
     private fun tone(freq: Double, pan: Double, ms: Int, volume: Double = 0.55) {
         val rate = 44100
         val n = rate * ms / 1000

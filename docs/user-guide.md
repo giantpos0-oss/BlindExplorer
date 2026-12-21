@@ -286,6 +286,12 @@ If you leave the route or head the wrong way, BlindExplorer says Off route, reca
 
 Save my current location saves where you are, named by its street address; the Explore tab's Save this spot as a favorite button does the same. To give a favorite your own name, like Home, use its Rename action. Places you add from search results or places nearby also appear here, nearest first, with the same place actions.
 
+The list is in order of distance, nearest first, when you open the tab. It doesn't reshuffle as you walk, so your screen reader's place in it stays put, but the distances keep up. Favorites less than about 1,000 feet away show the distance in a straight line, which changes as you move; farther ones show the distance along the route.
+
+Counting down: while your screen reader stays on a favorite, BlindExplorer speaks its distance as it changes, like on BlindSquare, so you hear it count down as you walk towards it: every 10 feet or so when you're close, in bigger steps farther away, and at most every 3 seconds. Within about 30 feet it says At, and the favorite's name. Move to another favorite and the countdown follows it. To turn this off, use Count down the distance to the favorite your screen reader is on, in Announcements and verbosity on the Settings and help tab.
+
+Near a favorite: while live exploration is running, coming within about 30 feet of any of your favorites plays three rising beeps and says Near, and its name, with no beacon or guidance needed. Each favorite alerts once, then again only after you've been at least 100 feet away, so being at home doesn't keep alerting. It stays quiet while paused, when the GPS isn't precise, and for the place guidance or a beacon is taking you to, since they tell you when you arrive. To turn it off, use Alert when you're within about 30 feet of a favorite, in Announcements and verbosity.
+
 # Accuracy
 
 BlindExplorer is built so it doesn't tell you something wrong with confidence.
