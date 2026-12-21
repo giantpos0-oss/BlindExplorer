@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.12.18
+
+- Map browsing now works the way it does on HumanWare's Victor Reader Trek and StellarTrek. It starts facing north or east and says the street and heading. Swipe up says the type of intersection and the cross street. Swipe left and right go counter-clockwise and clockwise through the streets at an intersection, with a beep at the last one, and swipe up walks the one you chose. Swipe up with two fingers to hear the points of interest along the way. Tap for Where am I, long press for nearby places, and double tap to save the spot to Favorites. See Map browsing tab in the user guide.
+
 ## Version 0.12.17
 
 - Fixed BlindExplorer talking while paused. Shaking the phone says Where am I, and a phone jostled while turning the screen off or putting it in a pocket could count as a shake, even while paused. Now shaking does nothing while BlindExplorer is paused. Press Resume, or use the Where am I button, when you want to hear where you are. Thanks to Dan for the logs.

@@ -77,10 +77,13 @@ fun BrowseScreen() {
             factory = { ctx ->
                 SwipePad(ctx,
                     up = { act { walker.forward() } },
+                    upWithPlaces = { scope.launch { walker.forwardWithPlaces(); if (walker.needsReload) walker.reloadAround() } },
                     down = { act { walker.turnAround() } },
                     left = { act { walker.turn(left = true) } },
                     right = { act { walker.turn(left = false) } },
-                    tap = { walker.describe() },
+                    tap = { scope.launch { walker.describe() } },
+                    hold = { scope.launch { walker.nearbyPlaces() } },
+                    doubleTap = { scope.launch { walker.saveHere() } },
                     report = {
                         walker.position.value?.let { AppNav.report.value = ReportRequest(it, heard = walker.description.value) }
                     },
@@ -98,16 +101,19 @@ fun BrowseScreen() {
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class SwipePad(
     context: Context,
-    private val up: () -> Unit, private val down: () -> Unit,
+    private val up: () -> Unit, private val upWithPlaces: () -> Unit, private val down: () -> Unit,
     private val left: () -> Unit, private val right: () -> Unit,
-    private val tap: () -> Unit,
+    private val tap: () -> Unit, private val hold: () -> Unit, private val doubleTap: () -> Unit,
     private val report: () -> Unit,
 ) : View(context) {
 
     private val detector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
         override fun onDown(e: MotionEvent) = true
-        override fun onSingleTapUp(e: MotionEvent): Boolean { tap(); return true }
+        override fun onSingleTapConfirmed(e: MotionEvent): Boolean { if (!twoFingers) tap(); return true }
+        override fun onDoubleTap(e: MotionEvent): Boolean { if (!twoFingers) doubleTap(); return true }
+        override fun onLongPress(e: MotionEvent) { if (!twoFingers) hold() }
         override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
+            if (twoFingers) return true
             val start = e1 ?: return false
             val dx = e2.x - start.x; val dy = e2.y - start.y
             if (abs(dx) < 60 && abs(dy) < 60) return false
@@ -116,16 +122,24 @@ class SwipePad(
         }
     })
 
+    // A two-finger swipe up: forward, with the points of interest on the way (holding the Trek's 2 key).
+    private var twoFingers = false
+    private var twoStartY = 0f
+
     init {
-        contentDescription = "Map browsing area. Swipe up to move forward to the next intersection, " +
-            "down to turn around, left or right to turn onto a side street. Tap to hear where you are."
+        contentDescription = "Map browsing area. Swipe up to move forward to the next intersection, two fingers up to hear " +
+            "the points of interest on the way. Swipe left or right to go through the streets here, down to turn around. " +
+            "Tap for Where am I, long press for nearby places, double tap to save this spot to Favorites."
         isFocusable = true
         setBackgroundColor(0xFF101820.toInt())
         ViewCompat.addAccessibilityAction(this, "Move forward") { _, _ -> up(); true }
+        ViewCompat.addAccessibilityAction(this, "Move forward with points of interest") { _, _ -> upWithPlaces(); true }
         ViewCompat.addAccessibilityAction(this, "Turn around") { _, _ -> down(); true }
-        ViewCompat.addAccessibilityAction(this, "Turn left") { _, _ -> left(); true }
-        ViewCompat.addAccessibilityAction(this, "Turn right") { _, _ -> right(); true }
+        ViewCompat.addAccessibilityAction(this, "Previous street, counter-clockwise") { _, _ -> left(); true }
+        ViewCompat.addAccessibilityAction(this, "Next street, clockwise") { _, _ -> right(); true }
         ViewCompat.addAccessibilityAction(this, "Where am I") { _, _ -> tap(); true }
+        ViewCompat.addAccessibilityAction(this, "Nearby points of interest") { _, _ -> hold(); true }
+        ViewCompat.addAccessibilityAction(this, "Save this spot to Favorites") { _, _ -> doubleTap(); true }
         ViewCompat.addAccessibilityAction(this, "Report a problem here") { _, _ -> report(); true }
     }
 
@@ -137,7 +151,17 @@ class SwipePad(
         }
     }
 
-    override fun onTouchEvent(event: MotionEvent): Boolean = detector.onTouchEvent(event)
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> twoFingers = false
+            MotionEvent.ACTION_POINTER_DOWN -> if (event.pointerCount == 2) { twoFingers = true; twoStartY = (event.getY(0) + event.getY(1)) / 2 }
+            MotionEvent.ACTION_POINTER_UP -> if (twoFingers && event.pointerCount == 2) {
+                val y = (event.getY(0) + event.getY(1)) / 2
+                if (twoStartY - y > 80) upWithPlaces()
+            }
+        }
+        return detector.onTouchEvent(event)
+    }
 
     // Tell the map gestures service where this area is, whenever it's on screen and in front,
     // and take it away the moment it isn't, so the screen reader never loses part of the screen.

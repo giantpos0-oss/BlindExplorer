@@ -82,19 +82,21 @@ Recent announcements, at the bottom of the Explore tab, lists the last things Bl
 
 # Map browsing tab
 
-Map browsing lets you walk the streets virtually, one intersection at a time. It starts from where you are, or from a place you chose with the Virtual map exploration action.
+Map browsing lets you walk the streets virtually, one intersection at a time. It works like map browsing on HumanWare's Victor Reader Trek and StellarTrek, with swipes in place of keys. It starts from where you are, or from a place you chose with the Virtual map exploration action.
+
+When it starts, you face north or east, whichever way the street runs, and BlindExplorer says the street and your heading, like: Main Street, heading north.
 
 The large map browsing area fills the bottom of the screen. In it:
 
-- Swipe up to move forward to the next intersection.
-- Swipe down to turn around.
-- Swipe left to turn onto the street to your left.
-- Swipe right to turn onto the street to your right.
-- Tap to hear where you are.
+- Swipe up to move forward to the next intersection. BlindExplorer says the type of intersection and the cross street, like: 4-way intersection. Oak Avenue. At the end of a street, it says Dead end. This is the Trek's 2 key.
+- Swipe up with two fingers to move forward and hear the points of interest along the way, like holding the Trek's 2 key. BlindExplorer says how many there are. Swipe left or right to go through them, and swipe down to go back to the map.
+- Swipe right to go clockwise through the streets at an intersection, and swipe left to go counter-clockwise. Each swipe faces you down the next street and says it, like: Oak Avenue, heading east. A beep means you've reached the last street before coming back round. Then swipe up to walk down the street you're facing. These are the Trek's 6 and 4 keys.
+- Swipe down to turn around. This is the Trek's 8 key.
+- Tap for Where am I: your heading, the nearest address, and the nearest intersection and how far.
+- Long press for the points of interest near you, nearest first, with how far and which way. Swipe left or right to go through them, and swipe down to go back to the map. This is holding the Trek's Where am I key.
+- Double tap to save the spot you've browsed to in Favorites, like the Trek's Record key. It's named after the intersection you're at, or the nearest address.
 
-After each move BlindExplorer says where you are, the street you're on, and what the next intersection is and how far.
-
-Turns work at intersections. Swipe left or right picks the street on that side, from a slight bend to a sharp turn, and the one closest to a square turn when there's more than one. Both halves of a divided road count as one intersection, so you can turn onto a street that meets the far side. If there's no street on that side, BlindExplorer says so and tells you the streets that are there, like: No street to the left here. Streets here: Oak Avenue to the right, Main Street ahead. Between intersections, swipe up first to get to the next one.
+Both halves of a divided road count as one intersection. Where a street carries on under the same name, swipe up keeps going to the next real intersection.
 
 # Map gestures: swiping with TalkBack or SandFly on
 
@@ -106,7 +108,7 @@ To turn it on, once:
 - Find BlindExplorer map gestures, open it, and turn it on. Android warns that it can control your device; that's the standard warning for any accessibility service.
 - If Android says it's a restricted setting, because BlindExplorer didn't come from the Play Store: go to Settings, Apps, BlindExplorer, open the More options menu at the top right, choose Allow restricted settings, then try again.
 
-While map gestures is off, the same moves are in your screen reader's actions on the map browsing area: Move forward, Turn around, Turn left, Turn right, Where am I and Report a problem here. TalkBack's pass-through gesture works too.
+While map gestures is off, the same moves are in your screen reader's actions on the map browsing area: Move forward, Move forward with points of interest, Turn around, Previous street, counter-clockwise, Next street, clockwise, Where am I, Nearby points of interest, Save this spot to Favorites and Report a problem here. TalkBack's pass-through gesture works too.
 
 
 Start from my location moves you back to where you really are.
