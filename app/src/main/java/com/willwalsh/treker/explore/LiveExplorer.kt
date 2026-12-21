@@ -343,7 +343,9 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                 val now = System.currentTimeMillis()
                 val driving = inVehicle()
                 // In a vehicle, the cross street is announced a few seconds before you pass it.
-                val reach = if (driving) maxOf(60.0, fix.speed * 5.0) else settings.intersectionDistance.meters
+                // Walking, the distance is counted from the corner, not the center: about 8 meters extra, plus
+                // 2 seconds of walking for GPS running behind.
+                val reach = if (driving) maxOf(60.0, fix.speed * 5.0) else settings.intersectionDistance.meters + 8.0 + fix.speed * 2.0
                 val ahead = map.clusters
                     .map { it to Geo.distance(fix.pos, it.pos) }
                     .filter { (i, d) -> d in 8.0..reach && Math.abs(Geo.angleDiff(course, Geo.bearing(fix.pos, i.pos))) < 30 }

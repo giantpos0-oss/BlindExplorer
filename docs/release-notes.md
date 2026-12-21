@@ -2,6 +2,8 @@
 
 ## Version 0.12.18
 
+- More warning before turns when walking. Get ready to now comes about 100 feet before the turn instead of 65, and the turn instruction about 5 seconds before you reach the intersection, never closer than about 50 feet, instead of about 20 feet from its middle. You hear it before the corner, not in the crosswalk.
+- Intersections ahead in live exploration are now announced a little earlier when walking, counted from the corner rather than the middle of the intersection, with extra time for GPS lag.
 - Map browsing now works the way it does on HumanWare's Victor Reader Trek and StellarTrek. It starts facing north or east and says the street and heading. Swipe up says the type of intersection and the cross street. Swipe left and right go counter-clockwise and clockwise through the streets at an intersection, with a beep at the last one, and swipe up walks the one you chose. Swipe up with two fingers to hear the points of interest along the way. Tap for Where am I, long press for nearby places, and double tap to save the spot to Favorites. See Map browsing tab in the user guide.
 
 ## Version 0.12.17

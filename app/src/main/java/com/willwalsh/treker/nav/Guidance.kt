@@ -22,7 +22,8 @@ enum class TravelMode(val label: String) { WARMER("Getting warmer"), PEDESTRIAN(
  * Follows you along a route and decides what to say, the way HumanWare's GPS does:
  * - in a vehicle: "In 2 miles, turn left onto Main Street." and again at 1 mile; at 0.2 miles
  *   "Get ready to turn left onto Main Street."; at the turn "Turn left onto Main Street.";
- * - walking: "In 200 feet, ..." then "Get ready to ..." at about 65 feet, then the instruction at the turn;
+ * - walking: "In 200 feet, ..." then "Get ready to ..." at about 100 feet, then the instruction about 5 seconds
+ *   before the intersection (at least 50 feet), so it's finished before you reach the corner;
  * - once the turn has actually been made: "Continue for 2.3 miles. Then, turn right onto Oak Avenue."
  * Tells [onOffRoute] when you've clearly left the route or are going the wrong way along it.
  */
@@ -72,8 +73,8 @@ class RouteFollower(
         metric -> listOf(3000.0, 1500.0)
         else -> listOf(3218.7, 1609.3)
     }
-    /** "Get ready to ..." distance: 0.2 miles driving (300 m), about 65 feet walking (20 m). */
-    private val getReady = when { walking -> 20.0; metric -> 300.0; else -> 321.9 }
+    /** "Get ready to ..." distance: 0.2 miles driving (300 m), about 100 feet walking (30 m). */
+    private val getReady = when { walking -> 30.0; metric -> 300.0; else -> 321.9 }
 
     init { legLength = maneuverAt(1) }
 
@@ -225,7 +226,10 @@ class RouteFollower(
         }
         show(nextInstructionWords())
         val speed = f.speed.toDouble()
-        val now = if (walking) 6.0 else maxOf(30.0, speed * 3)
+        // The instruction itself: walking, about 5 seconds before the intersection's center and never less than
+        // 15 meters, so with GPS running a second or two behind and the time it takes to say, it's heard before
+        // the corner, not in the crosswalk. Driving, about 3 seconds ahead.
+        val now = if (walking) maxOf(15.0, speed * 5) else maxOf(30.0, speed * 3)
         when {
             isDestination(m) -> {
                 // Arrival is handled above; give the heads-ups and get-ready only.
