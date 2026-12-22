@@ -18,6 +18,73 @@ LATEST = "https://data.alltheplaces.xyz/runs/latest.json"
 WANT = ["name", "brand", "phone", "website", "opening_hours"]
 
 
+# Rough boxes around each country a map is built for, for stores whose country isn't given.
+BOXES = {
+    "US": [(-180, 17.5, -64.5, 72)], "GB": [(-8.7, 49.8, 1.8, 60.9)], "LB": [(35.0, 33.0, 36.7, 34.7)],
+    "PA": [(-83.1, 7.0, -77.1, 9.7)], "JP": [(122.9, 24.0, 146.0, 45.6)],
+}
+
+
+def from_zip(url, out, ccs):
+    """Reads the run's zip of GeoJSON files (one per store chain), when there's no Parquet file."""
+    import csv, io, os, subprocess, zipfile
+    path = "atp-output.zip"
+    if not os.path.exists(path):
+        subprocess.run(["curl", "-fsSL", "--retry", "5", "--retry-delay", "20", "-A",
+                        "BlindExplorer map builder (github.com/giantpos0-oss/BlindExplorer)", "-o", path, url], check=True)
+    boxes = [b for c in ccs for b in BOXES.get(c, [])]
+    n = h = 0
+    with zipfile.ZipFile(path) as z, open(out, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["lat", "lon", "name", "brand", "phone", "website", "opening_hours"])
+        for info in z.infolist():
+            if info.is_dir() or not info.filename.endswith((".geojson", ".json", ".ndjson")):
+                continue
+            with z.open(info) as fh:
+                text = io.TextIOWrapper(fh, encoding="utf-8", errors="replace").read()
+            text = text.strip()
+            if not text:
+                continue
+            try:
+                feats = json.loads(text).get("features", []) if '"FeatureCollection"' in text[:300] else None
+            except ValueError:
+                feats = None
+            if feats is None:
+                feats = []
+                for line in text.splitlines():
+                    line = line.strip().rstrip(",")
+                    if line.startswith("{"):
+                        try:
+                            feats.append(json.loads(line))
+                        except ValueError:
+                            pass
+            for ft in feats:
+                pr = ft.get("properties") or {}
+                g = ft.get("geometry") or {}
+                if g.get("type") != "Point":
+                    continue
+                try:
+                    lon, lat = float(g["coordinates"][0]), float(g["coordinates"][1])
+                except (KeyError, IndexError, TypeError, ValueError):
+                    continue
+                hours, phone, web = pr.get("opening_hours"), pr.get("phone"), pr.get("website")
+                name, brand = pr.get("name"), pr.get("brand")
+                if not (hours or phone or web) or not (name or brand):
+                    continue
+                if ccs:
+                    cc = (pr.get("addr:country") or "").upper()
+                    if cc:
+                        if cc not in ccs:
+                            continue
+                    elif not any(x0 <= lon <= x1 and y0 <= lat <= y1 for x0, y0, x1, y1 in boxes):
+                        continue
+                w.writerow([round(lat, 6), round(lon, 6), name or "", brand or "", phone or "", web or "", hours or ""])
+                n += 1; h += bool(hours)
+    print(f"{n} chain stores, {h} with opening hours", file=sys.stderr)
+    if n == 0:
+        raise SystemExit("No chain stores read from All the Places")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
@@ -32,8 +99,13 @@ def main():
         info = json.load(urllib.request.urlopen(req, timeout=60))
         url = info.get("parquet_url") or ""
         print("All the Places run:", info.get("run_id"), url, file=sys.stderr)
-        if not url:
-            raise SystemExit("All the Places latest.json has no parquet_url: " + json.dumps(info)[:500])
+        ccs = {c.strip().upper() for c in args.cc.split(",") if c.strip()}
+        try:
+            req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "BlindExplorer map builder"})
+            urllib.request.urlopen(req, timeout=60)
+        except Exception as e:
+            print(f"No Parquet file ({e}); reading the zip instead: {info.get('output_url')}", file=sys.stderr)
+            return from_zip(info["output_url"], args.out, ccs)
 
     con = duckdb.connect()
     con.execute("INSTALL httpfs; LOAD httpfs;")
