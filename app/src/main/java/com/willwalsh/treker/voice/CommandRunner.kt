@@ -569,4 +569,4 @@ class CommandRunner(private val app: TrekerApp) {
     }
 }
 
-private const val PLAY_UPDATES = tr("This copy of BlindExplorer is updated by the Play Store.")
+private val PLAY_UPDATES get() = tr("This copy of BlindExplorer is updated by the Play Store.")
