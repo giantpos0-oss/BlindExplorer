@@ -2,6 +2,14 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.14.0
+
+- Horarios, teléfonos y sitios web de negocios, desde el mapa sin conexión, sin necesidad de señal y sin límite.
+- Los lugares de los resultados de búsqueda, Lugares cercanos y Favoritos dicen si están abiertos, como Abierto ahora, cierra a las 21:00, o Cerrado, abre mañana a las 7:00.
+- Nuevas acciones de lugar: Horario muestra el horario de cada día; Llamar abre la app de teléfono con el número puesto; Abrir el sitio web abre la página del negocio.
+- Control por voz, en inglés: pregunta Is Walgreens open, When does the nearest pharmacy close, What's the phone number for Joe's Diner o Call the nearest pizza place. Al preguntar dónde está un lugar, también dice si está abierto.
+- Los horarios vienen de los localizadores de tiendas de las cadenas, a través de All the Places, y de OpenStreetMap. Los teléfonos y sitios web también vienen de Overture Maps. Aparecen cuando tus mapas se actualizan.
+
 ## Version 0.13.0
 
 - BlindExplorer ahora habla español, árabe y japonés, además de inglés. Sigue el idioma de tu teléfono. Para elegir otro, ve a Ajustes y ayuda, Voz, Idioma. Todo está traducido: las pantallas, botones y ajustes, todo lo que dice BlindExplorer, las indicaciones de ruta, y la guía del usuario y las notas de la versión de la pestaña Ayuda. Al elegir un idioma, BlindExplorer se reinicia en ese idioma.

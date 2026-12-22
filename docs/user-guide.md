@@ -117,7 +117,7 @@ Start from my location moves you back to where you really are.
 
 # Where to tab
 
-Type an address or a place name in the single Address or place name field, then press Search, or the search key on the keyboard. The Clear text button right next to the field empties it and the results, and puts you back in the field to type something new. A whole address goes in the one field, for example 123 Main Street, Springfield, Illinois. You can also type a business name or a kind of place, like coffee. Results are listed with their distance from you. Each result has the place actions below.
+Type an address or a place name in the single Address or place name field, then press Search, or the search key on the keyboard. The Clear text button right next to the field empties it and the results, and puts you back in the field to type something new. A whole address goes in the one field, for example 123 Main Street, Springfield, Illinois. You can also type a business name or a kind of place, like coffee. Results are listed with their distance from you and, when the map has its opening hours, whether it's open, like Open now, closes at 9 PM. Each result has the place actions below.
 
 Distances in lists, in search results, Favorites and Places nearby, are the real distance along the route BlindExplorer would take: by road when you're driving or your travel mode is Motorized, like 12 miles by road, and along paths when walking, like 1.2 miles walking. It works these out one by one just after the list appears; until then, or where there's no route, it gives the distance in a straight line, like 8 miles in a straight line.
 
@@ -165,9 +165,25 @@ Every place in BlindExplorer, whether a search result, a place nearby or a favor
 - Start in pedestrian mode: walking turn-by-turn guidance.
 - Start in motorized mode: driving turn-by-turn guidance, for when you're a passenger or for trips by car.
 - Start in public transit mode: walking to the stop, which bus or train to take, and a warning before your stop, then walking the rest of the way. Both walking parts are guided turn by turn, like pedestrian guidance. How far you're willing to walk to and from stops is set in Settings and help, Routes, under Public transit: walk to and from stops, up to; 15 minutes at first, from 5 to 45.
+- Opening hours, Call and Open website, when the map has them for the place. See Opening hours, phone numbers and websites below.
 - Virtual map exploration: opens Map browsing starting at that place.
 - Add to favorites, or Remove from favorites if it's already saved.
 - Rename, for favorites: give it your own name, like Home, then choose Save name.
+
+# Opening hours, phone numbers and websites
+
+Many businesses have their opening hours, phone number and website in the offline map, so these work without a signal, with no limit.
+
+- Places in lists say whether they're open, after the distance, for example: Walgreens, 0.3 miles, Open now, closes at 9 PM. Or: Closed, opens tomorrow at 7 AM. Or: Closed, opens Monday at 9 AM. Or: Open 24 hours. This is worked out on your phone from the hours, and kept up to date each minute.
+- Opening hours, in the place's actions, shows its hours for every day of the week, like Monday: 8 AM to 9 PM, or Sunday: closed.
+- Call, followed by the number, opens your phone app with the number filled in. Press call there to make the call. BlindExplorer also says the name and number.
+- Open website opens the business's website in your browser.
+- When you ask voice control where a place is, it also says whether it's open.
+- With voice control, ask: Is Walgreens open. When does the nearest pharmacy close. What are the hours for Joe's Diner. What's the phone number for Joe's Diner. Call the nearest pizza place.
+
+Phone numbers and websites are there for most businesses. Opening hours are there for chains, which publish them for every store, and for local places where OpenStreetMap volunteers have added them, so some small independent shops won't have them. Hours that can't be read for certain, like ones that change by season, are left out rather than guessed. Hours can still be out of date, so for anything important, call ahead. If a place's hours are wrong, use Report a problem with this place.
+
+Favorites get their hours, phone number and website from the map too, including ones you saved before. Maps built before late December 2026 don't have them; they appear after your maps update.
 
 # Voice control
 
@@ -216,6 +232,7 @@ More examples, in your own words:
 - Going places: Get me driving directions to the nearest gas station. Walking directions to 2416 Brazos Street. Getting warmer to the closest Starbucks. Take me to a pharmacy by car. Transit directions to the Houston Zoo. Take me home, for a favorite called Home. If you don't say how, BlindExplorer uses your travel mode. A name like McDonald's finds the nearest place with exactly that name, not something like McDonald's Mobile Homes; nearest means the closest one, looking up to about 25 miles away first.
 - During guidance: Repeat, or what's next. How far. List the directions. Recalculate. Stop navigation.
 - Where you are: Where am I. What's around me. Nearest intersection.
+- Hours and phone numbers: Is Walgreens open. When does the nearest pharmacy close. What's the phone number for Joe's Diner. Call the nearest pizza place.
 - Help at the door: Call Aira. Call Be My Eyes. I'm looking for Pulido's, help me find the door. Find the entrance.
 - Beacon: Beacon on McDonald's. Beacon on the nearest bus stop. Beacon, during guidance, for the destination. Where's the beacon. Beacon off.
 - Exploring: Switch to motorized, pedestrian or automatic. Pause, or mute. Resume, or unmute. Turn the wand on or off. Save this spot as home. Open the camera to find the door.
@@ -458,7 +475,7 @@ When something goes wrong, send the logs soon after, while it's still recent.
 
 # Where the information comes from
 
-Map data © OpenStreetMap contributors, available under the Open Database License. The full list of open source projects and their licenses is under Open source licenses on the Settings and help tab. Streets, intersections, places and addresses come from OpenStreetMap. Businesses and other places also come from Overture Maps, which combines Foursquare, Microsoft, Meta, business registries and others, under the CDLA Permissive 2.0 license; exact house numbers come from Overture's address points. In the United States, state, county, city and zip code areas, and the house number ranges used to work out addresses, come from the U.S. Census Bureau. Elsewhere, areas come from OpenStreetMap. Where a town or village is only a point on the map, with no boundary, as with most of them in the United Kingdom, it's taken to reach about 2 kilometers around that point for a town, 800 meters for a village, and 5 kilometers for a city, and the smallest one you're in is the one announced. Routes are made on your phone by the Valhalla routing engine, under the MIT license. On the Camera screen, text is read with PaddleOCR and traffic lights are spotted with YOLOX-Nano, both open source under the Apache 2.0 license, running on your phone with ONNX Runtime, by Microsoft, under the MIT license. Voice control's quick speech recognizer is Vosk, by Alpha Cephei, under the Apache 2.0 license. The accurate one, Parakeet TDT 0.6B v3, is a speech recognition model by NVIDIA, used under the Creative Commons Attribution 4.0 license, in a version made by the sherpa-onnx project, which runs it on your phone under the Apache 2.0 license. Public transit trips come from Transitous, a free community service using open timetable data; its data sources are listed at transitous.org/sources, and the Settings and help tab has a button that opens that page.
+Map data © OpenStreetMap contributors, available under the Open Database License. The full list of open source projects and their licenses is under Open source licenses on the Settings and help tab. Streets, intersections, places and addresses come from OpenStreetMap. Opening hours, phone numbers and websites come from OpenStreetMap, from Overture Maps, and for chain stores from All the Places (alltheplaces.xyz), which collects the details chains publish on their own store locators, under the CC0 license. Businesses and other places also come from Overture Maps, which combines Foursquare, Microsoft, Meta, business registries and others, under the CDLA Permissive 2.0 license; exact house numbers come from Overture's address points. In the United States, state, county, city and zip code areas, and the house number ranges used to work out addresses, come from the U.S. Census Bureau. Elsewhere, areas come from OpenStreetMap. Where a town or village is only a point on the map, with no boundary, as with most of them in the United Kingdom, it's taken to reach about 2 kilometers around that point for a town, 800 meters for a village, and 5 kilometers for a city, and the smallest one you're in is the one announced. Routes are made on your phone by the Valhalla routing engine, under the MIT license. On the Camera screen, text is read with PaddleOCR and traffic lights are spotted with YOLOX-Nano, both open source under the Apache 2.0 license, running on your phone with ONNX Runtime, by Microsoft, under the MIT license. Voice control's quick speech recognizer is Vosk, by Alpha Cephei, under the Apache 2.0 license. The accurate one, Parakeet TDT 0.6B v3, is a speech recognition model by NVIDIA, used under the Creative Commons Attribution 4.0 license, in a version made by the sherpa-onnx project, which runs it on your phone under the Apache 2.0 license. Public transit trips come from Transitous, a free community service using open timetable data; its data sources are listed at transitous.org/sources, and the Settings and help tab has a button that opens that page.
 
 How places are put together, so there's one entry for each real place:
 

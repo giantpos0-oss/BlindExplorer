@@ -116,7 +116,7 @@ StellarTrekと同じく、BlindExplorerは速度から徒歩か車かを判断�
 
 # 目的地タブ
 
-「住所または場所の名前」という1つの入力欄に住所か場所の名前を入力し、「検索」またはキーボードの検索キーを押します。入力欄のすぐ隣にある「テキストを消去」ボタンは、入力欄と結果を空にし、新しく入力できるよう入力欄に戻ります。住所は全体をこの1つの欄に入れます。例:東京都渋谷区道玄坂1-2-3。店の名前や、カフェのような場所の種類も入力できます。結果は現在地からの距離付きで表示されます。各結果には、下で説明する場所のアクションがあります。
+「住所または場所の名前」という1つの入力欄に住所か場所の名前を入力し、「検索」またはキーボードの検索キーを押します。入力欄のすぐ隣にある「テキストを消去」ボタンは、入力欄と結果を空にし、新しく入力できるよう入力欄に戻ります。住所は全体をこの1つの欄に入れます。例:東京都渋谷区道玄坂1-2-3。店の名前や、カフェのような場所の種類も入力できます。結果は現在地からの距離付きで表示され、地図に営業時間があれば、「営業中、21:00に閉店」のように営業中かどうかも表示されます。各結果には、下で説明する場所のアクションがあります。
 
 検索結果、お気に入り、近くの場所などの一覧の距離は、BlindExplorerが案内するルート上の実際の距離です。車で移動中、または移動手段が車のときは道のりで、例えば「19キロメートル 道のりで」、徒歩のときは歩く道に沿った距離です。一覧が表示された直後に1件ずつ計算し、それまでの間やルートがない場合は「13キロメートル 直線距離で」のように直線距離を表示します。
 
@@ -163,9 +163,25 @@ BlindExplorerのすべての場所には、検索結果でも近くの場所で�
 - 徒歩モードで開始:徒歩のステップごとの案内です。
 - 車モードで開始:車のステップごとの案内です。同乗しているときや車での移動に使います。
 - 公共交通機関モードで開始:停留所まで歩き、どのバスや電車に乗るかを伝え、降りる停留所の前に知らせ、残りを歩きます。徒歩の部分はどちらも、徒歩の案内と同じようにステップごとに案内します。停留所までと停留所から歩いてもよい時間は、設定とヘルプの「ルート」にある「公共交通機関:停留所までと停留所からの徒歩、最大」で設定します。最初は15分で、5分から45分まで選べます。
+- 営業時間、電話、ウェブサイトを開く:地図にその場所の情報があるときに表示されます。下の「営業時間、電話番号、ウェブサイト」を参照してください。
 - 仮想地図探索:その場所から始まる地図の探索を開きます。
 - お気に入りに追加。すでに保存済みなら、お気に入りから削除。
 - 名前を変更(お気に入りのみ):「自宅」のように自分で名前を付け、「名前を保存」を選びます。
+
+# 営業時間、電話番号、ウェブサイト
+
+多くの店舗の営業時間、電話番号、ウェブサイトがオフライン地図に入っているので、電波がなくても回数の制限なく使えます。
+
+- 一覧の場所は、距離の後に営業中かどうかを伝えます。例:ローソン、300メートル、営業中、21:00に閉店。または:閉店中、明日の7:00に開店。または:閉店中、月曜日の9:00に開店。または:24時間営業。これは営業時間からスマートフォン上で計算し、1分ごとに更新します。
+- 場所のアクションの「営業時間」では、「月曜日:8:00から21:00まで」「日曜日:定休日」のように、曜日ごとの営業時間を表示します。
+- 番号付きの「電話」は、番号を入力した状態で電話アプリを開きます。発信はそこで押してください。BlindExplorerも名前と番号を読み上げます。
+- 「ウェブサイトを開く」は、店舗のウェブサイトをブラウザで開きます。
+- 音声操作で場所の位置を尋ねると、営業中かどうかも伝えます。
+- 今のところ英語のみ対応の音声操作では、次のように尋ねられます:Is Walgreens open. When does the nearest pharmacy close. What are the hours for Joe's Diner. What's the phone number for Joe's Diner. Call the nearest pizza place.
+
+電話番号とウェブサイトはほとんどの店舗にあります。営業時間は、全店舗分を公開しているチェーン店と、OpenStreetMapのボランティアが追加した場所にあるので、小さな個人店にはないこともあります。季節で変わるものなど、確実に読み取れない営業時間は、推測せずに省いています。それでも古い場合があるので、大事な用事のときは事前に電話してください。営業時間が間違っていたら、「この場所の問題を報告」を使ってください。
+
+お気に入りも、以前に保存したものを含め、地図から営業時間、電話番号、ウェブサイトを取得します。2026年12月下旬より前に作られた地図には含まれていないので、地図が更新されると表示されます。
 
 # 音声操作
 
@@ -213,6 +229,7 @@ Androidでは、マイクを使えるのは一度に1つのアプリだけです
 - 出かける:Get me driving directions to the nearest gas station. Walking directions to 2416 Brazos Street. Getting warmer to the closest Starbucks. Take me to a pharmacy by car. Transit directions to the Houston Zoo. Take me home(Homeという名前のお気に入りの場合)。行き方を言わなければ、現在の移動手段を使います。McDonald'sのような名前は、その名前と完全に一致する最寄りの場所を見つけます。最寄りとは最も近いもので、まず約40キロメートル以内を探します。
 - 案内中:Repeat、または what's next. How far. List the directions. Recalculate. Stop navigation.
 - 現在地:Where am I. What's around me. Nearest intersection.
+- 営業時間と電話番号:Is Walgreens open. When does the nearest pharmacy close. What's the phone number for Joe's Diner. Call the nearest pizza place.
 - ドアの前での手助け:Call Aira. Call Be My Eyes. I'm looking for Pulido's, help me find the door. Find the entrance.
 - ビーコン:Beacon on McDonald's. Beacon on the nearest bus stop. 案内中に「Beacon」で目的地に。Where's the beacon. Beacon off.
 - 探索:Switch to motorized, pedestrian or automatic. Pause、または mute. Resume、または unmute. Turn the wand on or off. Save this spot as home. Open the camera to find the door.
@@ -456,7 +473,7 @@ BlindExplorerは、行ったことのログを記録しています。話した�
 
 # 情報の出典
 
-地図データ © OpenStreetMap contributors、Open Database Licenseで提供。オープンソースプロジェクトとそのライセンスの全一覧は、設定とヘルプタブの「オープンソースライセンス」にあります。通り、交差点、場所、住所はOpenStreetMapのものです。店舗などの場所は、Foursquare、Microsoft、Meta、事業者登録などを組み合わせたOverture MapsからもCDLA Permissive 2.0ライセンスで取得しています。正確な番地はOvertureの住所ポイントのものです。アメリカでは、州、郡、市、郵便番号の区域と、住所の計算に使う番地の範囲は米国国勢調査局のものです。それ以外の地域では、区域はOpenStreetMapのものです。町や村が境界のない点としてだけ地図に載っている場合は、町なら約2キロメートル、村なら800メートル、市なら5キロメートルの範囲とみなし、その中で最も小さい区域を読み上げます。ルートは、MITライセンスのルート検索エンジンValhallaがスマートフォン上で作ります。カメラ画面では、文字をPaddleOCRで読み取り、信号機をYOLOX-Nanoで検出します。どちらもApache 2.0ライセンスのオープンソースで、MITライセンスのMicrosoft製ONNX Runtimeを使ってスマートフォン上で動作します。音声操作の高速音声認識は、Apache 2.0ライセンスのAlpha Cephei製Voskです。高精度の音声認識Parakeet TDT 0.6B v3はNVIDIAの音声認識モデルで、Creative Commons Attribution 4.0ライセンスで使用しています。これをApache 2.0ライセンスでスマートフォン上で動かすsherpa-onnxプロジェクトが作った版を使っています。公共交通機関のルートは、オープンな時刻表データを使う無料のコミュニティサービスTransitousのものです。データの出典はtransitous.org/sourcesに掲載されており、設定とヘルプタブにそのページを開くボタンがあります。
+地図データ © OpenStreetMap contributors、Open Database Licenseで提供。オープンソースプロジェクトとそのライセンスの全一覧は、設定とヘルプタブの「オープンソースライセンス」にあります。通り、交差点、場所、住所はOpenStreetMapのものです。営業時間、電話番号、ウェブサイトは、OpenStreetMap、Overture Maps、そしてチェーン店についてはAll the Places(alltheplaces.xyz)のものです。All the Placesは、チェーン店が自社の店舗検索で公開している情報をCC0ライセンスで集めています。店舗などの場所は、Foursquare、Microsoft、Meta、事業者登録などを組み合わせたOverture MapsからもCDLA Permissive 2.0ライセンスで取得しています。正確な番地はOvertureの住所ポイントのものです。アメリカでは、州、郡、市、郵便番号の区域と、住所の計算に使う番地の範囲は米国国勢調査局のものです。それ以外の地域では、区域はOpenStreetMapのものです。町や村が境界のない点としてだけ地図に載っている場合は、町なら約2キロメートル、村なら800メートル、市なら5キロメートルの範囲とみなし、その中で最も小さい区域を読み上げます。ルートは、MITライセンスのルート検索エンジンValhallaがスマートフォン上で作ります。カメラ画面では、文字をPaddleOCRで読み取り、信号機をYOLOX-Nanoで検出します。どちらもApache 2.0ライセンスのオープンソースで、MITライセンスのMicrosoft製ONNX Runtimeを使ってスマートフォン上で動作します。音声操作の高速音声認識は、Apache 2.0ライセンスのAlpha Cephei製Voskです。高精度の音声認識Parakeet TDT 0.6B v3はNVIDIAの音声認識モデルで、Creative Commons Attribution 4.0ライセンスで使用しています。これをApache 2.0ライセンスでスマートフォン上で動かすsherpa-onnxプロジェクトが作った版を使っています。公共交通機関のルートは、オープンな時刻表データを使う無料のコミュニティサービスTransitousのものです。データの出典はtransitous.org/sourcesに掲載されており、設定とヘルプタブにそのページを開くボタンがあります。
 
 実際の場所1つにつき1件になるよう、場所は次のようにまとめています。
 
