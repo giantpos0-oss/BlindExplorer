@@ -314,7 +314,9 @@ jobs:
           python3 - <<'PY'
           import csv, gzip, sys
           sys.path.insert(0, "tools"); from region_shape import region_shape
-          x0, y0, x1, y1 = region_shape().bounds
+          from shapely import contains_xy, prepare
+          shape = region_shape(); prepare(shape)
+          x0, y0, x1, y1 = shape.bounds
           n = 0
           with gzip.open("work/chains-all/chains.csv.gz", "rt", encoding="utf-8", newline="") as f, \
                   open("work/chains.csv", "w", encoding="utf-8", newline="") as out:
@@ -325,7 +327,8 @@ jobs:
                       lat, lon = float(row[0]), float(row[1])
                   except (ValueError, IndexError):
                       continue
-                  if x0 - 0.01 <= lon <= x1 + 0.01 and y0 - 0.01 <= lat <= y1 + 0.01:
+                  # Inside the region itself, not just its bounding box: stores over the border belong to the next map.
+                  if x0 <= lon <= x1 and y0 <= lat <= y1 and contains_xy(shape, lon, lat):
                       w.writerow(row); n += 1
           print(n, "chain stores in the region")
           PY
