@@ -1,5 +1,7 @@
 package com.willwalsh.treker
 
+import com.willwalsh.treker.tr
+
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,29 +10,29 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 /** How a direction is spoken. */
 enum class DirectionStyle(val label: String) {
-    RELATIVE("Ahead, slightly to the left, to the left, behind you and so on"),
-    CLOCK("Clock face, like 2 o'clock"),
+    RELATIVE(tr("Ahead, slightly to the left, to the left, behind you and so on")),
+    CLOCK(tr("Clock face, like 2 o'clock")),
 }
 
 /** How distances are spoken. */
 enum class Units(val label: String) {
-    FEET("Feet and miles"),
-    YARDS("Yards and miles"),
-    METERS("Meters and kilometers"),
+    FEET(tr("Feet and miles")),
+    YARDS(tr("Yards and miles")),
+    METERS(tr("Meters and kilometers")),
 }
 
 /** Walking or in a vehicle: worked out from your speed, or set by hand. */
 enum class TravelModeSetting(val label: String) {
-    AUTOMATIC("Automatic, from your speed"),
-    PEDESTRIAN("Always pedestrian"),
-    MOTORIZED("Always motorized"),
+    AUTOMATIC(tr("Automatic, from your speed")),
+    PEDESTRIAN(tr("Always pedestrian")),
+    MOTORIZED(tr("Always motorized")),
 }
 
 /** How much BlindExplorer says for one kind of announcement. */
-enum class Verbosity(val label: String) { BRIEF("Brief"), NORMAL("Normal"), DETAILED("Detailed") }
+enum class Verbosity(val label: String) { BRIEF(tr("Brief")), NORMAL(tr("Normal")), DETAILED(tr("Detailed")) }
 
 /** Driving routes: quickest or shortest. */
-enum class RouteType(val label: String) { FASTEST("Fastest"), SHORTEST("Shortest") }
+enum class RouteType(val label: String) { FASTEST(tr("Fastest")), SHORTEST(tr("Shortest")) }
 
 /** How hard a shake has to be to say where you are. */
 /**
@@ -38,79 +40,79 @@ enum class RouteType(val label: String) { FASTEST("Fastest"), SHORTEST("Shortest
  * above it by [boostDb] decibels more for the stronger levels.
  */
 /** Which microphone voice control listens through. */
-enum class VoiceMic(val label: String) { HEADSET("A headset's, when one is connected"), PHONE("The phone's own") }
-enum class AudioDucking(val label: String, val boostDb: Int) { OFF("Off", 0), LIGHT("Light", 0), MEDIUM("Medium", 4), STRONG("Strong", 8) }
+enum class VoiceMic(val label: String) { HEADSET(tr("A headset's, when one is connected")), PHONE(tr("The phone's own")) }
+enum class AudioDucking(val label: String, val boostDb: Int) { OFF(tr("Off"), 0), LIGHT(tr("Light"), 0), MEDIUM(tr("Medium"), 4), STRONG(tr("Strong"), 8) }
 
 /** Makes BlindExplorer's own voice louder than the phone's normal level, without changing any volume setting. */
 /**
  * Whether what BlindExplorer says also goes to your screen reader, which shows it on a braille display.
  * Screen reader only: BlindExplorer's own voice stays quiet and the screen reader speaks and brailles it.
  */
-enum class BrailleOutput(val label: String) { OFF("Off"), WITH_VOICE("On, with BlindExplorer's voice"), SCREEN_READER_ONLY("On, screen reader only") }
+enum class BrailleOutput(val label: String) { OFF(tr("Off")), WITH_VOICE(tr("On, with BlindExplorer's voice")), SCREEN_READER_ONLY(tr("On, screen reader only")) }
 
-enum class VoiceBoost(val label: String, val db: Int) { OFF("Off", 0), LIGHT("Light", 4), MEDIUM("Medium", 8), STRONG("Strong", 12) }
+enum class VoiceBoost(val label: String, val db: Int) { OFF(tr("Off"), 0), LIGHT(tr("Light"), 4), MEDIUM(tr("Medium"), 8), STRONG(tr("Strong"), 12) }
 
-enum class ShakeStrength(val label: String, val g: Float) { LIGHT("Light", 2.0f), MEDIUM("Medium", 2.6f), FIRM("Firm", 3.3f) }
+enum class ShakeStrength(val label: String, val g: Float) { LIGHT(tr("Light"), 2.0f), MEDIUM(tr("Medium"), 2.6f), FIRM(tr("Firm"), 3.3f) }
 
 /**
  * How precise your GPS position must be before BlindExplorer names streets, intersections, addresses and
  * places, or says you've arrived. Worse than this, BlindExplorer says the signal is weak and waits.
  */
 enum class GpsAccuracy(val label: String, val meters: Float) {
-    TIGHT("About 30 feet or 9 meters, most accurate", 9.2f),
-    MEDIUM("About 50 feet or 15 meters", 15.3f),
-    LOOSE("About 80 feet or 25 meters, works in more places", 25f),
+    TIGHT(tr("About 30 feet or 9 meters, most accurate"), 9.2f),
+    MEDIUM(tr("About 50 feet or 15 meters"), 15.3f),
+    LOOSE(tr("About 80 feet or 25 meters, works in more places"), 25f),
 }
 
 /** How close to a walking destination BlindExplorer says you've arrived. */
 enum class ArrivalDistance(val label: String, val meters: Double) {
-    CLOSE("About 15 feet or 5 meters", 4.6),
-    NORMAL("About 30 feet or 9 meters", 9.2),
-    WIDE("About 50 feet or 15 meters", 15.3),
+    CLOSE(tr("About 15 feet or 5 meters"), 4.6),
+    NORMAL(tr("About 30 feet or 9 meters"), 9.2),
+    WIDE(tr("About 50 feet or 15 meters"), 15.3),
 }
 
 /** Which speech recognizer writes down what you say to voice control. */
 enum class SpeechEngine(val label: String, val about: String) {
-    PHONE("Your phone's speech recognition", "Uses the speech recognition built into your phone, on the phone. About 50 megabytes to download."),
-    PARAKEET("Parakeet", "The most accurate, especially with names and addresses. About 720 megabytes to download, on Wi-Fi, and uses more memory."),
+    PHONE(tr("Your phone's speech recognition"), tr("Uses the speech recognition built into your phone, on the phone. About 50 megabytes to download.")),
+    PARAKEET(tr("Parakeet"), tr("The most accurate, especially with names and addresses. About 720 megabytes to download, on Wi-Fi, and uses more memory.")),
 }
 
 /** How long voice control waits in silence before deciding you've finished speaking. */
 enum class ListenPause(val label: String, val ms: Long) {
-    SHORT("Short", 800),
-    NORMAL("Normal", 1500),
-    LONG("Long", 2500),
-    VERY_LONG("Very long", 4000),
+    SHORT(tr("Short"), 800),
+    NORMAL(tr("Normal"), 1500),
+    LONG(tr("Long"), 2500),
+    VERY_LONG(tr("Very long"), 4000),
 }
 
 /** A sighted helper on a video call for the last few feet, offered when a route ends. */
 enum class ArrivalHelp(val label: String, val pkg: String?) {
-    OFF("Off", null),
-    AIRA("Aira", "io.aira.explorer"),
-    BE_MY_EYES("Be My Eyes", "com.bemyeyes.bemyeyes"),
+    OFF(tr("Off"), null),
+    AIRA(tr("Aira"), "io.aira.explorer"),
+    BE_MY_EYES(tr("Be My Eyes"), "com.bemyeyes.bemyeyes"),
 }
 
 /** When to announce an intersection ahead, in meters. */
 enum class AnnounceDistance(val label: String, val meters: Double) {
-    CLOSE("Close, about 50 feet or 15 meters", 15.0),
-    NORMAL("Normal, about 100 feet or 30 meters", 30.0),
-    EARLY("Early, about 150 feet or 45 meters", 45.0),
-    VERY_EARLY("Very early, about 200 feet or 60 meters", 60.0),
+    CLOSE(tr("Close, about 50 feet or 15 meters"), 15.0),
+    NORMAL(tr("Normal, about 100 feet or 30 meters"), 30.0),
+    EARLY(tr("Early, about 150 feet or 45 meters"), 45.0),
+    VERY_EARLY(tr("Very early, about 200 feet or 60 meters"), 60.0),
 }
 
 /** One piece of information live exploration can announce, each with its own on/off setting. */
 enum class LiveItem(val key: String, val label: String, val defaultOn: Boolean) {
-    COUNTRY("country", "Country", true),
-    STATE("state", "State or province", true),
-    COUNTY("county", "County", false),
-    CITY("city", "City or town", true),
-    NEIGHBORHOOD("neighborhood", "Neighborhood", false),
-    ZIP("zip", "Zip code or postcode", true),
-    STREET("street", "Street name", true),
-    ADDRESS("address", "Nearest street address", false),
-    INTERSECTIONS("intersections", "Approaching intersections", true),
-    TRAFFIC_LIGHTS("traffic_lights", "Traffic lights at intersections", false),
-    PLACES("places", "Places you pass", true),
+    COUNTRY("country", tr("Country"), true),
+    STATE("state", tr("State or province"), true),
+    COUNTY("county", tr("County"), false),
+    CITY("city", tr("City or town"), true),
+    NEIGHBORHOOD("neighborhood", tr("Neighborhood"), false),
+    ZIP("zip", tr("Zip code or postcode"), true),
+    STREET("street", tr("Street name"), true),
+    ADDRESS("address", tr("Nearest street address"), false),
+    INTERSECTIONS("intersections", tr("Approaching intersections"), true),
+    TRAFFIC_LIGHTS("traffic_lights", tr("Traffic lights at intersections"), false),
+    PLACES("places", tr("Places you pass"), true),
 }
 
 /** Settings, saved on the phone. Compose reads them as state so screens update when they change. */
@@ -216,4 +218,4 @@ class Settings(context: Context) {
     }
 }
 
-val LocalSettings = staticCompositionLocalOf<Settings> { error("No settings") }
+val LocalSettings = staticCompositionLocalOf<Settings> { error(tr("No settings")) }

@@ -1,5 +1,7 @@
 package com.willwalsh.treker.ui
 
+import com.willwalsh.treker.tr
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -41,7 +43,7 @@ fun BackupSection() {
     fun run(work: suspend () -> String, after: (() -> Unit)? = null) {
         busy.value = true
         scope.launch {
-            val msg = runCatching { withContext(Dispatchers.IO) { work() } }.getOrElse { "That didn't work: ${it.message ?: "unknown problem"}." }
+            val msg = runCatching { withContext(Dispatchers.IO) { work() } }.getOrElse { tr("That didn't work: %1\$s.", it.message ?: "unknown problem") }
             status.value = msg; busy.value = false
             app.speaker.say(msg, true)
             after?.invoke()
@@ -50,7 +52,7 @@ fun BackupSection() {
 
     val onSaved: (android.net.Uri?) -> Unit = { uri ->
         if (uri != null) {
-            status.value = "Backing up."
+            status.value = tr("Backing up.")
             run({ Backup.export(app, uri, withMaps.value) { status.value = it } })
         }
     }
@@ -59,18 +61,17 @@ fun BackupSection() {
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) restoreFrom.value = uri }
 
     Column {
-        Text("Save your favorites, settings, and map reports and fixes in one file, kept wherever you choose: on your phone, " +
-            "in Google Drive or another app. Restore it on this phone or a new one.", fontSize = 16.sp)
-        SwitchRow("Include offline maps, ${sizeWords(mapsSize)}", withMaps.value) { withMaps.value = it }
-        Text(if (withMaps.value) "With maps, the backup is a large .zip file and takes a while; maps can also simply be downloaded again."
+        Text(tr("Save your favorites, settings, and map reports and fixes in one file, kept wherever you choose: on your phone, in Google Drive or another app. Restore it on this phone or a new one."), fontSize = 16.sp)
+        SwitchRow(tr("Include offline maps, %1\$s", sizeWords(mapsSize)), withMaps.value) { withMaps.value = it }
+        Text(if (withMaps.value) tr("With maps, the backup is a large .zip file and takes a while; maps can also simply be downloaded again.")
             else "The backup is one small .json file.", fontSize = 15.sp)
-        BigButton(if (busy.value) "Working…" else "Back up to a file") {
+        BigButton(if (busy.value) tr("Working…") else tr("Back up to a file")) {
             if (!busy.value) {
                 val name = Backup.fileName(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()), withMaps.value)
                 if (withMaps.value) saveZip.launch(name) else saveJson.launch(name)
             }
         }
-        BigButton("Restore from a backup file") { if (!busy.value) open.launch(arrayOf("application/json", "application/zip", "application/octet-stream", "text/plain", "*/*")) }
+        BigButton(tr("Restore from a backup file")) { if (!busy.value) open.launch(arrayOf("application/json", "application/zip", "application/octet-stream", "text/plain", "*/*")) }
         if (status.value.isNotBlank()) Text(status.value, fontSize = 17.sp,
             modifier = Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite })
     }
@@ -78,25 +79,24 @@ fun BackupSection() {
     restoreFrom.value?.let { uri ->
         AlertDialog(
             onDismissRequest = { restoreFrom.value = null },
-            title = { Text("Restore this backup?") },
-            text = { Text("Its favorites are added to yours. Your settings, and maps if it has them, are replaced. " +
-                "BlindExplorer then closes; open it again to use what was restored.", fontSize = 16.sp) },
+            title = { Text(tr("Restore this backup?")) },
+            text = { Text(tr("Its favorites are added to yours. Your settings, and maps if it has them, are replaced. BlindExplorer then closes; open it again to use what was restored."), fontSize = 16.sp) },
             confirmButton = { TextButton(onClick = {
                 restoreFrom.value = null
-                status.value = "Restoring."
-                run({ Backup.import(app, uri) { status.value = it } + " BlindExplorer will now close. Open it again." }) {
+                status.value = tr("Restoring.")
+                run({ Backup.import(app, uri) { status.value = it } + tr(" BlindExplorer will now close. Open it again.") }) {
                     android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                         com.willwalsh.treker.explore.ExploreService.quit(app)
                     }, 5000)
                 }
-            }) { Text("Restore") } },
-            dismissButton = { TextButton(onClick = { restoreFrom.value = null }) { Text("Cancel") } },
+            }) { Text(tr("Restore")) } },
+            dismissButton = { TextButton(onClick = { restoreFrom.value = null }) { Text(tr("Cancel")) } },
         )
     }
 }
 
 private fun sizeWords(bytes: Long): String = when {
-    bytes >= 1_000_000_000 -> "%.1f gigabytes".format(bytes / 1e9)
-    bytes >= 1_000_000 -> "${bytes / 1_000_000} megabytes"
-    else -> "none downloaded"
+    bytes >= 1_000_000_000 -> tr("%1\$s gigabytes", "%.1f".format(bytes / 1e9))
+    bytes >= 1_000_000 -> tr("%1\$s megabytes", bytes / 1_000_000)
+    else -> tr("none downloaded")
 }

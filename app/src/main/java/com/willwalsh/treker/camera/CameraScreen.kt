@@ -1,5 +1,7 @@
 package com.willwalsh.treker.camera
 
+import com.willwalsh.treker.tr
+
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -52,15 +54,12 @@ import kotlin.math.atan
 import kotlin.math.roundToInt
 
 enum class CameraMode(val label: String, val help: String) {
-    CROSSWALK("Crosswalk",
-        "Stand at the curb. Hold the phone upright at chest height, screen toward you, and tip it down a little so the camera sees the crosswalk. " +
-            "BlindExplorer says which way and how many degrees to turn so you face along the crosswalk. Keep checking while you cross."),
-    DOOR("Find the door",
-        "Point the camera at doors, walls and signs and turn slowly. BlindExplorer reads house numbers and signs it sees, and says when it finds " +
-            "your destination's number or name, and which way it is."),
-    LIGHTS("Traffic lights",
-        "Point the camera across the street toward the corner. BlindExplorer says when it sees a traffic light and which way. " +
-            "It doesn't tell what color the light is: always cross using your own judgement, the sound of traffic, and the walk signal."),
+    CROSSWALK(tr("Crosswalk"),
+        tr("Stand at the curb. Hold the phone upright at chest height, screen toward you, and tip it down a little so the camera sees the crosswalk. BlindExplorer says which way and how many degrees to turn so you face along the crosswalk. Keep checking while you cross.")),
+    DOOR(tr("Find the door"),
+        tr("Point the camera at doors, walls and signs and turn slowly. BlindExplorer reads house numbers and signs it sees, and says when it finds your destination's number or name, and which way it is.")),
+    LIGHTS(tr("Traffic lights"),
+        tr("Point the camera across the street toward the corner. BlindExplorer says when it sees a traffic light and which way. It doesn't tell what color the light is: always cross using your own judgement, the sound of traffic, and the walk signal.")),
 }
 
 /** The Camera screen: crosswalk alignment, finding the door, and spotting traffic lights. */
@@ -87,7 +86,7 @@ fun CameraScreen(initial: CameraMode) {
         }
         Text(mode.help, fontSize = 16.sp, modifier = Modifier.padding(vertical = 8.dp))
         Text(status.value, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp))
-        if (!allowed) BigButton("Allow the camera") { ask.launch(Manifest.permission.CAMERA) }
+        if (!allowed) BigButton(tr("Allow the camera")) { ask.launch(Manifest.permission.CAMERA) }
     }
     if (allowed) CameraRunner(mode, status)
 }
@@ -142,7 +141,7 @@ private fun CameraRunner(mode: CameraMode, status: androidx.compose.runtime.Muta
                 val mm = info.getCameraCharacteristic(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)?.firstOrNull()
                 val sensor = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE)
                 if (mm != null && sensor != null) brain.focalPerWidth = (mm / minOf(sensor.width, sensor.height)).toDouble()
-            }.onFailure { status.value = "The camera couldn't start." }
+            }.onFailure { status.value = tr("The camera couldn't start.") }
         }, ContextCompat.getMainExecutor(context))
 
         onDispose {
@@ -183,9 +182,9 @@ private class Brain(context: Context, private val app: TrekerApp) {
     private fun direction(x: Float, width: Int): String {
         val deg = Math.toDegrees(atan((x - width / 2.0) / (focalPerWidth * width)))
         return when {
-            abs(deg) < 6 -> "ahead"
-            abs(deg) < 18 -> if (deg < 0) "slightly left" else "slightly right"
-            else -> if (deg < 0) "to the left" else "to the right"
+            abs(deg) < 6 -> tr("ahead")
+            abs(deg) < 18 -> if (deg < 0) tr("slightly left") else tr("slightly right")
+            else -> if (deg < 0) tr("to the left") else tr("to the right")
         }
     }
 
@@ -200,19 +199,19 @@ private class Brain(context: Context, private val app: TrekerApp) {
     private fun crosswalk(frame: Bitmap) {
         val now = System.currentTimeMillis()
         when (val r = Crosswalk.measure(frame, up, focalPerWidth * frame.width)) {
-            is Crosswalk.Result.TipDown -> if (now - tipSaid > 4000) { tipSaid = now; say("Tip the phone down toward the crosswalk.") }
+            is Crosswalk.Result.TipDown -> if (now - tipSaid > 4000) { tipSaid = now; say(tr("Tip the phone down toward the crosswalk.")) }
             is Crosswalk.Result.NotFound -> {
-                if (!lostSaid && now - lastFound > 2000) { lostSaid = true; veers.clear(); say("No crosswalk in view.") }
-                else if (lostSaid) show("No crosswalk in view.")
+                if (!lostSaid && now - lastFound > 2000) { lostSaid = true; veers.clear(); say(tr("No crosswalk in view.")) }
+                else if (lostSaid) show(tr("No crosswalk in view."))
             }
             is Crosswalk.Result.Found -> {
                 lastFound = now
                 veers.addLast(r.reading.veer); while (veers.size > 5) veers.removeFirst()
                 val v = veers.sorted()[veers.size / 2]
-                val words = if (abs(v) < 4) "Straight." else "Turn ${if (v < 0) "left" else "right"} ${abs(v).roundToInt()} degrees."
+                val words = if (abs(v) < 4) tr("Straight.") else if (v < 0) tr("Turn left %1\$s degrees.", abs(v).roundToInt()) else tr("Turn right %1\$s degrees.", abs(v).roundToInt())
                 if (lostSaid || now - lastSpoken > 1500) {
                     lastSpoken = now
-                    say(if (lostSaid) "Crosswalk. $words" else words, beep = lostSaid)
+                    say(if (lostSaid) tr("Crosswalk. %1\$s", words) else words, beep = lostSaid)
                     lostSaid = false
                 } else show(words)
             }
@@ -236,12 +235,12 @@ private class Brain(context: Context, private val app: TrekerApp) {
         if (present && boxes.isNotEmpty()) {
             val where = direction(boxes.first().cx, frame.width)
             val n = boxes.size
-            val words = if (n > 1) "$n traffic lights, nearest $where." else "Traffic light, $where."
+            val words = if (n > 1) tr("%1\$s traffic lights, nearest %2\$s.", n, where) else tr("Traffic light, %1\$s.", where)
             if (!lightShowing || now - lightSaidAt > 8000) { lightSaidAt = now; say(words, beep = !lightShowing) } else show(words)
             lightShowing = true; lightGoneAt = now
         } else if (lightShowing && now - lightGoneAt > 3000) {
-            lightShowing = false; show("No traffic light in view.")
-        } else if (!lightShowing) show("No traffic light in view.")
+            lightShowing = false; show(tr("No traffic light in view."))
+        } else if (!lightShowing) show(tr("No traffic light in view."))
     }
 
     // ------------------------------------------------------------ finding the door
@@ -257,7 +256,7 @@ private class Brain(context: Context, private val app: TrekerApp) {
         val engine = ocr ?: OcrEngine(ctx, OcrEngine.Model.TINY).also { ocr = it }
         val result = engine.read(frame, limit = 960, orient = false, adaptive = false, retryBlurry = false, correct = false, secondCrop = false)
         val lines = result.lines.filter { it.confidence > 0.6f && it.text.isNotBlank() }
-        if (lines.isEmpty()) { show("No writing in view."); return }
+        if (lines.isEmpty()) { show(tr("No writing in view.")); return }
 
         // What to look for: the place asked for by voice, else the route's destination, else where the last route ended.
         val dest = com.willwalsh.treker.ui.AppNav.doorTarget ?: app.guidance.destination.value ?: app.guidance.lastArrived
@@ -271,7 +270,7 @@ private class Brain(context: Context, private val app: TrekerApp) {
             if (now - foundSaidAt > 2000) {
                 foundSaidAt = now
                 val what = if (number != null && match.text.contains(number, true)) number else dest?.name ?: match.text
-                say("$what found, ${direction(match.box.cx, frame.width)}.", beep = true)
+                say(tr("%1\$s found, %2\$s.", what, direction(match.box.cx, frame.width)), beep = true)
             }
             return
         }

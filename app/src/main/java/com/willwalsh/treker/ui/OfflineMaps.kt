@@ -1,5 +1,7 @@
 package com.willwalsh.treker.ui
 
+import com.willwalsh.treker.tr
+
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,30 +35,30 @@ fun OfflineMapsSection() {
     val here = app.location.fix.value?.pos
     val installed = remember(version) { Offline.installed }.sortedBy { it.name }
     if (Regions.catalogStatus.value.isNotBlank()) Text(Regions.catalogStatus.value, fontSize = 16.sp)
-    if (catalog.isEmpty()) BigButton("Check for maps") { app.scope.launch { Regions.loadCatalog() } }
-    else BigButton("Check for map updates") {
+    if (catalog.isEmpty()) BigButton(tr("Check for maps")) { app.scope.launch { Regions.loadCatalog() } }
+    else BigButton(tr("Check for map updates")) {
         app.scope.launch {
             Regions.loadCatalog(); version++
             val n = Regions.catalog.value.count { Regions.hasUpdate(it) }
-            app.speaker.say(if (n == 0) "Your maps are up to date." else if (n == 1) "A newer map is ready below." else "$n newer maps are ready below.", true)
+            app.speaker.say(if (n == 0) tr("Your maps are up to date.") else if (n == 1) tr("A newer map is ready below.") else tr("%1\$s newer maps are ready below.", n), true)
         }
     }
-    SwitchRow("Update maps automatically on Wi-Fi", app.settings.autoUpdateMaps) { app.settings.autoUpdateMaps = it }
+    SwitchRow(tr("Update maps automatically on Wi-Fi"), app.settings.autoUpdateMaps) { app.settings.autoUpdateMaps = it }
 
     // Your maps first, in alphabetical order: Delete, and Update only when there's a newer map.
-    if (installed.isEmpty()) Text("No maps downloaded yet. BlindExplorer needs the map for your area to work.", fontSize = 16.sp)
+    if (installed.isEmpty()) Text(tr("No maps downloaded yet. BlindExplorer needs the map for your area to work."), fontSize = 16.sp)
     for (r in installed) {
         val info = catalog.firstOrNull { it.id == r.id }
         val p = Regions.progress[r.id]
         if (p != null) {
-            Text("Updating ${r.name} map, ${(p * 100).toInt()} percent", fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+            Text(tr("Updating %1\$s map, %2\$s percent", r.name, (p * 100).toInt()), fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
             continue
         }
         if (info != null && Regions.hasUpdate(info)) RegionButton(info, false, onDone = { version++ })
-        BigButton("Delete ${r.name} map") {
+        BigButton(tr("Delete %1\$s map", r.name)) {
             app.scope.launch {
                 Regions.delete(r.id); version++
-                app.speaker.say("Deleted the ${r.name} map.", true)
+                app.speaker.say(tr("Deleted the %1\$s map.", r.name), true)
             }
         }
     }
@@ -68,14 +70,14 @@ fun OfflineMapsSection() {
     // around you is marked as covering where you are.
     val yours = here?.let { h -> catalog.filter { it.covers(h) }.minByOrNull { (it.maxLat - it.minLat) * (it.maxLon - it.minLon) } }
     var open by rememberSaveable { mutableStateOf(listOf<String>()) }
-    val byCountry = catalog.filter { it.id !in ids }.groupBy { it.group.ifBlank { "Other maps" } }.toSortedMap()
+    val byCountry = catalog.filter { it.id !in ids }.groupBy { it.group.ifBlank { tr("Other maps") } }.toSortedMap()
     for ((country, maps) in byCountry) {
         val expanded = country in open
-        val n = if (maps.size == 1) "1 map" else "${maps.size} maps"
-        val hint = if (!expanded && maps.any { it.id == yours?.id }) ", includes the map for where you are" else ""
-        BigButton(if (expanded) "Collapse $country" else "Expand $country, $n$hint", Modifier.padding(vertical = 2.dp)) {
+        val n = if (maps.size == 1) tr("1 map") else tr("%1\$s maps", maps.size)
+        val hint = if (!expanded && maps.any { it.id == yours?.id }) tr(", includes the map for where you are") else ""
+        BigButton(if (expanded) tr("Collapse %1\$s", country) else tr("Expand %1\$s, %2\$s%3\$s", country, n, hint), Modifier.padding(vertical = 2.dp)) {
             open = if (expanded) open - country else open + country
-            app.speaker.say(if (expanded) "$country collapsed." else "$country expanded, $n.", true)
+            app.speaker.say(if (expanded) "$country collapsed." else tr("%1\$s expanded, %2\$s.", country, n), true)
         }
         if (expanded) for (r in maps.sortedBy { it.name }) RegionButton(r, r.id == yours?.id, onDone = { version++ })
     }
@@ -87,19 +89,19 @@ private fun RegionButton(r: RegionInfo, coversYou: Boolean, onDone: () -> Unit) 
     val p = Regions.progress[r.id]
     val installed = Regions.isInstalled(r.id)
     val label = when {
-        p != null -> "Downloading ${r.name}, ${(p * 100).toInt()} percent"
-        installed -> "Update ${r.name} map, newer map built ${r.built}"
-        else -> "Download ${r.name} map, ${Regions.sizeWords(r.totalSize)}" + if (coversYou) ", covers where you are" else ""
+        p != null -> tr("Downloading %1\$s, %2\$s percent", r.name, (p * 100).toInt())
+        installed -> tr("Update %1\$s map, newer map built %2\$s", r.name, r.built)
+        else -> tr("Download %1\$s map, %2\$s", r.name, Regions.sizeWords(r.totalSize)) + if (coversYou) tr(", covers where you are") else ""
     }
     BigButton(label, Modifier.padding(vertical = 2.dp)) {
         if (p != null) return@BigButton
-        app.speaker.say((if (installed) "Updating" else "Downloading") + " the ${r.name} map. You can keep using BlindExplorer.", true)
+        app.speaker.say(if (installed) tr("Updating the %1\$s map. You can keep using BlindExplorer.", r.name) else tr("Downloading the %1\$s map. You can keep using BlindExplorer.", r.name), true)
         app.scope.launch {
             try {
                 Regions.download(r)
-                app.speaker.say("The ${r.name} map is ready.", true)
+                app.speaker.say(tr("The %1\$s map is ready.", r.name), true)
             } catch (e: Exception) {
-                app.speaker.say("The ${r.name} map didn't download: ${e.message}", true)
+                app.speaker.say(tr("The %1\$s map didn't download: %2\$s", r.name, e.message), true)
             }
             onDone()
         }

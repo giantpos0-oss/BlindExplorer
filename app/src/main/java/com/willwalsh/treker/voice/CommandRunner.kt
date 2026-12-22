@@ -1,5 +1,7 @@
 package com.willwalsh.treker.voice
 
+import com.willwalsh.treker.tr
+
 import com.willwalsh.treker.AnnounceDistance
 import com.willwalsh.treker.ArrivalDistance
 import com.willwalsh.treker.AudioDucking
@@ -35,31 +37,31 @@ class CommandRunner(private val app: TrekerApp) {
             awaitingMode = null
             val m = CommandParser.modeIn(CommandParser.clean(text))
             if (m != null && text.trim().split(Regex("\\s+")).size <= 6) return go(p, m)
-            if (cmd == Command.No || cmd == Command.StopGuidance) return say("Okay.")
+            if (cmd == Command.No || cmd == Command.StopGuidance) return say(tr("Okay."))
         }
         when (cmd) {
             Command.Sleep, Command.VoiceOff -> {}
             Command.Help -> say(HELP)
             Command.WhereAmI -> say(app.explorer.whereAmI())
-            Command.Repeat -> if (g.active.value) g.repeat() else say("No guidance running. Say where am I to hear where you are.")
+            Command.Repeat -> if (g.active.value) g.repeat() else say(tr("No guidance running. Say where am I to hear where you are."))
             Command.StopGuidance -> when {
-                g.active.value -> { g.stop(); say("Guidance stopped.") }
+                g.active.value -> { g.stop(); say(tr("Guidance stopped.")) }
                 app.beacon.active -> app.beacon.stop()
-                else -> say("Nothing to stop.")
+                else -> say(tr("Nothing to stop."))
             }
             Command.Recalculate -> g.recalculate()
-            Command.Remaining -> say(if (g.active.value) "Remaining: ${Geo.distanceWords(g.remaining.value, s.units)}." else "No guidance running.")
-            Command.Steps -> say(if (!g.active.value) "No guidance running." else if (g.steps.isEmpty()) "No more instructions."
+            Command.Remaining -> say(if (g.active.value) tr("Remaining: %1\$s.", Geo.distanceWords(g.remaining.value, s.units)) else tr("No guidance running."))
+            Command.Steps -> say(if (!g.active.value) tr("No guidance running.") else if (g.steps.isEmpty()) tr("No more instructions.")
                 else g.steps.mapIndexed { i, st -> "${i + 1}. $st" }.joinToString(" "))
-            Command.Pause -> if (s.liveExploration) app.togglePause() else say("Already paused.")
-            Command.Resume -> if (!s.liveExploration) app.togglePause() else say("Already on.")
+            Command.Pause -> if (s.liveExploration) app.togglePause() else say(tr("Already paused."))
+            Command.Resume -> if (!s.liveExploration) app.togglePause() else say(tr("Already on."))
             Command.NearbyPlaces -> {
                 val list = runCatching { app.explorer.nearbyPlaces() }.getOrDefault(emptyList()).take(6)
-                say(if (list.isEmpty()) "No places found nearby." else list.joinToString(". ") { (p, d) -> "${p.name}, ${Geo.distanceWords(d, s.units)}" } + ".")
+                say(if (list.isEmpty()) tr("No places found nearby.") else list.joinToString(". ") { (p, d) -> "${p.name}, ${Geo.distanceWords(d, s.units)}" } + ".")
             }
             Command.NearestIntersection -> say(app.explorer.nearestIntersection())
             Command.CheckUpdates -> if (com.willwalsh.treker.BuildConfig.PLAY) say(PLAY_UPDATES) else com.willwalsh.treker.update.Updater.checkNow().also { say(com.willwalsh.treker.update.Updater.status.value) }
-            Command.UpdateMaps -> { say("Checking for newer maps."); com.willwalsh.treker.data.Regions.updateInstalled(true) { say(it) } }
+            Command.UpdateMaps -> { say(tr("Checking for newer maps.")); com.willwalsh.treker.data.Regions.updateInstalled(true) { say(it) } }
             Command.Faster -> setRate(s.speechRate + 0.5f)
             Command.Slower -> setRate(s.speechRate - 0.5f)
             Command.Louder -> setBoost(+1)
@@ -72,27 +74,27 @@ class CommandRunner(private val app: TrekerApp) {
                 val now = g.mode.value
                 val want = when (cmd.mode) { "motorized" -> TravelMode.MOTORIZED; "pedestrian" -> TravelMode.PEDESTRIAN; else -> null }
                 if (g.active.value && dest != null && want != null && now != want && (now == TravelMode.PEDESTRIAN || now == TravelMode.MOTORIZED)) {
-                    say("${want.label} guidance to ${dest.name}.")
+                    say(tr("%1\$s guidance to %2\$s.", want.label, dest.name))
                     withContext(Dispatchers.Main) { app.guidance.start(dest, want) }
-                } else say("Travel mode: ${s.travelMode.label}.")
+                } else say(tr("Travel mode: %1\$s.", s.travelMode.label))
             }
             is Command.Beacon -> beacon(cmd)
-            Command.BeaconOff -> if (app.beacon.active) app.beacon.stop() else say("No beacon on.")
+            Command.BeaconOff -> if (app.beacon.active) app.beacon.stop() else say(tr("No beacon on."))
             Command.BeaconWhere -> app.beacon.tell()
             is Command.Find -> find(cmd)
             Command.Yes -> {
                 val pend = pending
                 when {
                     pend != null && pend.places.size == 1 -> { pending = null; perform(pend.places[0], pend.intent, pend.mode) }
-                    pend != null -> say("Which one? Say the number, one to ${pend.places.size}.")
+                    pend != null -> say(tr("Which one? Say the number, one to %1\$s.", pend.places.size))
                     offered != null -> { val p = offered!!; offered = null; go(p, null) }
-                    else -> say("Nothing to say yes to. What would you like?")
+                    else -> say(tr("Nothing to say yes to. What would you like?"))
                 }
             }
-            Command.No -> { offered = null; pending = null; say("Okay.") }
+            Command.No -> { offered = null; pending = null; say(tr("Okay.")) }
             is Command.Choose -> {
                 val pend = pending
-                if (pend == null || cmd.n > pend.places.size) say("There's no number ${cmd.n} to choose.")
+                if (pend == null || cmd.n > pend.places.size) say(tr("There's no number %1\$s to choose.", cmd.n))
                 else { pending = null; perform(pend.places[cmd.n - 1], pend.intent, pend.mode) }
             }
             Command.Nothing -> {}
@@ -100,14 +102,14 @@ class CommandRunner(private val app: TrekerApp) {
                 val all = com.willwalsh.treker.ListenPause.entries
                 val i = (all.indexOf(s.listenPause) + if (cmd.longer) 1 else -1).coerceIn(0, all.size - 1)
                 s.listenPause = all[i]
-                say("I'll wait ${all[i].label.lowercase()} for you to finish speaking.")
+                say(tr("I'll wait %1\$s for you to finish speaking.", all[i].label.lowercase()))
             }
             is Command.Place -> place(cmd.text)
             is Command.Wand -> if (cmd.on) { s.whatsAround = true; app.whatsAround.start() } else { s.whatsAround = false; app.whatsAround.stop() }
             is Command.SaveSpot -> saveSpot(cmd.name)
             is Command.Camera -> {
                 AppNav.camera.value = when (cmd.mode) { "door" -> com.willwalsh.treker.camera.CameraMode.DOOR; "lights" -> com.willwalsh.treker.camera.CameraMode.LIGHTS; else -> com.willwalsh.treker.camera.CameraMode.CROSSWALK }
-                say("Camera, ${AppNav.camera.value!!.label}. Open BlindExplorer on screen to use it.")
+                say(tr("Camera, %1\$s. Open BlindExplorer on screen to use it.", AppNav.camera.value!!.label))
             }
             is Command.OpenTab -> openTab(cmd.tab)
             is Command.Navigate -> navigate(cmd)
@@ -145,25 +147,25 @@ class CommandRunner(private val app: TrekerApp) {
 
     private suspend fun address(target: String, here: com.willwalsh.treker.data.LatLon): Place? {
         val found = runCatching { Offline.search(target, here) }.getOrDefault(emptyList())
-        return found.firstOrNull { it.kind.startsWith("Address") } ?: found.firstOrNull { it.kind.startsWith("Street") }
+        return found.firstOrNull { it.kind.startsWith(tr("Address")) } ?: found.firstOrNull { it.kind.startsWith(tr("Street")) }
     }
 
     private suspend fun locate(target: String, nearest: Boolean, here: com.willwalsh.treker.data.LatLon, intent: Intent, mode: String?): Place? {
         if (isAddress(target)) {
-            return address(target, here) ?: run { say("I couldn't find the address $target. Try saying it again, with the street name clearly."); null }
+            return address(target, here) ?: run { say(tr("I couldn't find the address %1\$s. Try saying it again, with the street name clearly.", target)); null }
         }
         resolve(target, nearest, here)?.let { return it }
         val c = candidates(target, here)
-        if (c.isEmpty()) { say("I couldn't find $target. Try saying it another way, or the street address."); return null }
+        if (c.isEmpty()) { say(tr("I couldn't find %1\$s. Try saying it another way, or the street address.", target)); return null }
         pending = Pending(c, intent, mode)
-        if (c.size == 1) say("I didn't find $target exactly. Did you mean ${describe(c[0], here)}? Say yes, or no.")
-        else say("I didn't find $target exactly. Closest matches: " + c.mapIndexed { i, p -> "${i + 1}, ${describe(p, here)}" }.joinToString(". ") +
-            ". Which one? Say the number.")
+        if (c.size == 1) say(tr("I didn't find %1\$s exactly. Did you mean %2\$s? Say yes, or no.", target, describe(c[0], here)))
+        else say(tr("I didn't find %1\$s exactly. Closest matches: ", target) + c.mapIndexed { i, p -> "${i + 1}, ${describe(p, here)}" }.joinToString(". ") +
+            tr(". Which one? Say the number."))
         return null
     }
 
     private suspend fun describe(p: Place, here: com.willwalsh.treker.data.LatLon): String =
-        listOfNotNull(p.name, p.kind.takeIf { it.isNotBlank() && !p.name.contains(it, true) && it != "Address" }?.lowercase(),
+        listOfNotNull(p.name, p.kind.takeIf { it.isNotBlank() && !p.name.contains(it, true) && it != tr("Address") }?.lowercase(),
             far(p, here)).joinToString(", ")
 
     /** The real distance by road or on foot, as guidance would go; the straight line if there's no route. */
@@ -252,23 +254,23 @@ class CommandRunner(private val app: TrekerApp) {
     }
 
     private suspend fun navigate(cmd: Command.Navigate) {
-        val here = app.location.fix.value?.pos ?: return say("Your location isn't known yet. Wait for GPS and try again.")
-        say("Looking for ${cmd.target}.")
+        val here = app.location.fix.value?.pos ?: return say(tr("Your location isn't known yet. Wait for GPS and try again."))
+        say(tr("Looking for %1\$s.", cmd.target))
         val place = locate(cmd.target, cmd.nearest, here, Intent.GO, cmd.mode) ?: return
         go(place, cmd.mode)
     }
 
     /** Words alone, like "McDonald's" or "gas station": a place only if one is clearly meant. */
     private suspend fun place(text: String) {
-        val here = app.location.fix.value?.pos ?: return say("Sorry, I didn't get that. I heard: $text.")
+        val here = app.location.fix.value?.pos ?: return say(tr("Sorry, I didn't get that. I heard: %1\$s.", text))
         val p = favorite(text) ?: (if (looksLikeKind(text)) nearest(text, here) else null) ?: exactNearby(text, here)
-            ?: (if (isAddress(text)) address(text, here) ?: return say("I couldn't find the address $text. Try saying it again, with the street name clearly.") else null)
+            ?: (if (isAddress(text)) address(text, here) ?: return say(tr("I couldn't find the address %1\$s. Try saying it again, with the street name clearly.", text)) else null)
             ?: run {
                 val c = candidates(text, here)
-                if (c.isEmpty()) return say("Sorry, I didn't get that. I heard: $text. Say what can I say for a list.")
+                if (c.isEmpty()) return say(tr("Sorry, I didn't get that. I heard: %1\$s. Say what can I say for a list.", text))
                 pending = Pending(c, Intent.GO, null)
-                return say(if (c.size == 1) "Did you mean ${describe(c[0], here)}? Say yes, or no."
-                    else "Did you mean: " + c.mapIndexed { i, x -> "${i + 1}, ${describe(x, here)}" }.joinToString(". ") + ". Say the number.")
+                return say(if (c.size == 1) tr("Did you mean %1\$s? Say yes, or no.", describe(c[0], here))
+                    else tr("Did you mean: ") + c.mapIndexed { i, x -> "${i + 1}, ${describe(x, here)}" }.joinToString(". ") + tr(". Say the number."))
             }
         go(p, null)
     }
@@ -283,34 +285,34 @@ class CommandRunner(private val app: TrekerApp) {
     }
 
     private suspend fun find(cmd: Command.Find) {
-        val f = app.location.fix.value ?: return say("Your location isn't known yet. Wait for GPS and try again.")
+        val f = app.location.fix.value ?: return say(tr("Your location isn't known yet. Wait for GPS and try again."))
         val p = locate(cmd.target, cmd.nearest, f.pos, Intent.FIND, null) ?: return
         tellAbout(p)
     }
 
     private suspend fun tellAbout(p: Place) {
-        val f = app.location.fix.value ?: return say("Your location isn't known yet.")
+        val f = app.location.fix.value ?: return say(tr("Your location isn't known yet."))
         offered = p
         val dir = app.explorer.direction(f, p.pos)
         say(listOf(p.name, p.address.takeIf { it.isNotBlank() && it != p.name }, far(p, f.pos), dir.ifBlank { null })
-            .filterNotNull().joinToString(", ") + ". Say go for directions, or beacon.")
+            .filterNotNull().joinToString(", ") + tr(". Say go for directions, or beacon."))
     }
 
     private suspend fun beacon(cmd: Command.Beacon) {
         val f = app.location.fix.value
         val p = if (cmd.target == null) app.guidance.destination.value ?: offered
             else f?.let { locate(cmd.target, cmd.nearest, it.pos, Intent.BEACON, null) ?: return }
-        if (p == null) return say(if (cmd.target == null) "Beacon on what? Say beacon on, and a place." else "Your location isn't known yet.")
+        if (p == null) return say(if (cmd.target == null) tr("Beacon on what? Say beacon on, and a place.") else tr("Your location isn't known yet."))
         offered = null
         withContext(Dispatchers.Main) { app.beacon.start(p) }
     }
 
     private suspend fun go(place: Place, wanted: String?) {
-        val here = app.location.fix.value?.pos ?: return say("Your location isn't known yet. Wait for GPS and try again.")
+        val here = app.location.fix.value?.pos ?: return say(tr("Your location isn't known yet. Wait for GPS and try again."))
         // How to get there wasn't said: ask.
         if (wanted == null) {
             awaitingMode = place
-            return say("${place.name}, ${Geo.distanceWords(Geo.distance(here, place.pos), s.units)} in a straight line. Walking, driving, public transit, or getting warmer?")
+            return say(tr("%1\$s, %2\$s in a straight line. Walking, driving, public transit, or getting warmer?", place.name, Geo.distanceWords(Geo.distance(here, place.pos), s.units)))
         }
         val mode = when (wanted) {
             "warmer" -> TravelMode.WARMER; "transit" -> TravelMode.TRANSIT
@@ -319,7 +321,7 @@ class CommandRunner(private val app: TrekerApp) {
         }
         val d = Geo.distance(here, place.pos)
         // The route's own length is said when guidance starts; a straight-line distance here would contradict it.
-        say("${mode.label} guidance to ${place.name}${place.address.takeIf { it.isNotBlank() && it != place.name }?.let { ", $it" } ?: ""}.")
+        say(tr("%1\$s guidance to %2\$s%3\$s.", mode.label, place.name, place.address.takeIf { it.isNotBlank() && it != place.name }?.let { ", $it" } ?: ""))
         withContext(Dispatchers.Main) {
             AppNav.routePage.value = null
             AppNav.tab.value = Tab.EXPLORE
@@ -393,28 +395,27 @@ class CommandRunner(private val app: TrekerApp) {
     private suspend fun findDoor(target: String?) {
         val p = if (target == null) AppNav.doorTarget ?: app.guidance.destination.value ?: app.guidance.lastArrived ?: offered
         else {
-            val here = app.location.fix.value?.pos ?: return say("Your location isn't known yet.")
+            val here = app.location.fix.value?.pos ?: return say(tr("Your location isn't known yet."))
             locate(target, false, here, Intent.DOOR, null) ?: return
         }
-        if (p == null) return say("Which place? Say, for example, I'm looking for Pulido's, help me find the door.")
+        if (p == null) return say(tr("Which place? Say, for example, I'm looking for Pulido's, help me find the door."))
         openDoorCamera(p)
     }
 
     private suspend fun openDoorCamera(p: Place) {
         AppNav.doorTarget = p
         val number = Regex("^\\s*(\\d{1,6}[A-Za-z]?)\\b").find(p.address.ifBlank { p.name })?.groupValues?.get(1)
-        val business = !Regex("^\\s*\\d").containsMatchIn(p.name) && p.kind != "Address" && p.kind != "Saved spot"
+        val business = !Regex("^\\s*\\d").containsMatchIn(p.name) && p.kind != tr("Address") && p.kind != tr("Saved spot")
         val what = when {
-            business && number != null -> "the ${p.name} sign or the number $number"
-            business -> "the ${p.name} sign"
-            number != null -> "house number $number"
+            business && number != null -> tr("the %1\$s sign or the number %2\$s", p.name, number)
+            business -> tr("the %1\$s sign", p.name)
+            number != null -> tr("house number %1\$s", number)
             else -> p.name
         }
         withContext(Dispatchers.Main) {
             AppNav.camera.value = com.willwalsh.treker.camera.CameraMode.DOOR
         }
-        say("Finding the door. The camera is looking for $what. Hold the phone up, point it at doors, walls and signs, and turn slowly. " +
-            "BlindExplorer must be open on screen.")
+        say(tr("Finding the door. The camera is looking for %1\$s. Hold the phone up, point it at doors, walls and signs, and turn slowly. BlindExplorer must be open on screen.", what))
     }
 
     private fun callHelp(which: String?) {
@@ -423,20 +424,20 @@ class CommandRunner(private val app: TrekerApp) {
             "aira" -> com.willwalsh.treker.ArrivalHelp.AIRA
             "be my eyes" -> com.willwalsh.treker.ArrivalHelp.BE_MY_EYES
             else -> s.arrivalHelp.takeIf { it != com.willwalsh.treker.ArrivalHelp.OFF } ?: h.installedApps(app).firstOrNull()
-        } ?: return say("Neither Aira nor Be My Eyes is installed on this phone.")
-        if (!h.installed(app, wanted)) return say("${wanted.label} isn't installed on this phone.")
-        say("Opening ${wanted.label}.")
+        } ?: return say(tr("Neither Aira nor Be My Eyes is installed on this phone."))
+        if (!h.installed(app, wanted)) return say(tr("%1\$s isn't installed on this phone.", wanted.label))
+        say(tr("Opening %1\$s.", wanted.label))
         h.open(app, wanted)
     }
 
     // ---------------------------------------------------------------- everything else
 
     private fun saveSpot(name: String?) {
-        val f = app.location.fix.value ?: return say("No GPS position yet.")
+        val f = app.location.fix.value ?: return say(tr("No GPS position yet."))
         val a = app.explorer.area.value
-        val n = name?.replaceFirstChar { it.uppercase() } ?: a?.address ?: app.explorer.street.value ?: "Saved spot"
-        val place = Place(n, f.pos, address = listOfNotNull(a?.address, a?.city).joinToString(", "), kind = "Saved spot")
-        say(if (app.favorites.add(place)) "Saved $n to favorites." else "$n is already in your favorites.")
+        val n = name?.replaceFirstChar { it.uppercase() } ?: a?.address ?: app.explorer.street.value ?: tr("Saved spot")
+        val place = Place(n, f.pos, address = listOfNotNull(a?.address, a?.city).joinToString(", "), kind = tr("Saved spot"))
+        say(if (app.favorites.add(place)) tr("Saved %1\$s to favorites.", n) else tr("%1\$s is already in your favorites.", n))
     }
 
     private fun openTab(t: String) {
@@ -456,7 +457,7 @@ class CommandRunner(private val app: TrekerApp) {
     private fun setRate(v: Float) {
         s.speechRate = Math.round(v.coerceIn(0.5f, 8f) * 2) / 2f
         app.speaker.rate = s.speechRate
-        say("Speech rate ${s.speechRate.toString().removeSuffix(".0")}.")
+        say(tr("Speech rate %1\$s.", s.speechRate.toString().removeSuffix(".0")))
     }
 
     private fun setBoost(step: Int) {
@@ -464,8 +465,8 @@ class CommandRunner(private val app: TrekerApp) {
         val i = (all.indexOf(s.voiceBoost) + step).coerceIn(0, all.size - 1)
         s.voiceBoost = all[i]
         app.speaker.applyAudio()
-        say(if (step > 0 && i == all.size - 1 && all[i] == s.voiceBoost) "Voice boost ${all[i].label.lowercase()}. That's as loud as I go; turn up your media volume for more."
-            else "Voice boost ${all[i].label.lowercase()}.")
+        say(if (step > 0 && i == all.size - 1 && all[i] == s.voiceBoost) tr("Voice boost %1\$s. That's as loud as I go; turn up your media volume for more.", all[i].label.lowercase())
+            else tr("Voice boost %1\$s.", all[i].label.lowercase()))
     }
 
     /** Settings by name: "turn off street names", "use clock face directions", "set street verbosity to brief". */
@@ -473,14 +474,14 @@ class CommandRunner(private val app: TrekerApp) {
         fun has(vararg w: String) = w.any { Regex("\\b$it\\b").containsMatchIn(t) }
         // Only a sentence that asks to change something changes a setting; anything else is not guessed at.
         if (!CommandParser.SETTING_ACTION.containsMatchIn(t) && !has("verbosity", "ducking", "boost", "pitch", "louder", "quieter", "higher", "lower", "faster", "slower"))
-            return say("Sorry, I didn't get that. I heard: $t. Say what can I say for a list.")
+            return say(tr("Sorry, I didn't get that. I heard: %1\$s. Say what can I say for a list.", t))
         val off = has("off", "disable", "stop announcing", "do not announce", "dont announce", "don't announce", "hide", "mute")
         val on = !off && has("on", "enable", "announce", "start announcing", "show", "unmute")
         val guiding = has("while guiding", "during guidance", "while guided", "when guided", "on routes?", "while navigating")
 
         // Speech recognition: "use Parakeet", "switch to phone recognition".
-        if (has("parakeet", "parrot ?keet")) { app.voice.setEngine(com.willwalsh.treker.SpeechEngine.PARAKEET); return say("Speech recognition: Parakeet.") }
-        if (has("phone'?s? (speech )?recogni\\w*", "phone speech")) { app.voice.setEngine(com.willwalsh.treker.SpeechEngine.PHONE); return say("Speech recognition: your phone's.") }
+        if (has("parakeet", "parrot ?keet")) { app.voice.setEngine(com.willwalsh.treker.SpeechEngine.PARAKEET); return say(tr("Speech recognition: Parakeet.")) }
+        if (has("phone'?s? (speech )?recogni\\w*", "phone speech")) { app.voice.setEngine(com.willwalsh.treker.SpeechEngine.PHONE); return say(tr("Speech recognition: your phone's.")) }
 
         // Announcements, on or off.
         val item = LIVE_WORDS.entries.firstOrNull { (_, words) -> words.any { has(it) } }?.key
@@ -530,7 +531,7 @@ class CommandRunner(private val app: TrekerApp) {
         }
         if (choose("Directions", arrayOf("clock", "relative", "directions?", "left and right"),
                 listOf(DirectionStyle.CLOCK to arrayOf("clock"), DirectionStyle.RELATIVE to arrayOf("relative", "left and right", "ahead", "left right")),
-                { s.directionStyle = it }, { if (it == DirectionStyle.CLOCK) "clock face" else "left, right, ahead and behind" })) return
+                { s.directionStyle = it }, { if (it == DirectionStyle.CLOCK) tr("clock face") else tr("left, right, ahead and behind") })) return
         if (choose("Units", arrayOf("units?", "feet", "yards", "meters", "metres", "metric", "imperial"),
                 listOf(Units.FEET to arrayOf("feet", "imperial", "miles"), Units.YARDS to arrayOf("yards"), Units.METERS to arrayOf("meters", "metres", "metric", "kilometers")),
                 { s.units = it }, { it.label })) return
@@ -550,9 +551,9 @@ class CommandRunner(private val app: TrekerApp) {
                 listOf(AnnounceDistance.CLOSE to arrayOf("close", "50"), AnnounceDistance.NORMAL to arrayOf("normal", "100"),
                     AnnounceDistance.EARLY to arrayOf("early", "150"), AnnounceDistance.VERY_EARLY to arrayOf("very early", "200")),
                 { s.intersectionDistance = it }, { it.label })) return
-        if (has("pitch")) { s.speechPitch = (s.speechPitch + if (has("higher", "up", "raise")) 0.1f else -0.1f).coerceIn(0.5f, 2f); app.speaker.pitch = s.speechPitch; return say("Pitch ${"%.1f".format(s.speechPitch)}.") }
+        if (has("pitch")) { s.speechPitch = (s.speechPitch + if (has("higher", "up", "raise")) 0.1f else -0.1f).coerceIn(0.5f, 2f); app.speaker.pitch = s.speechPitch; return say(tr("Pitch %1\$s.", "%.1f".format(s.speechPitch))) }
 
-        say("Sorry, I didn't get that. I heard: $t. Say what can I say for a list.")
+        say(tr("Sorry, I didn't get that. I heard: %1\$s. Say what can I say for a list.", t))
     }
 
     companion object {
@@ -564,14 +565,8 @@ class CommandRunner(private val app: TrekerApp) {
             LiveItem.INTERSECTIONS to listOf("intersections?", "cross streets?"), LiveItem.PLACES to listOf("places", "points? of interest", "businesses"),
         )
 
-        const val HELP = "Talk naturally, in as few words as you like. For example: McDonald's. Nearest gas station. Drive home. Where's the closest pharmacy, then go. where am I. Get me driving directions to the nearest gas station. Walking directions to 1303 Emily Morgan Circle. " +
-            "Getting warmer to Starbucks. Take me home. Repeat. How far. List the directions. Recalculate. Stop navigation. " +
-            "Switch to motorized, pedestrian or automatic. Pause, or mute. Resume, or unmute. What's around me. Nearest intersection. " +
-            "I'm looking for Pulido's, help me find the door. Turn the wand on or off. Beacon on the nearest bus stop. Beacon off. Where's the beacon. Save this spot as home. Call Aira, or call Be My Eyes. Turn off street names. Turn on traffic lights while guiding. " +
-            "Speak faster or slower. Speech rate 3. Louder or quieter. Audio ducking strong. Use clock face directions. Use meters. " +
-            "Avoid highways. Street verbosity detailed. Open the camera to find the door. Go to settings. Check for updates. " +
-            "Go to sleep when you're done, or stop listening to turn voice control off."
+        val HELP = tr("Talk naturally, in as few words as you like. For example: McDonald's. Nearest gas station. Drive home. Where's the closest pharmacy, then go. where am I. Get me driving directions to the nearest gas station. Walking directions to 1303 Emily Morgan Circle. Getting warmer to Starbucks. Take me home. Repeat. How far. List the directions. Recalculate. Stop navigation. Switch to motorized, pedestrian or automatic. Pause, or mute. Resume, or unmute. What's around me. Nearest intersection. I'm looking for Pulido's, help me find the door. Turn the wand on or off. Beacon on the nearest bus stop. Beacon off. Where's the beacon. Save this spot as home. Call Aira, or call Be My Eyes. Turn off street names. Turn on traffic lights while guiding. Speak faster or slower. Speech rate 3. Louder or quieter. Audio ducking strong. Use clock face directions. Use meters. Avoid highways. Street verbosity detailed. Open the camera to find the door. Go to settings. Check for updates. Go to sleep when you're done, or stop listening to turn voice control off.")
     }
 }
 
-private const val PLAY_UPDATES = "This copy of BlindExplorer is updated by the Play Store."
+private val PLAY_UPDATES get() = tr("This copy of BlindExplorer is updated by the Play Store.")

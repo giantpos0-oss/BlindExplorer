@@ -1,5 +1,7 @@
 package com.willwalsh.treker.ui
 
+import com.willwalsh.treker.tr
+
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
@@ -28,13 +30,13 @@ fun GlassesSection() {
     // Meta's toolkit talks to the glasses over Bluetooth, which needs permission first.
     val askBluetooth = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (ok) activity?.let { MetaGlasses.connect(it) }
-        else app.speaker.say("BlindExplorer needs permission to use Bluetooth to connect to your glasses.", true)
+        else app.speaker.say(tr("BlindExplorer needs permission to use Bluetooth to connect to your glasses."), true)
     }
     Column {
-        Heading("Meta glasses")
-        Text("Status: $status", fontSize = 18.sp)
+        Heading(tr("Meta glasses"))
+        Text(tr("Status: %1\$s", status), fontSize = 18.sp)
         if (!linked) {
-            BigButton("Connect Meta glasses") {
+            BigButton(tr("Connect Meta glasses")) {
                 val needs = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                     ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
                 if (needs) askBluetooth.launch(Manifest.permission.BLUETOOTH_CONNECT)
@@ -42,16 +44,9 @@ fun GlassesSection() {
             }
         } else {
             MetaGlasses.MicrophoneButton()
-            BigButton("Disconnect Meta glasses") { activity?.let { MetaGlasses.disconnect(it) } }
+            BigButton(tr("Disconnect Meta glasses")) { activity?.let { MetaGlasses.disconnect(it) } }
         }
-        Text("With Ray-Ban Meta, Oakley Meta or Meta Ray-Ban Display glasses: " +
-            "BlindExplorer's voice already plays through your glasses like any Bluetooth headset. " +
-            "Connect Meta glasses opens the Meta AI app to connect BlindExplorer, so your glasses' capture button works in BlindExplorer: " +
-            "press it for Where am I, or on a route, where you are on it; press and hold it to give a voice command; " +
-            "press it twice to repeat the last direction on a route, or otherwise pause or resume. " +
-            "You can also say Hey Meta, start BlindExplorer. " +
-            "For voice control with no hands at all, choose Allow voice control through your glasses: BlindExplorer then listens through your glasses' microphone, using the glasses' own speech recognition. Say wake up, then what you want, then go to sleep, the same as voice control on the phone. " +
-            "This is a test feature, and needs the Meta AI app with your glasses paired, and Android 12 or newer.",
+        Text(tr("With Ray-Ban Meta, Oakley Meta or Meta Ray-Ban Display glasses: BlindExplorer's voice already plays through your glasses like any Bluetooth headset. Connect Meta glasses opens the Meta AI app to connect BlindExplorer, so your glasses' capture button works in BlindExplorer: press it for Where am I, or on a route, where you are on it; press and hold it to give a voice command; press it twice to repeat the last direction on a route, or otherwise pause or resume. You can also say Hey Meta, start BlindExplorer. For voice control with no hands at all, choose Allow voice control through your glasses: BlindExplorer then listens through your glasses' microphone, using the glasses' own speech recognition. Say wake up, then what you want, then go to sleep, the same as voice control on the phone. This is a test feature, and needs the Meta AI app with your glasses paired, and Android 12 or newer."),
             fontSize = 16.sp)
     }
 }

@@ -1,5 +1,7 @@
 package com.willwalsh.treker.update
 
+import com.willwalsh.treker.tr
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -30,13 +32,13 @@ fun UpdatesSection(appName: String, version: String) {
     val u = Updater.available.value
     if (Updater.notesOpen.value && u != null) {
         Column(Modifier.padding(horizontal = 16.dp)) {
-            Text("What's new in $appName ${u.version}", fontSize = 20.sp, modifier = Modifier.padding(vertical = 8.dp).semantics { heading() })
+            Text(tr("What's new in %1\$s %2\$s", appName, u.version), fontSize = 20.sp, modifier = Modifier.padding(vertical = 8.dp).semantics { heading() })
             for (line in u.notes) {
                 val isVersion = line.startsWith("Version ")
                 Text(line, fontSize = if (isVersion) 19.sp else 17.sp,
                     modifier = Modifier.padding(vertical = 4.dp).then(if (isVersion) Modifier.semantics { heading() } else Modifier))
             }
-            BigButton("Download and install update", onClick = { if (!Updater.busy.value) scope.launch { Updater.install(u) } })
+            BigButton(tr("Download and install update"), onClick = { if (!Updater.busy.value) scope.launch { Updater.install(u) } })
             Text(Updater.status.value, fontSize = 17.sp, modifier = Modifier.padding(vertical = 4.dp).semantics { liveRegion = LiveRegionMode.Polite })
         }
         return
@@ -44,18 +46,17 @@ fun UpdatesSection(appName: String, version: String) {
     var auto by remember { mutableStateOf(Updater.automatic) }
     Column(Modifier.padding(horizontal = 16.dp)) {
         Text("$appName version $version", fontSize = 17.sp, modifier = Modifier.padding(vertical = 4.dp))
-        BigButton(if (Updater.busy.value) "Please wait" else "Check for new updates", onClick = {
+        BigButton(if (Updater.busy.value) tr("Please wait") else tr("Check for new updates"), onClick = {
             if (!Updater.busy.value) scope.launch { Updater.checkNow() }
         })
         // Read out by the screen reader as it changes: checking, downloading, installed.
-        Text(Updater.status.value.ifBlank { u?.let { "Version ${it.version} is available. You have version $version." }.orEmpty() },
+        Text(Updater.status.value.ifBlank { u?.let { tr("Version %1\$s is available. You have version %2\$s.", it.version, version) }.orEmpty() },
             fontSize = 17.sp, modifier = Modifier.padding(vertical = 4.dp).semantics { liveRegion = LiveRegionMode.Polite })
         if (u != null) {
-            BigButton("View release notes", onClick = { Updater.notesOpen.value = true })
-            BigButton("Download and install update", onClick = { if (!Updater.busy.value) scope.launch { Updater.install(u) } })
+            BigButton(tr("View release notes"), onClick = { Updater.notesOpen.value = true })
+            BigButton(tr("Download and install update"), onClick = { if (!Updater.busy.value) scope.launch { Updater.install(u) } })
         }
-        SwitchRow("Check for updates automatically", auto) { auto = it; Updater.automatic = it }
-        Text("$appName checks for a new version when it starts, and about every 15 minutes in the background, and sends a notification as soon as there is one. " +
-            "Tap the notification to read the release notes and install the update.", fontSize = 16.sp)
+        SwitchRow(tr("Check for updates automatically"), auto) { auto = it; Updater.automatic = it }
+        Text(tr("%1\$s checks for a new version when it starts, and about every 15 minutes in the background, and sends a notification as soon as there is one. Tap the notification to read the release notes and install the update.", appName), fontSize = 16.sp)
     }
 }

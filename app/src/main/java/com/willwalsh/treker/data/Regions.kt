@@ -1,5 +1,7 @@
 package com.willwalsh.treker.data
 
+import com.willwalsh.treker.tr
+
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.Dispatchers
@@ -35,7 +37,7 @@ object Regions {
     val progress = mutableStateMapOf<String, Float>()
 
     suspend fun loadCatalog(): List<RegionInfo> = withContext(Dispatchers.IO) {
-        catalogStatus.value = "Loading the list of maps."
+        catalogStatus.value = tr("Loading the list of maps.")
         try {
             val text = open(CATALOG).inputStream.bufferedReader().use { it.readText() }
             val arr = JSONObject(text).getJSONArray("regions")
@@ -50,10 +52,10 @@ object Regions {
                 )
             }.sortedWith(compareBy({ it.group }, { it.name }))
             catalog.value = list
-            catalogStatus.value = if (list.isEmpty()) "No maps are published yet." else ""
+            catalogStatus.value = if (list.isEmpty()) tr("No maps are published yet.") else ""
             list
         } catch (e: Exception) {
-            catalogStatus.value = "Couldn't load the list of maps. Check your internet connection."
+            catalogStatus.value = tr("Couldn't load the list of maps. Check your internet connection.")
             emptyList()
         }
     }
@@ -78,11 +80,11 @@ object Regions {
     suspend fun updateInstalled(unmetered: Boolean, say: (String) -> Unit) {
         val newer = runCatching { loadCatalog() }.getOrDefault(emptyList()).filter { hasUpdate(it) }
         for (r in newer) {
-            if (!unmetered) { say("A newer ${r.name} map is ready. Update it on Wi-Fi, or in Settings and help, Offline maps."); continue }
-            say("Updating the ${r.name} map. You can keep using BlindExplorer.")
+            if (!unmetered) { say(tr("A newer %1\$s map is ready. Update it on Wi-Fi, or in Settings and help, Offline maps.", r.name)); continue }
+            say(tr("Updating the %1\$s map. You can keep using BlindExplorer.", r.name))
             runCatching { download(r) }
-                .onSuccess { say("The ${r.name} map is updated.") }
-                .onFailure { say("The ${r.name} map didn't update. BlindExplorer will try again next time it starts.") }
+                .onSuccess { say(tr("The %1\$s map is updated.", r.name)) }
+                .onFailure { say(tr("The %1\$s map didn't update. BlindExplorer will try again next time it starts.", r.name)) }
         }
     }
 
@@ -143,12 +145,12 @@ object Regions {
                 setRequestProperty("User-Agent", "BlindExplorer (Android; https://github.com/giantpos0-oss/BlindExplorer)")
             }
             val code = c.responseCode
-            if (code in 300..399) { u = URL(u, c.getHeaderField("Location")); c.disconnect(); return@repeat }
-            if (code !in 200..299) throw Exception("Download failed, error $code")
+            if (code in 300..399) { u = URL(u, c.getHeaderField(tr("Location"))); c.disconnect(); return@repeat }
+            if (code !in 200..299) throw Exception(tr("Download failed, error %1\$s", code))
             return c
         }
-        throw Exception("Too many redirects")
+        throw Exception(tr("Too many redirects"))
     }
 
-    fun sizeWords(bytes: Long): String = if (bytes >= 1_000_000_000) "%.1f gigabytes".format(bytes / 1e9) else "${bytes / 1_000_000} megabytes"
+    fun sizeWords(bytes: Long): String = if (bytes >= 1_000_000_000) tr("%1\$s gigabytes", "%.1f".format(bytes / 1e9)) else tr("%1\$s megabytes", bytes / 1_000_000)
 }

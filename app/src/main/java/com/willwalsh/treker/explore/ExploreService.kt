@@ -1,5 +1,7 @@
 package com.willwalsh.treker.explore
 
+import com.willwalsh.treker.tr
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -35,12 +37,12 @@ class ExploreService : LifecycleService() {
         val pause = PendingIntent.getService(this, 2, Intent(this, ExploreService::class.java).setAction(ACTION_PAUSE), PendingIntent.FLAG_IMMUTABLE)
         val n: Notification = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setContentTitle("Blind Explorer is running")
-            .setContentText("Tap to go into the app or use the notification actions for more options.")
-            .setStyle(NotificationCompat.BigTextStyle().bigText("Blind Explorer is running. Tap to go into the app or use the notification actions for more options."))
+            .setContentTitle(tr("Blind Explorer is running"))
+            .setContentText(tr("Tap to go into the app or use the notification actions for more options."))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(tr("Blind Explorer is running. Tap to go into the app or use the notification actions for more options.")))
             .setContentIntent(open)
-            .addAction(0, "Pause or resume", pause)
-            .addAction(0, "Stop BlindExplorer", stop)
+            .addAction(0, tr("Pause or resume"), pause)
+            .addAction(0, tr("Stop BlindExplorer"), stop)
             .setOngoing(true)
             .build()
         notification = n

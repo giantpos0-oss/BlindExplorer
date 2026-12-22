@@ -1,5 +1,7 @@
 package com.willwalsh.treker.data
 
+import com.willwalsh.treker.tr
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -60,7 +62,7 @@ object MapUpdates {
     fun working(context: Context, text: String): ForegroundInfo {
         val n = NotificationCompat.Builder(channelContext(context), CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle("Updating maps").setContentText(text).setOngoing(true).setSilent(true)
+            .setContentTitle(tr("Updating maps")).setContentText(text).setOngoing(true).setSilent(true)
             .setContentIntent(openMaps(context)).build()
         return if (Build.VERSION.SDK_INT >= 29) ForegroundInfo(NOTE_WORKING, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         else ForegroundInfo(NOTE_WORKING, n)
@@ -77,19 +79,19 @@ object MapUpdates {
         val unmetered = cm?.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
         val names = newer.joinToString(", ") { it.name }
         if (!unmetered || !app.settings.autoUpdateMaps) {
-            notify(context, "Map update ready: $names",
-                "Newer maps are ready: $names. Tap to update them in Offline maps" + if (!unmetered) ", ideally on Wi-Fi." else ".")
+            notify(context, tr("Map update ready: %1\$s", names),
+                tr("Newer maps are ready: %1\$s. Tap to update them in Offline maps", names) + if (!unmetered) tr(", ideally on Wi-Fi.") else ".")
             return
         }
         val done = ArrayList<String>()
         val failed = ArrayList<String>()
         for (r in newer) {
-            foreground?.invoke("Updating the ${r.name} map.")
+            foreground?.invoke(tr("Updating the %1\$s map.", r.name))
             runCatching { Regions.download(r) }.onSuccess { done.add(r.name); com.willwalsh.treker.diag.AppLog.i("Maps", "Updated ${r.name}") }.onFailure { failed.add(r.name); com.willwalsh.treker.diag.AppLog.e("Maps", "Update failed: ${r.name}", it) }
         }
-        if (done.isNotEmpty()) notify(context, "Maps updated: ${done.joinToString(", ")}",
-            "Updated: ${done.joinToString(", ")}." + if (failed.isNotEmpty()) " Didn't update: ${failed.joinToString(", ")}; tap to try in Offline maps." else "")
-        else if (failed.isNotEmpty()) notify(context, "Map update didn't finish", "Didn't update: ${failed.joinToString(", ")}. Tap to try in Offline maps.")
+        if (done.isNotEmpty()) notify(context, tr("Maps updated: %1\$s", done.joinToString(", ")),
+            tr("Updated: %1\$s.", done.joinToString(", ")) + if (failed.isNotEmpty()) tr(" Didn't update: %1\$s; tap to try in Offline maps.", failed.joinToString(", ")) else "")
+        else if (failed.isNotEmpty()) notify(context, tr("Map update didn't finish"), tr("Didn't update: %1\$s. Tap to try in Offline maps.", failed.joinToString(", ")))
     }
 }
 

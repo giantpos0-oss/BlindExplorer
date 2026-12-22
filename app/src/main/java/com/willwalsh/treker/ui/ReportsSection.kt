@@ -1,5 +1,7 @@
 package com.willwalsh.treker.ui
 
+import com.willwalsh.treker.tr
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.material3.Text
@@ -18,34 +20,33 @@ import java.util.Date
 fun ReportsSection() {
     val context = LocalContext.current
     val app = context.applicationContext as TrekerApp
-    Text("To report a map problem, use Report a map problem on the Explore tab, the Report a problem action on any place, " +
-        "or Report a problem here in map browsing.", fontSize = 16.sp)
+    Text(tr("To report a map problem, use Report a map problem on the Explore tab, the Report a problem action on any place, or Report a problem here in map browsing."), fontSize = 16.sp)
 
     val waiting = Reports.waiting
     if (waiting > 0) {
-        BigButton("Send $waiting waiting ${if (waiting == 1) "report" else "reports"} now") {
+        BigButton(tr("Send %1\$s waiting %2\$s now", waiting, if (waiting == 1) "report" else "reports")) {
             app.scope.launch {
                 val n = Reports.sendWaiting()
-                app.speaker.say(if (n == waiting) "All sent." else "$n sent. The rest will be tried again later.", true)
+                app.speaker.say(if (n == waiting) tr("All sent.") else tr("%1\$s sent. The rest will be tried again later.", n), true)
             }
         }
     }
     val sent = Reports.items.filter { it.noteId != null }.takeLast(10).reversed()
     for (r in sent) {
         val date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(r.created))
-        BigButton("Open report from $date: ${r.problem.label}${r.placeName?.let { ", $it" } ?: ""}") {
+        BigButton(tr("Open report from %1\$s: %2\$s%3\$s", date, r.problem.label, r.placeName?.let { ", $it" } ?: "")) {
             Reports.noteLink(r)?.let { url ->
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             }
         }
     }
 
-    if (Corrections.items.isNotEmpty()) Text("Fixes on this phone. Each one stays until you undo it.", fontSize = 16.sp)
+    if (Corrections.items.isNotEmpty()) Text(tr("Fixes on this phone. Each one stays until you undo it."), fontSize = 16.sp)
     for (c in Corrections.items.toList()) {
-        BigButton("Undo: ${c.spoken()}") {
+        BigButton(tr("Undo: %1\$s", c.spoken())) {
             Corrections.remove(c)
             app.scope.launch { com.willwalsh.treker.data.StreetMap.clear() }
-            app.speaker.say("Undone.", true)
+            app.speaker.say(tr("Undone."), true)
         }
     }
 }

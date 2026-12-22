@@ -1,5 +1,7 @@
 package com.willwalsh.treker.data
 
+import com.willwalsh.treker.tr
+
 import android.content.Context
 import androidx.compose.runtime.mutableStateListOf
 import com.willwalsh.treker.BuildConfig
@@ -13,15 +15,15 @@ import java.net.URLEncoder
 
 /** What kind of map problem someone is reporting. */
 enum class Problem(val label: String) {
-    PLACE_MISSING("A place is missing"),
-    PLACE_WRONG("A place is in the wrong spot, closed or gone"),
-    PLACE_NAME("A place's name or type is wrong"),
-    STREET_NAME("A street name is wrong"),
-    INTERSECTION("An intersection is wrong or missing"),
-    ADDRESS("An address, city or zip code is wrong"),
-    PATH("A sidewalk, crossing or path is wrong or missing"),
-    ROUTE("The route was wrong or unsafe"),
-    OTHER("Something else"),
+    PLACE_MISSING(tr("A place is missing")),
+    PLACE_WRONG(tr("A place is in the wrong spot, closed or gone")),
+    PLACE_NAME(tr("A place's name or type is wrong")),
+    STREET_NAME(tr("A street name is wrong")),
+    INTERSECTION(tr("An intersection is wrong or missing")),
+    ADDRESS(tr("An address, city or zip code is wrong")),
+    PATH(tr("A sidewalk, crossing or path is wrong or missing")),
+    ROUTE(tr("The route was wrong or unsafe")),
+    OTHER(tr("Something else")),
 }
 
 /** One report. Kept on the phone until OpenStreetMap accepts it. */
@@ -115,9 +117,9 @@ object Reports {
             append("\n\nPlace: ").append(r.placeName)
             r.placeKey?.removePrefix("osm:")?.takeIf { r.placeKey.startsWith("osm:") }?.let { append(" (OSM ").append(it).append(")") }
         }
-        if (!r.heard.isNullOrBlank()) append("\n\nThe app said: ").append(r.heard.take(300))
-        append("\n\nReported by a blind person using BlindExplorer, a GPS app for blind people that uses OpenStreetMap ")
-        append("to announce streets, intersections and places. Accurate data here helps them travel safely. #BlindExplorer")
+        if (!r.heard.isNullOrBlank()) append(tr("\n\nThe app said: ")).append(r.heard.take(300))
+        append(tr("\n\nReported by a blind person using BlindExplorer, a GPS app for blind people that uses OpenStreetMap "))
+        append(tr("to announce streets, intersections and places. Accurate data here helps them travel safely. #BlindExplorer"))
     }
 
     fun noteLink(r: Report) = r.noteId?.let { "https://www.openstreetmap.org/note/$it" }
@@ -135,10 +137,10 @@ data class MapCorrection(
     enum class Type { HIDE_PLACE, RENAME_PLACE, ADD_PLACE, RENAME_STREET }
 
     fun spoken(): String = when (type) {
-        Type.HIDE_PLACE -> "Hid $name"
-        Type.RENAME_PLACE -> "Renamed $name to $newName"
-        Type.ADD_PLACE -> "Added $newName"
-        Type.RENAME_STREET -> "Renamed street $name to $newName"
+        Type.HIDE_PLACE -> tr("Hid %1\$s", name)
+        Type.RENAME_PLACE -> tr("Renamed %1\$s to %2\$s", name, newName)
+        Type.ADD_PLACE -> tr("Added %1\$s", newName)
+        Type.RENAME_STREET -> tr("Renamed street %1\$s to %2\$s", name, newName)
     }
 
     fun toJson(): JSONObject = JSONObject().put("type", type.name).put("name", name).put("newName", newName)
@@ -186,14 +188,14 @@ object Corrections {
             out.add(if (rename != null) p.copy(name = rename.newName) else p)
         }
         items.filter { it.type == MapCorrection.Type.ADD_PLACE && center != null && Geo.distance(center, it.pos) <= radius }
-            .forEach { out.add(Place(it.newName, it.pos, "", "Added by you", "mine:${it.created}")) }
+            .forEach { out.add(Place(it.newName, it.pos, "", tr("Added by you"), "mine:${it.created}")) }
         return if (center != null) out.sortedBy { Geo.distance(center, it.pos) } else out
     }
 
     /** Places you added whose name matches a search. */
     fun searchAdded(query: String): List<Place> = items
         .filter { it.type == MapCorrection.Type.ADD_PLACE && it.newName.contains(query.trim(), ignoreCase = true) }
-        .map { Place(it.newName, it.pos, "", "Added by you", "mine:${it.created}") }
+        .map { Place(it.newName, it.pos, "", tr("Added by you"), "mine:${it.created}") }
 
     /** A street's name with any rename you made nearby. */
     fun streetName(name: String, near: LatLon): String =

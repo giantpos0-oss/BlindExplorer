@@ -1,5 +1,7 @@
 package com.willwalsh.treker.ui
 
+import com.willwalsh.treker.tr
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,10 +58,10 @@ fun ReportDialog(req: ReportRequest, onClose: () -> Unit) {
 
     // Which local fix fits this problem, if any.
     val localFix: String? = when (problem) {
-        Problem.PLACE_WRONG -> if (req.place != null) "Also hide ${req.place.name} on my phone now" else null
-        Problem.PLACE_NAME -> if (req.place != null) "Also use the correct name on my phone now" else null
-        Problem.PLACE_MISSING -> "Also add this place on my phone now, at this spot"
-        Problem.STREET_NAME -> if (street != null) "Also use the correct name for $street on my phone now" else null
+        Problem.PLACE_WRONG -> if (req.place != null) tr("Also hide %1\$s on my phone now", req.place.name) else null
+        Problem.PLACE_NAME -> if (req.place != null) tr("Also use the correct name on my phone now") else null
+        Problem.PLACE_MISSING -> tr("Also add this place on my phone now, at this spot")
+        Problem.STREET_NAME -> if (street != null) tr("Also use the correct name for %1\$s on my phone now", street) else null
         else -> null
     }
     val needsName = problem == Problem.PLACE_NAME || problem == Problem.PLACE_MISSING || problem == Problem.STREET_NAME
@@ -84,12 +86,12 @@ fun ReportDialog(req: ReportRequest, onClose: () -> Unit) {
             app.scope.launch { com.willwalsh.treker.data.StreetMap.clear() }
         }
         onClose()
-        app.speaker.say("Sending your report.", true)
+        app.speaker.say(tr("Sending your report."), true)
         app.scope.launch {
             val ok = Reports.submit(report)
             app.speaker.say(
-                if (ok) "Report sent to OpenStreetMap. Local mappers can now fix it, and the fix reaches BlindExplorer with the next monthly map update."
-                else "Report saved. It couldn't be sent right now, so BlindExplorer will send it later.",
+                if (ok) tr("Report sent to OpenStreetMap. Local mappers can now fix it, and the fix reaches BlindExplorer with the next monthly map update.")
+                else tr("Report saved. It couldn't be sent right now, so BlindExplorer will send it later."),
                 true,
             )
         }
@@ -97,10 +99,10 @@ fun ReportDialog(req: ReportRequest, onClose: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("Report a map problem" + (req.place?.let { ": ${it.name}" } ?: "")) },
+        title = { Text(tr("Report a map problem") + (req.place?.let { ": ${it.name}" } ?: "")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("What's wrong?", fontSize = 18.sp)
+                Text(tr("What's wrong?"), fontSize = 18.sp)
                 Column(Modifier.selectableGroup()) {
                     for (pr in problems) {
                         Row(
@@ -116,21 +118,20 @@ fun ReportDialog(req: ReportRequest, onClose: () -> Unit) {
                 if (needsName) {
                     OutlinedTextField(
                         value = correctName, onValueChange = { correctName = it },
-                        label = { Text(if (problem == Problem.PLACE_MISSING) "Name of the missing place" else "Correct name") },
+                        label = { Text(if (problem == Problem.PLACE_MISSING) tr("Name of the missing place") else tr("Correct name")) },
                         singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     )
                 }
                 OutlinedTextField(
                     value = details, onValueChange = { details = it },
-                    label = { Text("Tell mappers more (optional)") },
+                    label = { Text(tr("Tell mappers more (optional)")) },
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
                 if (localFix != null) SwitchRow(localFix, fixHere) { fixHere = it }
-                Text("Your report becomes a public OpenStreetMap note at this spot, so volunteers nearby can fix the map. " +
-                    "It doesn't include your name.", fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
+                Text(tr("Your report becomes a public OpenStreetMap note at this spot, so volunteers nearby can fix the map. It doesn't include your name."), fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
             }
         },
-        confirmButton = { TextButton(onClick = { send() }, enabled = problem != null) { Text("Send report") } },
-        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { send() }, enabled = problem != null) { Text(tr("Send report")) } },
+        dismissButton = { TextButton(onClick = onClose) { Text(tr("Cancel")) } },
     )
 }

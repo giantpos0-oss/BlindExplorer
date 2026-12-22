@@ -1,5 +1,7 @@
 package com.willwalsh.treker.data
 
+import com.willwalsh.treker.tr
+
 import android.database.sqlite.SQLiteDatabase
 import org.json.JSONObject
 import java.io.File
@@ -103,8 +105,7 @@ class RegionDb(val file: File) {
         val nodes = HashMap<Long, LatLon>()
         var synthetic = -1L
         db.rawQuery(
-            "SELECT s.id, s.name, s.kind, s.geom, ${if (hasRef) "s.ref" else "''"} FROM streets s WHERE s.id IN " +
-                "(SELECT DISTINCT street FROM street_cells WHERE cell IN (${cellList(p, radius)}))", null,
+            "SELECT s.id, s.name, s.kind, s.geom, ${if (hasRef) "s.ref" else "''"} FROM streets s WHERE s.id IN (SELECT DISTINCT street FROM street_cells WHERE cell IN (${cellList(p, radius)}))", null,
         ).use { c ->
             while (c.moveToNext()) {
                 val blob = c.getBlob(3)
@@ -204,8 +205,7 @@ class RegionDb(val file: File) {
         if (!hasRanges) return null
         var best: Estimate? = null
         var bestScore = Double.MAX_VALUE
-        db.rawQuery("SELECT street, lfrom, lto, rfrom, rto, zipl, zipr, geom FROM ranges WHERE id IN " +
-            "(SELECT DISTINCT range FROM range_cells WHERE cell IN (${cellList(p, maxMeters)}))", null).use { c ->
+        db.rawQuery("SELECT street, lfrom, lto, rfrom, rto, zipl, zipr, geom FROM ranges WHERE id IN (SELECT DISTINCT range FROM range_cells WHERE cell IN (${cellList(p, maxMeters)}))", null).use { c ->
             while (c.moveToNext()) {
                 val b = ByteBuffer.wrap(c.getBlob(7)).order(ByteOrder.LITTLE_ENDIAN)
                 val pts = ArrayList<LatLon>()
@@ -298,12 +298,12 @@ class RegionDb(val file: File) {
                 arrayOf(num, pattern)).use { c ->
                 while (c.moveToNext()) {
                     val line = listOfNotNull("${c.getString(0)} ${c.getString(1)}", c.getString(2)?.ifBlank { null }, c.getString(3)?.ifBlank { null }).joinToString(", ")
-                    out.add(Place("${c.getString(0)} ${c.getString(1)}", LatLon(c.getDouble(4), c.getDouble(5)), line, "Address"))
+                    out.add(Place("${c.getString(0)} ${c.getString(1)}", LatLon(c.getDouble(4), c.getDouble(5)), line, tr("Address")))
                 }
             }
             if (out.isEmpty()) {
                 // No exact house: offer the street itself.
-                streets(pattern, 10).forEach { out.add(it.copy(kind = "Street, house $num not found")) }
+                streets(pattern, 10).forEach { out.add(it.copy(kind = tr("Street, house %1\$s not found", num))) }
             }
         }
         // Apostrophes, periods and dashes don't matter: "mcdonalds" finds McDonald's, "walmart" finds Wal-Mart.
@@ -354,7 +354,7 @@ class RegionDb(val file: File) {
                 val n = b.remaining() / 12
                 b.position((n / 2) * 12)
                 val pos = LatLon(b.int / 1e6, b.int / 1e6)
-                out.add(Place(c.getString(0), pos, "", "Street"))
+                out.add(Place(c.getString(0), pos, "", tr("Street")))
             }
         }
         return out

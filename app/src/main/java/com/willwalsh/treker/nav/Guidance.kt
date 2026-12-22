@@ -1,5 +1,7 @@
 package com.willwalsh.treker.nav
 
+import com.willwalsh.treker.tr
+
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import com.willwalsh.treker.TrekerApp
@@ -16,7 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-enum class TravelMode(val label: String) { WARMER("Getting warmer"), PEDESTRIAN("Pedestrian"), MOTORIZED("Motorized"), TRANSIT("Public transit") }
+enum class TravelMode(val label: String) { WARMER(tr("Getting warmer")), PEDESTRIAN(tr("Pedestrian")), MOTORIZED(tr("Motorized")), TRANSIT(tr("Public transit")) }
 
 /**
  * Follows you along a route and decides what to say, the way HumanWare's GPS does:
@@ -39,6 +41,8 @@ class RouteFollower(
     private val destination: LatLon? = null,
     /** Whether street names are announced while guiding: the street you've just turned onto, as the route names it. */
     private val streetOn: () -> Boolean = { false },
+    /** Tells live exploration you're now on this street; true when it's a different street from before. */
+    private val onStreet: (String) -> Boolean = { false },
 ) {
     private val pts = route.points
     /** Cumulative distance along the route at each point. */
@@ -84,7 +88,7 @@ class RouteFollower(
 
     /** Which side the destination is on, from the route: "on the right", "on the left", or null. */
     val destinationSide: String? = destination?.let { sideAtEnd(pts, it) }
-        ?: route.maneuvers.lastOrNull()?.let { when (it.type) { 5 -> "on the right"; 6 -> "on the left"; else -> null } }
+        ?: route.maneuvers.lastOrNull()?.let { when (it.type) { 5 -> tr("on the right"); 6 -> tr("on the left"); else -> null } }
 
     /** The street of the stretch you're on now, and its other names, like US 59 for Southwest Freeway. */
     fun currentStreets(): List<String> = route.maneuvers.getOrNull((next - 1).coerceAtLeast(0))?.let { m -> (listOf(m.street) + m.otherStreets).filter { it.isNotBlank() } }.orEmpty()
@@ -109,9 +113,9 @@ class RouteFollower(
             if (Geo.distance(from, dest) < 2.5) return null
             val diff = Geo.angleDiff(travel, Geo.bearing(from, dest))
             return when {
-                diff in 20.0..160.0 -> "on the right"
-                diff in -160.0..-20.0 -> "on the left"
-                Math.abs(diff) < 20 && Geo.distance(from, dest) > 5 -> "straight ahead"
+                diff in 20.0..160.0 -> tr("on the right")
+                diff in -160.0..-20.0 -> tr("on the left")
+                Math.abs(diff) < 20 && Geo.distance(from, dest) > 5 -> tr("straight ahead")
                 else -> null
             }
         }
@@ -122,26 +126,26 @@ class RouteFollower(
      * "Go straight onto Main Street.", "Keep right onto ...", "Arrive at your destination, on the right."
      */
     private fun words(m: Maneuver): String {
-        if (isDestination(m)) return "Arrive at your destination" + (destinationSide?.let { ", $it" } ?: "") + "."
+        if (isDestination(m)) return tr("Arrive at your destination") + (destinationSide?.let { ", $it" } ?: "") + "."
         val s = m.street.trim()
         val verb = when (m.type) {
-            9 -> "Turn slightly right"; 10 -> "Turn right"; 11 -> "Turn sharp right"
-            16 -> "Turn slightly left"; 15 -> "Turn left"; 14 -> "Turn sharp left"
-            8, 17, 22 -> "Go straight"
-            23 -> "Keep right"; 24 -> "Keep left"
-            18 -> "Take the ramp on the right"; 19 -> "Take the ramp on the left"
-            20 -> "Take the exit on the right"; 21 -> "Take the exit on the left"
-            25 -> "Merge"
+            9 -> tr("Turn slightly right"); 10 -> tr("Turn right"); 11 -> tr("Turn sharp right")
+            16 -> tr("Turn slightly left"); 15 -> tr("Turn left"); 14 -> tr("Turn sharp left")
+            8, 17, 22 -> tr("Go straight")
+            23 -> tr("Keep right"); 24 -> tr("Keep left")
+            18 -> tr("Take the ramp on the right"); 19 -> tr("Take the ramp on the left")
+            20 -> tr("Take the exit on the right"); 21 -> tr("Take the exit on the left")
+            25 -> tr("Merge")
             else -> null
         }
-        if (verb != null && s.isNotEmpty()) return "$verb onto $s."
+        if (verb != null && s.isNotEmpty()) return tr("%1\$s onto %2\$s.", verb, s)
         return m.text.trim().let { if (it.endsWith(".")) it else "$it." }
     }
 
     /** "Continue for 0.4 miles. Then, turn left onto Oak Avenue." for the stretch you're on now. */
     fun continueWords(): String {
         val nm = route.maneuvers.getOrNull(next) ?: return ""
-        return "Continue for ${Geo.distanceWords((maneuverAt(next) - proj).coerceAtLeast(0.0), units)}. Then, ${lowerFirst(words(nm))}"
+        return tr("Continue for %1\$s. Then, %2\$s", Geo.distanceWords((maneuverAt(next) - proj).coerceAtLeast(0.0), units), lowerFirst(words(nm)))
     }
 
     /** The first instruction, said when guidance starts. */
@@ -150,7 +154,7 @@ class RouteFollower(
     /** "In 0.3 miles, turn left onto Main Street." for Where am I and Repeat instruction. */
     fun nextInstructionWords(): String {
         val m = route.maneuvers.getOrNull(next) ?: return ""
-        return "In ${Geo.distanceWords(toNextMeters, units)}, ${lowerFirst(words(m))}"
+        return tr("In %1\$s, %2\$s", Geo.distanceWords(toNextMeters, units), lowerFirst(words(m)))
     }
 
     /** Every instruction still to come, with how far away it is, for Step-by-step directions. */
@@ -233,13 +237,13 @@ class RouteFollower(
         when {
             isDestination(m) -> {
                 // Arrival is handled above; give the heads-ups and get-ready only.
-                if (toTurn <= getReady && !readySaid && legLength > getReady * 1.3) { readySaid = true; say("Get ready to ${lowerFirst(words(m))}") }
+                if (toTurn <= getReady && !readySaid && legLength > getReady * 1.3) { readySaid = true; say(tr("Get ready to %1\$s", lowerFirst(words(m)))) }
                 else headsUp(toTurn, m)
             }
             toTurn <= now -> { turnSaid = true; say(words(m)) }
             toTurn <= getReady && !readySaid && legLength > getReady * 1.3 -> {
                 readySaid = true
-                say("Get ready to ${lowerFirst(words(m))}")
+                say(tr("Get ready to %1\$s", lowerFirst(words(m))))
             }
             else -> headsUp(toTurn, m)
         }
@@ -251,19 +255,25 @@ class RouteFollower(
         val due = headsUps.filter { it !in headsUpSaid && toTurn <= it && legLength > it * 1.15 }
         if (due.isEmpty()) return
         headsUpSaid.addAll(headsUps.filter { it >= toTurn })
-        say("In ${Geo.distanceWords(due.minOrNull()!!, units)}, ${lowerFirst(words(m))}")
+        say(tr("In %1\$s, %2\$s", Geo.distanceWords(due.minOrNull()!!, units), lowerFirst(words(m))))
     }
 
     /** Once a turn is made: always "Continue for X. Then, <next instruction>." */
     private fun completeManeuver() {
+        // The street the turn just made puts you on, said straight away with the next instruction:
+        // "On Mason Road. Continue for 2.6 miles. Then, ..." The route knows the street the moment you've
+        // turned; waiting for GPS to settle on it took 10 seconds or more in a car.
+        val onto = route.maneuvers.getOrNull(next)?.street?.takeIf { it.isNotBlank() }
         next++
         turnSaid = false; readySaid = false; headsUpSaid.clear()
-        route.maneuvers.getOrNull(next) ?: return
+        val newStreet = onto != null && onStreet(onto)
+        val on = if (newStreet && streetOn()) tr("On %1\$s. ", onto) else ""
+        if (route.maneuvers.getOrNull(next) == null) { if (on.isNotEmpty()) say(on.trim()); return }
         val d = (maneuverAt(next) - proj).coerceAtLeast(0.0)
         legLength = d
         toNextMeters = d
         continued = true
-        say(continueWords())
+        say(on + continueWords())
         show(nextInstructionWords())
     }
 
@@ -323,11 +333,11 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         stop(silent = true)
         app.location.setLowPower(false)
         val here = app.location.fix.value
-        if (here == null) { say("Your location isn't known yet. Wait for GPS and try again.", true); return }
+        if (here == null) { say(tr("Your location isn't known yet. Wait for GPS and try again."), true); return }
         destination.value = place; mode.value = travel; active.value = true
         current.value = ""; steps.clear()
         traveled.value = 0.0; remaining.value = 0.0; lastTraveledAt = null
-        status.value = "Getting a ${travel.label.lowercase()} route to ${place.name}."
+        status.value = tr("Getting a %1\$s route to %2\$s.", travel.label.lowercase(), place.name)
         job = scope.launch {
             // Real GPS feeds guidance unless practice mode is moving you along the route.
             launch { app.location.fix.collect { f -> if (simJob == null && f != null) fixes.value = f } }
@@ -338,7 +348,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
                     else -> startRoute(here, place, travel == TravelMode.PEDESTRIAN)
                 }
             } catch (e: Exception) {
-                status.value = e.message ?: "Couldn't start guidance."
+                status.value = e.message ?: tr("Couldn't start guidance.")
                 say(status.value, true)
                 stop(silent = true)
                 return@launch
@@ -353,9 +363,9 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         val route = routeAhead(here, place.pos, walking)
         follow(route, walking, onArrive = { if (walking) endOfWalkingRoute() else arrive() }, final = true)
         remaining.value = route.lengthMeters
-        status.value = "Route length, ${Geo.distanceWords(route.lengthMeters, units)}, about ${minutes(route.seconds)}."
+        status.value = tr("Route length, %1\$s, about %2\$s.", Geo.distanceWords(route.lengthMeters, units), minutes(route.seconds))
         // HumanWare style: "Motorized guidance. To. Corner Cafe. Route length, 4.3 miles. Head north on Main Street."
-        say("${if (walking) "Pedestrian" else "Motorized"} guidance. To. ${place.name}. Route length, ${Geo.distanceWords(route.lengthMeters, units)}. " +
+        say(tr("%1\$s guidance. To. %2\$s. Route length, %3\$s. ", if (walking) tr("Pedestrian") else tr("Motorized"), place.name, Geo.distanceWords(route.lengthMeters, units)) +
             (follower?.let { "${it.firstInstruction()} ${it.continueWords()}" } ?: ""), true)
         follower?.let { current.value = it.firstInstruction() }
         if (app.settings.simulate) simulate(route, walking)
@@ -370,7 +380,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         follower = null
         lastApproachSaid = d; lastApproachTime = System.currentTimeMillis()
         current.value = listOf(dest.name, Geo.distanceWords(d, units), app.explorer.direction(f, dest.pos)).filter { it.isNotBlank() }.joinToString(", ")
-        say("End of the route. ${current.value}. To find the door, use Camera on the Active route tab.", true)
+        say(tr("End of the route. %1\$s. To find the door, use Camera on the Active route tab.", current.value), true)
     }
 
     private fun follow(route: Route, walking: Boolean, onArrive: () -> Unit, final: Boolean = lastFinal) {
@@ -379,7 +389,8 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
             say = { say(it) }, show = { show(it) },
             onOffRoute = { reroute(walking, onArrive) }, onArrive = onArrive,
             destination = destination.value?.pos.takeIf { final },
-            streetOn = { app.settings.isOn(com.willwalsh.treker.LiveItem.STREET, true) })
+            streetOn = { app.settings.isOn(com.willwalsh.treker.LiveItem.STREET, true) },
+            onStreet = { app.explorer.takeStreet(it) })
         routeSide = follower?.destinationSide
         refreshSteps()
     }
@@ -405,19 +416,19 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         val target = destination.value?.pos ?: follower?.route?.points?.lastOrNull() ?: return
         val f = fixes.value ?: return
         rerouting = true
-        say(if (manual) "Recalculating." else "Off route. Recalculating.", true)
-        status.value = "Recalculating."
+        say(if (manual) tr("Recalculating.") else tr("Off route. Recalculating."), true)
+        status.value = tr("Recalculating.")
         scope.launch {
             try {
                 val r = routeAhead(f, target, walking)
                 follow(r, walking, onArrive)
                 remaining.value = r.lengthMeters
-                status.value = "Route length, ${Geo.distanceWords(r.lengthMeters, units)}, about ${minutes(r.seconds)}."
+                status.value = tr("Route length, %1\$s, about %2\$s.", Geo.distanceWords(r.lengthMeters, units), minutes(r.seconds))
                 val first = follower?.firstInstruction().orEmpty()
                 current.value = first
-                say("New route. Route length, ${Geo.distanceWords(r.lengthMeters, units)}. $first ${follower?.continueWords().orEmpty()}")
+                say(tr("New route. Route length, %1\$s. %2\$s %3\$s", Geo.distanceWords(r.lengthMeters, units), first, follower?.continueWords().orEmpty()))
             } catch (e: Exception) {
-                status.value = e.message ?: "Couldn't recalculate."
+                status.value = e.message ?: tr("Couldn't recalculate.")
                 say(status.value, true)
             } finally { rerouting = false }
         }
@@ -457,9 +468,9 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
 
     /** The Recalculate route button. */
     fun recalculate() {
-        if (!active.value) { app.speaker.say("No guidance running.", true); return }
-        if (mode.value == TravelMode.WARMER) { app.speaker.say("Getting warmer has no route to recalculate. ${current.value}", true); return }
-        if (trip != null && follower == null) { app.speaker.say("Recalculating isn't available while riding transit.", true); return }
+        if (!active.value) { app.speaker.say(tr("No guidance running."), true); return }
+        if (mode.value == TravelMode.WARMER) { app.speaker.say(tr("Getting warmer has no route to recalculate. %1\$s", current.value), true); return }
+        if (trip != null && follower == null) { app.speaker.say(tr("Recalculating isn't available while riding transit."), true); return }
         reroute(lastWalking, lastOnArrive, manual = true)
     }
 
@@ -494,7 +505,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         current.value = words?.let { "$it." } ?: "${Geo.distanceWords(remaining.value, units)}."
         status.value = ""
         warmerSaid = current.value; warmerSaidAt = System.currentTimeMillis(); warmerSaidDistance = remaining.value
-        say("Getting warmer guidance. To. ${place.name}. ${current.value}", true)
+        say(tr("Getting warmer guidance. To. %1\$s. %2\$s", place.name, current.value), true)
     }
 
     /**
@@ -550,7 +561,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         if (!precise) {
             if (!precisionWarned) {
                 precisionWarned = true
-                say("Within about ${Geo.distanceWords(d + f.accuracy, units)} of ${dest.name}, but GPS isn't precise enough here to say exactly where.")
+                say(tr("Within about %1\$s of %2\$s, but GPS isn't precise enough here to say exactly where.", Geo.distanceWords(d + f.accuracy, units), dest.name))
             }
             return
         }
@@ -577,18 +588,18 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         val here = f?.pos ?: trail.lastOrNull()
         val moving = travelBearing(if (lastWalking) 6.0 else 20.0)
         val side = (if (here != null && dest != null && moving != null) RouteFollower.sideOf(moving, here, dest.pos) else null) ?: routeSide
-        status.value = "You have arrived at your destination" + (side?.let { ", $it" } ?: "") + "."
+        status.value = tr("You have arrived at your destination") + (side?.let { ", $it" } ?: "") + "."
         // Aira or Be My Eyes for the last few feet, walking or driving.
         val help = app.settings.arrivalHelp
         val offer = help != com.willwalsh.treker.ArrivalHelp.OFF && mode.value != TravelMode.TRANSIT &&
             com.willwalsh.treker.help.VisualHelp.installed(app, help)
         val open = offer && app.settings.arrivalHelpOpen
         val extra = when {
-            open -> " Opening ${help.label}."
-            offer -> " For help with the last few feet, say call ${help.label}, or tap Call ${help.label} on the Explore tab."
+            open -> tr(" Opening %1\$s.", help.label)
+            offer -> tr(" For help with the last few feet, say call %1\$s, or tap Call %2\$s on the Explore tab.", help.label, help.label)
             else -> ""
         }
-        say("${status.value} Route deactivated.$extra", true)
+        say(tr("%1\$s Route deactivated.%2\$s", status.value, extra), true)
         stop(silent = true)
         if (offer) com.willwalsh.treker.help.VisualHelp.arrivedAt.longValue = System.currentTimeMillis()
         if (open) com.willwalsh.treker.help.VisualHelp.open(app, help)
@@ -611,17 +622,17 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         val facing = f.course ?: heading() ?: return null
         if (Geo.distance(f.pos, p) < 3) return null
         val diff = Geo.angleDiff(facing, Geo.bearing(f.pos, p))
-        return when { diff in 30.0..150.0 -> "on the right"; diff in -150.0..-30.0 -> "on the left"; else -> null }
+        return when { diff in 30.0..150.0 -> tr("on the right"); diff in -150.0..-30.0 -> tr("on the left"); else -> null }
     }
 
     // ---- Public transit ----
 
     private suspend fun startTransit(from: LatLon, place: Place) {
-        val t = Transit.plan(from, place.pos, units, app.settings.transitWalkMinutes) ?: throw Exception("No public transit trip found to ${place.name}.")
-        if (t.legs.isEmpty()) throw Exception("No public transit trip found to ${place.name}.")
+        val t = Transit.plan(from, place.pos, units, app.settings.transitWalkMinutes) ?: throw Exception(tr("No public transit trip found to %1\$s.", place.name))
+        if (t.legs.isEmpty()) throw Exception(tr("No public transit trip found to %1\$s.", place.name))
         trip = t
-        status.value = "Transit trip to ${place.name}: ${t.summary}"
-        say("Public transit guidance. To. ${place.name}. ${t.summary}", true)
+        status.value = tr("Transit trip to %1\$s: %2\$s", place.name, t.summary)
+        say(tr("Public transit guidance. To. %1\$s. %2\$s", place.name, t.summary), true)
         startLeg(t)
     }
 
@@ -669,7 +680,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         val fromStart = Geo.distance(f.pos, leg.from.pos)
         if (!leg.boarded && fromStart > 150) {
             leg.boarded = true
-            say("Riding the ${leg.lineName}. I'll tell you as you pass each stop.")
+            say(tr("Riding the %1\$s. I'll tell you as you pass each stop.", leg.lineName))
         }
         if (!leg.boarded) return
         // Count the stops you've passed.
@@ -677,12 +688,12 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
             val s = leg.between[leg.stopsPassed]
             leg.stopsPassed++
             val left = leg.between.size - leg.stopsPassed + 1
-            say(if (left == 1) "${s.name}. Your stop, ${leg.to.name}, is next." else "${s.name}. $left stops to go.")
-            current.value = "$left stops to ${leg.to.name}"
+            say(if (left == 1) tr("%1\$s. Your stop, %2\$s, is next.", s.name, leg.to.name) else tr("%1\$s. %2\$s stops to go.", s.name, left))
+            current.value = tr("%1\$s stops to %2\$s", left, leg.to.name)
         }
         val toEnd = Geo.distance(f.pos, leg.to.pos)
-        if (!leg.warned && toEnd < 400) { leg.warned = true; say("Get ready, ${leg.to.name} is coming up.") }
-        if (toEnd < 60 && !advancing) { say("Get off now at ${leg.to.name}.", true); advanceLeg() }
+        if (!leg.warned && toEnd < 400) { leg.warned = true; say(tr("Get ready, %1\$s is coming up.", leg.to.name)) }
+        if (toEnd < 60 && !advancing) { say(tr("Get off now at %1\$s.", leg.to.name), true); advanceLeg() }
     }
 
     // ---- Practice mode ----
@@ -712,7 +723,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
     /** Repeat the current instruction. Speaks even while paused, because you asked. */
     fun repeat() {
         val text = follower?.nextInstructionWords()?.ifBlank { null } ?: current.value.ifBlank { status.value }
-        app.speaker.say(text.ifBlank { "No guidance running." }, true)
+        app.speaker.say(text.ifBlank { tr("No guidance running.") }, true)
     }
 
     /**
@@ -724,18 +735,18 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         val level = app.settings.whereAmIVerbosity
         if (mode.value == TravelMode.WARMER) {
             val f = app.location.fix.value
-            val parts = arrayListOf("Getting warmer.")
-            destination.value?.let { parts.add("To. ${it.name}.") }
+            val parts = arrayListOf(tr("Getting warmer."))
+            destination.value?.let { parts.add(tr("To. %1\$s.", it.name)) }
             if (f != null) warmerWords(f)?.let { parts.add("$it.") }
             if (f != null && level == com.willwalsh.treker.Verbosity.DETAILED) parts.addAll(app.explorer.placeWords(f, withCity = true, details = true))
             if (f != null) app.explorer.gpsWords(f, level)?.let { parts.add(it) }
             return parts.joinToString(" ")
         }
         val parts = ArrayList<String>()
-        parts.add("On route.")
-        destination.value?.let { parts.add("To. ${it.name}.") }
-        if (level != com.willwalsh.treker.Verbosity.BRIEF) parts.add("Traveled: ${Geo.distanceWords(traveled.value, units)}.")
-        parts.add("Remaining: ${Geo.distanceWords(remaining.value, units)}.")
+        parts.add(tr("On route."))
+        destination.value?.let { parts.add(tr("To. %1\$s.", it.name)) }
+        if (level != com.willwalsh.treker.Verbosity.BRIEF) parts.add(tr("Traveled: %1\$s.", Geo.distanceWords(traveled.value, units)))
+        parts.add(tr("Remaining: %1\$s.", Geo.distanceWords(remaining.value, units)))
         val f = app.location.fix.value
         if (f != null && level == com.willwalsh.treker.Verbosity.DETAILED) parts.addAll(app.explorer.placeWords(f, withCity = true, details = true))
         if (f != null && level != com.willwalsh.treker.Verbosity.BRIEF) app.explorer.nextIntersectionWords(f)?.let { parts.add(it) }
@@ -751,11 +762,11 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         job?.cancel(); job = null
         simJob?.cancel(); simJob = null
         follower = null; trip = null
-        if (wasActive && !silent) app.speaker.say("Guidance stopped.", true)
+        if (wasActive && !silent) app.speaker.say(tr("Guidance stopped."), true)
     }
 
     private fun minutes(s: Double): String {
         val m = (s / 60).toInt().coerceAtLeast(1)
-        return if (m >= 60) "${m / 60} hours ${m % 60} minutes" else "$m minutes"
+        return if (m >= 60) tr("%1\$s hours %2\$s minutes", m / 60, m % 60) else tr("%1\$s minutes", m)
     }
 }

@@ -1,5 +1,7 @@
 package com.willwalsh.treker.speech
 
+import com.willwalsh.treker.tr
+
 import android.content.Context
 import android.media.AudioAttributes
 import android.os.Bundle
@@ -107,14 +109,19 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         voices.clear()
         voices.addAll(all.map { v ->
             val quality = when {
-                v.quality >= android.speech.tts.Voice.QUALITY_VERY_HIGH -> "very high quality"
-                v.quality >= android.speech.tts.Voice.QUALITY_HIGH -> "high quality"
-                else -> "normal quality"
+                v.quality >= android.speech.tts.Voice.QUALITY_VERY_HIGH -> tr("very high quality")
+                v.quality >= android.speech.tts.Voice.QUALITY_HIGH -> tr("high quality")
+                else -> tr("normal quality")
             }
             v.name to "${v.locale.displayName}, ${v.name}, $quality"
         })
         val wanted = settings.speechVoice
-        if (wanted.isNotBlank()) all.firstOrNull { it.name == wanted }?.let { tts.voice = it }
+        val chosen = if (wanted.isNotBlank()) all.firstOrNull { it.name == wanted } else null
+        // The voice speaks the app's language: the chosen voice when it's in that language, otherwise the
+        // engine's own voice for it (Spanish text read by an English voice is no use to anyone).
+        if (chosen != null && chosen.locale.language == com.willwalsh.treker.I18n.lang) tts.voice = chosen
+        else if (com.willwalsh.treker.I18n.lang != "en" || chosen == null) runCatching { tts.language = com.willwalsh.treker.I18n.locale }
+        else tts.voice = chosen
     }
 
     /** Switch to the engine and voice chosen in settings. */

@@ -1,5 +1,7 @@
 package com.willwalsh.treker.glasses
 
+import com.willwalsh.treker.tr
+
 import android.app.Activity
 import android.content.Intent
 import android.os.Build
@@ -49,7 +51,7 @@ import androidx.compose.runtime.getValue
  */
 object MetaGlasses {
     const val SUPPORTED = true
-    private val _status = MutableStateFlow("Not connected.")
+    private val _status = MutableStateFlow(tr("Not connected."))
     val status: StateFlow<String> = _status
     private val _linked = MutableStateFlow(false)
     /** BlindExplorer is connected in the Meta AI app. */
@@ -69,11 +71,11 @@ object MetaGlasses {
 
     fun init(app: TrekerApp) {
         this.app = app
-        if (!canRun) { _status.value = "Meta glasses need Android 12 or newer."; return }
+        if (!canRun) { _status.value = tr("Meta glasses need Android 12 or newer."); return }
         val ok = runCatching {
             Wearables.initialize(app).onFailure { error, _ -> log("Couldn't start Meta's toolkit: ${error.description}") }
         }.onFailure { AppLog.e("Glasses", "Toolkit failed to start", it) }.isSuccess
-        if (!ok) { _status.value = "Meta glasses support couldn't start."; return }
+        if (!ok) { _status.value = tr("Meta glasses support couldn't start."); return }
         started = true
         watchRegistration()
         runSessions()
@@ -89,10 +91,10 @@ object MetaGlasses {
             if (state != RegistrationState.REGISTERING) asked = false
             _linked.value = state == RegistrationState.REGISTERED
             _status.value = when (state) {
-                RegistrationState.REGISTERED -> "Connected in Meta AI. Waiting for your glasses."
-                RegistrationState.REGISTERING -> "Finishing in the Meta AI app."
-                RegistrationState.AVAILABLE -> "Not connected."
-                else -> "The Meta AI app isn't available. Install it and pair your glasses first."
+                RegistrationState.REGISTERED -> tr("Connected in Meta AI. Waiting for your glasses.")
+                RegistrationState.REGISTERING -> tr("Finishing in the Meta AI app.")
+                RegistrationState.AVAILABLE -> tr("Not connected.")
+                else -> tr("The Meta AI app isn't available. Install it and pair your glasses first.")
             }
         }
     }
@@ -138,8 +140,8 @@ object MetaGlasses {
             if (listening) { listening = false; app.voice.glassesStopped() }
             runCatching { session.stop() }
             if (said) {
-                _status.value = if (_linked.value) "Connected in Meta AI. Waiting for your glasses." else "Not connected."
-                app.speaker.say("Meta glasses disconnected.", false)
+                _status.value = if (_linked.value) tr("Connected in Meta AI. Waiting for your glasses.") else tr("Not connected.")
+                app.speaker.say(tr("Meta glasses disconnected."), false)
             }
         }
     }
@@ -147,15 +149,15 @@ object MetaGlasses {
     private fun kotlinx.coroutines.CoroutineScope.attachButtons(session: com.meta.wearable.dat.core.session.DeviceSession) {
         session.addInputs(InputsConfiguration(consumeBack = false))
             .onSuccess { inputs ->
-                _status.value = "Glasses ready. Press the capture button for Where am I."
-                app.speaker.say("Meta glasses connected.", false)
+                _status.value = tr("Glasses ready. Press the capture button for Where am I.")
+                app.speaker.say(tr("Meta glasses connected."), false)
                 launch { inputs.state.collect { log("Buttons: $it") } }
                 launch { inputs.errors.collect { e -> if (e != null) log("Buttons error: ${e.description}") } }
                 launch { inputs.events.collect(::onEvent) }
             }
             .onFailure { error, _ ->
                 log("Couldn't listen to the buttons: ${error.description}")
-                _status.value = "Glasses connected, but their buttons aren't available to BlindExplorer yet."
+                _status.value = tr("Glasses connected, but their buttons aren't available to BlindExplorer yet.")
             }
     }
 
@@ -193,7 +195,7 @@ object MetaGlasses {
                     .onSuccess {
                         listening = true
                         app.voice.glassesStarted()
-                        _status.value = "Glasses ready, listening. Say wake up, or press the capture button for Where am I."
+                        _status.value = tr("Glasses ready, listening. Say wake up, or press the capture button for Where am I.")
                     }
                     .onFailure { e, _ -> log("Speech didn't start: ${e.description}") }
             }
@@ -209,11 +211,11 @@ object MetaGlasses {
             result.onSuccess { st ->
                 _mic.value = st == PermissionStatus.Granted
                 log("Microphone permission: $st")
-                app.speaker.say(if (_mic.value) "Glasses microphone allowed. Voice control will listen through your glasses next time they connect." else "Glasses microphone not allowed.", true)
-            }.onFailure { e, _ -> log("Microphone permission failed: ${e.description}"); app.speaker.say("Couldn't ask Meta AI for the microphone. Are your glasses connected?", true) }
+                app.speaker.say(if (_mic.value) tr("Glasses microphone allowed. Voice control will listen through your glasses next time they connect.") else tr("Glasses microphone not allowed."), true)
+            }.onFailure { e, _ -> log("Microphone permission failed: ${e.description}"); app.speaker.say(tr("Couldn't ask Meta AI for the microphone. Are your glasses connected?"), true) }
         }
         if (linkedNow && !micNow && started) {
-            com.willwalsh.treker.ui.BigButton("Allow voice control through your glasses") { launcher.launch(Permission.MICROPHONE) }
+            com.willwalsh.treker.ui.BigButton(tr("Allow voice control through your glasses")) { launcher.launch(Permission.MICROPHONE) }
         }
     }
 
@@ -261,9 +263,7 @@ object MetaGlasses {
         }
     }
 
-    private const val NOT_CONNECTED = "Meta AI didn't connect BlindExplorer. While glasses support is being tested, " +
-        "Meta only lets testers on BlindExplorer's Meta list connect. To join, send Will the email address " +
-        "you use for your Meta account. If you're already on the list, accept the invite email from Meta first, then try again."
+    private val NOT_CONNECTED = tr("Meta AI didn't connect BlindExplorer. While glasses support is being tested, Meta only lets testers on BlindExplorer's Meta list connect. To join, send Will the email address you use for your Meta account. If you're already on the list, accept the invite email from Meta first, then try again.")
 
     /** Connect BlindExplorer in the Meta AI app. Opens Meta AI, which comes back here. */
     fun connect(activity: Activity) {

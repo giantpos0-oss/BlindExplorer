@@ -1,5 +1,7 @@
 package com.willwalsh.treker.nav
 
+import com.willwalsh.treker.tr
+
 import com.willwalsh.treker.TravelModeSetting
 import com.willwalsh.treker.TrekerApp
 import com.willwalsh.treker.data.Geo
@@ -47,8 +49,8 @@ object RoadDistance {
     fun words(app: TrekerApp, road: Double?, straight: Double?): String? {
         val u = app.settings.units
         return when {
-            road != null -> Geo.distanceWords(road, u) + if (driving(app)) " by road" else " walking"
-            straight != null -> Geo.distanceWords(straight, u) + " in a straight line"
+            road != null -> Geo.distanceWords(road, u) + if (driving(app)) tr(" by road") else " walking"
+            straight != null -> Geo.distanceWords(straight, u) + tr(" in a straight line")
             else -> null
         }
     }

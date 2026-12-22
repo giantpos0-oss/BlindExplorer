@@ -1,5 +1,7 @@
 package com.willwalsh.treker.data
 
+import com.willwalsh.treker.tr
+
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -11,7 +13,7 @@ data class Way(val id: Long, val name: String, val kind: String, val nodes: List
 data class Intersection(val node: Long, val pos: LatLon, val streets: List<String>) {
     /** "Main Street and Oak Avenue": used by live exploration, What's Around wand and map browsing. */
     fun spoken(): String = when (streets.size) {
-        0 -> "Unnamed intersection"
+        0 -> tr("Unnamed intersection")
         1 -> streets[0]
         2 -> "${streets[0]} and ${streets[1]}"
         else -> streets.dropLast(1).joinToString(", ") + " and " + streets.last()
@@ -19,7 +21,7 @@ data class Intersection(val node: Long, val pos: LatLon, val streets: List<Strin
 
     /** HumanWare style, for Where am I: "Main Street crossing Oak Avenue", with [from] (the street you're on) first. */
     fun crossing(from: String? = null): String {
-        if (streets.isEmpty()) return "Unnamed intersection"
+        if (streets.isEmpty()) return tr("Unnamed intersection")
         val first = streets.firstOrNull { it == from } ?: streets.first()
         val others = streets.filter { it != first }
         return when (others.size) {
