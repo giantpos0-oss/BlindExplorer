@@ -82,6 +82,7 @@ class CommandRunner(private val app: TrekerApp) {
             Command.BeaconOff -> if (app.beacon.active) app.beacon.stop() else say(tr("No beacon on."))
             Command.BeaconWhere -> app.beacon.tell()
             is Command.Find -> find(cmd)
+            is Command.Contact -> contact(cmd)
             Command.Yes -> {
                 val pend = pending
                 when {
@@ -131,7 +132,7 @@ class CommandRunner(private val app: TrekerApp) {
             ?: bestMatch(target, here)
             ?: (if (!nearest) nearest(target, here) else null)
 
-    private enum class Intent { GO, FIND, BEACON, DOOR }
+    private enum class Intent { GO, FIND, BEACON, DOOR, OPEN, CALL, PHONE }
     private class Pending(val places: List<Place>, val intent: Intent, val mode: String?)
     /** Places offered as "did you mean", or a numbered list to choose from. */
     private var pending: Pending? = null
@@ -177,6 +178,35 @@ class CommandRunner(private val app: TrekerApp) {
         Intent.FIND -> tellAbout(p)
         Intent.BEACON -> withContext(Dispatchers.Main) { app.beacon.start(p) }
         Intent.DOOR -> openDoorCamera(p)
+        Intent.OPEN -> tellContact(p, "open")
+        Intent.CALL -> tellContact(p, "call")
+        Intent.PHONE -> tellContact(p, "phone")
+    }
+
+    private suspend fun contact(cmd: Command.Contact) {
+        val here = app.location.fix.value?.pos ?: return say(tr("Your location isn't known yet. Wait for GPS and try again."))
+        val intent = when (cmd.what) { "call" -> Intent.CALL; "phone" -> Intent.PHONE; else -> Intent.OPEN }
+        val place = locate(cmd.target, cmd.nearest, here, intent, null) ?: return
+        tellContact(place, cmd.what)
+    }
+
+    /** Whether [p] is open, its phone number, or calling it, from the offline map. */
+    private suspend fun tellContact(p0: Place, what: String) {
+        val p = withContext(Dispatchers.IO) { Offline.withContact(p0) }
+        offered = p
+        val here = app.location.fix.value?.pos
+        val where = here?.let { far(p, it) }.orEmpty()
+        val who = listOf(p.name, where).filter { it.isNotBlank() }.joinToString(", ")
+        when (what) {
+            "call" -> if (p.phone.isNotBlank()) withContext(Dispatchers.Main) { com.willwalsh.treker.ui.callPlace(app, null, p) }
+                else say(tr("I don't have a phone number for %1\$s.", who))
+            "phone" -> say(if (p.phone.isNotBlank()) tr("%1\$s's phone number is %2\$s.", who, p.phone) else tr("I don't have a phone number for %1\$s.", who))
+            else -> {
+                val status = com.willwalsh.treker.data.Hours.status(p.hours)
+                if (status != null) say(tr("%1\$s: %2\$s.", who, status))
+                else say(tr("I don't have opening hours for %1\$s.", who) + if (p.phone.isNotBlank()) " " + tr("Its phone number is %1\$s.", p.phone) else "")
+            }
+        }
     }
 
     /** Words often said after a name that aren't part of it: "La Cocina Mexican restaurant". */
@@ -294,7 +324,8 @@ class CommandRunner(private val app: TrekerApp) {
         val f = app.location.fix.value ?: return say(tr("Your location isn't known yet."))
         offered = p
         val dir = app.explorer.direction(f, p.pos)
-        say(listOf(p.name, p.address.takeIf { it.isNotBlank() && it != p.name }, far(p, f.pos), dir.ifBlank { null })
+        val status = com.willwalsh.treker.data.Hours.status(withContext(Dispatchers.IO) { Offline.withContact(p) }.hours)
+        say(listOf(p.name, p.address.takeIf { it.isNotBlank() && it != p.name }, far(p, f.pos), dir.ifBlank { null }, status)
             .filterNotNull().joinToString(", ") + tr(". Say go for directions, or beacon."))
     }
 
@@ -565,7 +596,7 @@ class CommandRunner(private val app: TrekerApp) {
             LiveItem.INTERSECTIONS to listOf("intersections?", "cross streets?"), LiveItem.PLACES to listOf("places", "points? of interest", "businesses"),
         )
 
-        val HELP = tr("Talk naturally, in as few words as you like. For example: McDonald's. Nearest gas station. Drive home. Where's the closest pharmacy, then go. where am I. Get me driving directions to the nearest gas station. Walking directions to 1303 Emily Morgan Circle. Getting warmer to Starbucks. Take me home. Repeat. How far. List the directions. Recalculate. Stop navigation. Switch to motorized, pedestrian or automatic. Pause, or mute. Resume, or unmute. What's around me. Nearest intersection. I'm looking for Pulido's, help me find the door. Turn the wand on or off. Beacon on the nearest bus stop. Beacon off. Where's the beacon. Save this spot as home. Call Aira, or call Be My Eyes. Turn off street names. Turn on traffic lights while guiding. Speak faster or slower. Speech rate 3. Louder or quieter. Audio ducking strong. Use clock face directions. Use meters. Avoid highways. Street verbosity detailed. Open the camera to find the door. Go to settings. Check for updates. Go to sleep when you're done, or stop listening to turn voice control off.")
+        val HELP = tr("Talk naturally, in as few words as you like. For example: McDonald's. Nearest gas station. Drive home. Where's the closest pharmacy, then go. where am I. Get me driving directions to the nearest gas station. Walking directions to 1303 Emily Morgan Circle. Getting warmer to Starbucks. Take me home. Repeat. How far. List the directions. Recalculate. Stop navigation. Switch to motorized, pedestrian or automatic. Pause, or mute. Resume, or unmute. What's around me. Nearest intersection. Is Walgreens open. Call the nearest pharmacy. What's the phone number for Joe's Diner. I'm looking for Pulido's, help me find the door. Turn the wand on or off. Beacon on the nearest bus stop. Beacon off. Where's the beacon. Save this spot as home. Call Aira, or call Be My Eyes. Turn off street names. Turn on traffic lights while guiding. Speak faster or slower. Speech rate 3. Louder or quieter. Audio ducking strong. Use clock face directions. Use meters. Avoid highways. Street verbosity detailed. Open the camera to find the door. Go to settings. Check for updates. Go to sleep when you're done, or stop listening to turn voice control off.")
     }
 }
 

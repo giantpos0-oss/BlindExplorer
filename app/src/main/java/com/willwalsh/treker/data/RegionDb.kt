@@ -15,14 +15,22 @@ data class Place(
     val address: String = "",
     val kind: String = "",
     val placeId: String? = null,
+    /** Phone number, website and opening hours (OpenStreetMap's opening_hours form), when the map has them. */
+    val phone: String = "",
+    val website: String = "",
+    val hours: String = "",
 ) {
+    val hasContact get() = phone.isNotBlank() || website.isNotBlank() || hours.isNotBlank()
+
     fun toJson() = JSONObject().put("name", name).put("lat", pos.lat).put("lon", pos.lon)
         .put("address", address).put("kind", kind).put("placeId", placeId ?: "")
+        .put("phone", phone).put("website", website).put("hours", hours)
 
     companion object {
         fun fromJson(o: JSONObject) = Place(
             o.getString("name"), LatLon(o.getDouble("lat"), o.getDouble("lon")),
             o.optString("address"), o.optString("kind"), o.optString("placeId").ifBlank { null },
+            o.optString("phone"), o.optString("website"), o.optString("hours"),
         )
     }
 }
@@ -133,16 +141,46 @@ class RegionDb(val file: File) {
         return false
     }
 
+    /** Maps built from December 2026 on keep phone numbers, websites and opening hours. */
+    private val hasContact by lazy {
+        runCatching { db.rawQuery("PRAGMA table_info(pois)", null).use { c -> var f = false; while (c.moveToNext()) if (c.getString(1) == "hours") f = true; f } }.getOrDefault(false)
+    }
+    private val poiCols get() = "id, name, kind, lat, lon, address, osm" + if (hasContact) ", phone, website, hours" else ""
+
+    private fun placeAt(c: android.database.Cursor) = Place(
+        c.getString(1), LatLon(c.getDouble(3), c.getDouble(4)), c.getString(5) ?: "", c.getString(2) ?: "", placeKey(c.getString(6), c.getLong(0)),
+        if (hasContact) c.getString(7) ?: "" else "", if (hasContact) c.getString(8) ?: "" else "", if (hasContact) c.getString(9) ?: "" else "",
+    )
+
     fun pois(p: LatLon, radius: Double): List<Place> {
         val out = ArrayList<Pair<Place, Double>>()
-        db.rawQuery("SELECT id, name, kind, lat, lon, address, osm FROM pois WHERE cell IN (${cellList(p, radius)})", null).use { c ->
+        db.rawQuery("SELECT $poiCols FROM pois WHERE cell IN (${cellList(p, radius)})", null).use { c ->
             while (c.moveToNext()) {
-                val pos = LatLon(c.getDouble(3), c.getDouble(4))
-                val d = Geo.distance(p, pos)
-                if (d <= radius) out.add(Place(c.getString(1), pos, c.getString(5) ?: "", c.getString(2) ?: "", placeKey(c.getString(6), c.getLong(0))) to d)
+                val place = placeAt(c)
+                val d = Geo.distance(p, place.pos)
+                if (d <= radius) out.add(place to d)
             }
         }
         return out.sortedBy { it.second }.map { it.first }
+    }
+
+    /**
+     * The map's own record for [place] (the same name within about 80 meters), for its phone number, website
+     * and hours: favorites and places saved before the map had them, or picked from somewhere else.
+     */
+    fun lookup(place: Place): Place? {
+        if (!hasContact) return null
+        val key = place.name.lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
+        if (key.isEmpty()) return null
+        var best: Place? = null; var bestD = 80.0
+        db.rawQuery("SELECT $poiCols FROM pois WHERE cell IN (${cellList(place.pos, 80.0)})", null).use { c ->
+            while (c.moveToNext()) {
+                val p = placeAt(c)
+                val d = Geo.distance(place.pos, p.pos)
+                if (d < bestD && p.name.lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "") == key) { best = p; bestD = d }
+            }
+        }
+        return best
     }
 
     /** "osm:node/123" when the map knows the OpenStreetMap object, so reports can point at it. */
@@ -314,9 +352,9 @@ class RegionDb(val file: File) {
             val k = Math.cos(Math.toRadians(near.lat)).let { it * it }
             " ORDER BY (lat - ${near.lat}) * (lat - ${near.lat}) + (lon - ${near.lon}) * (lon - ${near.lon}) * $k"
         } else ""
-        db.rawQuery("SELECT id, name, kind, lat, lon, address, osm FROM pois WHERE $plain LIKE ? ESCAPE '\\' OR kind LIKE ? ESCAPE '\\'$order LIMIT 400",
+        db.rawQuery("SELECT $poiCols FROM pois WHERE $plain LIKE ? ESCAPE '\\' OR kind LIKE ? ESCAPE '\\'$order LIMIT 400",
             arrayOf(like, like)).use { c ->
-            while (c.moveToNext()) out.add(Place(c.getString(1), LatLon(c.getDouble(3), c.getDouble(4)), c.getString(5) ?: "", c.getString(2) ?: "", placeKey(c.getString(6), c.getLong(0))))
+            while (c.moveToNext()) out.add(placeAt(c))
         }
         if (number == null) streets(streetPattern(q), 10).forEach { out.add(it) }
         val sorted = if (near != null) out.sortedBy { Geo.distance(near, it.pos) } else out

@@ -88,6 +88,8 @@ object AppNav {
     val report = mutableStateOf<ReportRequest?>(null)
     /** When set, the rename-a-favorite dialog is showing. */
     val rename = mutableStateOf<com.willwalsh.treker.data.Place?>(null)
+    /** When set, the opening hours of this place are showing. */
+    val hours = mutableStateOf<com.willwalsh.treker.data.Place?>(null)
     /** When set, the Camera screen is open in this mode, over whichever tab you were on. */
     val camera = mutableStateOf<com.willwalsh.treker.camera.CameraMode?>(null)
     /** The place whose door, sign or house number the camera is looking for. */

@@ -53,6 +53,16 @@ object Offline {
      * smallest box on a tie; if none has a street within 400 m, the smallest box with streets within a
      * kilometre, then the smallest box.
      */
+    /**
+     * [place] with its phone number, website and opening hours from the offline map, if it doesn't carry
+     * them already (favorites saved before maps had them, say). Reads the map: not on the main thread.
+     */
+    fun withContact(place: Place): Place {
+        if (place.hasContact) return place
+        val found = runCatching { regionFor(place.pos)?.lookup(place) }.getOrNull() ?: return place
+        return place.copy(phone = found.phone, website = found.website, hours = found.hours)
+    }
+
     @Synchronized
     fun regionFor(p: LatLon): RegionDb? {
         val covering = regions.filter { it.covers(p) }.sortedBy { it.boxSize }
