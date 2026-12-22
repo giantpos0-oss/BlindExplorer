@@ -147,5 +147,6 @@ fun liveValue(app: TrekerApp, item: LiveItem): String? {
         LiveItem.INTERSECTIONS -> app.explorer.lastIntersection.value
         LiveItem.PLACES -> app.explorer.lastPlace.value
         LiveItem.TRAFFIC_LIGHTS -> null
+        LiveItem.EXITS -> app.explorer.lastExit.value
     }
 }

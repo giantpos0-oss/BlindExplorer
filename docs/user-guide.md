@@ -64,12 +64,15 @@ On the Explore tab, under Announce while moving, each piece of information live 
 - Approaching intersections
 - Places you pass
 - Traffic lights at intersections, off to start with
+- Highway exits
 
 Each switch that's on also shows the latest information for it, so you can check it any time by moving through the switches with your screen reader, for example City: Austin, switch on; or Approaching intersections: Main Street and Oak Avenue, 100 feet, switch on. A switch that's off shows only its name.
 
 Country, state, county, city, neighborhood, zip code and street address are announced when they change. Street name is announced as soon as you turn onto a different street: walking, within a step or two, and in a vehicle a second or two after the turn, or after a road changes its name. Only where another road runs right alongside, like a frontage road or express lanes, does it wait about 5 seconds to be sure. While you're guided, the street is said together with the instruction after each turn, and not again. Whether you're exploring or being guided, BlindExplorer sticks with the street you're on unless another is clearly closer, or you've turned onto it, so a road running right alongside, like an HOV lane or a frontage road, doesn't make it flip back and forth. While you're being guided, the street your route has you on also wins whenever it's close enough to be right. Places you pass are announced when you come within about 35 meters of them. Everything is looked up in the offline map, so live exploration works without an internet connection.
 
 Traffic lights at intersections adds Traffic light. to the end of an intersection announcement, and to the next intersection in Where am I, when the map shows traffic lights there. The traffic lights come from OpenStreetMap, so some may be missing. They're in the maps built from December 2026 on; older maps have none.
+
+Highway exits: at highway speed, in a vehicle, the exits coming up on your side of the road are announced about half a mile before, like Exit 3, NH 16, Portsmouth, Dover, in 0.5 miles, and again about 6 seconds before you reach them. Exits on the other side of the highway aren't said. Exit numbers and signs come from OpenStreetMap, in maps built from late December 2026 on.
 
 The kind of intersection, like 3-way or 4-way, counts the directions you can go from it. The two halves of a divided road, and turn lanes beside it, count as one direction.
 
@@ -213,6 +216,8 @@ With headphones, earbuds, a Bluetooth speaker or hearing aids, you can talk over
 
 Which microphone: with a headset connected, voice control listens through the headset's microphone, so you don't have to talk to your phone. That works with wired and USB headsets, and Bluetooth ones, Meta glasses included, and it switches by itself when you connect or disconnect one. A Bluetooth headset has to go into call mode for its microphone, so while voice control is on, its sound may be a little lower in quality. To always use the phone's own microphone instead, go to the Voice control page and set Microphone to The phone's own; the other choice is A headset's, when one is connected, which is how it starts. Below it, the page says which microphone voice control is listening through.
 
+Bluetooth microphone: with A headset's, when one is connected, you can choose one Bluetooth microphone by name, like your glasses or earbuds, on the Voice control page. Then voice control only uses that one, never another, like your car's, which hears everyone in the car. When the one you chose isn't connected, it listens through the phone. Any that's connected is how it starts.
+
 Through the phone's own speaker, the microphone hears BlindExplorer too, so while it's talking, and for a moment after, it only listens for stop, quiet, hush or cancel said on their own. Say one of those to stop it, then say your command. Anything else heard while it talks is ignored, so its own voice never cuts it off.
 
 Android lets only one app hear the microphone at a time. If another app takes it, such as a phone call or a screen recording that records the microphone, BlindExplorer says "Another app is using the microphone, so voice control can't hear you until it stops." To screen record voice control, record device audio only, not the microphone. Voice control keeps listening with the screen off, as long as BlindExplorer is running; listening all the time uses some battery.
@@ -300,6 +305,8 @@ In a vehicle, each instruction is said:
 - Once you've made the turn: the street you're now on, then Continue for 3 miles. Then, the next instruction. For example: On Mason Road. Continue for 2.6 miles. Then, turn left onto West Grand Parkway South Frontage Road.
 
 Every time, once you've made a turn, you hear On and the street you've turned onto, straight away, then Continue for, the distance, then the next instruction, always worded the same way: Turn left onto, Turn right onto, Turn slightly left or right onto, Turn sharp left or right onto, Go straight onto, Keep left or right onto, Take the exit on the right or left onto, or Merge onto, and the street name. A street that just changes its name, with no turn, isn't treated as a turn, so the distance runs on to the next real turn.
+
+At a highway exit, the instruction also gives the exit number and where it goes, from its signs: Take exit 3 on the right toward NH 16, Portsmouth.
 
 When you reach the end of the route, BlindExplorer says You have arrived at your destination, on the left, on the right, or straight ahead, then Route deactivated, and guidance stops. The side is worked out from the way you've really been moving over the last few meters, walking or in a car, and where the destination itself is from you, not from where the route happens to end. If it can't tell, it leaves the side out.
 

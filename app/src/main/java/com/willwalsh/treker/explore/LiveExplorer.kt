@@ -38,6 +38,8 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     /** The last intersection and place announced, shown on the Explore tab's switches. */
     val lastIntersection = mutableStateOf<String?>(null)
     val lastPlace = mutableStateOf<String?>(null)
+    /** The last highway exit announced. */
+    val lastExit = mutableStateOf<String?>(null)
     val status = mutableStateOf(tr("Waiting for GPS"))
 
     private var lastLookupAt: LatLon? = null
@@ -366,6 +368,8 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                     }
                 }
             }
+            // Highway exits coming up, at about half a mile and again just before.
+            if (on(LiveItem.EXITS) && !gpsWeak) announceExits(fix)
             // Intersections ahead need a precise fix: their distance matters.
             if (on(LiveItem.INTERSECTIONS) && !gpsWeak && fix.accuracy <= MAX_ACCURACY) {
                 val course = fix.course ?: return@launch
@@ -526,6 +530,55 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     }
 
     /** Whether the offline map has a traffic light at an intersection. */
+    // ---- Highway exits ----
+    private var exitCache: List<com.willwalsh.treker.data.RegionDb.Exit> = emptyList()
+    private var exitCacheAt: com.willwalsh.treker.data.LatLon? = null
+    private val exitFar = HashMap<com.willwalsh.treker.data.LatLon, Long>()
+    private val exitNear = HashMap<com.willwalsh.treker.data.LatLon, Long>()
+
+    /** "Exit 3, NH 16, Portsmouth, Dover", or its name when it has no number. */
+    private fun exitWords(e: com.willwalsh.treker.data.RegionDb.Exit): String {
+        val head = if (e.number.isNotBlank()) tr("Exit %1\$s", e.number) else e.name
+        val rest = e.destination.ifBlank { if (e.number.isNotBlank()) e.name else "" }
+        return listOf(head, rest).filter { it.isNotBlank() }.joinToString(", ")
+    }
+
+    /**
+     * At highway speed, the exits coming up on your side of the road: about half a mile before, like
+     * "Exit 3, NH 16, Portsmouth, in 0.5 miles.", and again about 6 seconds before, "Exit 3, NH 16, Portsmouth."
+     * An exit only counts when its ramp leaves in the direction you're going, so the other side's aren't said.
+     */
+    private fun announceExits(fix: com.willwalsh.treker.location.Fix) {
+        val course = fix.course ?: return
+        if (fix.speed < 13.0 || !inVehicle()) return
+        val at = exitCacheAt
+        if (at == null || com.willwalsh.treker.data.Geo.distance(at, fix.pos) > 400) {
+            exitCache = runCatching { com.willwalsh.treker.data.Offline.regionFor(fix.pos)?.exits(fix.pos, 2000.0) }.getOrNull().orEmpty()
+            exitCacheAt = fix.pos
+        }
+        val now = System.currentTimeMillis()
+        val near = maxOf(150.0, fix.speed * 6.5)
+        val ahead = exitCache.map { it to com.willwalsh.treker.data.Geo.distance(fix.pos, it.pos) }
+            .filter { (e, d) ->
+                d in 30.0..1300.0 &&
+                    Math.abs(com.willwalsh.treker.data.Geo.angleDiff(course, com.willwalsh.treker.data.Geo.bearing(fix.pos, e.pos))) < 20 &&
+                    Math.abs(com.willwalsh.treker.data.Geo.angleDiff(course, e.bearing)) < 70
+            }
+            .minByOrNull { it.second } ?: return
+        val (e, d) = ahead
+        if (d <= near) {
+            if (now - (exitNear[e.pos] ?: 0L) < 600_000) return
+            exitNear[e.pos] = now; exitFar[e.pos] = now
+            lastExit.value = exitWords(e)
+            say(exitWords(e) + ".")
+        } else if (d <= 1000) {
+            if (now - (exitFar[e.pos] ?: 0L) < 600_000) return
+            exitFar[e.pos] = now
+            lastExit.value = tr("%1\$s, %2\$s", exitWords(e), com.willwalsh.treker.data.Geo.distanceWords(d, settings.units))
+            say(tr("%1\$s, in %2\$s.", exitWords(e), com.willwalsh.treker.data.Geo.distanceWords(d, settings.units)))
+        }
+    }
+
     private fun signalAt(p: com.willwalsh.treker.data.LatLon): Boolean =
         runCatching { com.willwalsh.treker.data.Offline.regionFor(p)?.hasSignal(p, 30.0) == true }.getOrDefault(false)
 

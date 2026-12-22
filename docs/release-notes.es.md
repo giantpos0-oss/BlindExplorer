@@ -2,6 +2,12 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.14.1
+
+- Salidas de autopista: en un vehículo, a velocidad de autopista, las salidas que vienen por tu lado de la vía se anuncian unos 800 metros antes, como Salida 3, NH 16, Portsmouth, en 800 metros, y otra vez justo antes. Hay un interruptor Salidas de autopista con los demás anuncios. Las salidas llegan con los mapas creados desde finales de diciembre de 2026. Gracias a Douglas.
+- Las indicaciones de ruta en una salida de autopista dan su número y a dónde va: Toma la salida 3 a la derecha en dirección a NH 16, Portsmouth.
+- Control por voz: elige qué micrófono Bluetooth usa, como tus gafas, en la página Control por voz, en Micrófono Bluetooth. Así nunca usa el micrófono del coche, que oye a todos los que van dentro.
+
 ## Version 0.14.0
 
 - Horarios, teléfonos y sitios web de negocios, desde el mapa sin conexión, sin necesidad de señal y sin límite.

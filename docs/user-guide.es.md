@@ -64,12 +64,15 @@ En la pestaña Explorar, en Anunciar mientras te mueves, cada dato que puede anu
 - Intersecciones que se acercan
 - Lugares por los que pasas
 - Semáforos en las intersecciones, desactivado al principio
+- Salidas de autopista
 
 Cada interruptor activado también muestra su último dato, así que puedes consultarlo cuando quieras recorriendo los interruptores con tu lector de pantalla, por ejemplo Ciudad: Austin, activado; o Intersecciones que se acercan: Calle Principal y Avenida Roble, 30 metros, activado. Un interruptor desactivado muestra solo su nombre.
 
 El país, el estado, el condado, la ciudad, el barrio, el código postal y la dirección se anuncian cuando cambian. El nombre de la calle se anuncia en cuanto giras hacia otra calle: a pie, en uno o dos pasos, y en un vehículo uno o dos segundos después del giro, o después de que una vía cambie de nombre. Solo donde otra vía va justo al lado, como una vía de servicio o carriles exprés, espera unos 5 segundos para estar seguro. Mientras te guía, la calle se dice junto con la indicación tras cada giro, y no otra vez. Tanto si exploras como si te guía, BlindExplorer se queda con la calle en la que estás salvo que otra esté claramente más cerca o hayas girado hacia ella, así que una vía justo al lado, como un carril para vehículos de alta ocupación o una vía de servicio, no hace que cambie de una a otra. Mientras te guía, la calle por la que te lleva la ruta también gana siempre que esté lo bastante cerca para ser la correcta. Los lugares por los que pasas se anuncian cuando llegas a unos 35 metros de ellos. Todo se busca en el mapa sin conexión, así que la exploración en vivo funciona sin internet.
 
 Semáforos en las intersecciones añade Semáforo. al final del anuncio de una intersección, y a la próxima intersección en Dónde estoy, cuando el mapa muestra semáforos allí. Los semáforos vienen de OpenStreetMap, así que pueden faltar algunos. Están en los mapas creados a partir de diciembre de 2026; los mapas más antiguos no tienen.
+
+Salidas de autopista: a velocidad de autopista, en un vehículo, las salidas que vienen por tu lado de la vía se anuncian unos 800 metros antes, como Salida 3, NH 16, Portsmouth, Dover, en 800 metros, y otra vez unos 6 segundos antes de llegar. Las salidas del otro lado de la autopista no se dicen. Los números y letreros de las salidas vienen de OpenStreetMap, en los mapas creados desde finales de diciembre de 2026.
 
 El tipo de intersección, como de 3 o de 4 vías, cuenta las direcciones en las que puedes ir desde ella. Las dos mitades de una vía dividida, y los carriles de giro a su lado, cuentan como una sola dirección.
 
@@ -211,6 +214,8 @@ Con auriculares, audífonos, un altavoz Bluetooth o audífonos para la audición
 
 Qué micrófono: con unos auriculares conectados, el control por voz escucha por el micrófono de los auriculares, así que no tienes que hablarle al teléfono. Funciona con auriculares con cable y USB, y con Bluetooth, incluidas las gafas Meta, y cambia solo al conectar o desconectar unos. Unos auriculares Bluetooth tienen que pasar a modo llamada para usar su micrófono, así que mientras el control por voz está activado, el sonido puede ser de algo menos de calidad. Para usar siempre el micrófono del teléfono, ve a la página Control por voz y pon Micrófono en El del teléfono; la otra opción es El de los auriculares, cuando hay unos conectados, que es como empieza. Debajo, la página dice por qué micrófono escucha el control por voz.
 
+Micrófono Bluetooth: con El de los auriculares, cuando hay unos conectados, puedes elegir un micrófono Bluetooth por su nombre, como tus gafas o auriculares, en la página Control por voz. Así el control por voz solo usa ese, nunca otro, como el del coche, que oye a todos los que van dentro. Cuando el que elegiste no está conectado, escucha por el teléfono. Al principio está en Cualquiera que esté conectado.
+
 Por el altavoz del propio teléfono, el micrófono también oye a BlindExplorer, así que mientras habla, y un momento después, solo escucha stop, quiet, hush o cancel dichos solos. Di uno de ellos para que pare, y luego di tu orden. Cualquier otra cosa oída mientras habla se ignora, así que su propia voz nunca lo interrumpe.
 
 Android solo deja que una app oiga el micrófono a la vez. Si otra app lo toma, como una llamada o una grabación de pantalla que graba el micrófono, BlindExplorer dice Otra app está usando el micrófono, así que el control por voz no puede oírte hasta que termine. Para grabar la pantalla con el control por voz, graba solo el audio del dispositivo, no el micrófono. El control por voz sigue escuchando con la pantalla apagada, mientras BlindExplorer esté en marcha; escuchar todo el tiempo gasta algo de batería.
@@ -297,6 +302,8 @@ En un vehículo, cada indicación se dice:
 - Una vez hecho el giro: la calle en la que estás ahora, luego Continúa durante 5 kilómetros. Luego, la siguiente indicación. Por ejemplo: En Mason Road. Continúa durante 4,2 kilómetros. Luego, gira a la izquierda hacia West Grand Parkway South Frontage Road.
 
 Siempre, una vez hecho un giro, oyes En y la calle hacia la que giraste, enseguida, luego Continúa durante, la distancia, y luego la siguiente indicación, siempre dicha de la misma forma: Gira a la izquierda hacia, Gira a la derecha hacia, Gira ligeramente a la izquierda o a la derecha hacia, Gira bruscamente a la izquierda o a la derecha hacia, Sigue recto hacia, Mantente a la izquierda o a la derecha hacia, Toma la salida de la derecha o de la izquierda hacia, o Incorpórate hacia, y el nombre de la calle. Una calle que solo cambia de nombre, sin giro, no se trata como un giro, así que la distancia sigue hasta el siguiente giro de verdad.
+
+En una salida de autopista, la indicación también da el número de salida y a dónde va, según sus letreros: Toma la salida 3 a la derecha en dirección a NH 16, Portsmouth.
 
 Al llegar al final de la ruta, BlindExplorer dice Has llegado a tu destino, a la izquierda, a la derecha o justo delante, luego Ruta desactivada, y la guía se detiene. El lado se calcula según cómo te has movido de verdad en los últimos metros, a pie o en coche, y dónde está el destino respecto a ti, no según dónde termina la ruta. Si no puede saberlo, no dice el lado.
 

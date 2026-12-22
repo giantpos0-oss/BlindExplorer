@@ -34,6 +34,9 @@ data class Maneuver(
     val street: String = "",
     /** Other names of that street, like US 59. */
     val otherStreets: List<String> = emptyList(),
+    /** For a highway exit, from its signs: its number, like 12A, and where it goes, like NH 16, Portsmouth. */
+    val exitNumber: String = "",
+    val exitToward: String = "",
 )
 
 class Route(val points: List<LatLon>, val maneuvers: List<Maneuver>, val lengthMeters: Double, val seconds: Double) {
@@ -172,6 +175,8 @@ class Router(private val context: Context) {
                 // simply runs on, so "Continue for ..." always leads to a real turn.
                 if (type == 7 && maneuvers.isNotEmpty()) continue
                 val names = m.optJSONArray("street_names")
+                val sign = m.optJSONObject("sign")
+                fun signText(key: String) = sign?.optJSONArray(key)?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it)?.optString("text")?.takeIf { t -> t.isNotBlank() } } }.orEmpty()
                 maneuvers.add(Maneuver(
                     text = text,
                     verbalBefore = m.optString("verbal_pre_transition_instruction").ifBlank { text },
@@ -181,6 +186,8 @@ class Router(private val context: Context) {
                     type = type,
                     street = names?.optString(0).orEmpty(),
                     otherStreets = names?.let { a -> (1 until a.length()).map { a.optString(it) } }.orEmpty(),
+                    exitNumber = signText("exit_number_elements").firstOrNull().orEmpty(),
+                    exitToward = (signText("exit_branch_elements") + signText("exit_toward_elements")).distinct().take(3).joinToString(", "),
                 ))
             }
         }

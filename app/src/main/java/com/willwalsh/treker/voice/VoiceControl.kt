@@ -227,23 +227,46 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         else -> d.productName?.toString()?.takeIf { it.isNotBlank() && it != android.os.Build.MODEL }?.let { tr("%1\$s's microphone", it) } ?: tr("the headset's microphone")
     }
 
-    /** A headset's microphone, when the setting allows it and one is connected: wired or USB first, then Bluetooth. */
+    private fun deviceName(d: android.media.AudioDeviceInfo) = d.productName?.toString()?.trim().orEmpty()
+
+    /** Bluetooth microphones connected now, by name. */
+    fun bluetoothMics(): List<String> {
+        val am = app.getSystemService(android.media.AudioManager::class.java) ?: return emptyList()
+        val names = am.getDevices(android.media.AudioManager.GET_DEVICES_INPUTS).filter { isBluetooth(it) }.map { deviceName(it) }
+            .filter { it.isNotBlank() && it != android.os.Build.MODEL }.distinct()
+        // Remembered, so one can be chosen while it isn't connected.
+        val seen = (app.settings.voiceMicSeen.split("\n").filter { it.isNotBlank() } + names).distinct().takeLast(12)
+        if (seen.joinToString("\n") != app.settings.voiceMicSeen) app.settings.voiceMicSeen = seen.joinToString("\n")
+        return seen
+    }
+
+    /**
+     * A headset's microphone, when the setting allows it and one is connected: wired or USB first, then
+     * Bluetooth. With a Bluetooth microphone chosen, only that one, so a car's microphone, which hears
+     * everyone in the car, isn't used instead of your glasses or earbuds.
+     */
     private fun headsetMic(am: android.media.AudioManager?): android.media.AudioDeviceInfo? {
         // Meta glasses listening with their own speech recognition: their microphone is theirs.
         if (am == null || app.settings.voiceMic != com.willwalsh.treker.VoiceMic.HEADSET || glassesListening) return null
         val inputs = am.getDevices(android.media.AudioManager.GET_DEVICES_INPUTS)
-        return inputs.firstOrNull { it.type == android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET || it.type == android.media.AudioDeviceInfo.TYPE_USB_HEADSET }
-            ?: inputs.firstOrNull { it.type == 26 }
-            ?: inputs.firstOrNull { it.type == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
+        inputs.firstOrNull { it.type == android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET || it.type == android.media.AudioDeviceInfo.TYPE_USB_HEADSET }?.let { return it }
+        val bt = inputs.filter { isBluetooth(it) }
+        val want = app.settings.voiceMicDevice
+        if (want.isNotBlank()) return bt.firstOrNull { it.type == 26 && deviceName(it).equals(want, true) }
+            ?: bt.firstOrNull { deviceName(it).equals(want, true) }
+        return bt.firstOrNull { it.type == 26 } ?: bt.firstOrNull { it.type == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
     }
 
     /** A Bluetooth headset's microphone only works with the headset in call mode. */
     @Suppress("DEPRECATION")
-    private fun routeBluetooth(am: android.media.AudioManager?, on: Boolean) {
+    private fun routeBluetooth(am: android.media.AudioManager?, on: Boolean, target: android.media.AudioDeviceInfo? = null) {
         am ?: return
         runCatching {
             if (android.os.Build.VERSION.SDK_INT >= 31) {
-                if (on) am.availableCommunicationDevices.firstOrNull { it.type == 26 || it.type == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
+                // The chosen device's call mode, not whichever Bluetooth device Android would pick.
+                val name = target?.let { deviceName(it) }.orEmpty()
+                val choices = am.availableCommunicationDevices.filter { it.type == 26 || it.type == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
+                if (on) (choices.firstOrNull { name.isNotBlank() && deviceName(it).equals(name, true) } ?: choices.firstOrNull())
                     ?.let { am.setCommunicationDevice(it) }
                 else am.clearCommunicationDevice()
             } else if (on) { am.startBluetoothSco(); am.isBluetoothScoOn = true }
@@ -308,10 +331,15 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
             // included), unless the setting says the phone's own. A Bluetooth headset's microphone needs
             // its call mode, which lowers its sound quality while voice control listens.
             val headset = headsetMic(am)
+            // Every microphone the phone offers, for the logs: which one was used, and why.
+            runCatching {
+                com.willwalsh.treker.diag.AppLog.i("Voice", "Microphones: " + am?.getDevices(android.media.AudioManager.GET_DEVICES_INPUTS)
+                    ?.joinToString { "${deviceName(it).ifBlank { "?" }} (type ${it.type})" } + "; chosen Bluetooth: " + app.settings.voiceMicDevice.ifBlank { "any" })
+            }
             rec?.let { r ->
                 val dev = headset ?: am?.getDevices(android.media.AudioManager.GET_DEVICES_INPUTS)
                     ?.firstOrNull { it.type == android.media.AudioDeviceInfo.TYPE_BUILTIN_MIC }
-                if (headset != null && isBluetooth(headset)) routeBluetooth(am, true)
+                if (headset != null && isBluetooth(headset)) routeBluetooth(am, true, headset)
                 dev?.let { r.preferredDevice = it }
                 usingMic = dev
                 com.willwalsh.treker.diag.AppLog.i("Voice", "Microphone: ${micName(dev)}")

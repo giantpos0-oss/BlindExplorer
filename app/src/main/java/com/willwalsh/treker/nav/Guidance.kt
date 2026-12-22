@@ -134,10 +134,14 @@ class RouteFollower(
             8, 17, 22 -> tr("Go straight")
             23 -> tr("Keep right"); 24 -> tr("Keep left")
             18 -> tr("Take the ramp on the right"); 19 -> tr("Take the ramp on the left")
-            20 -> tr("Take the exit on the right"); 21 -> tr("Take the exit on the left")
+            20 -> if (m.exitNumber.isNotBlank()) tr("Take exit %1\$s on the right", m.exitNumber) else tr("Take the exit on the right")
+            21 -> if (m.exitNumber.isNotBlank()) tr("Take exit %1\$s on the left", m.exitNumber) else tr("Take the exit on the left")
             25 -> tr("Merge")
             else -> null
         }
+        // A highway exit also says where it goes, from its signs: "Take exit 3 on the right toward NH 16, Portsmouth."
+        if (verb != null && m.exitToward.isNotBlank() && m.type in 18..21)
+            return if (s.isNotEmpty()) tr("%1\$s onto %2\$s, toward %3\$s.", verb, s, m.exitToward) else tr("%1\$s toward %2\$s.", verb, m.exitToward)
         if (verb != null && s.isNotEmpty()) return tr("%1\$s onto %2\$s.", verb, s)
         return m.text.trim().let { if (it.endsWith(".")) it else "$it." }
     }

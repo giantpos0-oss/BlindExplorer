@@ -91,6 +91,15 @@ fun VoiceControlSection() {
             s.voiceMic = it
             v.restartMic()
         }
+        if (s.voiceMic == com.willwalsh.treker.VoiceMic.HEADSET) {
+            val mics = remember(v.micInUse.value) { v.bluetoothMics() }
+            val options = listOf("" to tr("Any that's connected")) + (mics + listOfNotNull(s.voiceMicDevice.ifBlank { null })).distinct().map { it to it }
+            Choices(tr("Bluetooth microphone"), options, s.voiceMicDevice) {
+                s.voiceMicDevice = it
+                v.restartMic()
+            }
+            Text(tr("Choose your glasses or earbuds here so voice control never uses another Bluetooth microphone, like your car's, which hears everyone in the car. When the one you chose isn't connected, voice control listens through the phone."), fontSize = 16.sp)
+        }
         if (v.micInUse.value.isNotBlank() && v.state.value != VoiceControl.State.OFF) Text(tr("Listening through %1\$s.", v.micInUse.value), fontSize = 16.sp)
         Text(tr("With A headset's, when one is connected, voice control listens through your headset's microphone whenever one is connected: wired, USB or Bluetooth, Meta glasses included, so you don't have to talk to your phone. It switches by itself when you connect or disconnect one. A Bluetooth headset has to go into call mode for its microphone, so while voice control is on, its sound may be a little lower in quality. Choose The phone's own to keep listening through the phone."), fontSize = 16.sp)
         Choices(tr("Pause before I stop listening"), com.willwalsh.treker.ListenPause.entries.map { it to it.label }, s.listenPause) { s.listenPause = it }

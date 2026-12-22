@@ -151,6 +151,16 @@ class Pass1(osmium.SimpleHandler):
         return uniq[counts >= 2]
 
 
+def bearing(lat1, lon1, lat2, lon2):
+    """Compass bearing in degrees from one point to another."""
+    import math
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dl = math.radians(lon2 - lon1)
+    y = math.sin(dl) * math.cos(p2)
+    x = math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl)
+    return (math.degrees(math.atan2(y, x)) + 360) % 360
+
+
 def clean_phone(v):
     """The first phone number in a value, if it looks like a real one (7 to 15 digits)."""
     if not v:
@@ -206,6 +216,10 @@ class Pass2(osmium.SimpleHandler):
         self.areas = []
         self.place_nodes = []
         self.signals = []
+        # Highway exits: junction nodes (node id -> [lat, lon, number, name, exit_to]) and the ramps that
+        # leave them (node id -> (bearing, destination)).
+        self.exit_nodes = {}
+        self.exit_ramps = {}
         self.bbox = [90.0, 180.0, -90.0, -180.0]
         self.next_street = 1
         self.next_poi = 1
@@ -259,6 +273,9 @@ class Pass2(osmium.SimpleHandler):
         tags = n.tags
         if len(tags) == 0:
             return
+        if tags.get("highway") == "motorway_junction":
+            self.exit_nodes[n.id] = [lat, lon, (tags.get("ref") or "").strip(), (tags.get("name") or "").strip(),
+                                     (tags.get("exit_to") or "").strip()]
         # Traffic lights: signals for cars, and crossings with pedestrian signals.
         if tags.get("highway") == "traffic_signals" or tags.get("crossing") == "traffic_signals":
             self.signals.append((lat, lon, cell_of(lat, lon)))
@@ -272,6 +289,17 @@ class Pass2(osmium.SimpleHandler):
         self.add_poi_or_address(tags, lat, lon, f"node/{n.id}")
 
     def way(self, w):
+        if w.tags.get("highway") in ("motorway_link", "trunk_link") and len(w.nodes) >= 2:
+            # A ramp: which way it leaves its exit, so an exit is only announced to traffic going that way,
+            # and where it goes, from its signs.
+            try:
+                a, b = w.nodes[0], w.nodes[min(3, len(w.nodes) - 1)]
+                if a.location.valid() and b.location.valid() and a.ref not in self.exit_ramps:
+                    dest = ", ".join(x.strip() for part in (w.tags.get("destination:ref"), w.tags.get("destination"))
+                                     if part for x in part.split(";") if x.strip())
+                    self.exit_ramps[a.ref] = (bearing(a.lat, a.lon, b.lat, b.lon), dest)
+            except osmium.InvalidLocationError:
+                pass
         name = street_name(w.tags)
         if name is None:
             return
@@ -1032,6 +1060,7 @@ CREATE TABLE streets (id INTEGER PRIMARY KEY, name TEXT, kind TEXT, geom BLOB, r
 CREATE TABLE street_cells (cell INTEGER, street INTEGER);
 CREATE TABLE junctions (id INTEGER PRIMARY KEY, lat REAL, lon REAL, names TEXT, cell INTEGER);
 CREATE TABLE signals (lat REAL, lon REAL, cell INTEGER);
+CREATE TABLE exits (lat REAL, lon REAL, number TEXT, name TEXT, destination TEXT, bearing REAL, cell INTEGER);
 CREATE TABLE pois (id INTEGER PRIMARY KEY, name TEXT, kind TEXT, lat REAL, lon REAL, cell INTEGER, address TEXT, osm TEXT,
     phone TEXT, website TEXT, hours TEXT);
 CREATE TABLE addresses (number TEXT, street TEXT, city TEXT, postcode TEXT, lat REAL, lon REAL, cell INTEGER);
@@ -1048,6 +1077,7 @@ CREATE INDEX street_cells_cell ON street_cells(cell);
 CREATE INDEX junctions_cell ON junctions(cell);
 CREATE INDEX pois_cell ON pois(cell);
 CREATE INDEX signals_cell ON signals(cell);
+CREATE INDEX exits_cell ON exits(cell);
 CREATE INDEX pois_name ON pois(name COLLATE NOCASE);
 CREATE INDEX addresses_cell ON addresses(cell);
 CREATE INDEX addresses_street ON addresses(street COLLATE NOCASE);
@@ -1092,6 +1122,17 @@ def main():
     print("Pass 2: streets, places, addresses, areas", file=sys.stderr)
     p2 = Pass2(db, junctions)
     p2.apply_file(args.pbf, locations=True, idx="flex_mem")
+    # Highway exits that have a number, a name or signs, with the way their ramp leaves.
+    exits = []
+    for nid, (la, lo, num, name, exit_to) in p2.exit_nodes.items():
+        ramp = p2.exit_ramps.get(nid)
+        if ramp is None:
+            continue
+        dest = ramp[1] or exit_to.replace(";", ", ")
+        if num or name or dest:
+            exits.append((la, lo, num, name, dest, round(ramp[0], 1), cell_of(la, lo)))
+    db.executemany("INSERT INTO exits VALUES (?,?,?,?,?,?,?)", exits)
+    print(f"  {len(exits)} highway exits", file=sys.stderr)
     p2.flush(force=True)
 
     rows = []

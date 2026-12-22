@@ -1,5 +1,11 @@
 # BlindExplorer release notes
 
+## Version 0.14.1
+
+- Highway exits: in a vehicle at highway speed, the exits coming up on your side of the road are announced about half a mile before, like Exit 3, NH 16, Portsmouth, in 0.5 miles, and again just before. There's a Highway exits switch with the other announcements. Exits come with maps built from late December 2026 on. Thanks to Douglas.
+- Route instructions at a highway exit give its number and where it goes: Take exit 3 on the right toward NH 16, Portsmouth.
+- Voice control: choose which Bluetooth microphone it uses, like your glasses, on the Voice control page, under Bluetooth microphone. Then it never uses your car's microphone, which hears everyone in the car.
+
 ## Version 0.14.0
 
 - Opening hours, phone numbers and websites for businesses, from the offline map, with no signal needed and no limit.
