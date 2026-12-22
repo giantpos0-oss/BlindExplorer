@@ -1,5 +1,7 @@
 package com.willwalsh.treker.explore
 
+import com.willwalsh.treker.tr
+
 import androidx.compose.runtime.mutableStateOf
 import com.willwalsh.treker.TrekerApp
 import com.willwalsh.treker.data.Geo
@@ -28,8 +30,8 @@ class WhatsAround(private val app: TrekerApp, private val scope: CoroutineScope)
         running.value = true
         app.location.setLowPower(false)
         app.compass.start()
-        if (!app.compass.available) app.speaker.say("This phone has no compass sensor, so What's Around wand can't tell where you're pointing.")
-        else app.speaker.say("What's Around wand on. Point the top of your phone.", interrupt = true)
+        if (!app.compass.available) app.speaker.say(tr("This phone has no compass sensor, so What's Around wand can't tell where you're pointing."))
+        else app.speaker.say(tr("What's Around wand on. Point the top of your phone."), interrupt = true)
         job = scope.launch {
             var targets = emptyList<Target>()
             var loadedAt: LatLon? = null
@@ -47,7 +49,7 @@ class WhatsAround(private val app: TrekerApp, private val scope: CoroutineScope)
                             list.add(Target(it.placeId ?: it.name, if (it.kind.isNotBlank() && !it.name.contains(it.kind, true)) "${it.name}, ${it.kind.lowercase()}" else it.name, it.pos, true))
                         }
                     } catch (e: Exception) {
-                        app.speaker.say(e.message ?: "No offline map here.")
+                        app.speaker.say(e.message ?: tr("No offline map here."))
                     }
                     StreetMap.around(fix.pos)?.clusters?.forEach { list.add(Target("i${it.node}", it.spoken(), it.pos, false)) }
                     targets = list
@@ -68,7 +70,7 @@ class WhatsAround(private val app: TrekerApp, private val scope: CoroutineScope)
                         app.speaker.say(text, interrupt = true)
                     } else if (hit == null && lastKey != null && now - lastSpoke > 600) {
                         lastKey = null
-                        pointingAt.value = "Nothing in this direction"
+                        pointingAt.value = tr("Nothing in this direction")
                     }
                 }
                 delay(150)
@@ -78,7 +80,7 @@ class WhatsAround(private val app: TrekerApp, private val scope: CoroutineScope)
 
     fun stop() {
         job?.cancel(); job = null
-        if (running.value) { app.compass.stop(); app.speaker.say("What's Around wand off.", interrupt = true) }
+        if (running.value) { app.compass.stop(); app.speaker.say(tr("What's Around wand off."), interrupt = true) }
         running.value = false
         pointingAt.value = ""
     }

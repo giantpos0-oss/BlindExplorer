@@ -1,5 +1,7 @@
 package com.willwalsh.treker.backup
 
+import com.willwalsh.treker.tr
+
 import android.content.Context
 import android.net.Uri
 import com.willwalsh.treker.BuildConfig
@@ -57,14 +59,14 @@ object Backup {
         runCatching { JSONArray(ctx.getSharedPreferences("favorites", Context.MODE_PRIVATE).getString("list", "[]")).length() }.getOrDefault(0)
 
     /** The file name to suggest: .json without maps, .zip with them. */
-    fun fileName(date: String, withMaps: Boolean) = "BlindExplorer backup $date" + if (withMaps) ".zip" else ".json"
+    fun fileName(date: String, withMaps: Boolean) = tr("BlindExplorer backup %1\$s", date) + if (withMaps) ".zip" else ".json"
 
     /** Writes the backup to [to]. [progress] gets plain words as it goes. Returns a summary. */
     fun export(ctx: Context, to: Uri, withMaps: Boolean, progress: (String) -> Unit): String {
-        val out = ctx.contentResolver.openOutputStream(to, "w") ?: throw IllegalStateException("couldn't open that file")
+        val out = ctx.contentResolver.openOutputStream(to, "w") ?: throw IllegalStateException(tr("couldn't open that file"))
         if (!withMaps) {
             out.use { it.write(settingsJson(ctx, false).toString(2).toByteArray()) }
-            return "Backed up ${favoritesCount(ctx)} favorites and your settings."
+            return tr("Backed up %1\$s favorites and your settings.", favoritesCount(ctx))
         }
         val favorites = favoritesCount(ctx)
         ZipOutputStream(out.buffered(1 shl 16)).use { zip ->
@@ -83,14 +85,14 @@ object Backup {
                             val n = input.read(buf); if (n < 0) break
                             zip.write(buf, 0, n); done += n
                             val pct = (done * 100 / total).toInt()
-                            if (pct != shown) { shown = pct; progress("Backing up maps: $pct percent.") }
+                            if (pct != shown) { shown = pct; progress(tr("Backing up maps: %1\$s percent.", pct)) }
                         }
                     }
                     zip.closeEntry()
                 }
             }
         }
-        return "Backed up $favorites favorites and your settings" + (if (withMaps) ", with ${mapFiles().size / 2} maps." else ".")
+        return tr("Backed up %1\$s favorites and your settings", favorites) + (if (withMaps) tr(", with %1\$s maps.", mapFiles().size / 2) else ".")
     }
 
     /** Puts saved settings back; favorites are added to yours. Returns how many favorites were added. */
@@ -131,7 +133,7 @@ object Backup {
 
     /** Reads a backup from [from]. Returns a summary; BlindExplorer then needs to start again. */
     fun import(ctx: Context, from: Uri, progress: (String) -> Unit): String {
-        val input = (ctx.contentResolver.openInputStream(from) ?: throw IllegalStateException("couldn't open that file")).buffered(1 shl 16)
+        val input = (ctx.contentResolver.openInputStream(from) ?: throw IllegalStateException(tr("couldn't open that file"))).buffered(1 shl 16)
         // A plain JSON backup starts with "{"; a backup with maps is a zip.
         input.mark(4)
         val first = input.read()
@@ -140,7 +142,7 @@ object Backup {
             val o = JSONObject(input.use { it.readBytes().decodeToString() })
             if (o.optString("app") != "BlindExplorer") throw IllegalStateException("that isn't a BlindExplorer backup")
             val added = restorePrefs(ctx, o.optJSONObject("prefs") ?: JSONObject())
-            return "Restored your settings and added $added favorites."
+            return tr("Restored your settings and added %1\$s favorites.", added)
         }
         var sawAbout = false
         var addedFavorites = 0
@@ -160,7 +162,7 @@ object Backup {
                         val name = File(e.name).name
                         if (!(name.endsWith(".db") || name.endsWith(".tar"))) continue
                         val part = File(Offline.mapsDir, "$name.restore")
-                        progress("Restoring map $name.")
+                        progress(tr("Restoring map %1\$s.", name))
                         part.outputStream().use { zip.copyTo(it, 1 shl 16) }
                         staged.add(part to File(Offline.mapsDir, name))
                         if (name.endsWith(".db")) maps++
@@ -168,12 +170,12 @@ object Backup {
                 }
             }
         }
-        if (!sawAbout) { staged.forEach { it.first.delete() }; throw IllegalStateException("that isn't a BlindExplorer backup") }
+        if (!sawAbout) { staged.forEach { it.first.delete() }; throw IllegalStateException(tr("that isn't a BlindExplorer backup")) }
         // Only once the whole backup has been read do restored maps replace the ones here.
         if (staged.isNotEmpty()) {
             Offline.installed.map { it.id }.forEach { Offline.close(it) }
             for ((part, dest) in staged) { dest.delete(); part.renameTo(dest) }
         }
-        return "Restored your settings, added $addedFavorites favorites" + (if (maps > 0) ", and restored $maps maps." else ".")
+        return tr("Restored your settings, added %1\$s favorites", addedFavorites) + (if (maps > 0) tr(", and restored %1\$s maps.", maps) else ".")
     }
 }

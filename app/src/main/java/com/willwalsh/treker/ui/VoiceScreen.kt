@@ -1,5 +1,7 @@
 package com.willwalsh.treker.ui
 
+import com.willwalsh.treker.tr
+
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,11 +38,11 @@ fun VoiceControlSwitch() {
     val app = LocalContext.current.applicationContext as TrekerApp
     val v = app.voice
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) v.start() else app.speaker.say("Voice control needs the microphone. You can allow it in your phone's settings for BlindExplorer.", true)
+        if (granted) v.start() else app.speaker.say(tr("Voice control needs the microphone. You can allow it in your phone's settings for BlindExplorer."), true)
     }
     val choosing = remember { mutableStateOf(false) }
     fun go() { if (v.hasMicPermission) v.start() else ask.launch(Manifest.permission.RECORD_AUDIO) }
-    SwitchRow("Voice control", v.state.value != VoiceControl.State.OFF) { on ->
+    SwitchRow(tr("Voice control"), v.state.value != VoiceControl.State.OFF) { on ->
         if (!on) v.stop()
         else if (!app.settings.recognizerChosen) choosing.value = true
         else go()
@@ -50,10 +52,10 @@ fun VoiceControlSwitch() {
         var pick by remember { mutableStateOf(app.settings.recognizer) }
         AlertDialog(
             onDismissRequest = { choosing.value = false },
-            title = { Text("Choose speech recognition") },
+            title = { Text(tr("Choose speech recognition")) },
             text = {
                 Column(Modifier.selectableGroup()) {
-                    Text("Voice control downloads what it needs now. You can change this later in Settings and help, Voice control.", fontSize = 16.sp)
+                    Text(tr("Voice control downloads what it needs now. You can change this later in Settings and help, Voice control."), fontSize = 16.sp)
                     for (e in com.willwalsh.treker.SpeechEngine.entries) {
                         Row(Modifier.fillMaxWidth().selectable(selected = pick == e, role = Role.RadioButton) { pick = e }.padding(vertical = 8.dp)) {
                             RadioButton(selected = pick == e, onClick = null)
@@ -65,8 +67,8 @@ fun VoiceControlSwitch() {
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { choosing.value = false; v.setEngine(pick); go() }) { Text("Continue") } },
-            dismissButton = { TextButton(onClick = { choosing.value = false }) { Text("Cancel") } },
+            confirmButton = { TextButton(onClick = { choosing.value = false; v.setEngine(pick); go() }) { Text(tr("Continue")) } },
+            dismissButton = { TextButton(onClick = { choosing.value = false }) { Text(tr("Cancel")) } },
         )
     }
 }
@@ -79,28 +81,28 @@ fun VoiceControlSection() {
         VoiceControlSwitch()
         Text(v.status.value, fontSize = 17.sp, modifier = Modifier.padding(vertical = 4.dp).semantics { liveRegion = LiveRegionMode.Polite })
         if (v.modelStatus.value.isNotBlank()) Text(v.modelStatus.value, fontSize = 16.sp)
-        if (v.heard.value.isNotBlank()) Text("Last heard: ${v.heard.value}", fontSize = 16.sp)
+        if (v.heard.value.isNotBlank()) Text(tr("Last heard: %1\$s", v.heard.value), fontSize = 16.sp)
         val s = app.settings
-        Choices("Speech recognition", com.willwalsh.treker.SpeechEngine.entries.map { it to it.label }, s.recognizer) { v.setEngine(it) }
+        Choices(tr("Speech recognition"), com.willwalsh.treker.SpeechEngine.entries.map { it to it.label }, s.recognizer) { v.setEngine(it) }
         Text(s.recognizer.about, fontSize = 16.sp)
         if (s.recognizer != com.willwalsh.treker.SpeechEngine.PARAKEET && v.parakeetDownloaded)
-            BigButton("Delete Parakeet, freeing about 700 megabytes") { v.deleteParakeet() }
-        Choices("Microphone", com.willwalsh.treker.VoiceMic.entries.map { it to it.label }, s.voiceMic) {
+            BigButton(tr("Delete Parakeet, freeing about 700 megabytes")) { v.deleteParakeet() }
+        Choices(tr("Microphone"), com.willwalsh.treker.VoiceMic.entries.map { it to it.label }, s.voiceMic) {
             s.voiceMic = it
             v.restartMic()
         }
-        if (v.micInUse.value.isNotBlank() && v.state.value != VoiceControl.State.OFF) Text("Listening through ${v.micInUse.value}.", fontSize = 16.sp)
-        Text("With A headset's, when one is connected, voice control listens through your headset's microphone whenever one is connected: " +
-            "wired, USB or Bluetooth, Meta glasses included, so you don't have to talk to your phone. It switches by itself when you connect or disconnect one. " +
-            "A Bluetooth headset has to go into call mode for its microphone, so while voice control is on, its sound may be a little lower in quality. " +
-            "Choose The phone's own to keep listening through the phone.", fontSize = 16.sp)
-        Choices("Pause before I stop listening", com.willwalsh.treker.ListenPause.entries.map { it to it.label }, s.listenPause) { s.listenPause = it }
-        Text("How long a pause means you've finished speaking. Choose Long or Very long if you speak slowly, stutter, or need time to think. " +
-            "If you stop in the middle, like directions to the, BlindExplorer waits for the rest.", fontSize = 16.sp)
-        Text("Say wake up, wait for the two rising beeps, then say what you want. You can keep giving commands; say go to sleep when you're done. " +
-            "After two quiet minutes it goes back to sleep by itself. Say stop listening to turn voice control off.", fontSize = 16.sp,
+        if (v.micInUse.value.isNotBlank() && v.state.value != VoiceControl.State.OFF) Text(tr("Listening through %1\$s.", v.micInUse.value), fontSize = 16.sp)
+        Text(tr("With A headset's, when one is connected, voice control listens through your headset's microphone whenever one is connected: ") +
+            tr("wired, USB or Bluetooth, Meta glasses included, so you don't have to talk to your phone. It switches by itself when you connect or disconnect one. ") +
+            tr("A Bluetooth headset has to go into call mode for its microphone, so while voice control is on, its sound may be a little lower in quality. ") +
+            tr("Choose The phone's own to keep listening through the phone."), fontSize = 16.sp)
+        Choices(tr("Pause before I stop listening"), com.willwalsh.treker.ListenPause.entries.map { it to it.label }, s.listenPause) { s.listenPause = it }
+        Text(tr("How long a pause means you've finished speaking. Choose Long or Very long if you speak slowly, stutter, or need time to think. ") +
+            tr("If you stop in the middle, like directions to the, BlindExplorer waits for the rest."), fontSize = 16.sp)
+        Text(tr("Say wake up, wait for the two rising beeps, then say what you want. You can keep giving commands; say go to sleep when you're done. ") +
+            tr("After two quiet minutes it goes back to sleep by itself. Say stop listening to turn voice control off."), fontSize = 16.sp,
             modifier = Modifier.padding(vertical = 8.dp))
-        Heading("What you can say")
+        Heading(tr("What you can say"))
         Text(CommandRunner.HELP, fontSize = 16.sp)
     }
 }

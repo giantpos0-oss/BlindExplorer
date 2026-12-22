@@ -1,5 +1,7 @@
 package com.willwalsh.treker.explore
 
+import com.willwalsh.treker.tr
+
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import com.willwalsh.treker.DirectionStyle
@@ -36,7 +38,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     /** The last intersection and place announced, shown on the Explore tab's switches. */
     val lastIntersection = mutableStateOf<String?>(null)
     val lastPlace = mutableStateOf<String?>(null)
-    val status = mutableStateOf("Waiting for GPS")
+    val status = mutableStateOf(tr("Waiting for GPS"))
 
     private var lastLookupAt: LatLon? = null
     private var lastLookupTime = 0L
@@ -82,14 +84,14 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         fix.course?.let { lastCourse = it; lastCourseTime = System.currentTimeMillis() }
         updateTravelMode(fix)
         val weak = fix.accuracy > MAX_ACCURACY
-        status.value = if (weak) "GPS is weak, accurate to about ${Geo.distanceWords(fix.accuracy.toDouble(), settings.units)}"
-        else "GPS good, accurate to about ${Geo.distanceWords(fix.accuracy.toDouble(), settings.units)}"
+        status.value = if (weak) tr("GPS is weak, accurate to about %1\$s", Geo.distanceWords(fix.accuracy.toDouble(), settings.units))
+        else tr("GPS good, accurate to about %1\$s", Geo.distanceWords(fix.accuracy.toDouble(), settings.units))
         // GPS accuracy wobbles around any cutoff. Only a change that lasts counts: weak for 20 seconds,
         // or good (with a margin) for 15 seconds. Then it's said at most once every 3 minutes.
         val now = System.currentTimeMillis()
         // Low-power fixes while you're still are rough by design: they don't change anything.
         if (app.location.lowPower) {
-            status.value = "Saving battery while you're still. GPS will be precise again as soon as you move."
+            status.value = tr("Saving battery while you're still. GPS will be precise again as soon as you move.")
             return
         }
         preciseRun = if (fix.accuracy <= MAX_ACCURACY) preciseRun + 1 else 0
@@ -104,7 +106,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                 gpsChangeSince = 0L
                 if (settings.liveExploration && settings.announceGps && now - lastGpsSpoken > 180_000) {
                     lastGpsSpoken = now
-                    say(if (gpsWeak) "GPS signal weak. Street and place announcements paused." else "GPS signal good again.")
+                    say(if (gpsWeak) tr("GPS signal weak. Street and place announcements paused.") else tr("GPS signal good again."))
                 }
             }
         }
@@ -112,7 +114,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         if (!Offline.hasMapFor(fix.pos)) {
             if (!noMapWarned) {
                 noMapWarned = true
-                say("There's no offline map for where you are. Download one in Settings and help, under Offline maps.")
+                say(tr("There's no offline map for where you are. Download one in Settings and help, under Offline maps."))
             }
             return
         }
@@ -166,7 +168,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                 raw.city?.let { spokenAreas[LiveItem.CITY] = it }
                 raw.neighborhood?.let { spokenAreas[LiveItem.NEIGHBORHOOD] = it }
                 // At start, just this: welcome, the street, the city, and that GPS is ready.
-                say(listOfNotNull("Welcome to Blind Explorer.", raw.street?.let { "On $it." }, raw.city?.let { "$it." }, "GPS ready.").joinToString(" "))
+                say(listOfNotNull(tr("Welcome to Blind Explorer."), raw.street?.let { tr("On %1\$s.", it) }, raw.city?.let { "$it." }, tr("GPS ready.")).joinToString(" "))
                 return@launch
             }
             val old = announcedArea
@@ -213,12 +215,12 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                 if (lastHere != null && now - lastHere < 600_000) return
                 if (on(item)) parts.add(if (v == Verbosity.DETAILED) detailed else new)
             }
-            changed(LiveItem.COUNTRY, info.country, old?.country, "Entering ${info.country}")
+            changed(LiveItem.COUNTRY, info.country, old?.country, tr("Entering %1\$s", info.country))
             val inUs = info.country == null || info.country == "United States"
-            changed(LiveItem.STATE, info.state, old?.state, if (inUs) "Entering the state of ${info.state}" else "Entering ${info.state}")
-            changed(LiveItem.COUNTY, info.county, old?.county, "Entering ${info.county}")
-            changed(LiveItem.CITY, info.city, old?.city, "Entering ${info.city}")
-            changed(LiveItem.NEIGHBORHOOD, info.neighborhood, old?.neighborhood, "Neighborhood: ${info.neighborhood}")
+            changed(LiveItem.STATE, info.state, old?.state, if (inUs) tr("Entering the state of %1\$s", info.state) else tr("Entering %1\$s", info.state))
+            changed(LiveItem.COUNTY, info.county, old?.county, tr("Entering %1\$s", info.county))
+            changed(LiveItem.CITY, info.city, old?.city, tr("Entering %1\$s", info.city))
+            changed(LiveItem.NEIGHBORHOOD, info.neighborhood, old?.neighborhood, tr("Neighborhood: %1\$s", info.neighborhood))
             // A U.K. postcode changes every few houses, so only its first part (SG1, the postcode district) is announced.
             val zipNow = postcodeArea(info.zip)
             if (on(LiveItem.ZIP) && !zipNow.isNullOrBlank() && zipNow != postcodeArea(old?.zip))
@@ -358,8 +360,8 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                         currentRefs = refsOf(near.way) + setOfNotNull(previousRefName(near.way))
                         if (on(LiveItem.STREET)) say(when (settings.streetVerbosity) {
                             Verbosity.BRIEF -> name
-                            Verbosity.NORMAL -> "On $name"
-                            Verbosity.DETAILED -> "On $name" + (near.way.kind.let { streetKind(it) }?.let { ", $it" } ?: "")
+                            Verbosity.NORMAL -> tr("On %1\$s", name)
+                            Verbosity.DETAILED -> tr("On %1\$s", name) + (near.way.kind.let { streetKind(it) }?.let { ", $it" } ?: "")
                         })
                     }
                 }
@@ -383,7 +385,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                     val dist = Geo.distanceWords(d, settings.units)
                     val here = street.value
                     // With Traffic lights at intersections on: " Traffic light." when the map has one there.
-                    val light = if (on(LiveItem.TRAFFIC_LIGHTS) && signalAt(i.pos)) " Traffic light." else ""
+                    val light = if (on(LiveItem.TRAFFIC_LIGHTS) && signalAt(i.pos)) tr(" Traffic light.") else ""
                     if (driving) {
                         // Like HumanWare in a vehicle: only the cross street, not the one you're on.
                         // Not the street you're on, nor the one the route has you on.
@@ -394,7 +396,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                     } else {
                         // Walking: a beep, then the kind of intersection and the streets, yours first.
                         val legs = map.legs(i)
-                        val kind = if (legs >= 3) "$legs-way intersection." else "Intersection."
+                        val kind = if (legs >= 3) tr("%1\$s-way intersection.", legs) else tr("Intersection.")
                         lastIntersection.value = "${i.crossing(here)}, $dist"
                         app.speaker.beep()
                         say(when (settings.intersectionVerbosity) {
@@ -457,13 +459,13 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     /** What kind of street it is, in plain words, for detailed street announcements. */
     private fun streetKind(highway: String): String? = when (highway) {
         "motorway", "trunk" -> "highway"
-        "primary", "secondary" -> "major road"
-        "tertiary" -> "through street"
-        "residential", "living_street", "unclassified" -> "residential street"
-        "service" -> "service road"
-        "pedestrian" -> "pedestrian street"
+        "primary", "secondary" -> tr("major road")
+        "tertiary" -> tr("through street")
+        "residential", "living_street", "unclassified" -> tr("residential street")
+        "service" -> tr("service road")
+        "pedestrian" -> tr("pedestrian street")
         "footway", "path" -> "footpath"
-        "cycleway" -> "bike path"
+        "cycleway" -> tr("bike path")
         "steps" -> "stairs"
         else -> null
     }
@@ -517,9 +519,9 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         val h = heading ?: fix.course ?: lastCourse?.takeIf { System.currentTimeMillis() - lastCourseTime < 120_000 }
         val streetName = street.value ?: area.value?.street
         val n = map.nextIntersection(fix.pos, h, streetName) ?: return null
-        val ways = if (n.legs >= 3) "${n.legs} ways, " else ""
-        val light = if (on(LiveItem.TRAFFIC_LIGHTS) && signalAt(n.intersection.pos)) " Traffic light." else ""
-        return "Next intersection in ${Geo.distanceWords(n.distance, settings.units)}. $ways${n.intersection.crossing(streetName)}.$light"
+        val ways = if (n.legs >= 3) tr("%1\$s ways, ", n.legs) else ""
+        val light = if (on(LiveItem.TRAFFIC_LIGHTS) && signalAt(n.intersection.pos)) tr(" Traffic light.") else ""
+        return tr("Next intersection in %1\$s. %2\$s%3\$s.%4\$s", Geo.distanceWords(n.distance, settings.units), ways, n.intersection.crossing(streetName), light)
     }
 
     /** Whether the offline map has a traffic light at an intersection. */
@@ -535,7 +537,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     suspend fun whereAmI(): String {
         com.willwalsh.treker.diag.AppLog.i("Explore", "Where am I asked")
         if (app.guidance.active.value) return app.guidance.whereAmIOnRoute()
-        val fix = app.location.fix.value ?: return "No GPS position yet."
+        val fix = app.location.fix.value ?: return tr("No GPS position yet.")
         val parts = ArrayList<String>()
         // Heading: the way you're walking, else the way the phone points (read briefly), else the way you last walked.
         val heading = fix.course ?: app.compass.heading.value ?: run {
@@ -545,12 +547,12 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                 app.compass.heading.value.also { app.compass.stop() }
             }
         } ?: lastCourse?.takeIf { System.currentTimeMillis() - lastCourseTime < 120_000 }
-        heading?.let { parts.add("Heading ${Geo.compassWord(it)}.") }
+        heading?.let { parts.add(tr("Heading %1\$s.", Geo.compassWord(it))) }
         val level = settings.whereAmIVerbosity
         parts.addAll(placeWords(fix, withCity = level != Verbosity.BRIEF, details = level == Verbosity.DETAILED))
         if (level != Verbosity.BRIEF) nextIntersectionWords(fix, heading)?.let { parts.add(it) }
         gpsWords(fix, level)?.let { parts.add(it) }
-        return if (parts.isEmpty()) "Looking up where you are." else parts.joinToString(" ")
+        return if (parts.isEmpty()) tr("Looking up where you are.") else parts.joinToString(" ")
     }
 
     /**
@@ -563,8 +565,8 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         val city = a?.city?.takeIf { withCity }
         val out = ArrayList<String>()
         when {
-            place != null -> out.add("Near $place" + (city?.let { ", $it" } ?: "") + ".")
-            city != null -> out.add("Near $city.")
+            place != null -> out.add(tr("Near %1\$s", place) + (city?.let { ", $it" } ?: "") + ".")
+            city != null -> out.add(tr("Near %1\$s.", city))
         }
         if (details && a != null) {
             val more = listOfNotNull(a.neighborhood?.takeIf { it != a.city }, a.zip, a.county, a.state)
@@ -575,16 +577,16 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
 
     /** How good GPS is: always said in detail, otherwise only when it's rough. */
     fun gpsWords(fix: Fix, level: Verbosity): String? = when {
-        fix.accuracy > MAX_ACCURACY -> "GPS is only accurate to about ${Geo.distanceWords(fix.accuracy.toDouble(), settings.units)}."
-        level == Verbosity.DETAILED -> "GPS accurate to about ${Geo.distanceWords(fix.accuracy.toDouble(), settings.units)}."
+        fix.accuracy > MAX_ACCURACY -> tr("GPS is only accurate to about %1\$s.", Geo.distanceWords(fix.accuracy.toDouble(), settings.units))
+        level == Verbosity.DETAILED -> tr("GPS accurate to about %1\$s.", Geo.distanceWords(fix.accuracy.toDouble(), settings.units))
         else -> null
     }
 
     /** The nearest intersection, for the "Nearest intersection" button. */
     suspend fun nearestIntersection(): String {
-        val fix = app.location.fix.value ?: return "No GPS position yet."
-        val map = StreetMap.around(fix.pos) ?: return "There's no offline map for where you are."
-        val i = map.clusters.minByOrNull { Geo.distance(fix.pos, it.pos) } ?: return "No intersections nearby."
+        val fix = app.location.fix.value ?: return tr("No GPS position yet.")
+        val map = StreetMap.around(fix.pos) ?: return tr("There's no offline map for where you are.")
+        val i = map.clusters.minByOrNull { Geo.distance(fix.pos, it.pos) } ?: return tr("No intersections nearby.")
         return words(i.spoken(), direction(fix, i.pos), Geo.distanceWords(Geo.distance(fix.pos, i.pos), settings.units))
     }
 
@@ -603,4 +605,4 @@ fun postcodeArea(zip: String?): String? {
 }
 
 /** "zip code" for U.S. zip codes, "postcode" for ones with letters in them. */
-fun zipWord(zip: String): String = if (zip.any { it.isLetter() }) "postcode" else "zip code"
+fun zipWord(zip: String): String = if (zip.any { it.isLetter() }) "postcode" else tr("zip code")

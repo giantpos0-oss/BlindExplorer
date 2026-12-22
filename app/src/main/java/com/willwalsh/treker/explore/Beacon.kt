@@ -1,5 +1,7 @@
 package com.willwalsh.treker.explore
 
+import com.willwalsh.treker.tr
+
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -48,9 +50,9 @@ class Beacon(private val app: TrekerApp, private val scope: CoroutineScope) {
         app.compass.start()
         val f = app.location.fix.value
         val d = f?.let { Geo.distance(it.pos, place.pos) }
-        app.speaker.say("Beacon on ${place.name}" + (d?.let { ", ${Geo.distanceWords(it, app.settings.units)}" } ?: "") +
+        app.speaker.say(tr("Beacon on %1\$s", place.name) + (d?.let { ", ${Geo.distanceWords(it, app.settings.units)}" } ?: "") +
             (f?.let { app.explorer.direction(it, place.pos).takeIf { w -> w.isNotBlank() }?.let { w -> ", $w" } } ?: "") +
-            ". Higher and faster beeps mean closer; a double beep means you're facing it.", true)
+            tr(". Higher and faster beeps mean closer; a double beep means you're facing it."), true)
         job = scope.launch(Dispatchers.Default) { loop() }
     }
 
@@ -61,14 +63,14 @@ class Beacon(private val app: TrekerApp, private val scope: CoroutineScope) {
             app.compass.stop()
             target.value = null
             status.value = ""
-            if (!silent) app.speaker.say("Beacon off.", true)
+            if (!silent) app.speaker.say(tr("Beacon off."), true)
         }
     }
 
     /** "Where is it": distance and direction, in words. */
     fun tell() {
-        val p = target.value ?: return app.speaker.say("No beacon on.", true)
-        val f = app.location.fix.value ?: return app.speaker.say("No GPS position yet.", true)
+        val p = target.value ?: return app.speaker.say(tr("No beacon on."), true)
+        val f = app.location.fix.value ?: return app.speaker.say(tr("No GPS position yet."), true)
         app.speaker.say(words(p, f), true)
     }
 
@@ -95,7 +97,7 @@ class Beacon(private val app: TrekerApp, private val scope: CoroutineScope) {
             if (d <= app.settings.arrivalDistance.meters.coerceAtLeast(f.accuracy.toDouble().coerceAtMost(15.0))) {
                 tone(880.0, 0.0, 90); delay(130); tone(1175.0, 0.0, 90); delay(130); tone(1568.0, 0.0, 140)
                 delay(300)
-                app.speaker.say("You've reached ${p.name}. Beacon off.", true)
+                app.speaker.say(tr("You've reached %1\$s. Beacon off.", p.name), true)
                 job = null
                 kotlinx.coroutines.withContext(Dispatchers.Main) { stop(silent = true) }
                 return

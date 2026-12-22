@@ -1,5 +1,7 @@
 package com.willwalsh.treker.help
 
+import com.willwalsh.treker.tr
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -47,8 +49,8 @@ object VisualHelp {
             val pi = PendingIntent.getActivity(ctx, 41, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             nm.notify(41, NotificationCompat.Builder(ctx, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_menu_call)
-                .setContentTitle("Call ${h.label}")
-                .setContentText("Tap to open ${h.label} for help with the last few feet.")
+                .setContentTitle(tr("Call %1\$s", h.label))
+                .setContentText(tr("Tap to open %1\$s for help with the last few feet.", h.label))
                 .setContentIntent(pi).setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .build())

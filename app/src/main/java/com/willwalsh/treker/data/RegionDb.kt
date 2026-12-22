@@ -1,5 +1,7 @@
 package com.willwalsh.treker.data
 
+import com.willwalsh.treker.tr
+
 import android.database.sqlite.SQLiteDatabase
 import org.json.JSONObject
 import java.io.File
@@ -298,21 +300,21 @@ class RegionDb(val file: File) {
                 arrayOf(num, pattern)).use { c ->
                 while (c.moveToNext()) {
                     val line = listOfNotNull("${c.getString(0)} ${c.getString(1)}", c.getString(2)?.ifBlank { null }, c.getString(3)?.ifBlank { null }).joinToString(", ")
-                    out.add(Place("${c.getString(0)} ${c.getString(1)}", LatLon(c.getDouble(4), c.getDouble(5)), line, "Address"))
+                    out.add(Place("${c.getString(0)} ${c.getString(1)}", LatLon(c.getDouble(4), c.getDouble(5)), line, tr("Address")))
                 }
             }
             if (out.isEmpty()) {
                 // No exact house: offer the street itself.
-                streets(pattern, 10).forEach { out.add(it.copy(kind = "Street, house $num not found")) }
+                streets(pattern, 10).forEach { out.add(it.copy(kind = tr("Street, house %1\$s not found", num))) }
             }
         }
         // Apostrophes, periods and dashes don't matter: "mcdonalds" finds McDonald's, "walmart" finds Wal-Mart.
         val like = "%" + q.replace("%", "").replace("_", "\\_").replace(Regex("['’.\\-]"), "") + "%"
-        val plain = "REPLACE(REPLACE(REPLACE(REPLACE(name, '''', ''), '’', ''), '.', ''), '-', '')"
+        val plain = tr("REPLACE(REPLACE(REPLACE(REPLACE(name, '''', ''), '’', ''), '.', ''), '-', '')")
         // Nearest first, so a chain with hundreds of stores gives you the ones close by.
         val order = if (near != null) {
             val k = Math.cos(Math.toRadians(near.lat)).let { it * it }
-            " ORDER BY (lat - ${near.lat}) * (lat - ${near.lat}) + (lon - ${near.lon}) * (lon - ${near.lon}) * $k"
+            tr(" ORDER BY (lat - %1\$s) * (lat - %2\$s) + (lon - %3\$s) * (lon - %4\$s) * %5\$s", near.lat, near.lat, near.lon, near.lon, k)
         } else ""
         db.rawQuery("SELECT id, name, kind, lat, lon, address, osm FROM pois WHERE $plain LIKE ? ESCAPE '\\' OR kind LIKE ? ESCAPE '\\'$order LIMIT 400",
             arrayOf(like, like)).use { c ->
@@ -354,7 +356,7 @@ class RegionDb(val file: File) {
                 val n = b.remaining() / 12
                 b.position((n / 2) * 12)
                 val pos = LatLon(b.int / 1e6, b.int / 1e6)
-                out.add(Place(c.getString(0), pos, "", "Street"))
+                out.add(Place(c.getString(0), pos, "", tr("Street")))
             }
         }
         return out

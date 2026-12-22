@@ -1,5 +1,7 @@
 package com.willwalsh.treker.nav
 
+import com.willwalsh.treker.tr
+
 import android.content.Context
 import com.valhalla.valhalla.Valhalla
 import com.valhalla.valhalla.config.ValhallaConfigFactory
@@ -62,11 +64,11 @@ class Router(private val context: Context) {
 
     @Synchronized
     private fun engineFor(p: LatLon): Valhalla {
-        val region = Offline.regionFor(p) ?: throw Exception("No offline map covers your location, so no route can be made. Download the map for this area in Settings and help.")
+        val region = Offline.regionFor(p) ?: throw Exception(tr("No offline map covers your location, so no route can be made. Download the map for this area in Settings and help."))
         if (engineRegion == region.id) engine?.let { return it }
         engine?.close()
         val tar = Regions.tilesFile(region.id)
-        if (!tar.exists()) throw Exception("The routing part of the ${region.name} map is missing. Download the map again.")
+        if (!tar.exists()) throw Exception(tr("The routing part of the %1\$s map is missing. Download the map again.", region.name))
         val config = ValhallaConfigFactory.usingTileExtract(tar.absolutePath)
         val manager = ValhallaConfigManager(context, ValhallaFile(context, "valhalla-${region.id}.json"))
         return Valhalla(context, config, manager).also { engine = it; engineRegion = region.id }
@@ -111,11 +113,11 @@ class Router(private val context: Context) {
     }
 
     private fun friendly(msg: String?): String = when {
-        msg == null -> "Couldn't make a route."
+        msg == null -> tr("Couldn't make a route.")
         msg.contains("No path could be found", true) || msg.contains("442") -> "No route found between here and there."
         msg.contains("No suitable edges", true) || msg.contains("171") -> "Couldn't find a street or path near the start or the destination."
         msg.contains("exceeds", true) -> "That destination is too far for the offline map."
-        else -> "Couldn't make a route: $msg"
+        else -> tr("Couldn't make a route: %1\$s", msg)
     }
 
     /**

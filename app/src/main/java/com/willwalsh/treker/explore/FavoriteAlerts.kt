@@ -1,5 +1,7 @@
 package com.willwalsh.treker.explore
 
+import com.willwalsh.treker.tr
+
 import com.willwalsh.treker.TrekerApp
 import com.willwalsh.treker.data.Geo
 import com.willwalsh.treker.location.Fix
@@ -30,7 +32,7 @@ class FavoriteAlerts(private val app: TrekerApp) {
             com.willwalsh.treker.diag.AppLog.i("Favorites", "Near ${p.name}")
             app.scope.launch {
                 app.beacon.arrivalTune()
-                app.speaker.say("Near ${p.name}, ${Geo.distanceWords(d, app.settings.units)}.", false)
+                app.speaker.say(tr("Near %1\$s, %2\$s.", p.name, Geo.distanceWords(d, app.settings.units)), false)
             }
         }
     }

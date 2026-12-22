@@ -1,5 +1,7 @@
 package com.willwalsh.treker.update
 
+import com.willwalsh.treker.tr
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -85,15 +87,15 @@ object Updater {
     /** The Check for new updates button. */
     suspend fun checkNow() {
         busy.value = true
-        status.value = "Checking for updates."
+        status.value = tr("Checking for updates.")
         try {
             val u = find()
             prefs.edit().putLong("last_check", System.currentTimeMillis()).apply()
             available.value = u
-            status.value = if (u == null) "$appName is up to date. You have version $current."
-                else "Version ${u.version} is available. You have version $current."
+            status.value = if (u == null) tr("%1\$s is up to date. You have version %2\$s.", appName, current)
+                else tr("Version %1\$s is available. You have version %2\$s.", u.version, current)
         } catch (e: Exception) {
-            status.value = "Couldn't check for updates. Check your internet connection and try again."
+            status.value = tr("Couldn't check for updates. Check your internet connection and try again.")
         } finally { busy.value = false }
         say(status.value)
     }
@@ -109,7 +111,7 @@ object Updater {
             if (a.optString("name") == apkName) url = a.optString("browser_download_url", url)
         }
         val notes = runCatching { notesSince(get("https://raw.githubusercontent.com/$repo/v$version/docs/release-notes.md")) }
-            .getOrElse { listOf("Release notes aren't available right now.") }
+            .getOrElse { listOf(tr("Release notes aren't available right now.")) }
         Update(version, notes, url)
     }
 
@@ -120,7 +122,7 @@ object Updater {
         for (raw in md.lines()) {
             val line = raw.trim()
             val v = Regex("^##\\s+Version\\s+([0-9.]+)").find(line)?.groupValues?.get(1)
-            if (v != null) { keep = compare(v, current) > 0; if (keep) out.add("Version $v"); continue }
+            if (v != null) { keep = compare(v, current) > 0; if (keep) out.add(tr("Version %1\$s", v)); continue }
             if (!keep || line.isEmpty() || line.startsWith("# ")) continue
             out.add(line.removePrefix("- ").replace("**", "").replace("`", ""))
         }
@@ -151,8 +153,8 @@ object Updater {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(app, CHANNEL).setSmallIcon(icon)
-            .setContentTitle("$appName ${u.version} is available")
-            .setContentText("Tap to see what's new and install the update.")
+            .setContentTitle(tr("%1\$s %2\$s is available", appName, u.version))
+            .setContentText(tr("Tap to see what's new and install the update."))
             .setContentIntent(open).setAutoCancel(true).build()
         runCatching { NotificationManagerCompat.from(app).notify(NOTIFY_ID, n) }
     }
@@ -160,7 +162,7 @@ object Updater {
     /** The Download and install update button. */
     suspend fun install(u: Update) {
         if (!app.packageManager.canRequestPackageInstalls()) {
-            status.value = "First allow $appName to install updates. Turn on Allow from this source, then come back and choose Download and install update again."
+            status.value = tr("First allow %1\$s to install updates. Turn on Allow from this source, then come back and choose Download and install update again.", appName)
             say(status.value)
             runCatching {
                 app.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${app.packageName}"))
@@ -169,7 +171,7 @@ object Updater {
             return
         }
         busy.value = true
-        status.value = "Downloading version ${u.version}."
+        status.value = tr("Downloading version %1\$s.", u.version)
         say(status.value)
         try {
             withContext(Dispatchers.IO) {
@@ -193,7 +195,7 @@ object Updater {
                                 out.write(buf, 0, n); done += n
                                 if (total > 0) {
                                     val pct = (done * 100 / total).toInt()
-                                    status.value = "Downloading, $pct percent."
+                                    status.value = tr("Downloading, %1\$s percent.", pct)
                                     if (pct >= lastSaid + 25) { lastSaid = pct - pct % 25; if (pct < 100) say("$pct percent.") }
                                 }
                             }
@@ -206,10 +208,10 @@ object Updater {
                     session.commit(done2.intentSender)
                 }
             }
-            status.value = "Downloaded. Confirm the install when Android asks."
+            status.value = tr("Downloaded. Confirm the install when Android asks.")
             say(status.value)
         } catch (e: Exception) {
-            status.value = "The update didn't download. Check your internet connection and try again."
+            status.value = tr("The update didn't download. Check your internet connection and try again.")
             say(status.value)
         } finally { busy.value = false }
     }
@@ -232,12 +234,12 @@ class InstallResult : BroadcastReceiver() {
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 runCatching { context.startActivity(confirm) }
             }
-            PackageInstaller.STATUS_SUCCESS -> Updater.result("Update installed.")
-            PackageInstaller.STATUS_FAILURE_ABORTED -> Updater.result("Install cancelled. Choose Download and install update to try again.")
+            PackageInstaller.STATUS_SUCCESS -> Updater.result(tr("Update installed."))
+            PackageInstaller.STATUS_FAILURE_ABORTED -> Updater.result(tr("Install cancelled. Choose Download and install update to try again."))
             PackageInstaller.STATUS_FAILURE_CONFLICT, PackageInstaller.STATUS_FAILURE_INCOMPATIBLE ->
-                Updater.result("The update couldn't be installed over this copy of the app.")
-            PackageInstaller.STATUS_FAILURE_STORAGE -> Updater.result("Not enough storage space to install the update.")
-            else -> Updater.result("The update didn't install. Try again in a moment.")
+                Updater.result(tr("The update couldn't be installed over this copy of the app."))
+            PackageInstaller.STATUS_FAILURE_STORAGE -> Updater.result(tr("Not enough storage space to install the update."))
+            else -> Updater.result(tr("The update didn't install. Try again in a moment."))
         }
     }
 }

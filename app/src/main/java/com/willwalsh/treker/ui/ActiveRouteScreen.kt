@@ -1,5 +1,7 @@
 package com.willwalsh.treker.ui
 
+import com.willwalsh.treker.tr
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,11 +40,11 @@ fun ActiveRouteScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         when (AppNav.routePage.value) {
             STEPS -> {
-                if (g.steps.isEmpty()) Text("No more instructions.", fontSize = 17.sp)
+                if (g.steps.isEmpty()) Text(tr("No more instructions."), fontSize = 17.sp)
                 g.steps.forEachIndexed { i, step -> Text("${i + 1}. $step", fontSize = 18.sp, modifier = Modifier.padding(vertical = 6.dp)) }
             }
             ANNOUNCE -> {
-                Text("What's announced while you're being guided, in every travel mode. The Explore tab's switches are used when you're not being guided.",
+                Text(tr("What's announced while you're being guided, in every travel mode. The Explore tab's switches are used when you're not being guided."),
                     fontSize = 16.sp)
                 for (item in LiveItem.entries) SwitchRow(item.label, s.isOn(item, guiding = true)) { s.set(item, it, guiding = true) }
             }
@@ -51,38 +53,38 @@ fun ActiveRouteScreen() {
                 // Distances change every second; on screen they change only every 15 seconds or when the
                 // words change, like a new turn, so screen readers stay quick while you swipe.
                 val dest = g.destination.value?.name.orEmpty()
-                Text("${g.mode.value?.label ?: ""} guidance. To. $dest.", fontSize = 19.sp, modifier = Modifier.padding(top = 8.dp))
+                Text(tr("%1\$s guidance. To. %2\$s.", g.mode.value?.label ?: "", dest), fontSize = 19.sp, modifier = Modifier.padding(top = 8.dp))
                 val next by calmText { g.current.value }
                 val remaining by calmText { Geo.distanceWords(g.remaining.value, s.units) }
                 val traveled by calmText { Geo.distanceWords(g.traveled.value, s.units) }
                 val status by calmText { g.status.value }
-                if (next.isNotBlank()) Text("Next: $next", fontSize = 19.sp, modifier = Modifier.padding(vertical = 4.dp))
-                Text("Remaining: $remaining.", fontSize = 17.sp)
-                Text("Traveled: $traveled.", fontSize = 17.sp)
+                if (next.isNotBlank()) Text(tr("Next: %1\$s", next), fontSize = 19.sp, modifier = Modifier.padding(vertical = 4.dp))
+                Text(tr("Remaining: %1\$s.", remaining), fontSize = 17.sp)
+                Text(tr("Traveled: %1\$s.", traveled), fontSize = 17.sp)
                 if (status.isNotBlank()) Text(status, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
 
-                BigButton("Repeat instruction") { g.repeat() }
-                BigButton("Where am I") { scope.launch { app.speaker.say(app.explorer.whereAmI(), true) } }
-                BigButton("Recalculate route") { g.recalculate() }
+                BigButton(tr("Repeat instruction")) { g.repeat() }
+                BigButton(tr("Where am I")) { scope.launch { app.speaker.say(app.explorer.whereAmI(), true) } }
+                BigButton(tr("Recalculate route")) { g.recalculate() }
                 // Near the end, the camera opens ready to find the door; otherwise on crosswalks.
-                BigButton("Camera") {
+                BigButton(tr("Camera")) {
                     AppNav.camera.value = if (g.remaining.value < 100) com.willwalsh.treker.camera.CameraMode.DOOR
                         else com.willwalsh.treker.camera.CameraMode.CROSSWALK
                 }
                 if (s.arrivalHelp != com.willwalsh.treker.ArrivalHelp.OFF)
-                    BigButton("Call ${s.arrivalHelp.label}") { com.willwalsh.treker.help.VisualHelp.open(app, s.arrivalHelp) }
+                    BigButton(tr("Call %1\$s", s.arrivalHelp.label)) { com.willwalsh.treker.help.VisualHelp.open(app, s.arrivalHelp) }
                 g.destination.value?.let { d ->
-                    if (app.beacon.target.value == null) BigButton("Beacon on destination") { app.beacon.start(d) }
-                    else BigButton("Stop beacon") { app.beacon.stop() }
+                    if (app.beacon.target.value == null) BigButton(tr("Beacon on destination")) { app.beacon.start(d) }
+                    else BigButton(tr("Stop beacon")) { app.beacon.stop() }
                 }
                 BigButton(STEPS) { AppNav.routePage.value = STEPS }
                 BigButton(ANNOUNCE) { AppNav.routePage.value = ANNOUNCE }
-                BigButton("Report a route problem") {
+                BigButton(tr("Report a route problem")) {
                     app.location.fix.value?.pos?.let {
                         AppNav.report.value = ReportRequest(it, heard = g.current.value, problem = Problem.ROUTE)
                     }
                 }
-                BigButton("Stop guidance") { g.stop() }
+                BigButton(tr("Stop guidance")) { g.stop() }
             }
         }
     }

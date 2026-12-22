@@ -1,5 +1,7 @@
 package com.willwalsh.treker.ui
 
+import com.willwalsh.treker.tr
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -59,29 +61,29 @@ fun RoutesScreen() {
         if (q.isEmpty()) return
         focus.clearFocus()
         searching = true
-        RouteSearch.note.value = "Searching."
+        RouteSearch.note.value = tr("Searching.")
         scope.launch {
             val here = app.location.fix.value?.pos
             val list = try {
                 Offline.search(q, here)
             } catch (e: Exception) {
-                RouteSearch.note.value = e.message ?: "Search didn't work."; searching = false
+                RouteSearch.note.value = e.message ?: tr("Search didn't work."); searching = false
                 app.speaker.say(RouteSearch.note.value, true); return@launch
             }
             RouteSearch.results.value = list
-            RouteSearch.note.value = if (list.isEmpty()) "Nothing found for $q." else "${list.size} results."
+            RouteSearch.note.value = if (list.isEmpty()) tr("Nothing found for %1\$s.", q) else "${list.size} results."
             searching = false
             app.speaker.say(RouteSearch.note.value, true)
         }
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-        Heading("Where to?")
+        Heading(tr("Where to?"))
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                label = { Text("Address or place name") },
+                label = { Text(tr("Address or place name")) },
                 singleLine = true,
                 modifier = Modifier.weight(1f).focusRequester(field),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -91,10 +93,10 @@ fun RoutesScreen() {
             Button(onClick = {
                 query = ""; RouteSearch.results.value = emptyList(); RouteSearch.note.value = ""
                 runCatching { field.requestFocus() }
-                app.speaker.say("Search cleared.", true)
-            }, modifier = Modifier.padding(start = 8.dp).heightIn(min = 56.dp)) { Text("Clear text", fontSize = 16.sp) }
+                app.speaker.say(tr("Search cleared."), true)
+            }, modifier = Modifier.padding(start = 8.dp).heightIn(min = 56.dp)) { Text(tr("Clear text"), fontSize = 16.sp) }
         }
-        BigButton(if (searching) "Searching" else "Search") { search() }
+        BigButton(if (searching) tr("Searching") else tr("Search")) { search() }
         if (RouteSearch.note.value.isNotBlank()) Text(RouteSearch.note.value, fontSize = 16.sp)
         val here = app.location.fix.value?.pos
         RouteSearch.results.value.forEach { p -> PlaceRow(p, here?.let { Geo.distance(it, p.pos) }, app) }

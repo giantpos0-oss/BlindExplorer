@@ -1,5 +1,7 @@
 package com.willwalsh.treker.browse
 
+import com.willwalsh.treker.tr
+
 import androidx.compose.runtime.mutableStateOf
 import com.willwalsh.treker.TrekerApp
 import com.willwalsh.treker.data.Geo
@@ -21,7 +23,7 @@ import com.willwalsh.treker.data.Way
  */
 class VirtualWalker(private val app: TrekerApp) {
     val position = mutableStateOf<LatLon?>(null)
-    val description = mutableStateOf("Map browsing hasn't started.")
+    val description = mutableStateOf(tr("Map browsing hasn't started."))
 
     private var area: StreetArea? = null
     private var node: Long? = null
@@ -44,18 +46,18 @@ class VirtualWalker(private val app: TrekerApp) {
 
     /** Starts at the street spot nearest [start] (your current position, or a place you chose). */
     suspend fun startAt(start: LatLon, label: String? = null) {
-        say("Loading streets.")
+        say(tr("Loading streets."))
         val a = StreetMap.around(start, 900.0)
-        if (a == null) { say("There's no offline map here. Download one in Settings and help, under Offline maps."); return }
+        if (a == null) { say(tr("There's no offline map here. Download one in Settings and help, under Offline maps.")); return }
         area = a
         val n = a.nearestNode(start)
-        if (n == null) { say("No streets found here."); return }
+        if (n == null) { say(tr("No streets found here.")); return }
         // Like the Trek: face north or east, whichever way the street runs.
         val options = directionsAt(n)
         val best = options.minByOrNull { minOf(Math.abs(Geo.angleDiff(0.0, it.bearing)), Math.abs(Geo.angleDiff(90.0, it.bearing))) } ?: return
         face(best)
         scan = null; placeList = null
-        say((if (label != null) "Browsing from $label. " else "") + facingWords())
+        say((if (label != null) tr("Browsing from %1\$s. ", label) else "") + facingWords())
     }
 
     private fun face(o: Option) {
@@ -64,7 +66,7 @@ class VirtualWalker(private val app: TrekerApp) {
     }
 
     /** "Main Street, heading north." */
-    private fun facingWords(): String = "${way?.name}, heading ${Geo.compassWord(heading())}."
+    private fun facingWords(): String = tr("%1\$s, heading %2\$s.", way?.name, Geo.compassWord(heading()))
 
     private data class Option(val way: Way, val node: Long, val index: Int, val dir: Int, val bearing: Double)
 
@@ -150,7 +152,7 @@ class VirtualWalker(private val app: TrekerApp) {
     /** "4-way intersection. Oak Avenue." The type, then the cross street or streets. */
     private fun arrivalWords(n: Long, street: String): String {
         val a = area ?: return ""
-        val inter = a.clusterIntersection(n) ?: return "Dead end."
+        val inter = a.clusterIntersection(n) ?: return tr("Dead end.")
         val legs = a.legs(inter)
         val cross = inter.streets.filter { it != street }
         val crossWords = when (cross.size) {
@@ -158,7 +160,7 @@ class VirtualWalker(private val app: TrekerApp) {
             1 -> cross[0]
             else -> cross.dropLast(1).joinToString(", ") + " and " + cross.last()
         }
-        return (if (legs >= 3) "$legs-way intersection. " else "Intersection. ") + "$crossWords."
+        return (if (legs >= 3) tr("%1\$s-way intersection. ", legs) else tr("Intersection. ")) + "$crossWords."
     }
 
     /** Forward to the next intersection (the Trek's 2 key). */
@@ -178,16 +180,16 @@ class VirtualWalker(private val app: TrekerApp) {
         val radius = pts.maxOf { Geo.distance(mid, it) } + 40
         val places = runCatching { com.willwalsh.treker.data.Offline.pois(mid, radius) }.getOrDefault(emptyList())
             .filter { p -> pts.zipWithNext().any { (x, y) -> StreetArea.distanceToSegment(p.pos, x, y) < 40 } }
-        if (places.isEmpty()) return say("$arrived No points of interest on this segment.")
+        if (places.isEmpty()) return say(tr("%1\$s No points of interest on this segment.", arrived))
         placeList = places.map { p -> listOf(p.name, p.address.takeIf { it.isNotBlank() }).filterNotNull().joinToString(", ") }
         placeAt = -1
-        say("$arrived ${places.size} point${if (places.size == 1) "" else "s"} of interest on this segment. " +
-            "Swipe left or right to hear them, down to go back to the map.")
+        say(tr("%1\$s %2\$s point%3\$s of interest on this segment. ", arrived, places.size, if (places.size == 1) "" else "s") +
+            tr("Swipe left or right to hear them, down to go back to the map."))
     }
 
     private fun go(): Step? {
-        val a = area ?: run { say("Map browsing hasn't started."); return null }
-        val step = walkAhead() ?: run { say("Dead end. Swipe down to turn around."); return null }
+        val a = area ?: run { say(tr("Map browsing hasn't started.")); return null }
+        val step = walkAhead() ?: run { say(tr("Dead end. Swipe down to turn around.")); return null }
         way = step.way; index = step.index; dir = step.dir; node = step.node
         position.value = a.nodes[step.node]
         maybeReload()
@@ -196,9 +198,9 @@ class VirtualWalker(private val app: TrekerApp) {
 
     /** Turn around (the Trek's 8 key). */
     fun turnAround() {
-        if (placeList != null) { placeList = null; return say("Back to the map. ${facingWords()}") }
+        if (placeList != null) { placeList = null; return say(tr("Back to the map. %1\$s", facingWords())) }
         scan = null
-        val w = way ?: return say("Map browsing hasn't started.")
+        val w = way ?: return say(tr("Map browsing hasn't started."))
         dir = -dir
         say(facingWords())
     }
@@ -214,7 +216,7 @@ class VirtualWalker(private val app: TrekerApp) {
             if ((left && placeAt == 0) || (!left && placeAt == list.size - 1)) app.speaker.beep()
             return say(list[placeAt])
         }
-        val n = node ?: return say("Map browsing hasn't started.")
+        val n = node ?: return say(tr("Map browsing hasn't started."))
         val list = scan ?: run {
             val h = heading()
             // One choice per street and direction, clockwise from the way you face.
@@ -229,7 +231,7 @@ class VirtualWalker(private val app: TrekerApp) {
             scanAt = 0
             distinct.also { scan = it }
         }
-        if (list.size < 2) return say("No other streets here. ${facingWords()}")
+        if (list.size < 2) return say(tr("No other streets here. %1\$s", facingWords()))
         scanAt = if (left) (scanAt - 1 + list.size) % list.size else (scanAt + 1) % list.size
         // The last street before coming back round to where you started.
         if ((left && scanAt == 1) || (!left && scanAt == list.size - 1)) app.speaker.beep()
@@ -239,25 +241,25 @@ class VirtualWalker(private val app: TrekerApp) {
 
     /** Where am I (the Trek's 5 key): heading, nearest address, nearest intersection. */
     suspend fun describe() {
-        val w = way ?: return say("Map browsing hasn't started.")
+        val w = way ?: return say(tr("Map browsing hasn't started."))
         val p = position.value ?: return
         val a = area ?: return
-        val parts = arrayListOf("Heading ${Geo.compassWord(heading())}.")
+        val parts = arrayListOf(tr("Heading %1\$s.", Geo.compassWord(heading())))
         val addr = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { com.willwalsh.treker.data.Offline.regionFor(p)?.nearestAddress(p, 60.0, w.name) }.getOrNull() }
-        parts.add("Near ${addr?.first ?: w.name}" + (addr?.second?.let { ", $it" } ?: "") + ".")
+        parts.add(tr("Near %1\$s", addr?.first ?: w.name) + (addr?.second?.let { ", $it" } ?: "") + ".")
         val i = a.clusters.minByOrNull { Geo.distance(p, it.pos) }
         if (i != null) {
             val d = Geo.distance(p, i.pos)
-            parts.add(if (d < 10) "At ${i.crossing(w.name)}." else "Nearest intersection, ${i.crossing(w.name)}, ${Geo.distanceWords(d, units)}.")
+            parts.add(if (d < 10) tr("At %1\$s.", i.crossing(w.name)) else tr("Nearest intersection, %1\$s, %2\$s.", i.crossing(w.name), Geo.distanceWords(d, units)))
         }
         say(parts.joinToString(" "))
     }
 
     /** Holding Where am I: the places around you, nearest first, to go through with left and right. */
     suspend fun nearbyPlaces() {
-        val p = position.value ?: return say("Map browsing hasn't started.")
+        val p = position.value ?: return say(tr("Map browsing hasn't started."))
         val places = runCatching { com.willwalsh.treker.data.Offline.pois(p, app.settings.placesRadius.toDouble().coerceAtLeast(100.0)) }.getOrDefault(emptyList())
-        if (places.isEmpty()) return say("No points of interest nearby.")
+        if (places.isEmpty()) return say(tr("No points of interest nearby."))
         val h = heading()
         placeList = places.map { pl ->
             val d = Geo.distance(p, pl.pos)
@@ -266,25 +268,25 @@ class VirtualWalker(private val app: TrekerApp) {
         }
         placeAt = -1
         scan = null
-        say("${places.size} point${if (places.size == 1) "" else "s"} of interest nearby, nearest first. Swipe left or right to hear them, down to go back to the map.")
+        say(tr("%1\$s point%2\$s of interest nearby, nearest first. Swipe left or right to hear them, down to go back to the map.", places.size, if (places.size == 1) "" else "s"))
     }
 
     /** Record (the Trek's Record key): saves the spot you've browsed to as a favorite. */
     suspend fun saveHere() {
-        val p = position.value ?: return say("Map browsing hasn't started.")
+        val p = position.value ?: return say(tr("Map browsing hasn't started."))
         val w = way ?: return
         val inter = node?.let { area?.clusterIntersection(it) }?.takeIf { Geo.distance(p, it.pos) < 10 }
         val addr = if (inter == null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { com.willwalsh.treker.data.Offline.regionFor(p)?.nearestAddress(p, 30.0, w.name)?.first }.getOrNull() } else null
         val name = inter?.crossing(w.name) ?: addr ?: w.name
         val added = app.favorites.add(com.willwalsh.treker.data.Place(name, p))
-        say(if (added) "Saved $name to Favorites." else "$name is already in your Favorites.")
+        say(if (added) tr("Saved %1\$s to Favorites.", name) else tr("%1\$s is already in your Favorites.", name))
     }
 
     private fun sideWord(d: Double) = when {
         Math.abs(d) <= 20 -> "ahead"
-        Math.abs(d) >= 160 -> "behind you"
-        d < 0 -> "to the left"
-        else -> "to the right"
+        Math.abs(d) >= 160 -> tr("behind you")
+        d < 0 -> tr("to the left")
+        else -> tr("to the right")
     }
 
     /** Streets are downloaded an area at a time; fetch the next area when browsing nears the edge. */

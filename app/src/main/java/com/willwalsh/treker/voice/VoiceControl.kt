@@ -1,5 +1,7 @@
 package com.willwalsh.treker.voice
 
+import com.willwalsh.treker.tr
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
@@ -85,25 +87,25 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         // On for Meta glasses alone so far: now the phone's microphone and speech engines too.
         if (glassesOnly) { glassesOnly = false; state.value = State.OFF }
         if (state.value != State.OFF) return
-        if (!hasMicPermission) { status.value = "Voice control needs permission to use the microphone."; app.speaker.say(status.value, true); return }
+        if (!hasMicPermission) { status.value = tr("Voice control needs permission to use the microphone."); app.speaker.say(status.value, true); return }
         state.value = State.PREPARING
         app.settings.voiceControl = true
         com.willwalsh.treker.explore.ExploreService.refreshForeground(app)
         scope.launch {
             try {
                 withContext(Dispatchers.IO) {
-                    if (!libs.voskReady) status.value = "Downloading voice control's speech engine."
+                    if (!libs.voskReady) status.value = tr("Downloading voice control's speech engine.")
                     libs.ensureVosk()
                 }
                 if (!voskReady) downloadVosk()
                 if (vosk == null) vosk = withContext(Dispatchers.IO) { Model(voskRoot().path) }
                 state.value = State.SLEEPING
-                status.value = "Asleep. Say wake up."
-                if (announce) app.speaker.say("Voice control on. Say wake up, then what you want.", true)
+                status.value = tr("Asleep. Say wake up.")
+                if (announce) app.speaker.say(tr("Voice control on. Say wake up, then what you want."), true)
                 startMic()
                 if (app.settings.recognizer == com.willwalsh.treker.SpeechEngine.PARAKEET) launch { prepareParakeet() }
             } catch (e: Exception) {
-                status.value = "Voice control couldn't start: ${e.message ?: "unknown problem"}."
+                status.value = tr("Voice control couldn't start: %1\$s.", e.message ?: "unknown problem")
                 app.speaker.say(status.value, true)
                 state.value = State.OFF
             }
@@ -115,9 +117,9 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         mic?.interrupt(); mic = null
         state.value = State.OFF
         app.settings.voiceControl = false
-        status.value = "Voice control is off."
+        status.value = tr("Voice control is off.")
         com.willwalsh.treker.explore.ExploreService.refreshForeground(app)
-        if (say) app.speaker.say("Voice control off.", true)
+        if (say) app.speaker.say(tr("Voice control off."), true)
     }
 
     // ---------------------------------------------------------------- Meta glasses
@@ -134,7 +136,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         if (state.value == State.OFF) {
             glassesOnly = true
             state.value = State.SLEEPING
-            status.value = "Listening through your Meta glasses. Asleep. Say wake up."
+            status.value = tr("Listening through your Meta glasses. Asleep. Say wake up.")
         }
         com.willwalsh.treker.diag.AppLog.i("Voice", "Listening through Meta glasses")
         restartMic()
@@ -142,7 +144,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
 
     fun glassesStopped() = main.post {
         glassesListening = false
-        if (glassesOnly) { glassesOnly = false; state.value = State.OFF; status.value = "Voice control is off." }
+        if (glassesOnly) { glassesOnly = false; state.value = State.OFF; status.value = tr("Voice control is off.") }
         com.willwalsh.treker.diag.AppLog.i("Voice", "Meta glasses stopped listening")
         restartMic()
     }
@@ -184,7 +186,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         when (state.value) {
             State.SLEEPING -> wake()
             State.OFF -> if (glassesListening) { glassesOnly = true; state.value = State.SLEEPING; wake() }
-                else { start(); app.speaker.say("Starting voice control. Press again once it's ready.", true) }
+                else { start(); app.speaker.say(tr("Starting voice control. Press again once it's ready."), true) }
             else -> Unit
         }
     }
@@ -193,7 +195,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         if (state.value != State.SLEEPING) return
         state.value = State.AWAKE
         com.willwalsh.treker.diag.AppLog.i("Voice", "Awake")
-        status.value = "Awake. Say what you want, or go to sleep."
+        status.value = tr("Awake. Say what you want, or go to sleep.")
         lastHeardAt = System.currentTimeMillis()
         app.speaker.stop()
         app.speaker.chime(rising = true)
@@ -204,7 +206,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         if (state.value != State.AWAKE) return
         state.value = State.SLEEPING
         com.willwalsh.treker.diag.AppLog.i("Voice", "Asleep")
-        status.value = "Asleep. Say wake up."
+        status.value = tr("Asleep. Say wake up.")
         carry = ""
         app.speaker.stop()
         app.speaker.chime(rising = false)
@@ -221,8 +223,8 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         d.type == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO || d.type == 26 /* TYPE_BLE_HEADSET */
 
     private fun micName(d: android.media.AudioDeviceInfo?) = when {
-        d == null || d.type == android.media.AudioDeviceInfo.TYPE_BUILTIN_MIC -> "the phone's microphone"
-        else -> d.productName?.toString()?.takeIf { it.isNotBlank() && it != android.os.Build.MODEL }?.let { "$it's microphone" } ?: "the headset's microphone"
+        d == null || d.type == android.media.AudioDeviceInfo.TYPE_BUILTIN_MIC -> tr("the phone's microphone")
+        else -> d.productName?.toString()?.takeIf { it.isNotBlank() && it != android.os.Build.MODEL }?.let { tr("%1\$s's microphone", it) } ?: tr("the headset's microphone")
     }
 
     /** A headset's microphone, when the setting allows it and one is connected: wired or USB first, then Bluetooth. */
@@ -319,7 +321,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
             // processing, which delays TalkBack and SandFly. BlindExplorer's own words are filtered out instead.
             if (rec == null || rec.state != AudioRecord.STATE_INITIALIZED) {
                 com.willwalsh.treker.diag.AppLog.e("Voice", "Microphone not available")
-                main.post { status.value = "The microphone isn't available."; app.speaker.say(status.value, true); stop(say = false) }
+                main.post { status.value = tr("The microphone isn't available."); app.speaker.say(status.value, true); stop(say = false) }
                 return@Thread
             }
             val vr = Recognizer(model, rate.toFloat())
@@ -345,12 +347,12 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                         told = true
                         com.willwalsh.treker.diag.AppLog.i("Voice", "Microphone taken by another app")
                         main.post {
-                            status.value = "Another app is using the microphone, so voice control can't hear you."
-                            app.speaker.say("Another app is using the microphone, so voice control can't hear you until it stops.")
+                            status.value = tr("Another app is using the microphone, so voice control can't hear you.")
+                            app.speaker.say(tr("Another app is using the microphone, so voice control can't hear you until it stops."))
                         }
                     } else if (!mine.isClientSilenced && told) {
                         told = false
-                        main.post { status.value = if (state.value == State.AWAKE) "Awake. Say what you want, or go to sleep." else "Asleep. Say wake up." }
+                        main.post { status.value = if (state.value == State.AWAKE) tr("Awake. Say what you want, or go to sleep.") else tr("Asleep. Say wake up.") }
                     }
                 }
             } else null
@@ -629,7 +631,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     }
 
     private suspend fun downloadVosk() = withContext(Dispatchers.IO) {
-        status.value = "Downloading the quick voice model, 40 megabytes. This happens once."
+        status.value = tr("Downloading the quick voice model, 40 megabytes. This happens once.")
         app.speaker.say(status.value, true)
         val tmp = File(app.cacheDir, "vosk.zip")
         val c = URL(BASE + "vosk-model-small-en-us-0.15.zip").openConnection() as HttpURLConnection
@@ -646,7 +648,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
             }
         }
         tmp.delete()
-        if (!voskReady) throw IllegalStateException("the voice model download was incomplete")
+        if (!voskReady) throw IllegalStateException(tr("the voice model download was incomplete"))
     }
 
     private fun onWifi(): Boolean {
@@ -675,7 +677,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
         if (app.settings.recognizer == com.willwalsh.treker.SpeechEngine.PARAKEET) setEngine(com.willwalsh.treker.SpeechEngine.PHONE)
         parakeetDir.deleteRecursively()
         libs.deleteSherpa()
-        modelStatus.value = "Parakeet deleted."
+        modelStatus.value = tr("Parakeet deleted.")
     }
 
     // ---------------------------------------------------------------- the phone's own recognizer
@@ -741,27 +743,27 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
     private suspend fun prepareParakeet() {
         if (parakeet != null) return
         withContext(Dispatchers.IO) { runCatching { libs.ensureSherpa() } }.onFailure {
-            modelStatus.value = "Parakeet's engine couldn't download: ${it.message}. Using the quick model meanwhile."
+            modelStatus.value = tr("Parakeet's engine couldn't download: %1\$s. Using the quick model meanwhile.", it.message)
             return
         }
         var told = false
         while (!parakeetReady && state.value != State.OFF) {
             if (app.settings.recognizer != com.willwalsh.treker.SpeechEngine.PARAKEET) return
             if (!onWifi()) {
-                modelStatus.value = "The accurate speech model, about 670 megabytes, downloads when you're on Wi-Fi. Until then, voice control uses the quick model only."
-                if (!told) { told = true; app.speaker.say("The accurate speech model will download when you're on Wi-Fi.") }
+                modelStatus.value = tr("The accurate speech model, about 670 megabytes, downloads when you're on Wi-Fi. Until then, voice control uses the quick model only.")
+                if (!told) { told = true; app.speaker.say(tr("The accurate speech model will download when you're on Wi-Fi.")) }
                 delay(30_000); continue
             }
             try {
-                if (!told) { told = true; app.speaker.say("Downloading the accurate speech model, about 670 megabytes. Voice control works meanwhile, less accurately.") }
+                if (!told) { told = true; app.speaker.say(tr("Downloading the accurate speech model, about 670 megabytes. Voice control works meanwhile, less accurately.")) }
                 downloadParakeet()
             } catch (e: Exception) {
-                modelStatus.value = "The speech model download stopped: ${e.message ?: "network problem"}. Trying again in a minute."
+                modelStatus.value = tr("The speech model download stopped: %1\$s. Trying again in a minute.", e.message ?: "network problem")
                 delay(60_000)
             }
         }
         if (state.value == State.OFF || !parakeetReady) return
-        modelStatus.value = "Loading the accurate speech model."
+        modelStatus.value = tr("Loading the accurate speech model.")
         val pk = withContext(Dispatchers.IO) {
             runCatching {
                 val d = parakeetDir.path
@@ -783,11 +785,11 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                     // Warm up, so the first real command isn't slow.
                     transcribe(r, ShortArray(16000))
                 }
-            }.onFailure { modelStatus.value = "The accurate speech model couldn't load: ${it.message}. Using the quick model." }.getOrNull()
+            }.onFailure { modelStatus.value = tr("The accurate speech model couldn't load: %1\$s. Using the quick model.", it.message) }.getOrNull()
         } ?: return
         parakeet = pk
-        modelStatus.value = "Accurate speech recognition is ready."
-        if (told) app.speaker.say("Accurate speech recognition is ready.")
+        modelStatus.value = tr("Accurate speech recognition is ready.")
+        if (told) app.speaker.say(tr("Accurate speech recognition is ready."))
     }
 
     private suspend fun downloadParakeet() = withContext(Dispatchers.IO) {
@@ -803,7 +805,7 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
             c.connectTimeout = 20000; c.readTimeout = 60000; c.instanceFollowRedirects = true
             if (have > 0) c.setRequestProperty("Range", "bytes=$have-")
             val resumed = c.responseCode == 206
-            if (c.responseCode !in listOf(200, 206)) throw IllegalStateException("server said ${c.responseCode}")
+            if (c.responseCode !in listOf(200, 206)) throw IllegalStateException(tr("server said %1\$s", c.responseCode))
             RandomAccessFile(part, "rw").use { out ->
                 if (resumed) out.seek(have) else out.setLength(0)
                 c.inputStream.use { input ->
@@ -813,13 +815,13 @@ class VoiceControl(private val app: TrekerApp, private val scope: CoroutineScope
                         out.write(b, 0, r)
                         val done = PARAKEET_FILES.takeWhile { it.first != name }.sumOf { it.second } + out.filePointer
                         val pct = (done * 100 / total).toInt()
-                        if (pct != lastPercent) { lastPercent = pct; modelStatus.value = "Downloading the accurate speech model: $pct percent." }
-                        if (state.value == State.OFF) throw IllegalStateException("voice control was turned off")
+                        if (pct != lastPercent) { lastPercent = pct; modelStatus.value = tr("Downloading the accurate speech model: %1\$s percent.", pct) }
+                        if (state.value == State.OFF) throw IllegalStateException(tr("voice control was turned off"))
                     }
                 }
             }
             c.disconnect()
-            if (part.length() < size) throw IllegalStateException("incomplete download")
+            if (part.length() < size) throw IllegalStateException(tr("incomplete download"))
             part.renameTo(f)
         }
     }

@@ -1,5 +1,7 @@
 package com.willwalsh.treker.data
 
+import com.willwalsh.treker.tr
+
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -70,10 +72,10 @@ object Geo {
         val a = Math.abs(d)
         return when {
             a <= 15 -> "ahead"
-            a <= 60 -> "ahead and slightly to the $side"
-            a <= 120 -> "to the $side"
-            a <= 165 -> "behind you to the $side"
-            else -> "behind you"
+            a <= 60 -> tr("ahead and slightly to the %1\$s", side)
+            a <= 120 -> tr("to the %1\$s", side)
+            a <= 165 -> tr("behind you to the %1\$s", side)
+            else -> tr("behind you")
         }
     }
 
@@ -92,9 +94,9 @@ object Geo {
                 if (meters < 1000) return "${roundNice(meters)} meters"
                 val tenths = (meters / 100.0).roundToInt()
                 return when {
-                    tenths == 10 -> "1 kilometer"
+                    tenths == 10 -> tr("1 kilometer")
                     tenths % 10 == 0 -> "${tenths / 10} kilometers"
-                    else -> "${tenths / 10}.${tenths % 10} kilometers"
+                    else -> tr("%1\$s.%2\$s kilometers", tenths / 10, tenths % 10)
                 }
             }
             com.willwalsh.treker.Units.YARDS -> {
@@ -111,9 +113,9 @@ object Geo {
         if (miles >= 10) return "${miles.roundToInt()} miles"
         val tenths = (miles * 10).roundToInt()
         return when {
-            tenths == 10 -> "1 mile"
+            tenths == 10 -> tr("1 mile")
             tenths % 10 == 0 -> "${tenths / 10} miles"
-            else -> "${tenths / 10}.${tenths % 10} miles"
+            else -> tr("%1\$s.%2\$s miles", tenths / 10, tenths % 10)
         }
     }
 

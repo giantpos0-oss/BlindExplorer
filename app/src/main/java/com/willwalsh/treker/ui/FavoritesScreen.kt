@@ -1,5 +1,7 @@
 package com.willwalsh.treker.ui
 
+import com.willwalsh.treker.tr
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -25,19 +27,19 @@ fun FavoritesScreen() {
     val app = LocalContext.current.applicationContext as TrekerApp
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-        BigButton("Save my current location") {
+        BigButton(tr("Save my current location")) {
             val fix = app.location.fix.value
             if (fix == null) { app.speaker.say("No GPS position yet.", true); return@BigButton }
             scope.launch {
                 val info = runCatching { Offline.areaInfo(fix.pos) }.getOrNull()
-                val name = info?.address ?: info?.street ?: "Saved spot ${app.favorites.items.size + 1}"
-                app.favorites.add(Place(name, fix.pos, info?.address.orEmpty(), "Saved location"))
-                app.speaker.say(if (info?.address == null && info?.street == null) "Saved this spot to favorites as $name." else "Saved $name to favorites.", true)
+                val name = info?.address ?: info?.street ?: tr("Saved spot %1\$s", app.favorites.items.size + 1)
+                app.favorites.add(Place(name, fix.pos, info?.address.orEmpty(), tr("Saved location")))
+                app.speaker.say(if (info?.address == null && info?.street == null) tr("Saved this spot to favorites as %1\$s.", name) else tr("Saved %1\$s to favorites.", name), true)
             }
         }
-        Heading("Favorites")
+        Heading(tr("Favorites"))
         val here = app.location.fix.value?.pos
-        if (app.favorites.items.isEmpty()) Text("No favorites yet. Add places from search results, places nearby, or save where you are.", fontSize = 16.sp)
+        if (app.favorites.items.isEmpty()) Text(tr("No favorites yet. Add places from search results, places nearby, or save where you are."), fontSize = 16.sp)
         // Nearest first, in the order they were when the tab opened (or the list changed), so the list doesn't
         // reshuffle under your screen reader as you walk; the distances themselves keep up.
         val order = remember(app.favorites.items.size, app.favorites.items.toList()) {
@@ -79,7 +81,7 @@ private fun FavoriteCountdown(app: TrekerApp) {
             // Just arrived on this favorite: the screen reader is reading it, distance included.
             if (key != lastKey) { lastKey = key; lastD = d; lastAt = now; continue }
             if (d <= 10) {
-                if (arrivedKey != key) { arrivedKey = key; app.speaker.say("At ${p.name}.", false); lastD = d; lastAt = now }
+                if (arrivedKey != key) { arrivedKey = key; app.speaker.say(tr("At %1\$s.", p.name), false); lastD = d; lastAt = now }
                 continue
             }
             if (d > 20) arrivedKey = null

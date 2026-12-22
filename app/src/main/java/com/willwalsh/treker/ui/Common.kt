@@ -1,5 +1,7 @@
 package com.willwalsh.treker.ui
 
+import com.willwalsh.treker.tr
+
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import android.app.Activity
@@ -132,27 +134,27 @@ fun BigButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit)
 /** What can be done with a place, used both as screen reader actions and in the actions dialog. */
 fun placeActions(app: TrekerApp, activity: Activity?, place: Place, inFavorites: Boolean): List<Pair<String, () -> Unit>> {
     val list = ArrayList<Pair<String, () -> Unit>>()
-    for (m in TravelMode.entries) list.add("Start in ${m.label.lowercase()} mode" to {
+    for (m in TravelMode.entries) list.add(tr("Start in %1\$s mode", m.label.lowercase()) to {
         AppNav.routePage.value = null
         AppNav.tab.value = Tab.EXPLORE; app.guidance.start(place, m)
     })
-    list.add("Beacon on this place" to {
+    list.add(tr("Beacon on this place") to {
         AppNav.routePage.value = null
         AppNav.tab.value = Tab.EXPLORE; app.beacon.start(place)
     })
-    list.add("Virtual map exploration" to {
+    list.add(tr("Virtual map exploration") to {
         AppNav.tab.value = Tab.BROWSE
         AppNav.browseFrom.value = place
     })
-    list.add("Report a problem with this place" to {
+    list.add(tr("Report a problem with this place") to {
         AppNav.report.value = ReportRequest(place.pos, place = place)
     })
     if (inFavorites || app.favorites.contains(place)) {
-        list.add("Rename" to { AppNav.rename.value = place })
-        list.add("Remove from favorites" to { app.favorites.remove(place); app.speaker.say("Removed ${place.name} from favorites.", true) })
+        list.add(tr("Rename") to { AppNav.rename.value = place })
+        list.add(tr("Remove from favorites") to { app.favorites.remove(place); app.speaker.say(tr("Removed %1\$s from favorites.", place.name), true) })
     } else {
-        list.add("Add to favorites" to {
-            app.favorites.add(place); app.speaker.say("Added ${place.name} to favorites.", true)
+        list.add(tr("Add to favorites") to {
+            app.favorites.add(place); app.speaker.say(tr("Added %1\$s to favorites.", place.name), true)
         })
     }
     return list
@@ -180,7 +182,7 @@ fun PlaceRow(place: Place, distance: Double?, app: TrekerApp, inFavorites: Boole
     }
     Column(
         Modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .clickable(onClickLabel = "Show actions") { showActions = true }
+            .clickable(onClickLabel = tr("Show actions")) { showActions = true }
             .semantics {
                 customActions = actions.map { (name, run) -> CustomAccessibilityAction(name) { run(); true } }
             }
@@ -200,7 +202,7 @@ fun PlaceRow(place: Place, distance: Double?, app: TrekerApp, inFavorites: Boole
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showActions = false }) { Text("Close") } },
+            confirmButton = { TextButton(onClick = { showActions = false }) { Text(tr("Close")) } },
         )
     }
 }
@@ -212,18 +214,18 @@ fun RenameDialog(place: Place, onDone: () -> Unit) {
     var name by remember { mutableStateOf(place.name) }
     AlertDialog(
         onDismissRequest = onDone,
-        title = { Text("Rename ${place.name}") },
+        title = { Text(tr("Rename %1\$s", place.name)) },
         text = {
             androidx.compose.material3.OutlinedTextField(value = name, onValueChange = { name = it },
-                label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                label = { Text(tr("Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         },
         confirmButton = {
             TextButton(onClick = {
                 val n = name.trim()
-                if (n.isNotEmpty()) { app.favorites.rename(place, n); app.speaker.say("Renamed to $n.", true) }
+                if (n.isNotEmpty()) { app.favorites.rename(place, n); app.speaker.say(tr("Renamed to %1\$s.", n), true) }
                 onDone()
-            }) { Text("Save name") }
+            }) { Text(tr("Save name")) }
         },
-        dismissButton = { TextButton(onClick = onDone) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDone) { Text(tr("Cancel")) } },
     )
 }

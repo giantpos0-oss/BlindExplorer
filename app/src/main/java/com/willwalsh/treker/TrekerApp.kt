@@ -1,5 +1,7 @@
 package com.willwalsh.treker
 
+import com.willwalsh.treker.tr
+
 import android.app.Application
 import com.willwalsh.treker.browse.VirtualWalker
 import com.willwalsh.treker.data.Favorites
@@ -38,9 +40,9 @@ class TrekerApp : Application() {
         settings.liveExploration = !settings.liveExploration
         if (!settings.liveExploration) {
             speaker.stop()
-            speaker.say("Paused.", true)
+            speaker.say(tr("Paused."), true)
         } else {
-            speaker.say("Resumed.", true)
+            speaker.say(tr("Resumed."), true)
             // Back on a route: say where things stand straight away.
             if (guidance.active.value) guidance.repeat()
         }

@@ -1,5 +1,7 @@
 package com.willwalsh.treker
 
+import com.willwalsh.treker.tr
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -129,8 +131,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun PermissionScreen(onAsk: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp)) {
-        Text("BlindExplorer needs your location to tell you where you are and guide you.", fontSize = 20.sp)
-        BigButton("Allow location") { onAsk() }
+        Text(tr("BlindExplorer needs your location to tell you where you are and guide you."), fontSize = 20.sp)
+        BigButton(tr("Allow location")) { onAsk() }
     }
 }
 
@@ -144,7 +146,7 @@ private fun AppRoot() {
             TopAppBar(
                 navigationIcon = {
                     if (AppNav.canGoUp) IconButton(onClick = { AppNav.up() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Navigate up")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Navigate up"))
                     }
                 },
                 title = { Text(AppNav.title, fontSize = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.semantics { heading() }) },
@@ -152,7 +154,7 @@ private fun AppRoot() {
                     androidx.compose.material3.OutlinedButton(onClick = { app.togglePause() },
                         border = androidx.compose.foundation.BorderStroke(2.dp, androidx.compose.material3.MaterialTheme.colorScheme.primary),
                         modifier = Modifier.padding(end = 8.dp)) {
-                        Text(if (app.settings.liveExploration) "Pause" else "Resume", fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                        Text(if (app.settings.liveExploration) tr("Pause") else tr("Resume"), fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                     }
                 },
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(

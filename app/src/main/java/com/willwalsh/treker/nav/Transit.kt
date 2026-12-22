@@ -1,5 +1,7 @@
 package com.willwalsh.treker.nav
 
+import com.willwalsh.treker.tr
+
 import com.willwalsh.treker.BuildConfig
 import com.willwalsh.treker.data.LatLon
 import kotlinx.coroutines.Dispatchers
@@ -47,7 +49,7 @@ object Transit {
         val walk = walkMinutes.coerceIn(5, 60) * 60
         val q = "fromPlace=${from.lat},${from.lon}&toPlace=${to.lat},${to.lon}&detailedTransfers=false&maxItineraries=3" +
             "&maxPreTransitTime=$walk&maxPostTransitTime=$walk"
-        val json = try { get("$BASE/v6/plan?$q") } catch (e: NotFound) { get("$BASE/v5/plan?$q") }
+        val json = try { get(tr("%1\$s/v6/plan?%2\$s", BASE, q)) } catch (e: NotFound) { get(tr("%1\$s/v5/plan?%2\$s", BASE, q)) }
         val its = json.optJSONArray("itineraries") ?: return@withContext null
         // The first itinerary that actually uses transit; otherwise the first one (walking only).
         var chosen: JSONObject? = null
@@ -71,7 +73,7 @@ object Transit {
             if (mode == "WALK") {
                 val meters = l.optDouble("distance", Double.NaN)
                 val dist = if (meters.isNaN()) "" else ", " + com.willwalsh.treker.data.Geo.distanceWords(meters, units)
-                out.add(TransitLeg(true, from, to, "Walk to ${to.name}$dist."))
+                out.add(TransitLeg(true, from, to, tr("Walk to %1\$s%2\$s.", to.name, dist)))
             } else {
                 val vehicle = when (mode) {
                     "BUS", "COACH" -> "bus"
@@ -88,12 +90,12 @@ object Transit {
                 val departs = time(l.optString("startTime"))
                 val track = l.getJSONObject("from").optString("track")
                 val text = buildString {
-                    append("At ${from.name}, take the $lineName")
+                    append(tr("At %1\$s, take the %2\$s", from.name, lineName))
                     if (headsign.isNotBlank()) append(" toward $headsign")
-                    if (departs != null) append(", leaving at $departs")
-                    if (track.isNotBlank()) append(" from track $track")
+                    if (departs != null) append(tr(", leaving at %1\$s", departs))
+                    if (track.isNotBlank()) append(tr(" from track %1\$s", track))
                     val rides = between.size + 1
-                    append(". Ride ${if (rides == 1) "1 stop" else "$rides stops"} and get off at ${to.name}.")
+                    append(tr(". Ride %1\$s and get off at %2\$s.", if (rides == 1) "1 stop" else "$rides stops", to.name))
                 }
                 out.add(TransitLeg(false, from, to, text, lineName, between))
             }
@@ -103,13 +105,13 @@ object Transit {
         val transfers = itin.optInt("transfers", 0)
         val summary = buildString {
             append("about ${if (minutes >= 60) "${minutes / 60} hours ${minutes % 60} minutes" else "$minutes minutes"}")
-            append(if (rides == 0) ", walking only." else if (rides == 1) ", 1 ride." else ", $rides rides with $transfers transfers.")
-            time(itin.optString("endTime"))?.let { t -> append(" Arriving at $t.") }
+            append(if (rides == 0) tr(", walking only.") else if (rides == 1) tr(", 1 ride.") else tr(", %1\$s rides with %2\$s transfers.", rides, transfers))
+            time(itin.optString("endTime"))?.let { t -> append(tr(" Arriving at %1\$s.", t)) }
         }
         return TransitTrip(out, summary)
     }
 
-    private fun stop(o: JSONObject) = Stop(o.optString("name").ifBlank { "the stop" }, LatLon(o.getDouble("lat"), o.getDouble("lon")))
+    private fun stop(o: JSONObject) = Stop(o.optString("name").ifBlank { tr("the stop") }, LatLon(o.getDouble("lat"), o.getDouble("lon")))
 
     private fun time(iso: String): String? = runCatching {
         OffsetDateTime.parse(iso).atZoneSameInstant(java.time.ZoneId.systemDefault()).format(clock)
@@ -125,7 +127,7 @@ object Transit {
         }
         val code = c.responseCode
         if (code == 404) throw NotFound()
-        if (code !in 200..299) throw Exception("The transit service didn't answer (error $code). Try again in a moment.")
+        if (code !in 200..299) throw Exception(tr("The transit service didn't answer (error %1\$s). Try again in a moment.", code))
         return JSONObject(c.inputStream.bufferedReader().use { it.readText() })
     }
 }

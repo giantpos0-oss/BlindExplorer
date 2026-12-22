@@ -1,5 +1,7 @@
 package com.willwalsh.treker.ui
 
+import com.willwalsh.treker.tr
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -42,7 +44,7 @@ fun BrowseScreen() {
             walker.startAt(from.pos, from.name)
         } else if (walker.position.value == null) {
             val here = app.location.fix.value?.pos
-            if (here == null) app.speaker.say("Waiting for GPS to start map browsing.", true)
+            if (here == null) app.speaker.say(tr("Waiting for GPS to start map browsing."), true)
             else walker.startAt(here)
         }
     }
@@ -53,23 +55,23 @@ fun BrowseScreen() {
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        BigButton("Start from my location") {
+        BigButton(tr("Start from my location")) {
             val here = app.location.fix.value?.pos
-            if (here == null) app.speaker.say("No GPS position yet.", true)
+            if (here == null) app.speaker.say(tr("No GPS position yet."), true)
             else scope.launch { walker.startAt(here) }
         }
         Text(walker.description.value, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp))
         val ctx = LocalContext.current
         if (!MapGesturesService.running.value && android.os.Build.VERSION.SDK_INT >= 30) {
-            Text("To swipe here with TalkBack or SandFly on, turn on BlindExplorer map gestures in your phone's accessibility settings. " +
-                "Until then, use the screen reader's actions on the map browsing area.", fontSize = 16.sp)
-            BigButton("Turn on map gestures") {
+            Text(tr("To swipe here with TalkBack or SandFly on, turn on BlindExplorer map gestures in your phone's accessibility settings. ") +
+                tr("Until then, use the screen reader's actions on the map browsing area."), fontSize = 16.sp)
+            BigButton(tr("Turn on map gestures")) {
                 runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             }
         }
-        BigButton("Report a problem here") {
+        BigButton(tr("Report a problem here")) {
             val p = walker.position.value
-            if (p == null) app.speaker.say("Map browsing hasn't started.", true)
+            if (p == null) app.speaker.say(tr("Map browsing hasn't started."), true)
             else AppNav.report.value = ReportRequest(p, heard = walker.description.value)
         }
         AndroidView(
@@ -127,9 +129,9 @@ class SwipePad(
     private var twoStartY = 0f
 
     init {
-        contentDescription = "Map browsing area. Swipe up to move forward to the next intersection, two fingers up to hear " +
-            "the points of interest on the way. Swipe left or right to go through the streets here, down to turn around. " +
-            "Tap for Where am I, long press for nearby places, double tap to save this spot to Favorites."
+        contentDescription = tr("Map browsing area. Swipe up to move forward to the next intersection, two fingers up to hear ") +
+            tr("the points of interest on the way. Swipe left or right to go through the streets here, down to turn around. ") +
+            tr("Tap for Where am I, long press for nearby places, double tap to save this spot to Favorites.")
         isFocusable = true
         setBackgroundColor(0xFF101820.toInt())
         ViewCompat.addAccessibilityAction(this, "Move forward") { _, _ -> up(); true }

@@ -1,34 +1,36 @@
 package com.willwalsh.treker.ui
 
+import com.willwalsh.treker.tr
+
 import androidx.compose.runtime.mutableStateOf
 import com.willwalsh.treker.data.Place
 
 /** The five tabs across the bottom, left to right. */
 enum class Tab(val label: String) {
-    EXPLORE("Explore"),
-    BROWSE("Map browsing"),
-    ROUTES("Where to"),
-    FAVORITES("Favorites"),
-    HELP("Settings and help"),
+    EXPLORE(tr("Explore")),
+    BROWSE(tr("Map browsing")),
+    ROUTES(tr("Where to")),
+    FAVORITES(tr("Favorites")),
+    HELP(tr("Settings and help")),
 }
 
 /** The pages of the Settings and help tab. */
 enum class SettingsPage(val title: String) {
-    MAIN("Settings and help"),
-    SPEECH("Speech"),
-    ANNOUNCEMENTS("Announcements and verbosity"),
-    ROUTES("Routes"),
-    UNITS("Units and directions"),
-    ACCURACY("GPS accuracy and arrival"),
-    GESTURES("Shake and What's Around wand"),
-    GLASSES("Meta glasses"),
-    MAPS("Offline maps"),
-    REPORTS("Map reports and fixes"),
-    UPDATES("Updates"),
-    VOICE("Voice control"),
-    BACKUP("Back up and restore"),
-    GUIDE("User guide"),
-    LICENSES("Open source licenses"),
+    MAIN(tr("Settings and help")),
+    SPEECH(tr("Speech")),
+    ANNOUNCEMENTS(tr("Announcements and verbosity")),
+    ROUTES(tr("Routes")),
+    UNITS(tr("Units and directions")),
+    ACCURACY(tr("GPS accuracy and arrival")),
+    GESTURES(tr("Shake and What's Around wand")),
+    GLASSES(tr("Meta glasses")),
+    MAPS(tr("Offline maps")),
+    REPORTS(tr("Map reports and fixes")),
+    UPDATES(tr("Updates")),
+    VOICE(tr("Voice control")),
+    BACKUP(tr("Back up and restore")),
+    GUIDE(tr("User guide")),
+    LICENSES(tr("Open source licenses")),
 }
 
 /** Which tab is showing, and a place to start map browsing from. */
@@ -60,15 +62,15 @@ object AppNav {
 
     /** The title for the top bar. */
     val title: String get() = when {
-        camera.value != null -> "Camera"
-        tab.value == Tab.HELP && settingsPage.value == SettingsPage.UPDATES && com.willwalsh.treker.update.Updater.notesOpen.value -> "Release notes"
+        camera.value != null -> tr("Camera")
+        tab.value == Tab.HELP && settingsPage.value == SettingsPage.UPDATES && com.willwalsh.treker.update.Updater.notesOpen.value -> tr("Release notes")
         tab.value == Tab.HELP -> settingsOption.value ?: settingsPage.value.title
-        tab.value == Tab.EXPLORE && guiding() -> routePage.value ?: "Active route"
+        tab.value == Tab.EXPLORE && guiding() -> routePage.value ?: tr("Active route")
         else -> tab.value.label
     }
 
     /** The label for a tab at the bottom: the first is Active route while guiding. */
-    fun label(t: Tab): String = if (t == Tab.EXPLORE && guiding()) "Active route" else t.label
+    fun label(t: Tab): String = if (t == Tab.EXPLORE && guiding()) tr("Active route") else t.label
 
     val tab = mutableStateOf(Tab.EXPLORE)
 

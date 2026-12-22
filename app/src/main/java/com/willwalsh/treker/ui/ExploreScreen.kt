@@ -1,5 +1,7 @@
 package com.willwalsh.treker.ui
 
+import com.willwalsh.treker.tr
+
 import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -42,7 +44,7 @@ fun ExploreScreen() {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         // What's Around wand is the very first thing on the screen.
-        SwitchRow("What's Around wand", app.whatsAround.running.value) { on ->
+        SwitchRow(tr("What's Around wand"), app.whatsAround.running.value) { on ->
             s.whatsAround = on
             if (on) app.whatsAround.start() else app.whatsAround.stop()
         }
@@ -55,76 +57,76 @@ fun ExploreScreen() {
         Text(exploreStatus, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
         val fix = app.location.fix.value
         if (fix != null && !Offline.hasMapFor(fix.pos)) {
-            Text("There's no offline map for where you are yet.", fontSize = 18.sp)
-            BigButton("Get the offline map") { AppNav.tab.value = Tab.HELP }
+            Text(tr("There's no offline map for where you are yet."), fontSize = 18.sp)
+            BigButton(tr("Get the offline map")) { AppNav.tab.value = Tab.HELP }
         }
 
         // The beacon: beeps that rise in pitch as you get closer.
         app.beacon.target.value?.let { b ->
             val where by calmText { app.beacon.status.value }
-            Heading("Beacon on ${b.name}")
+            Heading(tr("Beacon on %1\$s", b.name))
             if (where.isNotBlank()) Text(where, fontSize = 17.sp)
-            BigButton("Say where the beacon is") { app.beacon.tell() }
-            BigButton("Stop beacon") { app.beacon.stop() }
+            BigButton(tr("Say where the beacon is")) { app.beacon.tell() }
+            BigButton(tr("Stop beacon")) { app.beacon.stop() }
         }
 
         // Just arrived: a sighted helper for the last few feet.
         val help = s.arrivalHelp
         if (help != com.willwalsh.treker.ArrivalHelp.OFF && com.willwalsh.treker.help.VisualHelp.recentlyArrived())
-            BigButton("Call ${help.label}") { com.willwalsh.treker.help.VisualHelp.open(app, help) }
+            BigButton(tr("Call %1\$s", help.label)) { com.willwalsh.treker.help.VisualHelp.open(app, help) }
 
-        BigButton("Where am I") { scope.launch { app.speaker.say(app.explorer.whereAmI(), true) } }
+        BigButton(tr("Where am I")) { scope.launch { app.speaker.say(app.explorer.whereAmI(), true) } }
 
         // Travel mode, right here rather than in settings: walking or in a vehicle changes how
         // intersections are announced. One button; each tap moves to the next mode and says it.
         var travel by remember { mutableStateOf(s.travelMode) }
-        BigButton("Travel mode: ${travel.label}") {
+        BigButton(tr("Travel mode: %1\$s", travel.label)) {
             val all = com.willwalsh.treker.TravelModeSetting.entries
             travel = all[(all.indexOf(travel) + 1) % all.size]
             s.travelMode = travel
-            app.speaker.say("Travel mode: ${travel.label}.", true)
+            app.speaker.say(tr("Travel mode: %1\$s.", travel.label), true)
         }
-        BigButton("Camera: crosswalk, door and traffic lights") { AppNav.camera.value = com.willwalsh.treker.camera.CameraMode.CROSSWALK }
-        BigButton("Save this spot as a favorite") {
+        BigButton(tr("Camera: crosswalk, door and traffic lights")) { AppNav.camera.value = com.willwalsh.treker.camera.CameraMode.CROSSWALK }
+        BigButton(tr("Save this spot as a favorite")) {
             val f = app.location.fix.value
             if (f == null) { app.speaker.say("No GPS position yet.", true); return@BigButton }
             val a = app.explorer.area.value
-            val name = a?.address ?: app.explorer.street.value ?: "Saved spot"
-            val place = Place(name, f.pos, address = listOfNotNull(a?.address, a?.city).joinToString(", "), kind = "Saved spot")
-            if (app.favorites.add(place)) app.speaker.say("Saved $name to favorites. You can rename it on the Favorites tab.", true)
-            else app.speaker.say("$name is already in your favorites.", true)
+            val name = a?.address ?: app.explorer.street.value ?: tr("Saved spot")
+            val place = Place(name, f.pos, address = listOfNotNull(a?.address, a?.city).joinToString(", "), kind = tr("Saved spot"))
+            if (app.favorites.add(place)) app.speaker.say(tr("Saved %1\$s to favorites. You can rename it on the Favorites tab.", name), true)
+            else app.speaker.say(tr("%1\$s is already in your favorites.", name), true)
         }
-        BigButton("Places nearby") {
+        BigButton(tr("Places nearby")) {
             scope.launch {
                 try {
                     val list = app.explorer.nearbyPlaces()
                     places = list
-                    placesNote = if (list.isEmpty()) "No places found nearby." else "${list.size} places nearby, nearest first."
-                } catch (e: Exception) { places = emptyList(); placesNote = e.message ?: "Couldn't get places." }
+                    placesNote = if (list.isEmpty()) tr("No places found nearby.") else tr("%1\$s places nearby, nearest first.", list.size)
+                } catch (e: Exception) { places = emptyList(); placesNote = e.message ?: tr("Couldn't get places.") }
                 app.speaker.say(placesNote, true)
             }
         }
-        BigButton("Report a map problem") {
+        BigButton(tr("Report a map problem")) {
             val here = app.location.fix.value?.pos
-            if (here == null) app.speaker.say("No GPS position yet.", true)
+            if (here == null) app.speaker.say(tr("No GPS position yet."), true)
             else AppNav.report.value = ReportRequest(here, heard = app.explorer.history.firstOrNull())
         }
         places?.let { list ->
-            Heading("Places nearby")
+            Heading(tr("Places nearby"))
             Text(placesNote, fontSize = 16.sp)
             list.forEach { (p, d) -> PlaceRow(p, d, app) }
         }
 
-        Heading("Announce while moving")
+        Heading(tr("Announce while moving"))
         for (item in LiveItem.entries) {
             // When a switch is on, it shows the latest information, so a screen reader reads it while moving through them.
             val value = if (s.isOn(item)) liveValue(app, item) else null
             SwitchRow(if (value.isNullOrBlank()) item.label else "${item.label}: $value", s.isOn(item)) { s.set(item, it) }
         }
 
-        Heading("Recent announcements")
+        Heading(tr("Recent announcements"))
         val history = app.explorer.history
-        if (history.isEmpty()) Text("Nothing announced yet.", fontSize = 16.sp)
+        if (history.isEmpty()) Text(tr("Nothing announced yet."), fontSize = 16.sp)
         history.take(15).forEach { Text(it, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp)) }
     }
 }

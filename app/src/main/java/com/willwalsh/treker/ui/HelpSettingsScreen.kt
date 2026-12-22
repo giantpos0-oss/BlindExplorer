@@ -1,5 +1,7 @@
 package com.willwalsh.treker.ui
 
+import com.willwalsh.treker.tr
+
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -62,35 +64,35 @@ fun HelpSettingsScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         when (page) {
             Page.MAIN -> {
-                BigButton("Open user guide in browser") { open("$REPO/user-guide.md") }
-                BigButton("Open release notes in browser") { open("$REPO/release-notes.md") }
+                BigButton(tr("Open user guide in browser")) { open("$REPO/user-guide.md") }
+                BigButton(tr("Open release notes in browser")) { open("$REPO/release-notes.md") }
                 Text("BlindExplorer version ${BuildConfig.VERSION_NAME}", fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
-                Heading("Settings")
+                Heading(tr("Settings"))
                 for (p in listOf(Page.VOICE, Page.SPEECH, Page.ANNOUNCEMENTS, Page.ROUTES, Page.UNITS, Page.ACCURACY, Page.GESTURES, Page.GLASSES, Page.MAPS, Page.REPORTS, Page.BACKUP, Page.UPDATES).filter { !(BuildConfig.PLAY && it == Page.UPDATES) && !(!BuildConfig.PLAY && it == Page.GLASSES) }) {
                     BigButton(p.title) { AppNav.openPage(p) }
                 }
-                Heading("Help")
+                Heading(tr("Help"))
                 BigButton(Page.GUIDE.title) { AppNav.openPage(Page.GUIDE) }
                 BigButton(Page.LICENSES.title) { AppNav.openPage(Page.LICENSES) }
-                BigButton("Send logs") {
+                BigButton(tr("Send logs")) {
                     val sp = (context.applicationContext as com.willwalsh.treker.TrekerApp).speaker
-                    sp.say("Gathering logs.", true)
+                    sp.say(tr("Gathering logs."), true)
                     Thread {
                         runCatching { com.willwalsh.treker.diag.AppLog.share(context) }
                             .onFailure { com.willwalsh.treker.diag.AppLog.e("App", "Send logs failed", it); sp.say("Couldn't open the share menu. Try Copy logs.", true) }
                     }.start()
                 }
-                BigButton("Copy logs") {
+                BigButton(tr("Copy logs")) {
                     val sp = (context.applicationContext as com.willwalsh.treker.TrekerApp).speaker
                     Thread {
                         com.willwalsh.treker.diag.AppLog.copy(context)
-                        sp.say("Logs copied. Paste them into a message to send them.", true)
+                        sp.say(tr("Logs copied. Paste them into a message to send them."), true)
                     }.start()
                 }
-                Heading("Map data")
-                Text("Map data © OpenStreetMap contributors, available under the Open Database License. " +
-                    "Routes by Valhalla. Public transit trips by Transitous, transitous.org, from open timetable data. " +
-                    "Zip code areas from the U.S. Census Bureau.", fontSize = 16.sp)
+                Heading(tr("Map data"))
+                Text(tr("Map data © OpenStreetMap contributors, available under the Open Database License. ") +
+                    tr("Routes by Valhalla. Public transit trips by Transitous, transitous.org, from open timetable data. ") +
+                    tr("Zip code areas from the U.S. Census Bureau."), fontSize = 16.sp)
                 BigButton("Transitous data sources") { open("https://transitous.org/sources/") }
             }
             Page.SPEECH -> SpeechSettings()
@@ -108,7 +110,7 @@ fun HelpSettingsScreen() {
             Page.LICENSES -> {
                 val text = remember {
                     runCatching { context.assets.open("open-source-licenses.md").bufferedReader().use { it.readText() } }
-                        .getOrDefault("# Open source licenses\n\nThe licenses are listed in the user guide, under Where the information comes from.")
+                        .getOrDefault(tr("# Open source licenses\n\nThe licenses are listed in the user guide, under Where the information comes from."))
                 }
                 GuideText(text)
             }
@@ -176,54 +178,54 @@ private fun SpeechSettings() {
     var allLanguages by remember { mutableStateOf(false) }
 
     if (pageShowing) {
-        Text("BlindExplorer's own voice speaks live exploration, What's Around wand and guidance, so it works with the screen off. " +
-            "It's separate from your screen reader's voice.", fontSize = 16.sp)
-        BigButton("Test speech") { sp.say("This is BlindExplorer. Approaching Main Street and Oak Avenue, 100 feet.", true) }
+        Text(tr("BlindExplorer's own voice speaks live exploration, What's Around wand and guidance, so it works with the screen off. ") +
+            tr("It's separate from your screen reader's voice."), fontSize = 16.sp)
+        BigButton(tr("Test speech")) { sp.say(tr("This is BlindExplorer. Approaching Main Street and Oak Avenue, 100 feet."), true) }
     }
 
-    Choices("Speech engine", listOf("" to "Phone's default engine") + sp.engines.toList(), s.speechEngine) {
+    Choices(tr("Speech engine"), listOf("" to tr("Phone's default engine")) + sp.engines.toList(), s.speechEngine) {
         s.speechEngine = it; s.speechVoice = ""
         sp.reload()
-        sp.say("Speech engine changed.", true)
+        sp.say(tr("Speech engine changed."), true)
     }
 
     val lang = Locale.getDefault().language
     val voices = sp.voices.toList().filter { allLanguages || it.first.startsWith(lang) || it.second.startsWith(Locale.getDefault().displayLanguage) }
-    if (sp.voices.isEmpty()) { if (pageShowing) Text("This engine doesn't list its voices. Its default voice is used.", fontSize = 16.sp) }
-    else Choices("Voice", listOf("" to "Engine's default voice") + voices, s.speechVoice,
-        extra = { SwitchRow("Show voices for all languages", allLanguages) { allLanguages = it } }) {
+    if (sp.voices.isEmpty()) { if (pageShowing) Text(tr("This engine doesn't list its voices. Its default voice is used."), fontSize = 16.sp) }
+    else Choices(tr("Voice"), listOf("" to tr("Engine's default voice")) + voices, s.speechVoice,
+        extra = { SwitchRow(tr("Show voices for all languages"), allLanguages) { allLanguages = it } }) {
         sp.setVoice(it)
         if (it.isBlank()) sp.reload()
-        sp.say("This is the voice you chose.", true)
+        sp.say(tr("This is the voice you chose."), true)
     }
 
-    Choices("Audio ducking", com.willwalsh.treker.AudioDucking.entries.map { it to it.label }, s.audioDucking) {
+    Choices(tr("Audio ducking"), com.willwalsh.treker.AudioDucking.entries.map { it to it.label }, s.audioDucking) {
         s.audioDucking = it
         sp.applyAudio()
-        sp.say(if (it == com.willwalsh.treker.AudioDucking.OFF) "Audio ducking off." else "Audio ducking ${it.label.lowercase()}. Music and other audio is turned down while I speak.", true)
+        sp.say(if (it == com.willwalsh.treker.AudioDucking.OFF) tr("Audio ducking off.") else tr("Audio ducking %1\$s. Music and other audio is turned down while I speak.", it.label.lowercase()), true)
     }
-    if (pageShowing) Text("Audio ducking turns music, podcasts and other audio down while BlindExplorer's own voice speaks, then back up. " +
-        "Medium and Strong also lift BlindExplorer's voice further above it. It never changes your phone's volume settings, and doesn't affect your screen reader.", fontSize = 16.sp)
-    Choices("Braille display", com.willwalsh.treker.BrailleOutput.entries.map { it to it.label }, s.brailleOutput) {
+    if (pageShowing) Text(tr("Audio ducking turns music, podcasts and other audio down while BlindExplorer's own voice speaks, then back up. ") +
+        tr("Medium and Strong also lift BlindExplorer's voice further above it. It never changes your phone's volume settings, and doesn't affect your screen reader."), fontSize = 16.sp)
+    Choices(tr("Braille display"), com.willwalsh.treker.BrailleOutput.entries.map { it to it.label }, s.brailleOutput) {
         s.brailleOutput = it
         val on = com.willwalsh.treker.speech.ScreenReaders.running(app)
         sp.say(when {
-            it == com.willwalsh.treker.BrailleOutput.OFF -> "Braille display off. Announcements are only spoken by BlindExplorer."
-            !on -> "Braille display on. Announcements will go to your screen reader once it's running."
-            it == com.willwalsh.treker.BrailleOutput.WITH_VOICE -> "Braille display on. Announcements go to your screen reader too."
-            else -> "Braille display on. Announcements now go to your screen reader only."
+            it == com.willwalsh.treker.BrailleOutput.OFF -> tr("Braille display off. Announcements are only spoken by BlindExplorer.")
+            !on -> tr("Braille display on. Announcements will go to your screen reader once it's running.")
+            it == com.willwalsh.treker.BrailleOutput.WITH_VOICE -> tr("Braille display on. Announcements go to your screen reader too.")
+            else -> tr("Braille display on. Announcements now go to your screen reader only.")
         }, true)
     }
-    if (pageShowing) Text("Braille display sends everything BlindExplorer says, including live exploration, turn-by-turn directions and Where am I, to your screen reader as well, so it shows on your braille display. " +
-        "With BlindExplorer's voice keeps BlindExplorer's own voice too; turn your screen reader's speech off if you only want braille. Screen reader only leaves BlindExplorer quiet and lets your screen reader speak and braille it. " +
-        "In your screen reader's braille display settings, turn on Show device messages, or announcements won't show in braille. " +
-        "Screen readers clear the braille display while the screen is off, so keep the screen on to read along; with the screen off, or with no screen reader running, BlindExplorer always speaks.", fontSize = 16.sp)
-    Choices("Voice boost", com.willwalsh.treker.VoiceBoost.entries.map { it to it.label }, s.voiceBoost) {
+    if (pageShowing) Text(tr("Braille display sends everything BlindExplorer says, including live exploration, turn-by-turn directions and Where am I, to your screen reader as well, so it shows on your braille display. ") +
+        tr("With BlindExplorer's voice keeps BlindExplorer's own voice too; turn your screen reader's speech off if you only want braille. Screen reader only leaves BlindExplorer quiet and lets your screen reader speak and braille it. ") +
+        tr("In your screen reader's braille display settings, turn on Show device messages, or announcements won't show in braille. ") +
+        tr("Screen readers clear the braille display while the screen is off, so keep the screen on to read along; with the screen off, or with no screen reader running, BlindExplorer always speaks."), fontSize = 16.sp)
+    Choices(tr("Voice boost"), com.willwalsh.treker.VoiceBoost.entries.map { it to it.label }, s.voiceBoost) {
         s.voiceBoost = it
         sp.applyAudio()
-        sp.say("Voice boost ${it.label.lowercase()}. This is how loud I am now.", true)
+        sp.say(tr("Voice boost %1\$s. This is how loud I am now.", it.label.lowercase()), true)
     }
-    if (pageShowing) Text("Voice boost makes BlindExplorer's own voice louder than your media volume alone would, without changing any volume setting. Medium is the default.", fontSize = 16.sp)
+    if (pageShowing) Text(tr("Voice boost makes BlindExplorer's own voice louder than your media volume alone would, without changing any volume setting. Medium is the default."), fontSize = 16.sp)
 
     if (pageShowing) {
         // Big steps: half a step at a time, up to 8 times normal speed.
@@ -231,8 +233,8 @@ private fun SpeechSettings() {
             { s.speechRate = Math.round(it * 2) / 2f; sp.rate = s.speechRate }, { sp.say("Speech rate ${"%.1f".format(s.speechRate)}", true) })
         LabeledSlider("Pitch", s.speechPitch, 0.5f..2f, 14, { "%.1f".format(it) },
             { s.speechPitch = Math.round(it * 10) / 10f; sp.pitch = s.speechPitch }, { sp.say("Pitch ${"%.1f".format(s.speechPitch)}", true) })
-        LabeledSlider("Volume", s.speechVolume, 0.2f..1f, 7, { "${(it * 100).toInt()} percent" },
-            { s.speechVolume = Math.round(it * 10) / 10f }, { sp.say("Volume ${(s.speechVolume * 100).toInt()} percent", true) })
+        LabeledSlider(tr("Volume"), s.speechVolume, 0.2f..1f, 7, { "${(it * 100).toInt()} percent" },
+            { s.speechVolume = Math.round(it * 10) / 10f }, { sp.say(tr("Volume %1\$s percent", (s.speechVolume * 100).toInt()), true) })
     }
 }
 
@@ -241,57 +243,57 @@ private fun AnnouncementSettings() {
     val app = LocalContext.current.applicationContext as TrekerApp
     val s = app.settings
     fun opts(brief: String, normal: String, detailed: String) = listOf(
-        Verbosity.BRIEF to "Brief, for example: $brief", Verbosity.NORMAL to "Normal, for example: $normal",
-        Verbosity.DETAILED to "Detailed, for example: $detailed")
+        Verbosity.BRIEF to tr("Brief, for example: %1\$s", brief), Verbosity.NORMAL to tr("Normal, for example: %1\$s", normal),
+        Verbosity.DETAILED to tr("Detailed, for example: %1\$s", detailed))
 
-    if (pageShowing) Text("Choose what live exploration announces, and how much it says for each.", fontSize = 16.sp)
-    Choices("Where am I", opts("Heading north. Near 1303 Emily Morgan Circle.",
-        "Heading north. Near 1303 Emily Morgan Circle, Richmond. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place.",
-        "Heading north. Near 1303 Emily Morgan Circle, Richmond. Pecan Grove, 77406, Fort Bend County, Texas. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place. GPS accurate to about 15 feet."),
+    if (pageShowing) Text(tr("Choose what live exploration announces, and how much it says for each."), fontSize = 16.sp)
+    Choices(tr("Where am I"), opts(tr("Heading north. Near 1303 Emily Morgan Circle."),
+        tr("Heading north. Near 1303 Emily Morgan Circle, Richmond. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place."),
+        tr("Heading north. Near 1303 Emily Morgan Circle, Richmond. Pecan Grove, 77406, Fort Bend County, Texas. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place. GPS accurate to about 15 feet.")),
         s.whereAmIVerbosity) { s.whereAmIVerbosity = it }
-    Choices("Streets", opts("Main Street", "On Main Street", "On Main Street, residential street"), s.streetVerbosity) { s.streetVerbosity = it }
-    Choices("Intersections when walking", opts("Main Street crossing Oak Avenue.", "3-way intersection. Main Street crossing Oak Avenue.",
-        "3-way intersection. Main Street crossing Oak Avenue. 100 feet, ahead."), s.intersectionVerbosity) { s.intersectionVerbosity = it }
-    Choices("Announce intersections ahead", AnnounceDistance.entries.map { it to it.label }, s.intersectionDistance) { s.intersectionDistance = it }
-    Choices("Places you pass", opts("Corner Cafe", "Corner Cafe, to the right, 50 feet", "Corner Cafe, Cafe, to the right, 50 feet"), s.placeVerbosity) { s.placeVerbosity = it }
-    Choices("Country, state, county, city and zip code", opts("Austin", "Austin, zip code 7 8 7 0 1", "Entering Austin, zip code 7 8 7 0 1"),
+    Choices(tr("Streets"), opts(tr("Main Street"), tr("On Main Street"), tr("On Main Street, residential street")), s.streetVerbosity) { s.streetVerbosity = it }
+    Choices(tr("Intersections when walking"), opts(tr("Main Street crossing Oak Avenue."), tr("3-way intersection. Main Street crossing Oak Avenue."),
+        tr("3-way intersection. Main Street crossing Oak Avenue. 100 feet, ahead.")), s.intersectionVerbosity) { s.intersectionVerbosity = it }
+    Choices(tr("Announce intersections ahead"), AnnounceDistance.entries.map { it to it.label }, s.intersectionDistance) { s.intersectionDistance = it }
+    Choices(tr("Places you pass"), opts(tr("Corner Cafe"), tr("Corner Cafe, to the right, 50 feet"), tr("Corner Cafe, Cafe, to the right, 50 feet")), s.placeVerbosity) { s.placeVerbosity = it }
+    Choices(tr("Country, state, county, city and zip code"), opts(tr("Austin"), tr("Austin, zip code 7 8 7 0 1"), tr("Entering Austin, zip code 7 8 7 0 1")),
         s.areaVerbosity) { s.areaVerbosity = it }
 
-    if (pageShowing) SwitchRow("Announce when the GPS signal turns weak or good again", s.announceGps) { s.announceGps = it }
-    if (pageShowing) SwitchRow("Alert when you're within about 30 feet of a favorite", s.nearFavoriteAlert) { s.nearFavoriteAlert = it }
-    if (pageShowing) SwitchRow("Count down the distance to the favorite your screen reader is on", s.favoriteCountdown) { s.favoriteCountdown = it }
+    if (pageShowing) SwitchRow(tr("Announce when the GPS signal turns weak or good again"), s.announceGps) { s.announceGps = it }
+    if (pageShowing) SwitchRow(tr("Alert when you're within about 30 feet of a favorite"), s.nearFavoriteAlert) { s.nearFavoriteAlert = it }
+    if (pageShowing) SwitchRow(tr("Count down the distance to the favorite your screen reader is on"), s.favoriteCountdown) { s.favoriteCountdown = it }
 }
 
 @Composable
 private fun RouteSettings() {
     val app = LocalContext.current.applicationContext as TrekerApp
     val s = app.settings
-    Choices("Route type", listOf(RouteType.FASTEST to "Fastest", RouteType.SHORTEST to "Shortest distance"), s.routeType) { s.routeType = it }
-    Choices("Public transit: walk to and from stops, up to", listOf(5, 10, 15, 20, 30, 45).map { it to "$it minutes" }, s.transitWalkMinutes) { s.transitWalkMinutes = it }
+    Choices(tr("Route type"), listOf(RouteType.FASTEST to tr("Fastest"), RouteType.SHORTEST to tr("Shortest distance")), s.routeType) { s.routeType = it }
+    Choices(tr("Public transit: walk to and from stops, up to"), listOf(5, 10, 15, 20, 30, 45).map { it to "$it minutes" }, s.transitWalkMinutes) { s.transitWalkMinutes = it }
 
     if (!pageShowing) return
-    Text("Walking", fontSize = 19.sp, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
-    SwitchRow("Avoid stairs", s.avoidStairs) { s.avoidStairs = it }
-    SwitchRow("Prefer sidewalks and footpaths", s.preferSidewalks) { s.preferSidewalks = it }
-    SwitchRow("Avoid alleys", s.avoidAlleys) { s.avoidAlleys = it }
-    SwitchRow("Prefer lit streets", s.preferLitStreets) { s.preferLitStreets = it }
+    Text(tr("Walking"), fontSize = 19.sp, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
+    SwitchRow(tr("Avoid stairs"), s.avoidStairs) { s.avoidStairs = it }
+    SwitchRow(tr("Prefer sidewalks and footpaths"), s.preferSidewalks) { s.preferSidewalks = it }
+    SwitchRow(tr("Avoid alleys"), s.avoidAlleys) { s.avoidAlleys = it }
+    SwitchRow(tr("Prefer lit streets"), s.preferLitStreets) { s.preferLitStreets = it }
 
-    Text("Driving", fontSize = 19.sp, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
-    SwitchRow("Avoid highways", s.avoidHighways) { s.avoidHighways = it }
-    SwitchRow("Avoid toll roads", s.avoidTolls) { s.avoidTolls = it }
-    SwitchRow("Avoid ferries", s.avoidFerries) { s.avoidFerries = it }
+    Text(tr("Driving"), fontSize = 19.sp, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
+    SwitchRow(tr("Avoid highways"), s.avoidHighways) { s.avoidHighways = it }
+    SwitchRow(tr("Avoid toll roads"), s.avoidTolls) { s.avoidTolls = it }
+    SwitchRow(tr("Avoid ferries"), s.avoidFerries) { s.avoidFerries = it }
 
-    Text("Testing", fontSize = 19.sp, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
-    SwitchRow("Practice mode: guidance moves along the route by itself", s.simulate) { s.simulate = it }
-    Text("Route settings apply to the next route you start.", fontSize = 16.sp)
+    Text(tr("Testing"), fontSize = 19.sp, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
+    SwitchRow(tr("Practice mode: guidance moves along the route by itself"), s.simulate) { s.simulate = it }
+    Text(tr("Route settings apply to the next route you start."), fontSize = 16.sp)
 }
 
 @Composable
 private fun UnitSettings() {
     val app = LocalContext.current.applicationContext as TrekerApp
     val s = app.settings
-    Choices("Distances", Units.entries.map { it to it.label }, s.units) { s.units = it }
-    Choices("Directions", DirectionStyle.entries.map { it to it.label }, s.directionStyle) { s.directionStyle = it }
+    Choices(tr("Distances"), Units.entries.map { it to it.label }, s.units) { s.units = it }
+    Choices(tr("Directions"), DirectionStyle.entries.map { it to it.label }, s.directionStyle) { s.directionStyle = it }
 }
 
 @Composable
@@ -299,35 +301,35 @@ private fun AccuracySettings() {
     val app = LocalContext.current.applicationContext as TrekerApp
     val s = app.settings
     val fix = app.location.fix.value
-    if (pageShowing) Text(if (fix == null) "No GPS position yet." else "Right now, GPS is accurate to about ${Geo.distanceWords(fix.accuracy.toDouble(), s.units)}.",
+    if (pageShowing) Text(if (fix == null) tr("No GPS position yet.") else tr("Right now, GPS is accurate to about %1\$s.", Geo.distanceWords(fix.accuracy.toDouble(), s.units)),
         fontSize = 17.sp)
-    Choices("Required GPS accuracy", GpsAccuracy.entries.map { it to it.label }, s.gpsAccuracy) { s.gpsAccuracy = it }
-    if (pageShowing) Text("BlindExplorer only announces intersections, addresses and places you pass, and only says you've arrived, when your GPS position is " +
-        "at least this precise. Street names can be given with GPS up to about 100 feet off, but only when one street is clearly the nearest. " +
-        "When GPS isn't good enough, BlindExplorer says nothing rather than guess. Out in the open, most phones " +
-        "manage about 15 feet; between tall buildings, under trees or indoors, GPS can't reach 30 feet, and BlindExplorer will tell you so.",
+    Choices(tr("Required GPS accuracy"), GpsAccuracy.entries.map { it to it.label }, s.gpsAccuracy) { s.gpsAccuracy = it }
+    if (pageShowing) Text(tr("BlindExplorer only announces intersections, addresses and places you pass, and only says you've arrived, when your GPS position is ") +
+        tr("at least this precise. Street names can be given with GPS up to about 100 feet off, but only when one street is clearly the nearest. ") +
+        tr("When GPS isn't good enough, BlindExplorer says nothing rather than guess. Out in the open, most phones ") +
+        tr("manage about 15 feet; between tall buildings, under trees or indoors, GPS can't reach 30 feet, and BlindExplorer will tell you so."),
         fontSize = 16.sp)
-    Choices("Say you've arrived when walking within", ArrivalDistance.entries.map { it to it.label }, s.arrivalDistance) { s.arrivalDistance = it }
-    Choices("When you arrive, offer a call to", com.willwalsh.treker.ArrivalHelp.entries.map { it to it.label }, s.arrivalHelp) { s.arrivalHelp = it }
-    SwitchRow("Open it automatically when you arrive", s.arrivalHelpOpen) { s.arrivalHelpOpen = it }
-    if (pageShowing) Text("For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, " +
-        "BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. Say call Aira or call Be My Eyes, or tap the Call button " +
-        "on the Explore tab, and BlindExplorer opens the app; start the call there. With Open it automatically on, the app opens as soon as you arrive.",
+    Choices(tr("Say you've arrived when walking within"), ArrivalDistance.entries.map { it to it.label }, s.arrivalDistance) { s.arrivalDistance = it }
+    Choices(tr("When you arrive, offer a call to"), com.willwalsh.treker.ArrivalHelp.entries.map { it to it.label }, s.arrivalHelp) { s.arrivalHelp = it }
+    SwitchRow(tr("Open it automatically when you arrive"), s.arrivalHelpOpen) { s.arrivalHelpOpen = it }
+    if (pageShowing) Text(tr("For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, ") +
+        tr("BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. Say call Aira or call Be My Eyes, or tap the Call button ") +
+        tr("on the Explore tab, and BlindExplorer opens the app; start the call there. With Open it automatically on, the app opens as soon as you arrive."),
         fontSize = 16.sp)
-    if (pageShowing) Text("In the last 150 feet of a walk, BlindExplorer counts down the distance and says which way the destination is, " +
-        "right up to the door, not just the end of the street.", fontSize = 16.sp)
+    if (pageShowing) Text(tr("In the last 150 feet of a walk, BlindExplorer counts down the distance and says which way the destination is, ") +
+        tr("right up to the door, not just the end of the street."), fontSize = 16.sp)
 }
 
 @Composable
 private fun GestureSettings() {
     val app = LocalContext.current.applicationContext as TrekerApp
     val s = app.settings
-    if (pageShowing) SwitchRow("Shake the phone for Where am I", s.shakeWhereAmI) { s.shakeWhereAmI = it }
-    Choices("How hard to shake", ShakeStrength.entries.map { it to it.label }, s.shakeStrength) { s.shakeStrength = it }
-    if (pageShowing) Text("Works with the screen off and in other apps, while live exploration is running. " +
-        "If walking sets it off, choose Firm; if it's hard to trigger, choose Light.", fontSize = 16.sp)
-    if (pageShowing) SwitchRow("Vibrate for shakes and in What's Around wand", s.vibrate) { s.vibrate = it }
-    Choices("What's Around wand distance", listOf(50, 100, 150, 300, 500).map { it to "Up to ${Geo.distanceWords(it.toDouble(), s.units)}" },
+    if (pageShowing) SwitchRow(tr("Shake the phone for Where am I"), s.shakeWhereAmI) { s.shakeWhereAmI = it }
+    Choices(tr("How hard to shake"), ShakeStrength.entries.map { it to it.label }, s.shakeStrength) { s.shakeStrength = it }
+    if (pageShowing) Text(tr("Works with the screen off and in other apps, while live exploration is running. ") +
+        tr("If walking sets it off, choose Firm; if it's hard to trigger, choose Light."), fontSize = 16.sp)
+    if (pageShowing) SwitchRow(tr("Vibrate for shakes and in What's Around wand"), s.vibrate) { s.vibrate = it }
+    Choices(tr("What's Around wand distance"), listOf(50, 100, 150, 300, 500).map { it to tr("Up to %1\$s", Geo.distanceWords(it.toDouble(), s.units)) },
         s.placesRadius) { s.placesRadius = it }
 }
 
