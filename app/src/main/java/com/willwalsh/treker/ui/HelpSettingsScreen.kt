@@ -263,6 +263,7 @@ private fun AnnouncementSettings() {
         tr("3-way intersection. Main Street crossing Oak Avenue. 100 feet, ahead.")), s.intersectionVerbosity) { s.intersectionVerbosity = it }
     Choices(tr("Announce intersections ahead"), AnnounceDistance.entries.map { it to it.label }, s.intersectionDistance) { s.intersectionDistance = it }
     Choices(tr("Places you pass"), opts(tr("Corner Cafe"), tr("Corner Cafe, to the right, 50 feet"), tr("Corner Cafe, Cafe, to the right, 50 feet")), s.placeVerbosity) { s.placeVerbosity = it }
+    SwitchRow(tr("Only announce places on the street you're on"), s.placesOnStreetOnly) { s.placesOnStreetOnly = it }
     Choices(tr("Country, state, county, city and zip code"), opts(tr("Austin"), tr("Austin, zip code 7 8 7 0 1"), tr("Entering Austin, zip code 7 8 7 0 1")),
         s.areaVerbosity) { s.areaVerbosity = it }
 

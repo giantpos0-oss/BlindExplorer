@@ -13,6 +13,7 @@ import com.willwalsh.treker.data.Geo
 import com.willwalsh.treker.data.LatLon
 import com.willwalsh.treker.data.Offline
 import com.willwalsh.treker.data.Place
+import com.willwalsh.treker.data.StreetArea
 import com.willwalsh.treker.data.StreetMap
 import com.willwalsh.treker.location.Fix
 import kotlinx.coroutines.CoroutineScope
@@ -484,7 +485,17 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         placesJob = scope.launch {
             val places = try { Offline.pois(fix.pos, 60.0) } catch (e: Exception) { return@launch }
             val now = System.currentTimeMillis()
-            val close = places.map { it to Geo.distance(fix.pos, it.pos) }.filter { it.second < 25 }.sortedBy { it.second }
+            var close = places.map { it to Geo.distance(fix.pos, it.pos) }.filter { it.second < 25 }.sortedBy { it.second }
+            if (settings.placesOnStreetOnly) {
+                val mine = street.value ?: area.value?.street
+                val goal = app.guidance.destination.value?.takeIf { app.guidance.active.value }
+                if (mine != null) {
+                    val map = try { StreetMap.around(fix.pos) } catch (e: Exception) { null }
+                    close = close.filter { (p, _) ->
+                        (goal != null && Geo.distance(goal.pos, p.pos) < 30) || sameStreet(placeStreet(p, map), mine)
+                    }
+                }
+            }
             for ((p, d) in close.take(2)) {
                 val key = p.placeId ?: p.name
                 if (now - (announcedPlaces[key] ?: 0L) < 15 * 60_000) continue
@@ -499,6 +510,20 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
             }
         }
     }
+
+    /** The street a place is on: from its address, else the named street nearest to it. */
+    private fun placeStreet(p: Place, map: StreetArea?): String? {
+        val words = p.address.substringBefore(",").trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val street = (if (words.firstOrNull()?.any { it.isDigit() } == true) words.drop(1) else words).joinToString(" ")
+        return street.ifBlank { null } ?: map?.nearestStreet(p.pos)?.first?.name
+    }
+
+    private fun sameStreet(a: String?, b: String): Boolean = a != null && streetKey(a) == streetKey(b)
+
+    /** West 4th St and W 4th Street come out the same. */
+    private fun streetKey(name: String): String =
+        name.lowercase().replace(Regex("[.,']"), "").split(Regex("\\s+")).filter { it.isNotEmpty() }
+            .joinToString(" ") { w -> STREET_WORDS[w] ?: w.replace(Regex("^(\\d+)(st|nd|rd|th)$"), "$1") }
 
     /** Direction to [target] in the chosen style. Clock directions need a direction of travel or the compass. */
     fun direction(fix: Fix?, target: LatLon, facing: Double? = null): String {
@@ -660,3 +685,11 @@ fun postcodeArea(zip: String?): String? {
 
 /** "zip code" for U.S. zip codes, "postcode" for ones with letters in them. */
 fun zipWord(zip: String): String = if (zip.any { it.isLetter() }) "postcode" else tr("zip code")
+
+private val STREET_WORDS = mapOf(
+    "st" to "street", "ave" to "avenue", "av" to "avenue", "rd" to "road", "blvd" to "boulevard", "dr" to "drive",
+    "ln" to "lane", "pl" to "place", "ct" to "court", "pkwy" to "parkway", "hwy" to "highway", "ter" to "terrace",
+    "sq" to "square", "cir" to "circle", "n" to "north", "s" to "south", "e" to "east", "w" to "west",
+    "first" to "1", "second" to "2", "third" to "3", "fourth" to "4", "fifth" to "5", "sixth" to "6",
+    "seventh" to "7", "eighth" to "8", "ninth" to "9", "tenth" to "10",
+)

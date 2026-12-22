@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.14.2
+
+- New setting: Only announce places on the street you're on, in Announcements and verbosity under Places you pass. Places around the corner or on the next street aren't said. Your destination is still announced while you're guided. Thanks to Janina.
+
 ## Version 0.14.1
 
 - Highway exits: in a vehicle at highway speed, the exits coming up on your side of the road are announced about half a mile before, like Exit 3, NH 16, Portsmouth, in 0.5 miles, and again just before. There's a Highway exits switch with the other announcements. Exits come with maps built from late December 2026 on. Thanks to Douglas.

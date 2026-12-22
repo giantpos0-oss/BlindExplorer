@@ -112,6 +112,7 @@
 "Ahead, slightly to the left, to the left, behind you and so on": "前方、やや左、左、後ろなど",
 "Aira": "Aira",
 "Alert when you're within about 30 feet of a favorite": "お気に入りの約10メートル以内に来たら知らせる",
+"Only announce places on the street you're on": "今いる通りの場所だけを読み上げる",
 "All sent.": "すべて送信しました。",
 "Allow location": "位置情報を許可",
 "Allow the camera": "カメラを許可",

@@ -74,6 +74,8 @@ Semáforos en las intersecciones añade Semáforo. al final del anuncio de una i
 
 Salidas de autopista: a velocidad de autopista, en un vehículo, las salidas que vienen por tu lado de la vía se anuncian unos 800 metros antes, como Salida 3, NH 16, Portsmouth, Dover, en 800 metros, y otra vez unos 6 segundos antes de llegar. Las salidas del otro lado de la autopista no se dicen. Los números y letreros de las salidas vienen de OpenStreetMap, en los mapas creados desde finales de diciembre de 2026.
 
+Anunciar solo los lugares de la calle en la que estás: en Anuncios y detalle, debajo de Lugares por los que pasas. Al activarlo, los lugares por los que pasas solo se anuncian cuando están en la calle en la que estás, según su dirección, o según la calle más cercana cuando no tienen dirección. Los lugares a la vuelta de la esquina o en la calle de al lado no se dicen. Mientras te guía una ruta, tu destino siempre se anuncia, esté en la calle que esté. Al principio está desactivado.
+
 El tipo de intersección, como de 3 o de 4 vías, cuenta las direcciones en las que puedes ir desde ella. Las dos mitades de una vía dividida, y los carriles de giro a su lado, cuentan como una sola dirección.
 
 Las intersecciones que se acercan se anuncian cuando hay una intersección delante de ti en la dirección en la que vas, y la forma depende de si vas a pie o en un vehículo:

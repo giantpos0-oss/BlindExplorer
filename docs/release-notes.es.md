@@ -2,6 +2,10 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.14.2
+
+- Nuevo ajuste: Anunciar solo los lugares de la calle en la que estás, en Anuncios y detalle, debajo de Lugares por los que pasas. Los lugares a la vuelta de la esquina o en la calle de al lado no se dicen. Tu destino se sigue anunciando mientras te guía una ruta. Gracias a Janina.
+
 ## Version 0.14.1
 
 - Salidas de autopista: en un vehículo, a velocidad de autopista, las salidas que vienen por tu lado de la vía se anuncian unos 800 metros antes, como Salida 3, NH 16, Portsmouth, en 800 metros, y otra vez justo antes. Hay un interruptor Salidas de autopista con los demás anuncios. Las salidas llegan con los mapas creados desde finales de diciembre de 2026. Gracias a Douglas.

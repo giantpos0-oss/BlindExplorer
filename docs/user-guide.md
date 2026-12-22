@@ -74,6 +74,8 @@ Traffic lights at intersections adds Traffic light. to the end of an intersectio
 
 Highway exits: at highway speed, in a vehicle, the exits coming up on your side of the road are announced about half a mile before, like Exit 3, NH 16, Portsmouth, Dover, in 0.5 miles, and again about 6 seconds before you reach them. Exits on the other side of the highway aren't said. Exit numbers and signs come from OpenStreetMap, in maps built from late December 2026 on.
 
+Only announce places on the street you're on: in Announcements and verbosity, under Places you pass. Turn it on and places you pass are only announced when they're on the street you're on, going by their address, or by the street they're nearest to when they have none. Places around the corner or on the next street over aren't said. While you're being guided, your destination is always announced, whatever street it's on. It starts off.
+
 The kind of intersection, like 3-way or 4-way, counts the directions you can go from it. The two halves of a divided road, and turn lanes beside it, count as one direction.
 
 Approaching intersections are announced when an intersection is ahead of you in the direction you're going, and how depends on whether you're walking or in a vehicle:
