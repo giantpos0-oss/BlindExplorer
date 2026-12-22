@@ -183,7 +183,8 @@ class VirtualWalker(private val app: TrekerApp) {
         if (places.isEmpty()) return say(tr("%1\$s No points of interest on this segment.", arrived))
         placeList = places.map { p -> listOf(p.name, p.address.takeIf { it.isNotBlank() }).filterNotNull().joinToString(", ") }
         placeAt = -1
-        say(tr("%1\$s %2\$s point%3\$s of interest on this segment. Swipe left or right to hear them, down to go back to the map.", arrived, places.size, if (places.size == 1) "" else "s"))
+        say(arrived + " " + (if (places.size == 1) tr("1 point of interest on this segment. Swipe left or right to hear it, down to go back to the map.")
+            else tr("%1\$s points of interest on this segment. Swipe left or right to hear them, down to go back to the map.", places.size)))
     }
 
     private fun go(): Step? {
@@ -267,7 +268,8 @@ class VirtualWalker(private val app: TrekerApp) {
         }
         placeAt = -1
         scan = null
-        say(tr("%1\$s point%2\$s of interest nearby, nearest first. Swipe left or right to hear them, down to go back to the map.", places.size, if (places.size == 1) "" else "s"))
+        say(if (places.size == 1) tr("1 point of interest nearby. Swipe left or right to hear it, down to go back to the map.")
+            else tr("%1\$s points of interest nearby, nearest first. Swipe left or right to hear them, down to go back to the map.", places.size))
     }
 
     /** Record (the Trek's Record key): saves the spot you've browsed to as a favorite. */

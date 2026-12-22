@@ -95,7 +95,7 @@ private fun RegionButton(r: RegionInfo, coversYou: Boolean, onDone: () -> Unit) 
     }
     BigButton(label, Modifier.padding(vertical = 2.dp)) {
         if (p != null) return@BigButton
-        app.speaker.say((if (installed) tr("Updating") else tr("Downloading")) + tr(" the %1\$s map. You can keep using BlindExplorer.", r.name), true)
+        app.speaker.say(if (installed) tr("Updating the %1\$s map. You can keep using BlindExplorer.", r.name) else tr("Downloading the %1\$s map. You can keep using BlindExplorer.", r.name), true)
         app.scope.launch {
             try {
                 Regions.download(r)
