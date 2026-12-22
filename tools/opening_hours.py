@@ -79,7 +79,7 @@ def parse(value):
     rules = []
     for rule in v.split(";"):
         # "Mo-Fr 08:00-12:00, Sa 09:00-12:00": a comma before new days starts another rule.
-        rules += re.split(rf",\s*(?={_DAY}\b)", rule)
+        rules += re.split(rf"(?:(?<=\d)|(?<=off)|(?<=closed)),\s*(?={_DAY}\b)", rule)
     for rule in rules:
         rule = rule.strip()
         if not rule:
@@ -121,7 +121,7 @@ def valid(value):
 if __name__ == "__main__":
     tests = {
         "24/7": True, "Mo-Fr 08:00-17:00; Sa 09:00-12:00": True, "Mo-Fr 08:00-17:00, Sa 09:00-12:00": True,
-        "Mo-Su 11:30-22:00": True, "Mo-Th 11:00-22:00; Fr,Sa 11:00-23:00; Su off": True,
+        "Mo-Su 11:30-22:00": True, "Sa,Su 09:00-18:00": True, "Mo-Th 11:00-22:00; Fr,Sa 11:00-23:00; Su off": True,
         "Mo-Fr 07:00-12:00,13:00-17:00": True, "Fr-Sa 22:00-02:00": True, "Mo-Fr 09:00-17:00; PH off": True,
         "Jan-Mar Mo-Fr 09:00-17:00": False, "Mo-Fr 09:00+": False, "sunrise-sunset": False, "": False,
         "Mo-Fr 09:00-17:00 \"call ahead\"": False, "08:00-20:00": True, "Mo-Sa": True, "Mo[1] 10:00-12:00": False, "Mo-Su 09:00-21:00; Jan 1 off": True, "Mo-Su 10:00-19:00; We[2,3] off": True,
@@ -129,4 +129,6 @@ if __name__ == "__main__":
     }
     bad = [(k, e) for k, e in tests.items() if valid(k) != e]
     print("ok" if not bad else f"FAILED {bad}")
+    assert parse("Mo-Fr 08:00-21:00; Sa,Su 09:00-18:00")[5] == [(540, 1080)]
+    assert parse("Mo-Fr 08:00-17:00, Sa 09:00-12:00")[5] == [(540, 720)]
     print(parse("Fr-Sa 22:00-02:00"))

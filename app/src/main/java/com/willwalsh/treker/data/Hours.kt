@@ -21,7 +21,7 @@ object Hours {
     private const val DAY = "(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|SH)"
     private val DAYS_RE = Regex("^($DAY(?:\\s*-\\s*$DAY)?(?:\\s*,\\s*$DAY(?:\\s*-\\s*$DAY)?)*)(?:\\s+|$|(?=\\d))(.*)$")
     private val TIME_RE = Regex("^(\\d{1,2}):(\\d{2})\\s*-\\s*(\\d{1,2}):(\\d{2})$")
-    private val SPLIT_RE = Regex(",\\s*(?=$DAY\\b)")
+    private val SPLIT_RE = Regex("(?:(?<=\\d)|(?<=off)|(?<=closed)),\\s*(?=$DAY\\b)")
     /** Exceptions on dates or weeks of the month, like "Jan 1 off" or "We[3] off": skipped, like holidays. */
     private val EXCEPTION_RE = Regex("^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\b[^;]*|(?:Mo|Tu|We|Th|Fr|Sa|Su)\\[[\\d,\\-]+\\])\\s+(?:off|closed)$", RegexOption.IGNORE_CASE)
 
