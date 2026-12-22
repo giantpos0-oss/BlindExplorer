@@ -87,7 +87,9 @@ class Router(private val context: Context) {
                 .put("costing", costing)
                 .put("costing_options", JSONObject().put(costing, costingOptions(walking, settings)))
                 .put("units", if (settings.units == Units.METERS) "kilometers" else "miles")
-                .put("directions_options", JSONObject().put("language", "en-US"))
+                .put("directions_options", JSONObject().put("language", when (com.willwalsh.treker.I18n.lang) {
+                    // Valhalla's own wording, used only where BlindExplorer has no wording of its own; it has no Arabic.
+                    "es" -> "es-ES"; "ja" -> "ja-JP"; else -> "en-US" }))
             // One route at a time: guidance and the distances in lists share the engine.
             val raw = try { synchronized(this@Router) { engineFor(from).routeRaw(req.toString()) } } catch (e: Exception) {
                 throw Exception(friendly(e.message))
@@ -114,9 +116,9 @@ class Router(private val context: Context) {
 
     private fun friendly(msg: String?): String = when {
         msg == null -> tr("Couldn't make a route.")
-        msg.contains("No path could be found", true) || msg.contains("442") -> "No route found between here and there."
-        msg.contains("No suitable edges", true) || msg.contains("171") -> "Couldn't find a street or path near the start or the destination."
-        msg.contains("exceeds", true) -> "That destination is too far for the offline map."
+        msg.contains("No path could be found", true) || msg.contains("442") -> tr("No route found between here and there.")
+        msg.contains("No suitable edges", true) || msg.contains("171") -> tr("Couldn't find a street or path near the start or the destination.")
+        msg.contains("exceeds", true) -> tr("That destination is too far for the offline map.")
         else -> tr("Couldn't make a route: %1\$s", msg)
     }
 
