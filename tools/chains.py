@@ -18,6 +18,8 @@ LATEST = "https://data.alltheplaces.xyz/runs/latest.json"
 WANT = ["name", "brand", "phone", "website", "opening_hours"]
 
 
+KIND_KEYS = ("amenity", "shop", "tourism", "leisure", "healthcare", "office", "craft", "highway")
+
 # Rough boxes around each country a map is built for, for stores whose country isn't given.
 BOXES = {
     "US": [(-180, 17.5, -64.5, 72)], "GB": [(-8.7, 49.8, 1.8, 60.9)], "LB": [(35.0, 33.0, 36.7, 34.7)],
@@ -36,7 +38,7 @@ def from_zip(url, out, ccs):
     n = h = 0
     with zipfile.ZipFile(path) as z, open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["lat", "lon", "name", "brand", "phone", "website", "opening_hours"])
+        w.writerow(["lat", "lon", "name", "brand", "phone", "website", "opening_hours", "tags"])
         for info in z.infolist():
             if info.is_dir() or not info.filename.endswith((".geojson", ".json", ".ndjson")):
                 continue
@@ -78,7 +80,10 @@ def from_zip(url, out, ccs):
                             continue
                     elif not any(x0 <= lon <= x1 and y0 <= lat <= y1 for x0, y0, x1, y1 in boxes):
                         continue
-                w.writerow([round(lat, 6), round(lon, 6), name or "", brand or "", phone or "", web or "", hours or ""])
+                # What sort of place it is, in OpenStreetMap's words, so a store missing from the map can be added.
+                kind = {k: pr[k] for k in KIND_KEYS if isinstance(pr.get(k), str)}
+                w.writerow([round(lat, 6), round(lon, 6), name or "", brand or "", phone or "", web or "", hours or "",
+                            json.dumps(kind, ensure_ascii=False) if kind else ""])
                 n += 1; h += bool(hours)
     print(f"{n} chain stores, {h} with opening hours", file=sys.stderr)
     if n == 0:
@@ -151,7 +156,7 @@ def main():
             where.append(f"upper({cc_field}) IN ({codes})")
     sql = f"""
         COPY (SELECT {lat} AS lat, {lon} AS lon, {sel['name']} AS name, {sel['brand']} AS brand,
-                     {sel['phone']} AS phone, {sel['website']} AS website, {sel['opening_hours']} AS opening_hours
+                     {sel['phone']} AS phone, {sel['website']} AS website, {sel['opening_hours']} AS opening_hours, NULL AS tags
               FROM {src} WHERE {' AND '.join(where)})
         TO '{args.out}' (HEADER, DELIMITER ',')
     """

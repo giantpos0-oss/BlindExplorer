@@ -531,7 +531,8 @@ NAME_NOISE = {"the", "inc", "llc", "ltd", "co", "corp", "company", "store", "sho
 def name_tokens(name):
     import re
     s = name.lower().replace("&", " and ").replace("'", "").replace("’", "")
-    return [t for t in re.split(r"[^a-z0-9]+", s) if t and t not in NAME_NOISE]
+    # Letters of any script count, so Japanese and Arabic names match too.
+    return [t for t in re.split(r"[\W_]+", s) if t and t not in NAME_NOISE]
 
 
 def same_name(a, b):
@@ -892,11 +893,12 @@ def merge_chains(db, path):
     """
     Opening hours, phone numbers and websites from All the Places (alltheplaces.xyz, CC0): store details
     that chains publish on their own store locators. Each is matched to a place already in the map (the
-    same name or brand within about 120 m); nothing new is added. A chain's own hours replace older hours
-    from OpenStreetMap; its phone and website only fill in what's missing. Hours that can't be read for
-    certain are left out.
+    same name or brand within about 150 m, or the same sort of place within 40 m). A store that isn't in
+    the map at all, of a sort the map lists, is added under its brand name. A chain's own hours replace
+    older hours from OpenStreetMap; its phone and website only fill in what's missing. Hours that can't
+    be read for certain are left out.
     """
-    import csv, math
+    import csv, json, math
     from collections import Counter, defaultdict
 
     def key(lat, lon, size=0.002):
@@ -913,6 +915,9 @@ def merge_chains(db, path):
         grid[key(lat, lon)].append(pid)
     stats = Counter()
     updates = {}
+    added = []
+    kinds = {pid: k for pid, k in db.execute("SELECT id, kind FROM pois")}
+    missing = Counter()
     with open(path, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             try:
@@ -930,7 +935,7 @@ def merge_chains(db, path):
                 stats["hours not readable"] += 1
             if not (hours or phone or web):
                 continue
-            best, bd = None, 120.0
+            best, bd = None, 150.0
             k = key(lat, lon)
             for dy in (-1, 0, 1):
                 for dx in (-1, 0, 1):
@@ -939,8 +944,33 @@ def merge_chains(db, path):
                         d = dist(lat, lon, p[1], p[2])
                         if d < bd and any(same_name(n, p[0]) for n in names):
                             best, bd = pid, d
+            tags = {}
+            if r.get("tags"):
+                try:
+                    tags = json.loads(r["tags"])
+                except ValueError:
+                    tags = {}
+            kind = poi_kind(tags) if tags else None
+            if best is None and kind:
+                # The same sort of place, right there, under another name: "CVS Pharmacy" mapped as "CVS #1234".
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        for pid in grid.get((k[0] + dy, k[1] + dx), ()):
+                            p = places[pid]
+                            if kinds.get(pid) == kind and dist(lat, lon, p[1], p[2]) < 40:
+                                best = pid
             if best is None:
-                stats["no matching place"] += 1
+                if not kind or kind in ("Bus stop", "Post box", "Atm", "ATM", "Vending machine", "Charging station", "Parcel locker", "Parking", "Parking entrance", "Bicycle parking", "Toilets", "Restrooms"):
+                    stats["no matching place"] += 1
+                    missing[(r.get("brand") or r.get("name") or "")[:40]] += 1
+                    continue
+                # A chain store the map doesn't have yet.
+                nm_ = (r.get("brand") or "").strip() or (r.get("name") or "").strip()
+                if any(same_name(nm_, a[0]) and dist(lat, lon, a[2], a[3]) < 60 for a in added[-50:]):
+                    stats["duplicate chain rows"] += 1
+                    continue
+                added.append((nm_, kind, lat, lon, phone, web, hours))
+                stats["chain stores added"] += 1
                 continue
             name, la, lo, ph0, web0, h0 = places[best]
             u = updates.get(best, [ph0, web0, h0])
@@ -957,6 +987,11 @@ def merge_chains(db, path):
             updates[best] = u
     db.executemany("UPDATE pois SET phone = ?, website = ?, hours = ? WHERE id = ?",
                    [(u[0], u[1], u[2], pid) for pid, u in updates.items()])
+    nid = (db.execute("SELECT MAX(id) FROM pois").fetchone()[0] or 0) + 1
+    db.executemany("INSERT INTO pois VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                   [(nid + i, n, kd, la, lo, cell_of(la, lo), "", "", ph, web, h) for i, (n, kd, la, lo, ph, web, h) in enumerate(added)])
+    if missing:
+        print("  chains not matched (no sort given): " + ", ".join(f"{k} {v}" for k, v in missing.most_common(15)), file=sys.stderr)
     print("  chains: " + ", ".join(f"{v} {k}" for k, v in stats.items()), file=sys.stderr)
 
 
