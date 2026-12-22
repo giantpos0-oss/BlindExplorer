@@ -88,6 +88,7 @@ fun BrowseScreen() {
                     report = {
                         walker.position.value?.let { AppNav.report.value = ReportRequest(it, heard = walker.description.value) }
                     },
+                    detail = { what -> walker.placeDetail(what, ctx as? android.app.Activity) },
                 )
             },
         )
@@ -106,6 +107,8 @@ class SwipePad(
     private val left: () -> Unit, private val right: () -> Unit,
     private val tap: () -> Unit, private val hold: () -> Unit, private val doubleTap: () -> Unit,
     private val report: () -> Unit,
+    /** In a list of points of interest: "hours", "call" or "website" for the place you're on. */
+    private val detail: (String) -> Unit = {},
 ) : View(context) {
 
     private val detector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
@@ -140,6 +143,10 @@ class SwipePad(
         ViewCompat.addAccessibilityAction(this, tr("Nearby points of interest")) { _, _ -> hold(); true }
         ViewCompat.addAccessibilityAction(this, tr("Save this spot to Favorites")) { _, _ -> doubleTap(); true }
         ViewCompat.addAccessibilityAction(this, tr("Report a problem here")) { _, _ -> report(); true }
+        // For the point of interest you're on in a list: its hours, calling it, its website.
+        ViewCompat.addAccessibilityAction(this, tr("Opening hours of this place")) { _, _ -> detail("hours"); true }
+        ViewCompat.addAccessibilityAction(this, tr("Call this place")) { _, _ -> detail("call"); true }
+        ViewCompat.addAccessibilityAction(this, tr("Open this place's website")) { _, _ -> detail("website"); true }
     }
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {

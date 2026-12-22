@@ -98,6 +98,8 @@ The large map browsing area fills the bottom of the screen. In it:
 - Long press for the points of interest near you, nearest first, with how far and which way. Swipe left or right to go through them, and swipe down to go back to the map. This is holding the Trek's Where am I key.
 - Double tap to save the spot you've browsed to in Favorites, like the Trek's Record key. It's named after the intersection you're at, or the nearest address.
 
+In a list of points of interest, each place also says whether it's open, when the map has its hours. While you're on one, the screen reader actions Opening hours of this place, Call this place and Open this place's website work for it.
+
 Both halves of a divided road count as one intersection. Where a street carries on under the same name, swipe up keeps going to the next real intersection.
 
 # Map gestures: swiping with TalkBack or SandFly on
@@ -129,6 +131,8 @@ When you start guidance, BlindExplorer takes you to the Active route tab, which 
 While guidance is running, the first tab at the bottom is called Active route instead of Explore. Everything for the route you're following is here, and it updates by itself as you move, so you don't need to leave the tab.
 
 At the top it shows, for example: Motorized guidance. To. Corner Cafe. Then the next instruction with its distance, like Next: In 1.4 miles, turn left onto Main Street, which counts down as you go, then the distance remaining, the distance traveled, and anything BlindExplorer is doing, like recalculating.
+
+When the map has the destination's opening hours, the top also says whether it's open, like Open now, closes at 9 PM. Opening hours, Call and Open website buttons for the destination appear when the map has them; with a screen reader, they're also actions on the guidance line at the top.
 
 The buttons are:
 

@@ -13,6 +13,7 @@ import re
 DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 _DAY = r"(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|SH)"
 _DAYS_RE = re.compile(rf"^({_DAY}(?:\s*-\s*{_DAY})?(?:\s*,\s*{_DAY}(?:\s*-\s*{_DAY})?)*)(?:\s+|$|(?=\d))(.*)$")
+_EXCEPTION_RE = re.compile(r"^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b[^;]*|(?:Mo|Tu|We|Th|Fr|Sa|Su)\[[\d,\-]+\])\s+(?:off|closed)$", re.I)
 _TIME_RE = re.compile(r"^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$")
 
 
@@ -83,6 +84,10 @@ def parse(value):
         rule = rule.strip()
         if not rule:
             continue
+        # Exceptions on particular dates or weeks of the month ("Jan 1 off", "We[3] off") are skipped,
+        # like public holidays: the normal week is still right.
+        if _EXCEPTION_RE.match(rule):
+            continue
         m = _DAYS_RE.match(rule)
         if m:
             days, holiday = _days(m.group(1))
@@ -119,7 +124,8 @@ if __name__ == "__main__":
         "Mo-Su 11:30-22:00": True, "Mo-Th 11:00-22:00; Fr,Sa 11:00-23:00; Su off": True,
         "Mo-Fr 07:00-12:00,13:00-17:00": True, "Fr-Sa 22:00-02:00": True, "Mo-Fr 09:00-17:00; PH off": True,
         "Jan-Mar Mo-Fr 09:00-17:00": False, "Mo-Fr 09:00+": False, "sunrise-sunset": False, "": False,
-        "Mo-Fr 09:00-17:00 \"call ahead\"": False, "08:00-20:00": True, "Mo-Sa": True, "Mo[1] 10:00-12:00": False,
+        "Mo-Fr 09:00-17:00 \"call ahead\"": False, "08:00-20:00": True, "Mo-Sa": True, "Mo[1] 10:00-12:00": False, "Mo-Su 09:00-21:00; Jan 1 off": True, "Mo-Su 10:00-19:00; We[2,3] off": True,
+        "Mo-Fr 09:00-17:00; Sa-Su closed; Aug 12-17 off; Dec 29-Jan 4 off": True, "Jan-Mar Mo 08:00-10:00": False,
     }
     bad = [(k, e) for k, e in tests.items() if valid(k) != e]
     print("ok" if not bad else f"FAILED {bad}")

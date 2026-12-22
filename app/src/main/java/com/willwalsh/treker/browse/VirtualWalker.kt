@@ -38,7 +38,25 @@ class VirtualWalker(private val app: TrekerApp) {
 
     /** Places listed by forward with points of interest, or by holding Where am I; null when browsing the map. */
     private var placeList: List<String>? = null
+    private var placeItems: List<com.willwalsh.treker.data.Place> = emptyList()
     private var placeAt = 0
+    /** The place you're on in a list of points of interest, for its hours, phone and website. */
+    val currentPlace get() = if (placeList != null) placeItems.getOrNull(placeAt) else null
+
+    /** Opening hours, calling or the website of the place you're on in a list: [what] is "hours", "call" or "website". */
+    fun placeDetail(what: String, activity: android.app.Activity?) {
+        val p = currentPlace ?: return say(tr("Swipe left or right to a point of interest first."))
+        when (what) {
+            "hours" -> if (com.willwalsh.treker.data.Hours.parse(p.hours) != null) com.willwalsh.treker.ui.AppNav.hours.value = p
+                else say(tr("I don't have opening hours for %1\$s.", p.name))
+            "call" -> if (p.phone.isNotBlank()) com.willwalsh.treker.ui.callPlace(app, activity, p)
+                else say(tr("I don't have a phone number for %1\$s.", p.name))
+            else -> if (p.website.isNotBlank()) com.willwalsh.treker.ui.openWebsite(app, activity, p)
+                else say(tr("I don't have a website for %1\$s.", p.name))
+        }
+    }
+
+    private fun openWords(p: com.willwalsh.treker.data.Place) = com.willwalsh.treker.data.Hours.status(p.hours)
     val listingPlaces get() = placeList != null
 
     private val units get() = app.settings.units
@@ -181,7 +199,8 @@ class VirtualWalker(private val app: TrekerApp) {
         val places = runCatching { com.willwalsh.treker.data.Offline.pois(mid, radius) }.getOrDefault(emptyList())
             .filter { p -> pts.zipWithNext().any { (x, y) -> StreetArea.distanceToSegment(p.pos, x, y) < 40 } }
         if (places.isEmpty()) return say(tr("%1\$s No points of interest on this segment.", arrived))
-        placeList = places.map { p -> listOf(p.name, p.address.takeIf { it.isNotBlank() }).filterNotNull().joinToString(", ") }
+        placeItems = places
+        placeList = places.map { p -> listOfNotNull(p.name, p.address.takeIf { it.isNotBlank() }, openWords(p)).joinToString(", ") }
         placeAt = -1
         say(arrived + " " + (if (places.size == 1) tr("1 point of interest on this segment. Swipe left or right to hear it, down to go back to the map.")
             else tr("%1\$s points of interest on this segment. Swipe left or right to hear them, down to go back to the map.", places.size)))
@@ -261,10 +280,11 @@ class VirtualWalker(private val app: TrekerApp) {
         val places = runCatching { com.willwalsh.treker.data.Offline.pois(p, app.settings.placesRadius.toDouble().coerceAtLeast(100.0)) }.getOrDefault(emptyList())
         if (places.isEmpty()) return say(tr("No points of interest nearby."))
         val h = heading()
+        placeItems = places
         placeList = places.map { pl ->
             val d = Geo.distance(p, pl.pos)
             val side = Geo.angleDiff(h, Geo.bearing(p, pl.pos))
-            listOf(pl.name, Geo.distanceWords(d, units), sideWord(side)).joinToString(", ")
+            listOfNotNull(pl.name, Geo.distanceWords(d, units), sideWord(side), openWords(pl)).joinToString(", ")
         }
         placeAt = -1
         scan = null

@@ -21,6 +21,9 @@ import com.willwalsh.treker.TrekerApp
 import com.willwalsh.treker.data.Geo
 import com.willwalsh.treker.data.Problem
 import kotlinx.coroutines.launch
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 
 private val STEPS get() = tr("Step-by-step directions")
 private val ANNOUNCE get() = tr("Announcements while guiding")
@@ -53,7 +56,24 @@ fun ActiveRouteScreen() {
                 // Distances change every second; on screen they change only every 15 seconds or when the
                 // words change, like a new turn, so screen readers stay quick while you swipe.
                 val dest = g.destination.value?.name.orEmpty()
-                Text(tr("%1\$s guidance. To. %2\$s.", g.mode.value?.label ?: "", dest), fontSize = 19.sp, modifier = Modifier.padding(top = 8.dp))
+                // The destination's hours, phone and website, from the map: said here, and as screen reader actions.
+                val destPlace by androidx.compose.runtime.produceState<com.willwalsh.treker.data.Place?>(null, g.destination.value) {
+                    value = g.destination.value?.let { d -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.willwalsh.treker.data.Offline.withContact(d) } }
+                }
+                val activity = LocalContext.current as? android.app.Activity
+                val destActions = destPlace?.let { d ->
+                    listOfNotNull(
+                        (tr("Opening hours") to { AppNav.hours.value = d }).takeIf { com.willwalsh.treker.data.Hours.parse(d.hours) != null },
+                        (tr("Call %1\$s", d.phone) to { callPlace(app, activity, d) }).takeIf { d.phone.isNotBlank() },
+                        (tr("Open website") to { openWebsite(app, activity, d) }).takeIf { d.website.isNotBlank() },
+                    )
+                }.orEmpty()
+                val destOpen = destPlace?.let { com.willwalsh.treker.data.Hours.status(it.hours) }
+                Text(tr("%1\$s guidance. To. %2\$s.", g.mode.value?.label ?: "", dest) + (destOpen?.let { " $it." } ?: ""), fontSize = 19.sp,
+                    modifier = Modifier.padding(top = 8.dp).semantics {
+                        customActions = destActions.map { (n, run) -> CustomAccessibilityAction(n) { run(); true } }
+                    })
+                for ((n, run) in destActions) BigButton(n) { run() }
                 val next by calmText { g.current.value }
                 val remaining by calmText { Geo.distanceWords(g.remaining.value, s.units) }
                 val traveled by calmText { Geo.distanceWords(g.traveled.value, s.units) }

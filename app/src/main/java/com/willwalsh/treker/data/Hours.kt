@@ -22,6 +22,8 @@ object Hours {
     private val DAYS_RE = Regex("^($DAY(?:\\s*-\\s*$DAY)?(?:\\s*,\\s*$DAY(?:\\s*-\\s*$DAY)?)*)(?:\\s+|$|(?=\\d))(.*)$")
     private val TIME_RE = Regex("^(\\d{1,2}):(\\d{2})\\s*-\\s*(\\d{1,2}):(\\d{2})$")
     private val SPLIT_RE = Regex(",\\s*(?=$DAY\\b)")
+    /** Exceptions on dates or weeks of the month, like "Jan 1 off" or "We[3] off": skipped, like holidays. */
+    private val EXCEPTION_RE = Regex("^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\b[^;]*|(?:Mo|Tu|We|Th|Fr|Sa|Su)\\[[\\d,\\-]+\\])\\s+(?:off|closed)$", RegexOption.IGNORE_CASE)
 
     /** One week: for each day from Monday, the open times as minutes from midnight (end past 1440 runs into the next day). */
     class Week(val days: List<List<IntRange>>) {
@@ -72,6 +74,7 @@ object Hours {
         for (raw in rules) {
             val rule = raw.trim()
             if (rule.isEmpty()) continue
+            if (EXCEPTION_RE.matches(rule)) continue
             val m = DAYS_RE.matchEntire(rule)
             val dayList: List<Int>; val rest: String
             if (m != null) {

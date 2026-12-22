@@ -98,6 +98,8 @@ La gran zona de exploración del mapa ocupa la parte de abajo de la pantalla. En
 - Mantén pulsado para los puntos de interés cerca de ti, el más cercano primero, con su distancia y dirección. Desliza a la izquierda o a la derecha para recorrerlos, y hacia abajo para volver al mapa. Es mantener pulsada la tecla Dónde estoy del Trek.
 - Toca dos veces para guardar en Favoritos el lugar al que llegaste explorando, como la tecla Grabar del Trek. Recibe el nombre de la intersección en la que estás, o de la dirección más cercana.
 
+En una lista de puntos de interés, cada lugar también dice si está abierto, cuando el mapa tiene su horario. Mientras estás en uno, las acciones del lector de pantalla Horario de este lugar, Llamar a este lugar y Abrir el sitio web de este lugar funcionan con él.
+
 Las dos mitades de una vía dividida cuentan como una sola intersección. Donde una calle sigue con el mismo nombre, deslizar hacia arriba sigue hasta la siguiente intersección de verdad.
 
 # Gestos de mapa: deslizar con TalkBack o SandFly activado
@@ -127,6 +129,8 @@ Cuando empiezas una guía, BlindExplorer te lleva a la pestaña Ruta activa, que
 Mientras hay una guía en marcha, la primera pestaña de abajo se llama Ruta activa en lugar de Explorar. Todo lo de la ruta que sigues está aquí, y se actualiza solo mientras te mueves, así que no necesitas salir de la pestaña.
 
 Arriba muestra, por ejemplo: Guía En vehículo. A. Café de la Esquina. Luego la siguiente indicación con su distancia, como Siguiente: En 2,3 kilómetros, gira a la izquierda hacia Calle Principal, que va contando mientras avanzas, luego la distancia que falta, la distancia recorrida y lo que esté haciendo BlindExplorer, como recalcular.
+
+Cuando el mapa tiene el horario del destino, arriba también dice si está abierto, como Abierto ahora, cierra a las 21:00. Los botones Horario, Llamar y Abrir el sitio web del destino aparecen cuando el mapa los tiene; con un lector de pantalla, también son acciones en la línea de guía de arriba.
 
 Los botones son:
 

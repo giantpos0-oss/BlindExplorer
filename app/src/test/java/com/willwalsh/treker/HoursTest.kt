@@ -21,6 +21,8 @@ class HoursTest {
         assertNull(Hours.parse("Mo-Fr 09:00+"))
         assertNull(Hours.parse("sunrise-sunset"))
         assertNull(Hours.parse("Mo[1] 10:00-12:00"))
+        assertNotNull(Hours.parse("Mo-Su 09:00-21:00; Jan 1 off"))
+        assertNotNull(Hours.parse("Mo-Su 10:00-19:00; We[2,3] off"))
     }
 
     @Test fun openAndClosed() {
