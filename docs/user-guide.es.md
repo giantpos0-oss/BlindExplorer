@@ -482,6 +482,7 @@ Datos del mapa © colaboradores de OpenStreetMap, disponibles bajo la Open Datab
 Cómo se juntan los lugares, para que haya una entrada por cada lugar real:
 
 - Los lugares de Overture completan los negocios que faltan en OpenStreetMap.
+- Las tiendas de cadenas que publican sus ubicaciones, de All the Places, completan las que faltan en ambos, con el nombre de la cadena.
 - Cuando Overture dice que un negocio ha cerrado, se deja fuera, y también el mismo negocio si OpenStreetMap todavía lo tiene.
 - Un lugar que está en los dos aparece una vez, con la dirección completada desde Overture cuando OpenStreetMap no la tiene. El mismo nombre cerca cuenta como el mismo lugar, igual que exactamente el mismo nombre algo más lejos, o el mismo nombre en la misma dirección. Los lugares con un número distinto en el nombre, como Tienda 12 y Tienda 13, nunca se juntan.
 - Se dejan fuera los lugares de Overture de los que no está seguro, los que solo se conocen por registros mercantiles y que suelen ser la oficina en casa de alguien, y los que tienen nombre de anuncio, como Fontanero Richmond TX.

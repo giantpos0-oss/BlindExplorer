@@ -9,6 +9,7 @@ Las versiones anteriores a la 0.12.21 están en las notas de la versión en ingl
 - Nuevas acciones de lugar: Horario muestra el horario de cada día; Llamar abre la app de teléfono con el número puesto; Abrir el sitio web abre la página del negocio.
 - Todas son también acciones del lector de pantalla: en los lugares de las listas, en el destino arriba de la pestaña Ruta activa, y en Explorar el mapa sobre el punto de interés en el que estás (Horario de este lugar, Llamar a este lugar, Abrir el sitio web de este lugar).
 - Control por voz, en inglés: pregunta Is Walgreens open, When does the nearest pharmacy close, What's the phone number for Joe's Diner o Call the nearest pizza place. Al preguntar dónde está un lugar, también dice si está abierto.
+- Se añaden las tiendas de cadenas que faltaban en el mapa, a partir de sus propios localizadores de tiendas.
 - Los horarios vienen de los localizadores de tiendas de las cadenas, a través de All the Places, y de OpenStreetMap. Los teléfonos y sitios web también vienen de Overture Maps. Aparecen cuando tus mapas se actualizan.
 
 ## Version 0.13.0

@@ -484,6 +484,7 @@ Map data © OpenStreetMap contributors, available under the Open Database Licens
 How places are put together, so there's one entry for each real place:
 
 - Places from Overture fill in businesses OpenStreetMap is missing.
+- Chain stores that publish their locations, from All the Places, fill in stores missing from both, under the chain's name.
 - When Overture says a business has closed, it's left out, and so is the same business if OpenStreetMap still has it.
 - A place in both is listed once, with the address filled in from Overture when OpenStreetMap has none. The same name close by counts as the same place, as does the exact same name a little farther off, or the same name at the same street address. Places with a different number in their names, like Store 12 and Store 13, are never merged.
 - Overture places it isn't confident about are left out, and so are listings only known from business registers that are usually someone's home office, and listings named like adverts, such as Plumber Richmond TX.
