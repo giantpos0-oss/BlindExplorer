@@ -141,6 +141,25 @@ class RegionDb(val file: File) {
         return false
     }
 
+    /** A highway exit: its number, name and where it goes, and the way its ramp leaves. */
+    data class Exit(val pos: LatLon, val number: String, val name: String, val destination: String, val bearing: Double)
+
+    private val hasExits by lazy { hasTable("exits") }
+
+    /** Highway exits within [meters] of [p]: maps built from late December 2026 on have them. */
+    fun exits(p: LatLon, meters: Double): List<Exit> {
+        if (!hasExits) return emptyList()
+        val out = ArrayList<Exit>()
+        db.rawQuery("SELECT lat, lon, number, name, destination, bearing FROM exits WHERE cell IN (${cellList(p, meters)})", null).use { c ->
+            while (c.moveToNext()) {
+                val pos = LatLon(c.getDouble(0), c.getDouble(1))
+                if (Geo.distance(p, pos) <= meters)
+                    out.add(Exit(pos, c.getString(2) ?: "", c.getString(3) ?: "", c.getString(4) ?: "", c.getDouble(5)))
+            }
+        }
+        return out
+    }
+
     /** Maps built from December 2026 on keep phone numbers, websites and opening hours. */
     private val hasContact by lazy {
         runCatching { db.rawQuery("PRAGMA table_info(pois)", null).use { c -> var f = false; while (c.moveToNext()) if (c.getString(1) == "hours") f = true; f } }.getOrDefault(false)

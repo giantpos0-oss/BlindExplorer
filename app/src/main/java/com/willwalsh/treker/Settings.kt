@@ -113,6 +113,7 @@ enum class LiveItem(val key: String, val label: String, val defaultOn: Boolean) 
     INTERSECTIONS("intersections", tr("Approaching intersections"), true),
     TRAFFIC_LIGHTS("traffic_lights", tr("Traffic lights at intersections"), false),
     PLACES("places", tr("Places you pass"), true),
+    EXITS("exits", tr("Highway exits"), true),
 }
 
 /** Settings, saved on the phone. Compose reads them as state so screens update when they change. */
@@ -175,6 +176,10 @@ class Settings(context: Context) {
     var shakeStrength by enumPref("shake_strength", ShakeStrength.MEDIUM)
     var audioDucking by enumPref("audio_ducking", AudioDucking.OFF)
     var voiceMic by enumPref("voice_mic", VoiceMic.HEADSET)
+    /** Only this Bluetooth device's microphone (its name), or any when blank: so the car's doesn't pick up everyone. */
+    var voiceMicDevice by string("voice_mic_device", "")
+    /** Bluetooth microphones seen so far, for choosing one while it isn't connected. */
+    var voiceMicSeen by string("voice_mic_seen", "")
     var voiceBoost by enumPref("voice_boost", VoiceBoost.MEDIUM)
     var brailleOutput by enumPref("braille_output", BrailleOutput.OFF)
     var voiceControl by bool("voice_control", false)
