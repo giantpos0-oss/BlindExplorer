@@ -935,14 +935,18 @@ def merge_chains(db, path):
                 stats["hours not readable"] += 1
             if not (hours or phone or web):
                 continue
-            best, bd = None, 150.0
+            best, bd = None, 1e9
             k = key(lat, lon)
-            for dy in (-1, 0, 1):
-                for dx in (-1, 0, 1):
+            exact = {"".join(name_tokens(n)) for n in names}
+            for dy in (-2, -1, 0, 1, 2):
+                for dx in (-2, -1, 0, 1, 2):
                     for pid in grid.get((k[0] + dy, k[1] + dx), ()):
                         p = places[pid]
                         d = dist(lat, lon, p[1], p[2])
-                        if d < bd and any(same_name(n, p[0]) for n in names):
+                        # The exact same name within 300 m (a store in a mall, placed at the mall's middle),
+                        # a similar one within 150 m.
+                        reach = 300 if "".join(name_tokens(p[0])) in exact else 150
+                        if d < reach and d < bd and any(same_name(n, p[0]) for n in names):
                             best, bd = pid, d
             tags = {}
             if r.get("tags"):
