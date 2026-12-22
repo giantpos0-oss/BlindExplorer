@@ -1,5 +1,13 @@
 # BlindExplorer release notes
 
+## Version 0.13.0
+
+- BlindExplorer now speaks Spanish, Arabic and Japanese, as well as English. It follows your phone's language. To choose another, go to Settings and help, Speech, Language. Everything is translated: the screens, buttons and settings, everything BlindExplorer says, route instructions, and the user guide and release notes on the Help tab. Choosing a language restarts BlindExplorer in that language.
+- BlindExplorer's voice switches to one that speaks the language you chose, if your current voice doesn't.
+- Voice control still understands English only, whatever language BlindExplorer is set to. Its answers are spoken in your language.
+- A new map for Panama, with streets and places named in Spanish.
+- Includes everything in 0.12.21: the street you're on is said straight away again after turns.
+
 ## Version 0.12.21
 
 - The street you're on is said straight away again. On a route, it comes with the instruction after each turn, like On Mason Road. Continue for 2.6 miles. Exploring in a vehicle, a new street is said a second or two after you turn onto it or the road changes its name, instead of 10 seconds or more later; only beside a frontage road or express lanes does it wait about 5 seconds to be sure.

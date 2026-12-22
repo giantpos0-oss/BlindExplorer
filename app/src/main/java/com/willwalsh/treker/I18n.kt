@@ -56,6 +56,9 @@ object I18n {
     }
 
     fun translate(english: String): String = table[english] ?: english
+
+    /** A docs file name in the app's language, like user-guide.es.md; English is the plain name. */
+    fun doc(name: String): String = if (lang == "en") "$name.md" else "$name.$lang.md"
 }
 
 /** [english] in the app's language. */

@@ -68,13 +68,13 @@ object Geo {
      */
     fun relativeWord(heading: Double, target: Double): String {
         val d = angleDiff(heading, target) // negative is left, positive is right
-        val side = if (d < 0) "left" else "right"
+        val left = d < 0
         val a = Math.abs(d)
         return when {
-            a <= 15 -> "ahead"
-            a <= 60 -> tr("ahead and slightly to the %1\$s", side)
-            a <= 120 -> tr("to the %1\$s", side)
-            a <= 165 -> tr("behind you to the %1\$s", side)
+            a <= 15 -> tr("ahead")
+            a <= 60 -> if (left) tr("ahead and slightly to the left") else tr("ahead and slightly to the right")
+            a <= 120 -> if (left) tr("to the left") else tr("to the right")
+            a <= 165 -> if (left) tr("behind you to the left") else tr("behind you to the right")
             else -> tr("behind you")
         }
     }

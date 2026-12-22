@@ -110,7 +110,13 @@ object Updater {
             val a = assets.getJSONObject(i)
             if (a.optString("name") == apkName) url = a.optString("browser_download_url", url)
         }
-        val notes = runCatching { notesSince(get("https://raw.githubusercontent.com/$repo/v$version/docs/release-notes.md")) }
+        val base = "https://raw.githubusercontent.com/$repo/v$version/docs/"
+        // The release notes in the app's language when that version has them, otherwise English.
+        val notes = runCatching {
+            runCatching { get(base + com.willwalsh.treker.I18n.doc("release-notes")) }.getOrNull()
+                ?.takeIf { md -> Regex("^##\\s+Version\\s+" + Regex.escape(version) + "\\s*$", RegexOption.MULTILINE).containsMatchIn(md) }
+                ?.let { notesSince(it) } ?: notesSince(get(base + "release-notes.md"))
+        }
             .getOrElse { listOf(tr("Release notes aren't available right now.")) }
         Update(version, notes, url)
     }

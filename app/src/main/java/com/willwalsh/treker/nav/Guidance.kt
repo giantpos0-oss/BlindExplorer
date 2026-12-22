@@ -365,7 +365,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         remaining.value = route.lengthMeters
         status.value = tr("Route length, %1\$s, about %2\$s.", Geo.distanceWords(route.lengthMeters, units), minutes(route.seconds))
         // HumanWare style: "Motorized guidance. To. Corner Cafe. Route length, 4.3 miles. Head north on Main Street."
-        say(tr("%1\$s guidance. To. %2\$s. Route length, %3\$s. ", if (walking) "Pedestrian" else "Motorized", place.name, Geo.distanceWords(route.lengthMeters, units)) +
+        say(tr("%1\$s guidance. To. %2\$s. Route length, %3\$s. ", if (walking) tr("Pedestrian") else tr("Motorized"), place.name, Geo.distanceWords(route.lengthMeters, units)) +
             (follower?.let { "${it.firstInstruction()} ${it.continueWords()}" } ?: ""), true)
         follower?.let { current.value = it.firstInstruction() }
         if (app.settings.simulate) simulate(route, walking)

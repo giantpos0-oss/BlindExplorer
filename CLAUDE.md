@@ -17,6 +17,15 @@ behaviour, a removed feature):
    `## Version x.y.z` section at the top of `docs/release-notes.md` in plain language.
    The build fails if the current version has no release notes.
 
+Translations: the app is in English, Spanish (es), Arabic (ar) and Japanese (ja).
+- Every on-screen or spoken English string goes through tr("..."), with %1$s-style placeholders
+  for values, and needs an entry in app/src/main/assets/i18n/es.json, ar.json and ja.json.
+  Missing entries fall back to English. Use whole sentences, never English words as arguments.
+- Make the same change in docs/user-guide.es.md, .ar.md and .ja.md, and add the new version's
+  section to docs/release-notes.es.md, .ar.md and .ja.md. Keep "## Version x.y.z" headings in
+  English in every language: the updater reads them.
+- Voice control commands are English only; keep command phrases in English in translations.
+
 Writing style for both files: plain English for blind users, short paragraphs, `#` headings and
 `-` bullet points only. No tables, no images, no nested lists, no HTML. Bold, code marks and
 links are stripped by the in-app reader, so don't rely on them for meaning.

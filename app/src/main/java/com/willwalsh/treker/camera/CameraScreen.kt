@@ -182,7 +182,7 @@ private class Brain(context: Context, private val app: TrekerApp) {
     private fun direction(x: Float, width: Int): String {
         val deg = Math.toDegrees(atan((x - width / 2.0) / (focalPerWidth * width)))
         return when {
-            abs(deg) < 6 -> "ahead"
+            abs(deg) < 6 -> tr("ahead")
             abs(deg) < 18 -> if (deg < 0) tr("slightly left") else tr("slightly right")
             else -> if (deg < 0) tr("to the left") else tr("to the right")
         }
@@ -208,7 +208,7 @@ private class Brain(context: Context, private val app: TrekerApp) {
                 lastFound = now
                 veers.addLast(r.reading.veer); while (veers.size > 5) veers.removeFirst()
                 val v = veers.sorted()[veers.size / 2]
-                val words = if (abs(v) < 4) tr("Straight.") else tr("Turn %1\$s %2\$s degrees.", if (v < 0) "left" else "right", abs(v).roundToInt())
+                val words = if (abs(v) < 4) tr("Straight.") else if (v < 0) tr("Turn left %1\$s degrees.", abs(v).roundToInt()) else tr("Turn right %1\$s degrees.", abs(v).roundToInt())
                 if (lostSaid || now - lastSpoken > 1500) {
                     lastSpoken = now
                     say(if (lostSaid) tr("Crosswalk. %1\$s", words) else words, beep = lostSaid)

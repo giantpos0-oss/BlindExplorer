@@ -64,8 +64,8 @@ fun HelpSettingsScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         when (page) {
             Page.MAIN -> {
-                BigButton(tr("Open user guide in browser")) { open("$REPO/user-guide.md") }
-                BigButton(tr("Open release notes in browser")) { open("$REPO/release-notes.md") }
+                BigButton(tr("Open user guide in browser")) { open("$REPO/" + com.willwalsh.treker.I18n.doc("user-guide")) }
+                BigButton(tr("Open release notes in browser")) { open("$REPO/" + com.willwalsh.treker.I18n.doc("release-notes")) }
                 Text(tr("BlindExplorer version %1\$s", BuildConfig.VERSION_NAME), fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
                 Heading(tr("Settings"))
                 for (p in listOf(Page.VOICE, Page.SPEECH, Page.ANNOUNCEMENTS, Page.ROUTES, Page.UNITS, Page.ACCURACY, Page.GESTURES, Page.GLASSES, Page.MAPS, Page.REPORTS, Page.BACKUP, Page.UPDATES).filter { !(BuildConfig.PLAY && it == Page.UPDATES) && !(!BuildConfig.PLAY && it == Page.GLASSES) }) {
@@ -113,7 +113,8 @@ fun HelpSettingsScreen() {
                 GuideText(text)
             }
             Page.GUIDE -> {
-                val guide = remember { runCatching { context.assets.open("user-guide.md").bufferedReader().use { it.readText() } }.getOrDefault("") }
+                val guide = remember { runCatching { context.assets.open(com.willwalsh.treker.I18n.doc("user-guide")).bufferedReader().use { it.readText() } }
+                    .recoverCatching { context.assets.open("user-guide.md").bufferedReader().use { it.readText() } }.getOrDefault("") }
                 GuideText(guide)
             }
         }

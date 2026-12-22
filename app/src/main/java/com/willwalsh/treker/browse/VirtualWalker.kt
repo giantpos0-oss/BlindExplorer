@@ -284,7 +284,7 @@ class VirtualWalker(private val app: TrekerApp) {
     }
 
     private fun sideWord(d: Double) = when {
-        Math.abs(d) <= 20 -> "ahead"
+        Math.abs(d) <= 20 -> tr("ahead")
         Math.abs(d) >= 160 -> tr("behind you")
         d < 0 -> tr("to the left")
         else -> tr("to the right")
