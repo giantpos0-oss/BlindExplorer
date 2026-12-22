@@ -39,6 +39,8 @@ class RouteFollower(
     private val destination: LatLon? = null,
     /** Whether street names are announced while guiding: the street you've just turned onto, as the route names it. */
     private val streetOn: () -> Boolean = { false },
+    /** Tells live exploration you're now on this street; true when it's a different street from before. */
+    private val onStreet: (String) -> Boolean = { false },
 ) {
     private val pts = route.points
     /** Cumulative distance along the route at each point. */
@@ -256,14 +258,20 @@ class RouteFollower(
 
     /** Once a turn is made: always "Continue for X. Then, <next instruction>." */
     private fun completeManeuver() {
+        // The street the turn just made puts you on, said straight away with the next instruction:
+        // "On Mason Road. Continue for 2.6 miles. Then, ..." The route knows the street the moment you've
+        // turned; waiting for GPS to settle on it took 10 seconds or more in a car.
+        val onto = route.maneuvers.getOrNull(next)?.street?.takeIf { it.isNotBlank() }
         next++
         turnSaid = false; readySaid = false; headsUpSaid.clear()
-        route.maneuvers.getOrNull(next) ?: return
+        val newStreet = onto != null && onStreet(onto)
+        val on = if (newStreet && streetOn()) "On $onto. " else ""
+        if (route.maneuvers.getOrNull(next) == null) { if (on.isNotEmpty()) say(on.trim()); return }
         val d = (maneuverAt(next) - proj).coerceAtLeast(0.0)
         legLength = d
         toNextMeters = d
         continued = true
-        say(continueWords())
+        say(on + continueWords())
         show(nextInstructionWords())
     }
 
@@ -379,7 +387,8 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
             say = { say(it) }, show = { show(it) },
             onOffRoute = { reroute(walking, onArrive) }, onArrive = onArrive,
             destination = destination.value?.pos.takeIf { final },
-            streetOn = { app.settings.isOn(com.willwalsh.treker.LiveItem.STREET, true) })
+            streetOn = { app.settings.isOn(com.willwalsh.treker.LiveItem.STREET, true) },
+            onStreet = { app.explorer.takeStreet(it) })
         routeSide = follower?.destinationSide
         refreshSteps()
     }

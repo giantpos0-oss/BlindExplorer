@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.12.21
+
+- The street you're on is said straight away again. On a route, it comes with the instruction after each turn, like On Mason Road. Continue for 2.6 miles. Exploring in a vehicle, a new street is said a second or two after you turn onto it or the road changes its name, instead of 10 seconds or more later; only beside a frontage road or express lanes does it wait about 5 seconds to be sure.
+
 ## Version 0.12.20
 
 - Favorites count down: while your screen reader stays on a favorite on the Favorites tab, BlindExplorer speaks its distance as it changes, like BlindSquare. Within about 30 feet it says At, and the name.

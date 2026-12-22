@@ -276,6 +276,27 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         return best.takeIf { it.distance < 25 + acc / 2 && margin >= acc * 0.5 }
     }
 
+    /**
+     * Guidance has just put you on [name] (the turn's been made): take it as the street you're on at once,
+     * so it isn't announced again a few seconds later. True when it's a different street from before.
+     */
+    fun takeStreet(name: String): Boolean {
+        if (name.equals(street.value, true)) return false
+        previousStreet = street.value; streetChangedAt = System.currentTimeMillis()
+        street.value = name
+        pendingStreet = null; pendingStreetCount = 0
+        com.willwalsh.treker.diag.AppLog.i("Explore", "Street from the route: $name")
+        // Its road numbers and other names, so the same road under another name isn't announced as new.
+        val pos = app.location.fix.value?.pos ?: return true
+        scope.launch {
+            val a = StreetMap.around(pos) ?: return@launch
+            val w = a.ways.filter { it.name.equals(name, true) }
+                .minByOrNull { way -> way.nodes.mapNotNull { a.nodes[it] }.minOfOrNull { Geo.distance(pos, it) } ?: Double.MAX_VALUE } ?: return@launch
+            if (street.value == name) { rememberNames(w); currentRefs = refsOf(w) + setOfNotNull(previousRefName(w)) }
+        }
+        return true
+    }
+
     private fun checkStreets(fix: Fix) {
         if (streetJob?.isActive == true) return
         // Looking up streets costs battery: only when you've moved a few meters, or every 5 seconds.
@@ -319,10 +340,16 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                     // GPS drifts between them: a new street must hold for several fixes over several seconds, and
                     // going back to the street you just left takes longer still.
                     val backAgain = name == previousStreet && now - streetChangedAt < 60_000
+                    // A road running alongside, close by and the same way (a frontage road, express lanes):
+                    // only then does a car need more convincing. Otherwise a turn onto a street, or a road
+                    // changing its name, is said on the second fix, a second or two after it happens.
+                    val parallel = driving && second != null && second.distance < 40 && (second.turn ?: 90.0) < 30
                     val confirmed = when {
                         clear -> pendingStreetCount >= 1
                         !driving -> pendingStreetCount >= 2
-                        else -> pendingStreetCount >= (if (backAgain) 6 else 4) && now - pendingStreetSince >= (if (backAgain) 15_000 else 6_000)
+                        backAgain -> pendingStreetCount >= 6 && now - pendingStreetSince >= 15_000
+                        parallel -> pendingStreetCount >= 4 && now - pendingStreetSince >= 5_000
+                        else -> pendingStreetCount >= 2
                     }
                     if (confirmed) {
                         previousStreet = street.value; streetChangedAt = now
