@@ -183,8 +183,7 @@ class VirtualWalker(private val app: TrekerApp) {
         if (places.isEmpty()) return say(tr("%1\$s No points of interest on this segment.", arrived))
         placeList = places.map { p -> listOf(p.name, p.address.takeIf { it.isNotBlank() }).filterNotNull().joinToString(", ") }
         placeAt = -1
-        say(tr("%1\$s %2\$s point%3\$s of interest on this segment. ", arrived, places.size, if (places.size == 1) "" else "s") +
-            tr("Swipe left or right to hear them, down to go back to the map."))
+        say(tr("%1\$s %2\$s point%3\$s of interest on this segment. Swipe left or right to hear them, down to go back to the map.", arrived, places.size, if (places.size == 1) "" else "s"))
     }
 
     private fun go(): Step? {

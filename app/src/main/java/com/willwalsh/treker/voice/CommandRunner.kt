@@ -415,8 +415,7 @@ class CommandRunner(private val app: TrekerApp) {
         withContext(Dispatchers.Main) {
             AppNav.camera.value = com.willwalsh.treker.camera.CameraMode.DOOR
         }
-        say(tr("Finding the door. The camera is looking for %1\$s. Hold the phone up, point it at doors, walls and signs, and turn slowly. ", what) +
-            tr("BlindExplorer must be open on screen."))
+        say(tr("Finding the door. The camera is looking for %1\$s. Hold the phone up, point it at doors, walls and signs, and turn slowly. BlindExplorer must be open on screen.", what))
     }
 
     private fun callHelp(which: String?) {
@@ -566,13 +565,7 @@ class CommandRunner(private val app: TrekerApp) {
             LiveItem.INTERSECTIONS to listOf("intersections?", "cross streets?"), LiveItem.PLACES to listOf("places", "points? of interest", "businesses"),
         )
 
-        const val HELP = "Talk naturally, in as few words as you like. For example: McDonald's. Nearest gas station. Drive home. Where's the closest pharmacy, then go. where am I. Get me driving directions to the nearest gas station. Walking directions to 1303 Emily Morgan Circle. " +
-            tr("Getting warmer to Starbucks. Take me home. Repeat. How far. List the directions. Recalculate. Stop navigation. ") +
-            tr("Switch to motorized, pedestrian or automatic. Pause, or mute. Resume, or unmute. What's around me. Nearest intersection. ") +
-            tr("I'm looking for Pulido's, help me find the door. Turn the wand on or off. Beacon on the nearest bus stop. Beacon off. Where's the beacon. Save this spot as home. Call Aira, or call Be My Eyes. Turn off street names. Turn on traffic lights while guiding. ") +
-            tr("Speak faster or slower. Speech rate 3. Louder or quieter. Audio ducking strong. Use clock face directions. Use meters. ") +
-            tr("Avoid highways. Street verbosity detailed. Open the camera to find the door. Go to settings. Check for updates. ") +
-            tr("Go to sleep when you're done, or stop listening to turn voice control off.")
+        val HELP = tr("Talk naturally, in as few words as you like. For example: McDonald's. Nearest gas station. Drive home. Where's the closest pharmacy, then go. where am I. Get me driving directions to the nearest gas station. Walking directions to 1303 Emily Morgan Circle. Getting warmer to Starbucks. Take me home. Repeat. How far. List the directions. Recalculate. Stop navigation. Switch to motorized, pedestrian or automatic. Pause, or mute. Resume, or unmute. What's around me. Nearest intersection. I'm looking for Pulido's, help me find the door. Turn the wand on or off. Beacon on the nearest bus stop. Beacon off. Where's the beacon. Save this spot as home. Call Aira, or call Be My Eyes. Turn off street names. Turn on traffic lights while guiding. Speak faster or slower. Speech rate 3. Louder or quieter. Audio ducking strong. Use clock face directions. Use meters. Avoid highways. Street verbosity detailed. Open the camera to find the door. Go to settings. Check for updates. Go to sleep when you're done, or stop listening to turn voice control off.")
     }
 }
 

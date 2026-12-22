@@ -263,9 +263,7 @@ object MetaGlasses {
         }
     }
 
-    private const val NOT_CONNECTED = "Meta AI didn't connect BlindExplorer. While glasses support is being tested, " +
-        tr("Meta only lets testers on BlindExplorer's Meta list connect. To join, send Will the email address ") +
-        tr("you use for your Meta account. If you're already on the list, accept the invite email from Meta first, then try again.")
+    private val NOT_CONNECTED = tr("Meta AI didn't connect BlindExplorer. While glasses support is being tested, Meta only lets testers on BlindExplorer's Meta list connect. To join, send Will the email address you use for your Meta account. If you're already on the list, accept the invite email from Meta first, then try again.")
 
     /** Connect BlindExplorer in the Meta AI app. Opens Meta AI, which comes back here. */
     fun connect(activity: Activity) {

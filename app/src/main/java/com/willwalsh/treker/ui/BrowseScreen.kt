@@ -63,8 +63,7 @@ fun BrowseScreen() {
         Text(walker.description.value, fontSize = 18.sp, modifier = Modifier.padding(vertical = 8.dp))
         val ctx = LocalContext.current
         if (!MapGesturesService.running.value && android.os.Build.VERSION.SDK_INT >= 30) {
-            Text(tr("To swipe here with TalkBack or SandFly on, turn on BlindExplorer map gestures in your phone's accessibility settings. ") +
-                tr("Until then, use the screen reader's actions on the map browsing area."), fontSize = 16.sp)
+            Text(tr("To swipe here with TalkBack or SandFly on, turn on BlindExplorer map gestures in your phone's accessibility settings. Until then, use the screen reader's actions on the map browsing area."), fontSize = 16.sp)
             BigButton(tr("Turn on map gestures")) {
                 runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             }
@@ -129,9 +128,7 @@ class SwipePad(
     private var twoStartY = 0f
 
     init {
-        contentDescription = tr("Map browsing area. Swipe up to move forward to the next intersection, two fingers up to hear ") +
-            tr("the points of interest on the way. Swipe left or right to go through the streets here, down to turn around. ") +
-            tr("Tap for Where am I, long press for nearby places, double tap to save this spot to Favorites.")
+        contentDescription = tr("Map browsing area. Swipe up to move forward to the next intersection, two fingers up to hear the points of interest on the way. Swipe left or right to go through the streets here, down to turn around. Tap for Where am I, long press for nearby places, double tap to save this spot to Favorites.")
         isFocusable = true
         setBackgroundColor(0xFF101820.toInt())
         ViewCompat.addAccessibilityAction(this, "Move forward") { _, _ -> up(); true }

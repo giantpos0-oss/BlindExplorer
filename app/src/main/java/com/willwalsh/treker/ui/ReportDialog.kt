@@ -128,8 +128,7 @@ fun ReportDialog(req: ReportRequest, onClose: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
                 if (localFix != null) SwitchRow(localFix, fixHere) { fixHere = it }
-                Text(tr("Your report becomes a public OpenStreetMap note at this spot, so volunteers nearby can fix the map. ") +
-                    tr("It doesn't include your name."), fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
+                Text(tr("Your report becomes a public OpenStreetMap note at this spot, so volunteers nearby can fix the map. It doesn't include your name."), fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
             }
         },
         confirmButton = { TextButton(onClick = { send() }, enabled = problem != null) { Text(tr("Send report")) } },

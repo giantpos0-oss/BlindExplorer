@@ -48,6 +48,11 @@ class TrekerApp : Application() {
         }
     }
 
+    override fun attachBaseContext(base: android.content.Context) {
+        I18n.init(base)
+        super.attachBaseContext(I18n.wrap(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
         com.willwalsh.treker.diag.AppLog.init(this)

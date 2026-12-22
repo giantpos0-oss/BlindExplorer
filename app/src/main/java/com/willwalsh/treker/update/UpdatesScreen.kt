@@ -57,7 +57,6 @@ fun UpdatesSection(appName: String, version: String) {
             BigButton(tr("Download and install update"), onClick = { if (!Updater.busy.value) scope.launch { Updater.install(u) } })
         }
         SwitchRow(tr("Check for updates automatically"), auto) { auto = it; Updater.automatic = it }
-        Text(tr("%1\$s checks for a new version when it starts, and about every 15 minutes in the background, and sends a notification as soon as there is one. ", appName) +
-            tr("Tap the notification to read the release notes and install the update."), fontSize = 16.sp)
+        Text(tr("%1\$s checks for a new version when it starts, and about every 15 minutes in the background, and sends a notification as soon as there is one. Tap the notification to read the release notes and install the update.", appName), fontSize = 16.sp)
     }
 }

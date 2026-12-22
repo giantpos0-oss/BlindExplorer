@@ -61,8 +61,7 @@ fun BackupSection() {
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) restoreFrom.value = uri }
 
     Column {
-        Text(tr("Save your favorites, settings, and map reports and fixes in one file, kept wherever you choose: on your phone, ") +
-            tr("in Google Drive or another app. Restore it on this phone or a new one."), fontSize = 16.sp)
+        Text(tr("Save your favorites, settings, and map reports and fixes in one file, kept wherever you choose: on your phone, in Google Drive or another app. Restore it on this phone or a new one."), fontSize = 16.sp)
         SwitchRow(tr("Include offline maps, %1\$s", sizeWords(mapsSize)), withMaps.value) { withMaps.value = it }
         Text(if (withMaps.value) "With maps, the backup is a large .zip file and takes a while; maps can also simply be downloaded again."
             else "The backup is one small .json file.", fontSize = 15.sp)
@@ -81,8 +80,7 @@ fun BackupSection() {
         AlertDialog(
             onDismissRequest = { restoreFrom.value = null },
             title = { Text(tr("Restore this backup?")) },
-            text = { Text(tr("Its favorites are added to yours. Your settings, and maps if it has them, are replaced. ") +
-                tr("BlindExplorer then closes; open it again to use what was restored."), fontSize = 16.sp) },
+            text = { Text(tr("Its favorites are added to yours. Your settings, and maps if it has them, are replaced. BlindExplorer then closes; open it again to use what was restored."), fontSize = 16.sp) },
             confirmButton = { TextButton(onClick = {
                 restoreFrom.value = null
                 status.value = tr("Restoring.")

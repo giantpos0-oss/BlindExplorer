@@ -105,8 +105,7 @@ class RegionDb(val file: File) {
         val nodes = HashMap<Long, LatLon>()
         var synthetic = -1L
         db.rawQuery(
-            "SELECT s.id, s.name, s.kind, s.geom, ${if (hasRef) "s.ref" else "''"} FROM streets s WHERE s.id IN " +
-                "(SELECT DISTINCT street FROM street_cells WHERE cell IN (${cellList(p, radius)}))", null,
+            "SELECT s.id, s.name, s.kind, s.geom, ${if (hasRef) "s.ref" else "''"} FROM streets s WHERE s.id IN (SELECT DISTINCT street FROM street_cells WHERE cell IN (${cellList(p, radius)}))", null,
         ).use { c ->
             while (c.moveToNext()) {
                 val blob = c.getBlob(3)
@@ -206,8 +205,7 @@ class RegionDb(val file: File) {
         if (!hasRanges) return null
         var best: Estimate? = null
         var bestScore = Double.MAX_VALUE
-        db.rawQuery("SELECT street, lfrom, lto, rfrom, rto, zipl, zipr, geom FROM ranges WHERE id IN " +
-            "(SELECT DISTINCT range FROM range_cells WHERE cell IN (${cellList(p, maxMeters)}))", null).use { c ->
+        db.rawQuery("SELECT street, lfrom, lto, rfrom, rto, zipl, zipr, geom FROM ranges WHERE id IN (SELECT DISTINCT range FROM range_cells WHERE cell IN (${cellList(p, maxMeters)}))", null).use { c ->
             while (c.moveToNext()) {
                 val b = ByteBuffer.wrap(c.getBlob(7)).order(ByteOrder.LITTLE_ENDIAN)
                 val pts = ArrayList<LatLon>()

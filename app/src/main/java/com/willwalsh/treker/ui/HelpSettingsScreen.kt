@@ -90,9 +90,7 @@ fun HelpSettingsScreen() {
                     }.start()
                 }
                 Heading(tr("Map data"))
-                Text(tr("Map data © OpenStreetMap contributors, available under the Open Database License. ") +
-                    tr("Routes by Valhalla. Public transit trips by Transitous, transitous.org, from open timetable data. ") +
-                    tr("Zip code areas from the U.S. Census Bureau."), fontSize = 16.sp)
+                Text(tr("Map data © OpenStreetMap contributors, available under the Open Database License. Routes by Valhalla. Public transit trips by Transitous, transitous.org, from open timetable data. Zip code areas from the U.S. Census Bureau."), fontSize = 16.sp)
                 BigButton("Transitous data sources") { open("https://transitous.org/sources/") }
             }
             Page.SPEECH -> SpeechSettings()
@@ -176,10 +174,22 @@ private fun SpeechSettings() {
     val s = app.settings
     val sp = app.speaker
     var allLanguages by remember { mutableStateOf(false) }
+    val ctx = LocalContext.current
+
+    // The app's language: the phone's, or one chosen here. Changing it restarts BlindExplorer in that language.
+    Choices(tr("Language"), listOf("" to tr("The phone's language")) + com.willwalsh.treker.I18n.languages,
+        com.willwalsh.treker.I18n.chosen(ctx)) { code ->
+        if (code != com.willwalsh.treker.I18n.chosen(ctx)) {
+            com.willwalsh.treker.I18n.choose(ctx, code)
+            val restart = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
+                ?.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            ctx.startActivity(restart)
+            Runtime.getRuntime().exit(0)
+        }
+    }
 
     if (pageShowing) {
-        Text(tr("BlindExplorer's own voice speaks live exploration, What's Around wand and guidance, so it works with the screen off. ") +
-            tr("It's separate from your screen reader's voice."), fontSize = 16.sp)
+        Text(tr("BlindExplorer's own voice speaks live exploration, What's Around wand and guidance, so it works with the screen off. It's separate from your screen reader's voice."), fontSize = 16.sp)
         BigButton(tr("Test speech")) { sp.say(tr("This is BlindExplorer. Approaching Main Street and Oak Avenue, 100 feet."), true) }
     }
 
@@ -204,8 +214,7 @@ private fun SpeechSettings() {
         sp.applyAudio()
         sp.say(if (it == com.willwalsh.treker.AudioDucking.OFF) tr("Audio ducking off.") else tr("Audio ducking %1\$s. Music and other audio is turned down while I speak.", it.label.lowercase()), true)
     }
-    if (pageShowing) Text(tr("Audio ducking turns music, podcasts and other audio down while BlindExplorer's own voice speaks, then back up. ") +
-        tr("Medium and Strong also lift BlindExplorer's voice further above it. It never changes your phone's volume settings, and doesn't affect your screen reader."), fontSize = 16.sp)
+    if (pageShowing) Text(tr("Audio ducking turns music, podcasts and other audio down while BlindExplorer's own voice speaks, then back up. Medium and Strong also lift BlindExplorer's voice further above it. It never changes your phone's volume settings, and doesn't affect your screen reader."), fontSize = 16.sp)
     Choices(tr("Braille display"), com.willwalsh.treker.BrailleOutput.entries.map { it to it.label }, s.brailleOutput) {
         s.brailleOutput = it
         val on = com.willwalsh.treker.speech.ScreenReaders.running(app)
@@ -216,10 +225,7 @@ private fun SpeechSettings() {
             else -> tr("Braille display on. Announcements now go to your screen reader only.")
         }, true)
     }
-    if (pageShowing) Text(tr("Braille display sends everything BlindExplorer says, including live exploration, turn-by-turn directions and Where am I, to your screen reader as well, so it shows on your braille display. ") +
-        tr("With BlindExplorer's voice keeps BlindExplorer's own voice too; turn your screen reader's speech off if you only want braille. Screen reader only leaves BlindExplorer quiet and lets your screen reader speak and braille it. ") +
-        tr("In your screen reader's braille display settings, turn on Show device messages, or announcements won't show in braille. ") +
-        tr("Screen readers clear the braille display while the screen is off, so keep the screen on to read along; with the screen off, or with no screen reader running, BlindExplorer always speaks."), fontSize = 16.sp)
+    if (pageShowing) Text(tr("Braille display sends everything BlindExplorer says, including live exploration, turn-by-turn directions and Where am I, to your screen reader as well, so it shows on your braille display. With BlindExplorer's voice keeps BlindExplorer's own voice too; turn your screen reader's speech off if you only want braille. Screen reader only leaves BlindExplorer quiet and lets your screen reader speak and braille it. In your screen reader's braille display settings, turn on Show device messages, or announcements won't show in braille. Screen readers clear the braille display while the screen is off, so keep the screen on to read along; with the screen off, or with no screen reader running, BlindExplorer always speaks."), fontSize = 16.sp)
     Choices(tr("Voice boost"), com.willwalsh.treker.VoiceBoost.entries.map { it to it.label }, s.voiceBoost) {
         s.voiceBoost = it
         sp.applyAudio()
@@ -304,20 +310,14 @@ private fun AccuracySettings() {
     if (pageShowing) Text(if (fix == null) tr("No GPS position yet.") else tr("Right now, GPS is accurate to about %1\$s.", Geo.distanceWords(fix.accuracy.toDouble(), s.units)),
         fontSize = 17.sp)
     Choices(tr("Required GPS accuracy"), GpsAccuracy.entries.map { it to it.label }, s.gpsAccuracy) { s.gpsAccuracy = it }
-    if (pageShowing) Text(tr("BlindExplorer only announces intersections, addresses and places you pass, and only says you've arrived, when your GPS position is ") +
-        tr("at least this precise. Street names can be given with GPS up to about 100 feet off, but only when one street is clearly the nearest. ") +
-        tr("When GPS isn't good enough, BlindExplorer says nothing rather than guess. Out in the open, most phones ") +
-        tr("manage about 15 feet; between tall buildings, under trees or indoors, GPS can't reach 30 feet, and BlindExplorer will tell you so."),
+    if (pageShowing) Text(tr("BlindExplorer only announces intersections, addresses and places you pass, and only says you've arrived, when your GPS position is at least this precise. Street names can be given with GPS up to about 100 feet off, but only when one street is clearly the nearest. When GPS isn't good enough, BlindExplorer says nothing rather than guess. Out in the open, most phones manage about 15 feet; between tall buildings, under trees or indoors, GPS can't reach 30 feet, and BlindExplorer will tell you so."),
         fontSize = 16.sp)
     Choices(tr("Say you've arrived when walking within"), ArrivalDistance.entries.map { it to it.label }, s.arrivalDistance) { s.arrivalDistance = it }
     Choices(tr("When you arrive, offer a call to"), com.willwalsh.treker.ArrivalHelp.entries.map { it to it.label }, s.arrivalHelp) { s.arrivalHelp = it }
     SwitchRow(tr("Open it automatically when you arrive"), s.arrivalHelpOpen) { s.arrivalHelpOpen = it }
-    if (pageShowing) Text(tr("For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, ") +
-        tr("BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. Say call Aira or call Be My Eyes, or tap the Call button ") +
-        tr("on the Explore tab, and BlindExplorer opens the app; start the call there. With Open it automatically on, the app opens as soon as you arrive."),
+    if (pageShowing) Text(tr("For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. Say call Aira or call Be My Eyes, or tap the Call button on the Explore tab, and BlindExplorer opens the app; start the call there. With Open it automatically on, the app opens as soon as you arrive."),
         fontSize = 16.sp)
-    if (pageShowing) Text(tr("In the last 150 feet of a walk, BlindExplorer counts down the distance and says which way the destination is, ") +
-        tr("right up to the door, not just the end of the street."), fontSize = 16.sp)
+    if (pageShowing) Text(tr("In the last 150 feet of a walk, BlindExplorer counts down the distance and says which way the destination is, right up to the door, not just the end of the street."), fontSize = 16.sp)
 }
 
 @Composable
@@ -326,8 +326,7 @@ private fun GestureSettings() {
     val s = app.settings
     if (pageShowing) SwitchRow(tr("Shake the phone for Where am I"), s.shakeWhereAmI) { s.shakeWhereAmI = it }
     Choices(tr("How hard to shake"), ShakeStrength.entries.map { it to it.label }, s.shakeStrength) { s.shakeStrength = it }
-    if (pageShowing) Text(tr("Works with the screen off and in other apps, while live exploration is running. ") +
-        tr("If walking sets it off, choose Firm; if it's hard to trigger, choose Light."), fontSize = 16.sp)
+    if (pageShowing) Text(tr("Works with the screen off and in other apps, while live exploration is running. If walking sets it off, choose Firm; if it's hard to trigger, choose Light."), fontSize = 16.sp)
     if (pageShowing) SwitchRow(tr("Vibrate for shakes and in What's Around wand"), s.vibrate) { s.vibrate = it }
     Choices(tr("What's Around wand distance"), listOf(50, 100, 150, 300, 500).map { it to tr("Up to %1\$s", Geo.distanceWords(it.toDouble(), s.units)) },
         s.placesRadius) { s.placesRadius = it }

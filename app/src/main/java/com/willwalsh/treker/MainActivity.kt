@@ -53,6 +53,8 @@ import com.willwalsh.treker.ui.Tab
 import com.willwalsh.treker.ui.TrekerTheme
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(I18n.wrap(newBase))
+
     private val hasLocation = mutableStateOf(false)
 
     private val askPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {

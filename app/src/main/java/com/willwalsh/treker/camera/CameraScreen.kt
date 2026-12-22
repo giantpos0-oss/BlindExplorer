@@ -55,14 +55,11 @@ import kotlin.math.roundToInt
 
 enum class CameraMode(val label: String, val help: String) {
     CROSSWALK(tr("Crosswalk"),
-        tr("Stand at the curb. Hold the phone upright at chest height, screen toward you, and tip it down a little so the camera sees the crosswalk. ") +
-            tr("BlindExplorer says which way and how many degrees to turn so you face along the crosswalk. Keep checking while you cross.")),
+        tr("Stand at the curb. Hold the phone upright at chest height, screen toward you, and tip it down a little so the camera sees the crosswalk. BlindExplorer says which way and how many degrees to turn so you face along the crosswalk. Keep checking while you cross.")),
     DOOR(tr("Find the door"),
-        tr("Point the camera at doors, walls and signs and turn slowly. BlindExplorer reads house numbers and signs it sees, and says when it finds ") +
-            tr("your destination's number or name, and which way it is.")),
+        tr("Point the camera at doors, walls and signs and turn slowly. BlindExplorer reads house numbers and signs it sees, and says when it finds your destination's number or name, and which way it is.")),
     LIGHTS(tr("Traffic lights"),
-        tr("Point the camera across the street toward the corner. BlindExplorer says when it sees a traffic light and which way. ") +
-            tr("It doesn't tell what color the light is: always cross using your own judgement, the sound of traffic, and the walk signal.")),
+        tr("Point the camera across the street toward the corner. BlindExplorer says when it sees a traffic light and which way. It doesn't tell what color the light is: always cross using your own judgement, the sound of traffic, and the walk signal.")),
 }
 
 /** The Camera screen: crosswalk alignment, finding the door, and spotting traffic lights. */

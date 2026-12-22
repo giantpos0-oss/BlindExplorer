@@ -116,7 +116,12 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
             v.name to "${v.locale.displayName}, ${v.name}, $quality"
         })
         val wanted = settings.speechVoice
-        if (wanted.isNotBlank()) all.firstOrNull { it.name == wanted }?.let { tts.voice = it }
+        val chosen = if (wanted.isNotBlank()) all.firstOrNull { it.name == wanted } else null
+        // The voice speaks the app's language: the chosen voice when it's in that language, otherwise the
+        // engine's own voice for it (Spanish text read by an English voice is no use to anyone).
+        if (chosen != null && chosen.locale.language == com.willwalsh.treker.I18n.lang) tts.voice = chosen
+        else if (com.willwalsh.treker.I18n.lang != "en" || chosen == null) runCatching { tts.language = com.willwalsh.treker.I18n.locale }
+        else tts.voice = chosen
     }
 
     /** Switch to the engine and voice chosen in settings. */

@@ -92,15 +92,10 @@ fun VoiceControlSection() {
             v.restartMic()
         }
         if (v.micInUse.value.isNotBlank() && v.state.value != VoiceControl.State.OFF) Text(tr("Listening through %1\$s.", v.micInUse.value), fontSize = 16.sp)
-        Text(tr("With A headset's, when one is connected, voice control listens through your headset's microphone whenever one is connected: ") +
-            tr("wired, USB or Bluetooth, Meta glasses included, so you don't have to talk to your phone. It switches by itself when you connect or disconnect one. ") +
-            tr("A Bluetooth headset has to go into call mode for its microphone, so while voice control is on, its sound may be a little lower in quality. ") +
-            tr("Choose The phone's own to keep listening through the phone."), fontSize = 16.sp)
+        Text(tr("With A headset's, when one is connected, voice control listens through your headset's microphone whenever one is connected: wired, USB or Bluetooth, Meta glasses included, so you don't have to talk to your phone. It switches by itself when you connect or disconnect one. A Bluetooth headset has to go into call mode for its microphone, so while voice control is on, its sound may be a little lower in quality. Choose The phone's own to keep listening through the phone."), fontSize = 16.sp)
         Choices(tr("Pause before I stop listening"), com.willwalsh.treker.ListenPause.entries.map { it to it.label }, s.listenPause) { s.listenPause = it }
-        Text(tr("How long a pause means you've finished speaking. Choose Long or Very long if you speak slowly, stutter, or need time to think. ") +
-            tr("If you stop in the middle, like directions to the, BlindExplorer waits for the rest."), fontSize = 16.sp)
-        Text(tr("Say wake up, wait for the two rising beeps, then say what you want. You can keep giving commands; say go to sleep when you're done. ") +
-            tr("After two quiet minutes it goes back to sleep by itself. Say stop listening to turn voice control off."), fontSize = 16.sp,
+        Text(tr("How long a pause means you've finished speaking. Choose Long or Very long if you speak slowly, stutter, or need time to think. If you stop in the middle, like directions to the, BlindExplorer waits for the rest."), fontSize = 16.sp)
+        Text(tr("Say wake up, wait for the two rising beeps, then say what you want. You can keep giving commands; say go to sleep when you're done. After two quiet minutes it goes back to sleep by itself. Say stop listening to turn voice control off."), fontSize = 16.sp,
             modifier = Modifier.padding(vertical = 8.dp))
         Heading(tr("What you can say"))
         Text(CommandRunner.HELP, fontSize = 16.sp)
