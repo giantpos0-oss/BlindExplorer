@@ -96,13 +96,45 @@ object Offline {
         Corrections.applyToPlaces(r.pois(p, radius), p, radius)
     }
 
+    /**
+     * Searches every downloaded map, nearest to [near] first, so a place in the next state turns up too.
+     * "Home Depot in Newington", "Home Depot, Newington NH" or "Home Depot near Portsmouth" searches in
+     * that town.
+     */
     suspend fun search(query: String, near: LatLon?): List<Place> = withContext(Dispatchers.IO) {
-        val list = (near?.let { regionFor(it) }?.let { listOf(it) } ?: installed)
+        val list = installed
         if (list.isEmpty()) throw NoMapForHere()
-        val found = list.flatMap { runCatching { it.search(query, near) }.getOrDefault(emptyList()) } + Corrections.searchAdded(query)
+        inTown(query, list)?.let { return@withContext it }
+        // The map you're in first, then the others; nearest first across all of them.
+        val here = near?.let { regionFor(it) }
+        val ordered = listOfNotNull(here) + list.filter { it !== here }
+        val found = ordered.flatMap { runCatching { it.search(query, near) }.getOrDefault(emptyList()) } + Corrections.searchAdded(query)
         Corrections.applyToPlaces(found, null, 0.0)
             .let { all -> if (near != null) all.sortedBy { Geo.distance(near, it.pos) } else all }
+            .distinctBy { it.placeId ?: "${it.name}|${it.pos}" }
             .take(50)
+    }
+
+    private val STATE_WORDS = Regex("\\s*,?\\s+(?:[A-Z]{2}|[a-z]{2}|alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming|england|scotland|wales)$", RegexOption.IGNORE_CASE)
+
+    /** "X in Town", "X near Town" or "X, Town": the place searched for in that town, if a map has the town. */
+    private fun inTown(query: String, list: List<RegionDb>): List<Place>? {
+        val m = Regex("^(.+?)(?:\\s*,\\s*|\\s+(?:in|near|at)\\s+)(.+)$", RegexOption.IGNORE_CASE).find(query.trim()) ?: return null
+        val what = m.groupValues[1].trim()
+        if (Regex("^\\d").containsMatchIn(what)) return null  // a street address: "12 Main St, Bath" is handled by the address search
+        val town = m.groupValues[2].trim().replace(STATE_WORDS, "").trim()
+        if (what.isBlank() || town.isBlank()) return null
+        for (r in list) {
+            val b = runCatching { r.townBounds(town) }.getOrNull() ?: continue
+            val center = LatLon((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+            // A little past the town's edge, since stores often sit just outside it.
+            val pad = 0.03
+            val found = list.flatMap { runCatching { it.search(what, center) }.getOrDefault(emptyList()) }
+                .filter { it.pos.lat in (b[0] - pad)..(b[2] + pad) && it.pos.lon in (b[1] - pad)..(b[3] + pad) }
+            if (found.isNotEmpty())
+                return Corrections.applyToPlaces(found, null, 0.0).sortedBy { Geo.distance(center, it.pos) }.distinctBy { it.placeId ?: "${it.name}|${it.pos}" }.take(50)
+        }
+        return null
     }
 
     /** The street of the house you're standing at, if there's one within [maxMeters]. */

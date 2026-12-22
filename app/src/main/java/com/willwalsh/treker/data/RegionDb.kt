@@ -284,6 +284,26 @@ class RegionDb(val file: File) {
 
     private fun android.database.Cursor.getIntOrNull(i: Int): Int? = if (isNull(i)) null else getInt(i)
 
+    /**
+     * The bounds (south, west, north, east) of a city, town, neighborhood or county called [name] in this
+     * map, the smallest if there are several, for searches like "Home Depot in Newington".
+     */
+    fun townBounds(name: String): DoubleArray? {
+        val n = name.trim()
+        if (n.length < 3) return null
+        var best: DoubleArray? = null; var bestSize = Double.MAX_VALUE
+        db.rawQuery("SELECT level, minlat, minlon, maxlat, maxlon FROM areas WHERE name = ? COLLATE NOCASE OR name LIKE ? COLLATE NOCASE",
+            arrayOf(n, "$n %")).use { c ->
+            while (c.moveToNext()) {
+                if (c.getString(0) in setOf("country", "state", "zip")) continue
+                val b = doubleArrayOf(c.getDouble(1), c.getDouble(2), c.getDouble(3), c.getDouble(4))
+                val size = (b[2] - b[0]) * (b[3] - b[1])
+                if (size < bestSize) { best = b; bestSize = size }
+            }
+        }
+        return best
+    }
+
     /** Country, state, county, city, neighborhood and zip areas containing [p], smallest wins per level. */
     fun areasAt(p: LatLon): Map<String, String> {
         val found = HashMap<String, Pair<String, Double>>()
