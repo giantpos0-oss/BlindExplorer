@@ -65,8 +65,36 @@ jobs:
           gh release view maps >/dev/null 2>&1 || gh release create maps --title "Offline maps" --latest=false \
             --notes "Offline maps for BlindExplorer, built from OpenStreetMap (© OpenStreetMap contributors, ODbL). Download them from inside BlindExplorer, in Help and settings, under Offline maps."
 
-  build:
+  # Chain store details from All the Places (alltheplaces.xyz, CC0): opening hours, phone numbers and
+  # websites that chains publish on their own store locators. Downloaded once per run, cut down to the
+  # countries maps are built for, and handed to each region's build. Optional: if it fails, maps are
+  # built without it.
+  chains:
     needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download chain store details
+        run: |
+          df -h .
+          pip install duckdb >/dev/null
+          ccs=$(python3 -c "import glob,json; print(','.join(sorted({r.get('cc','US') for f in glob.glob('tools/*-regions.json') for r in json.load(open(f))})))")
+          echo "Countries: $ccs"
+          python3 tools/chains.py chains.csv --cc "$ccs"
+          rm -f atp-output.zip
+          gzip -6 chains.csv
+          ls -la chains.csv.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chains
+          path: chains.csv.gz
+          retention-days: 3
+
+  build:
+    needs: [plan, chains]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -251,6 +279,7 @@ jobs:
               SELECT id, {name_sql} AS name, COALESCE(basic_category, taxonomy.primary) AS category, confidence, operating_status,
                      bbox.ymin AS lat, bbox.xmin AS lon,
                      addresses[1].freeform AS street, addresses[1].locality AS city, addresses[1].postcode AS postcode,
+                     CAST(phones[1] AS VARCHAR) AS phone, CAST(websites[1] AS VARCHAR) AS website,
                      CAST(to_json(sources) AS VARCHAR) AS sources
               FROM read_parquet('s3://overturemaps-us-west-2/release/{rel}/theme=places/type=place/*', hive_partitioning=1)
               WHERE bbox.xmin BETWEEN {x0} AND {x1} AND bbox.ymin BETWEEN {y0} AND {y1}
@@ -270,6 +299,40 @@ jobs:
           print(df["sources"].head(3).to_string())
           PY
 
+      - name: Get chain store details
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: chains
+          path: work/chains-all
+
+      - name: Cut chain store details down to this region
+        continue-on-error: true
+        run: |
+          [ -s work/chains-all/chains.csv.gz ] || { echo "No chain store details this run"; exit 0; }
+          pip install shapely numpy pyshp >/dev/null
+          python3 - <<'PY'
+          import csv, gzip, sys
+          sys.path.insert(0, "tools"); from region_shape import region_shape
+          from shapely import contains_xy, prepare
+          shape = region_shape(); prepare(shape)
+          x0, y0, x1, y1 = shape.bounds
+          n = 0
+          with gzip.open("work/chains-all/chains.csv.gz", "rt", encoding="utf-8", newline="") as f, \
+                  open("work/chains.csv", "w", encoding="utf-8", newline="") as out:
+              r = csv.reader(f); w = csv.writer(out)
+              w.writerow(next(r))
+              for row in r:
+                  try:
+                      lat, lon = float(row[0]), float(row[1])
+                  except (ValueError, IndexError):
+                      continue
+                  # Inside the region itself, not just its bounding box: stores over the border belong to the next map.
+                  if x0 <= lon <= x1 and y0 <= lat <= y1 and contains_xy(shape, lon, lat):
+                      w.writerow(row); n += 1
+          print(n, "chain stores in the region")
+          PY
+
       - name: Build street database
         run: |
           pip install osmium shapely numpy pyshp
@@ -283,7 +346,8 @@ jobs:
             "${census[@]}" $( [ -s work/points.csv ] && echo "--points work/points.csv" ) \
             ${STATE:+--state "$STATE"} $( [ -s work/region.poly ] && echo "--outline work/region.poly" ) \
             ${LANG_PREF:+--lang "$LANG_PREF"} \
-            $( [ -s work/places.csv ] && echo "--places work/places.csv" )
+            $( [ -s work/places.csv ] && echo "--places work/places.csv" ) \
+            $( [ -s work/chains.csv ] && echo "--chains work/chains.csv" )
           gzip -6 -c "work/$ID.db" > "work/$ID.db.gz"
 
       - name: Build routing tiles with Valhalla

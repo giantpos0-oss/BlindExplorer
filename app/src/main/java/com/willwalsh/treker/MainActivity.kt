@@ -191,6 +191,7 @@ private fun AppRoot() {
         Box(Modifier.fillMaxSize().padding(padding)) {
             AppNav.report.value?.let { req -> ReportDialog(req) { AppNav.report.value = null } }
             AppNav.rename.value?.let { p -> com.willwalsh.treker.ui.RenameDialog(p) { AppNav.rename.value = null } }
+            AppNav.hours.value?.let { p -> com.willwalsh.treker.ui.HoursDialog(p) { AppNav.hours.value = null } }
             if (AppNav.camera.value != null) {
                 androidx.activity.compose.BackHandler { AppNav.up() }
                 com.willwalsh.treker.camera.CameraScreen(AppNav.camera.value!!)

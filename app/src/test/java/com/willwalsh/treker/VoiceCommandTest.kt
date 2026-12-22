@@ -17,6 +17,16 @@ class VoiceCommandTest {
         assertEquals(Command.Navigate(null, "home", false), p("take me home"))
     }
 
+    @Test fun hoursAndPhones() {
+        assertEquals(Command.Contact("open", "walgreens", true), p("Is Walgreens open?"))
+        assertEquals(Command.Contact("open", "walgreens", true), p("is walgreens open right now"))
+        assertEquals(Command.Contact("open", "pharmacy", true), p("When does the nearest pharmacy close"))
+        assertEquals(Command.Contact("open", "joe's diner", true), p("what are the hours for Joe's Diner"))
+        assertEquals(Command.Contact("call", "pizza place", true), p("call the closest pizza place"))
+        assertEquals(Command.Contact("phone", "joe's diner", true), p("What's the phone number for Joe's Diner"))
+        assertEquals(Command.CallHelp("aira"), p("call Aira"))
+    }
+
     @Test fun everydayCommands() {
         assertEquals(Command.Sleep, p("go to sleep"))
         assertEquals(Command.OpenTab("settings"), p("go to settings"))

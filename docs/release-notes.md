@@ -1,5 +1,17 @@
 # BlindExplorer release notes
 
+## Version 0.14.0
+
+- Opening hours, phone numbers and websites for businesses, from the offline map, with no signal needed and no limit.
+- Places in search results, Places nearby and Favorites say whether they're open, like Open now, closes at 9 PM, or Closed, opens tomorrow at 7 AM.
+- New place actions: Opening hours lists every day's hours; Call opens your phone app with the number filled in; Open website opens the business's site.
+- Every one of these is also a screen reader action: on places in lists, on the destination at the top of the Active route tab, and in Map browsing on the point of interest you're on (Opening hours of this place, Call this place, Open this place's website).
+- Voice control: ask Is Walgreens open, When does the nearest pharmacy close, What's the phone number for Joe's Diner, or Call the nearest pizza place. Asking where a place is also says whether it's open.
+- Search looks in every map you've downloaded, not just the one you're in, so a store over the state line turns up. Add a town to search there: Home Depot in Newington, or Home Depot, Newington NH. Thanks to Douglas.
+- In a vehicle, cross streets are announced a little earlier, about 6 seconds before you reach them, so they're still said in time at highway speed.
+- Chain stores missing from the map are added from their own store locators.
+- Hours come from chains' own store locators, through All the Places, and from OpenStreetMap. Phone numbers and websites also come from Overture Maps. They appear once your maps update.
+
 ## Version 0.13.0
 
 - BlindExplorer now speaks Spanish, Arabic and Japanese, as well as English. It follows your phone's language. To choose another, go to Settings and help, Speech, Language. Everything is translated: the screens, buttons and settings, everything BlindExplorer says, route instructions, and the user guide and release notes on the Help tab. Choosing a language restarts BlindExplorer in that language.

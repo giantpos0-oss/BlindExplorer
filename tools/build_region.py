@@ -19,6 +19,7 @@ Map data © OpenStreetMap contributors, ODbL.
 import argparse
 import datetime
 import os
+import re
 import sqlite3
 import struct
 import sys
@@ -26,6 +27,9 @@ import sys
 import numpy as np
 import osmium
 from shapely.geometry import MultiPolygon, Polygon, box, shape
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import opening_hours  # noqa: E402
 
 CELL = 0.01  # degrees, about 1.1 km north-south
 
@@ -147,6 +151,46 @@ class Pass1(osmium.SimpleHandler):
         return uniq[counts >= 2]
 
 
+def clean_phone(v):
+    """The first phone number in a value, if it looks like a real one (7 to 15 digits)."""
+    if not v:
+        return ""
+    v = str(v).split(";")[0].strip()
+    if "undefined" in v.lower() or "null" in v.lower():
+        return ""
+    digits = sum(ch.isdigit() for ch in v)
+    if not 7 <= digits <= 15 or not re.fullmatch(r"[+\d\s().\-/]+", v):
+        return ""
+    return v
+
+
+def clean_website(v):
+    """A web address people can open: the first one, with https:// added if it's missing."""
+    if not v:
+        return ""
+    v = str(v).split(";")[0].strip()
+    if " " in v or "." not in v or len(v) > 250 or "undefined" in v.lower():
+        return ""
+    if not re.match(r"^https?://", v, re.I):
+        v = "https://" + v
+    return v
+
+
+def clean_hours(v):
+    """Opening hours, only in a form the app reads for certain (tools/opening_hours.py)."""
+    if not v:
+        return ""
+    v = " ".join(str(v).split())
+    return v if len(v) <= 250 and opening_hours.valid(v) else ""
+
+
+def contact(tags):
+    """Phone, website and opening hours from OpenStreetMap tags."""
+    phone = clean_phone(tags.get("phone") or tags.get("contact:phone") or tags.get("contact:mobile"))
+    website = clean_website(tags.get("website") or tags.get("contact:website") or tags.get("url"))
+    return phone, website, clean_hours(tags.get("opening_hours"))
+
+
 class Pass2(osmium.SimpleHandler):
     def __init__(self, db, junction_ids):
         super().__init__()
@@ -173,7 +217,7 @@ class Pass2(osmium.SimpleHandler):
             c.executemany("INSERT INTO street_cells VALUES (?,?)", self.street_cells)
             self.streets.clear(); self.street_cells.clear()
         if force or len(self.pois) > 20000:
-            c.executemany("INSERT INTO pois VALUES (?,?,?,?,?,?,?,?)", self.pois)
+            c.executemany("INSERT INTO pois VALUES (?,?,?,?,?,?,?,?,?,?,?)", self.pois)
             self.pois.clear()
         if force or len(self.signals) > 20000:
             c.executemany("INSERT INTO signals VALUES (?,?,?)", self.signals)
@@ -194,7 +238,8 @@ class Pass2(osmium.SimpleHandler):
                 street = tags.get("addr:street", "")
                 num = tags.get("addr:housenumber", "")
                 addr = f"{num} {street}".strip()
-                self.pois.append((self.next_poi, name, kind, lat, lon, cell_of(lat, lon), addr, osm))
+                phone, website, hours = contact(tags)
+                self.pois.append((self.next_poi, name, kind, lat, lon, cell_of(lat, lon), addr, osm, phone, website, hours))
                 self.next_poi += 1
         num = tags.get("addr:housenumber")
         street = tags.get("addr:street")
@@ -486,7 +531,8 @@ NAME_NOISE = {"the", "inc", "llc", "ltd", "co", "corp", "company", "store", "sho
 def name_tokens(name):
     import re
     s = name.lower().replace("&", " and ").replace("'", "").replace("’", "")
-    return [t for t in re.split(r"[^a-z0-9]+", s) if t and t not in NAME_NOISE]
+    # Letters of any script count, so Japanese and Arabic names match too.
+    return [t for t in re.split(r"[\W_]+", s) if t and t not in NAME_NOISE]
 
 
 def same_name(a, b):
@@ -734,6 +780,11 @@ def merge_places(db, path):
             stats["matched osm"] += 1
             osm_seen[match] = max(osm_seen.get(match, ""), last_update(sources))
             o = osm[match]
+            ph, web = clean_phone(r.get("phone")), clean_website(r.get("website"))
+            if ph or web:
+                db.execute("UPDATE pois SET phone = CASE WHEN COALESCE(phone, '') = '' THEN ? ELSE phone END, "
+                           "website = CASE WHEN COALESCE(website, '') = '' THEN ? ELSE website END WHERE id = ?", (ph, web, match))
+                stats["osm contacts filled"] += 1
             if not o[4]:
                 street = (r.get("street") or "").strip()
                 if street:
@@ -754,12 +805,13 @@ def merge_places(db, path):
         if any(same_place(added[i]) for i in near(agrid, lat, lon, 3)):
             stats["overture duplicates"] += 1; continue
         agrid[key(lat, lon)].append(len(added)); added.append((name, lat, lon, akey))
-        new.append((name, overture_kind(cat), lat, lon, street, last_update(sources)))
+        new.append((name, overture_kind(cat), lat, lon, street, last_update(sources),
+                    (clean_phone(r.get("phone")), clean_website(r.get("website")))))
         stats["added"] += 1
 
     # Stale places: the same address, no suite, the same spot and the same sort of business, under
     # different names: keep the one confirmed most recently.
-    cands = [("new", i, n, k, la, lo, a, u) for i, (n, k, la, lo, a, u) in enumerate(new)]
+    cands = [("new", i, n, k, la, lo, a, u) for i, (n, k, la, lo, a, u, _) in enumerate(new)]
     cands += [("osm", q, osm[q][0], osm[q][1], osm[q][2], osm[q][3], osm[q][4], u) for q, u in osm_seen.items() if q not in drop]
     groups = defaultdict(list)
     for c in cands:
@@ -780,7 +832,7 @@ def merge_places(db, path):
                 stale_new.add(c[1])
             else:
                 drop.add(c[1])
-    new = [x[:5] for i, x in enumerate(new) if i not in stale_new]
+    new = [x[:5] + (x[6],) for i, x in enumerate(new) if i not in stale_new]
 
     # Same name, same street address, any distance: one listing is misplaced.
     def name_key(n):
@@ -830,11 +882,121 @@ def merge_places(db, path):
     if drop:
         db.executemany("DELETE FROM pois WHERE id = ?", [(i,) for i in drop])
     nid = (db.execute("SELECT MAX(id) FROM pois").fetchone()[0] or 0) + 1
-    db.executemany("INSERT INTO pois VALUES (?,?,?,?,?,?,?,?)",
-                   [(nid + i, n, k, la, lo, cell_of(la, lo), a, "") for i, (n, k, la, lo, a) in enumerate(new)])
+    db.executemany("INSERT INTO pois VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                   [(nid + i, n, k, la, lo, cell_of(la, lo), a, "", c[0], c[1], "") for i, (n, k, la, lo, a, c) in enumerate(new)])
     print(f"  places: {osm_dupes} OpenStreetMap duplicates removed, " + ", ".join(f"{v} {k}" for k, v in stats.items()), file=sys.stderr)
     cats = Counter(overture_kind((r.get("category") or "").lower()) for _, _, _, _, r in rows[:200000])
     print("  top Overture kinds: " + ", ".join(f"{k} {v}" for k, v in cats.most_common(25)), file=sys.stderr)
+
+
+def merge_chains(db, path):
+    """
+    Opening hours, phone numbers and websites from All the Places (alltheplaces.xyz, CC0): store details
+    that chains publish on their own store locators. Each is matched to a place already in the map (the
+    same name or brand within about 150 m, or the same sort of place within 40 m). A store that isn't in
+    the map at all, of a sort the map lists, is added under its brand name. A chain's own hours replace
+    older hours from OpenStreetMap; its phone and website only fill in what's missing. Hours that can't
+    be read for certain are left out.
+    """
+    import csv, json, math
+    from collections import Counter, defaultdict
+
+    def key(lat, lon, size=0.002):
+        return (int(math.floor(lat / size)), int(math.floor(lon / size)))
+
+    def dist(a, b, c, d):
+        x = (d - b) * 111320 * math.cos(math.radians(a)); y = (c - a) * 110540
+        return math.hypot(x, y)
+
+    grid = defaultdict(list)
+    places = {}
+    for pid, name, lat, lon, phone, web, hours in db.execute("SELECT id, name, lat, lon, phone, website, hours FROM pois"):
+        places[pid] = (name, lat, lon, phone or "", web or "", hours or "")
+        grid[key(lat, lon)].append(pid)
+    stats = Counter()
+    updates = {}
+    added = []
+    kinds = {pid: k for pid, k in db.execute("SELECT id, kind FROM pois")}
+    missing = Counter()
+    with open(path, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            try:
+                lat, lon = float(r["lat"]), float(r["lon"])
+            except (ValueError, KeyError, TypeError):
+                continue
+            stats["rows"] += 1
+            names = [n for n in ((r.get("name") or "").strip(), (r.get("brand") or "").strip()) if n]
+            if not names:
+                continue
+            hours = clean_hours(r.get("opening_hours"))
+            phone = clean_phone(r.get("phone"))
+            web = clean_website(r.get("website"))
+            if r.get("opening_hours") and not hours:
+                stats["hours not readable"] += 1
+            if not (hours or phone or web):
+                continue
+            best, bd = None, 1e9
+            k = key(lat, lon)
+            exact = {"".join(name_tokens(n)) for n in names}
+            for dy in (-2, -1, 0, 1, 2):
+                for dx in (-2, -1, 0, 1, 2):
+                    for pid in grid.get((k[0] + dy, k[1] + dx), ()):
+                        p = places[pid]
+                        d = dist(lat, lon, p[1], p[2])
+                        # The exact same name within 300 m (a store in a mall, placed at the mall's middle),
+                        # a similar one within 150 m.
+                        reach = 300 if "".join(name_tokens(p[0])) in exact else 150
+                        if d < reach and d < bd and any(same_name(n, p[0]) for n in names):
+                            best, bd = pid, d
+            tags = {}
+            if r.get("tags"):
+                try:
+                    tags = json.loads(r["tags"])
+                except ValueError:
+                    tags = {}
+            kind = poi_kind(tags) if tags else None
+            if best is None and kind:
+                # The same sort of place, right there, under another name: "CVS Pharmacy" mapped as "CVS #1234".
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        for pid in grid.get((k[0] + dy, k[1] + dx), ()):
+                            p = places[pid]
+                            if kinds.get(pid) == kind and dist(lat, lon, p[1], p[2]) < 40:
+                                best = pid
+            if best is None:
+                if not kind or kind in ("Bus stop", "Post box", "Atm", "ATM", "Vending machine", "Charging station", "Parcel locker", "Parking", "Parking entrance", "Bicycle parking", "Toilets", "Restrooms"):
+                    stats["no matching place"] += 1
+                    missing[(r.get("brand") or r.get("name") or "")[:40]] += 1
+                    continue
+                # A chain store the map doesn't have yet.
+                nm_ = (r.get("brand") or "").strip() or (r.get("name") or "").strip()
+                if any(same_name(nm_, a[0]) and dist(lat, lon, a[2], a[3]) < 60 for a in added[-50:]):
+                    stats["duplicate chain rows"] += 1
+                    continue
+                added.append((nm_, kind, lat, lon, phone, web, hours))
+                stats["chain stores added"] += 1
+                continue
+            name, la, lo, ph0, web0, h0 = places[best]
+            u = updates.get(best, [ph0, web0, h0])
+            if hours:
+                if not u[2]:
+                    stats["hours added"] += 1
+                elif u[2] != hours:
+                    stats["hours updated"] += 1
+                u[2] = hours
+            if phone and not u[0]:
+                u[0] = phone; stats["phones added"] += 1
+            if web and not u[1]:
+                u[1] = web; stats["websites added"] += 1
+            updates[best] = u
+    db.executemany("UPDATE pois SET phone = ?, website = ?, hours = ? WHERE id = ?",
+                   [(u[0], u[1], u[2], pid) for pid, u in updates.items()])
+    nid = (db.execute("SELECT MAX(id) FROM pois").fetchone()[0] or 0) + 1
+    db.executemany("INSERT INTO pois VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                   [(nid + i, n, kd, la, lo, cell_of(la, lo), "", "", ph, web, h) for i, (n, kd, la, lo, ph, web, h) in enumerate(added)])
+    if missing:
+        print("  chains not matched (no sort given): " + ", ".join(f"{k} {v}" for k, v in missing.most_common(15)), file=sys.stderr)
+    print("  chains: " + ", ".join(f"{v} {k}" for k, v in stats.items()), file=sys.stderr)
 
 
 def build_zip_cities(db):
@@ -870,7 +1032,8 @@ CREATE TABLE streets (id INTEGER PRIMARY KEY, name TEXT, kind TEXT, geom BLOB, r
 CREATE TABLE street_cells (cell INTEGER, street INTEGER);
 CREATE TABLE junctions (id INTEGER PRIMARY KEY, lat REAL, lon REAL, names TEXT, cell INTEGER);
 CREATE TABLE signals (lat REAL, lon REAL, cell INTEGER);
-CREATE TABLE pois (id INTEGER PRIMARY KEY, name TEXT, kind TEXT, lat REAL, lon REAL, cell INTEGER, address TEXT, osm TEXT);
+CREATE TABLE pois (id INTEGER PRIMARY KEY, name TEXT, kind TEXT, lat REAL, lon REAL, cell INTEGER, address TEXT, osm TEXT,
+    phone TEXT, website TEXT, hours TEXT);
 CREATE TABLE addresses (number TEXT, street TEXT, city TEXT, postcode TEXT, lat REAL, lon REAL, cell INTEGER);
 CREATE TABLE ranges (id INTEGER PRIMARY KEY, street TEXT, lfrom INTEGER, lto INTEGER, rfrom INTEGER, rto INTEGER,
     zipl TEXT, zipr TEXT, geom BLOB);
@@ -909,6 +1072,7 @@ def main():
     ap.add_argument("--lang", default="", help="Prefer names in this language (name:xx) where mapped, e.g. en")
     ap.add_argument("--addrfeat", nargs="*", default=[], help="Census ADDRFEAT shapefiles: house number ranges along streets")
     ap.add_argument("--places", help="CSV of places from Overture Maps, merged with OpenStreetMap's without duplicates")
+    ap.add_argument("--chains", help="CSV of chain store details from All the Places (lat,lon,name,brand,phone,website,opening_hours)")
     ap.add_argument("--points", help="CSV of address points (number,street,unit,postcode,lat,lon), e.g. from Overture Maps")
     args = ap.parse_args()
     global NAME_LANG
@@ -982,6 +1146,12 @@ def main():
     build_zip_cities(db)
     if args.places:
         merge_places(db, args.places)
+    if args.chains:
+        merge_chains(db, args.chains)
+    q = lambda sql: db.execute(sql).fetchone()[0]
+    counts = {c: q(f"SELECT COUNT(*) FROM pois WHERE COALESCE({c}, '') != ''") for c in ("phone", "website", "hours")}
+    print(f"  contact details: {counts['phone']} phones, {counts['website']} websites, "
+          f"{counts['hours']} with opening hours, of {q('SELECT COUNT(*) FROM pois')} places", file=sys.stderr)
 
     arows = []
     for i, (level, name, geom) in enumerate(p2.areas):

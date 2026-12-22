@@ -42,6 +42,8 @@ sealed class Command {
     object BeaconWhere : Command()
     /** "Where's the nearest McDonald's": say where it is, and offer to go. */
     data class Find(val target: String, val nearest: Boolean) : Command()
+    /** "Is Walgreens open", "call the nearest pharmacy": [what] is "open", "call" or "phone". */
+    data class Contact(val what: String, val target: String, val nearest: Boolean) : Command()
     /** Yes, go, take me there: accept what was just offered. */
     object Yes : Command()
     object No : Command()
@@ -60,6 +62,39 @@ sealed class Command {
 }
 
 object CommandParser {
+    /** Questions about a place's hours or phone number, and calling it. */
+    fun contact(t: String): Command.Contact? {
+        fun target(raw: String): Pair<String, Boolean>? {
+            var w = raw.trim().removeSuffix(" please").removeSuffix(" right now").removeSuffix(" now").removeSuffix(" today")
+                .removeSuffix(" tonight").removeSuffix(" tomorrow").trim()
+            var nearest = false
+            w = w.replace(Regex("^(?:the|a|an|my)\\s+"), "")
+            Regex("^(?:nearest|closest)\\s+").find(w)?.let { nearest = true; w = w.substring(it.range.last + 1) }
+            w = w.replace(Regex("\\s+(?:near me|nearby|around here|close by)$"), "").trim()
+            if (w.isBlank() || w in setOf("it", "that", "this", "there", "this place", "that place", "they", "you", "me", "home")) return null
+            return w to (nearest || !Regex("\\d").containsMatchIn(w))
+        }
+        val open = listOf(
+            Regex("^(?:is|are)\\s+(.+?)\\s+(?:still\\s+)?open(?:\\s+(?:now|right now|today|yet))?$"),
+            Regex("^(?:when|what time)\\s+(?:does|do|is|will)\\s+(.+?)\\s+(?:open|close|closing|opening)(?:\\s+(?:today|tonight|tomorrow))?$"),
+            Regex("^(?:what are|what is|tell me|give me|read|show me)?\\s*(?:the\\s+)?(?:opening\\s+)?hours\\s+(?:of|for|at)\\s+(.+)$"),
+            Regex("^(?:what are\\s+)?(.+?)(?:'s|s')?\\s+(?:opening\\s+)?hours$"),
+        )
+        for (r in open) r.find(t)?.let { m -> target(m.groupValues[1])?.let { (w, n) -> return Command.Contact("open", w, n) } }
+        Regex("^(?:what is|tell me|give me|read|find|look up|what's)?\\s*(?:the\\s+)?(?:phone\\s+number|number|phone)\\s+(?:of|for|at)\\s+(.+)$").find(t)?.let { m ->
+            target(m.groupValues[1])?.let { (w, n) -> return Command.Contact("phone", w, n) }
+        }
+        Regex("^(?:what is\\s+)?(.+?)(?:'s|s')?\\s+phone\\s+number$").find(t)?.let { m ->
+            target(m.groupValues[1])?.let { (w, n) -> return Command.Contact("phone", w, n) }
+        }
+        Regex("^(?:please\\s+)?(?:call|dial|phone|ring)\\s+(?:up\\s+)?(.+)$").find(t)?.let { m ->
+            val w = m.groupValues[1]
+            if (!Regex("^(?:an?\\s+)?(?:aira|ira|ayra|aria|be my eyes|agent|volunteer|for help|help|911|9 1 1)\\b").containsMatchIn(w))
+                target(w)?.let { (x, n) -> return Command.Contact("call", x, n) }
+        }
+        return null
+    }
+
     private val MODE_WORDS = listOf(
         "warmer" to listOf("getting warmer", "warmer"),
         "transit" to listOf("public transit", "public transportation", "transit", "bus", "train", "subway"),
@@ -227,6 +262,10 @@ object CommandParser {
                 return Command.Beacon(null)
             return Command.Beacon(rest, nearest)
         }
+
+        // Opening hours, phone numbers: "is Walgreens open", "when does the nearest pharmacy close",
+        // "call the closest pizza place", "what's the phone number for Joe's Diner".
+        contact(t)?.let { return it }
 
         // "Where's the nearest McDonald's", "find a pharmacy", "is there a Starbucks nearby".
         Regex("^(?:where is|where are|find|find me|search for|look for|look up|locate|is there|are there|any|show me)(?: an?| the| some)? ?(nearest|closest)? ?(.+?)(?: near me| nearby| around here| close by)?$").find(t)?.let { m ->
