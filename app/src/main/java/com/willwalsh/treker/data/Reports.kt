@@ -90,7 +90,7 @@ object Reports {
 
     private suspend fun send(r: Report): Boolean = withContext(Dispatchers.IO) {
         runCatching {
-            val body = "lat=${r.pos.lat}&lon=${r.pos.lon}&text=" + URLEncoder.encode(noteText(r), tr("UTF-8"))
+            val body = "lat=${r.pos.lat}&lon=${r.pos.lon}&text=" + URLEncoder.encode(noteText(r), "UTF-8")
             val c = (URL("https://api.openstreetmap.org/api/0.6/notes.json").openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"; doOutput = true
                 connectTimeout = 15_000; readTimeout = 20_000

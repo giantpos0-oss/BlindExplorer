@@ -152,5 +152,5 @@ object Regions {
         throw Exception(tr("Too many redirects"))
     }
 
-    fun sizeWords(bytes: Long): String = if (bytes >= 1_000_000_000) "%.1f gigabytes".format(bytes / 1e9) else "${bytes / 1_000_000} megabytes"
+    fun sizeWords(bytes: Long): String = if (bytes >= 1_000_000_000) tr("%1\$s gigabytes", "%.1f".format(bytes / 1e9)) else tr("%1\$s megabytes", bytes / 1_000_000)
 }

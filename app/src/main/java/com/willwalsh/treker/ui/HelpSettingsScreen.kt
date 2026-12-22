@@ -66,7 +66,7 @@ fun HelpSettingsScreen() {
             Page.MAIN -> {
                 BigButton(tr("Open user guide in browser")) { open("$REPO/user-guide.md") }
                 BigButton(tr("Open release notes in browser")) { open("$REPO/release-notes.md") }
-                Text("BlindExplorer version ${BuildConfig.VERSION_NAME}", fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+                Text(tr("BlindExplorer version %1\$s", BuildConfig.VERSION_NAME), fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
                 Heading(tr("Settings"))
                 for (p in listOf(Page.VOICE, Page.SPEECH, Page.ANNOUNCEMENTS, Page.ROUTES, Page.UNITS, Page.ACCURACY, Page.GESTURES, Page.GLASSES, Page.MAPS, Page.REPORTS, Page.BACKUP, Page.UPDATES).filter { !(BuildConfig.PLAY && it == Page.UPDATES) && !(!BuildConfig.PLAY && it == Page.GLASSES) }) {
                     BigButton(p.title) { AppNav.openPage(p) }
@@ -235,11 +235,11 @@ private fun SpeechSettings() {
 
     if (pageShowing) {
         // Big steps: half a step at a time, up to 8 times normal speed.
-        LabeledSlider("Speech rate", s.speechRate, 0.5f..8f, 14, { "%.1f".format(it) },
-            { s.speechRate = Math.round(it * 2) / 2f; sp.rate = s.speechRate }, { sp.say("Speech rate ${"%.1f".format(s.speechRate)}", true) })
-        LabeledSlider("Pitch", s.speechPitch, 0.5f..2f, 14, { "%.1f".format(it) },
-            { s.speechPitch = Math.round(it * 10) / 10f; sp.pitch = s.speechPitch }, { sp.say("Pitch ${"%.1f".format(s.speechPitch)}", true) })
-        LabeledSlider(tr("Volume"), s.speechVolume, 0.2f..1f, 7, { "${(it * 100).toInt()} percent" },
+        LabeledSlider(tr("Speech rate"), s.speechRate, 0.5f..8f, 14, { "%.1f".format(it) },
+            { s.speechRate = Math.round(it * 2) / 2f; sp.rate = s.speechRate }, { sp.say(tr("Speech rate %1\$s", "%.1f".format(s.speechRate)), true) })
+        LabeledSlider(tr("Pitch"), s.speechPitch, 0.5f..2f, 14, { "%.1f".format(it) },
+            { s.speechPitch = Math.round(it * 10) / 10f; sp.pitch = s.speechPitch }, { sp.say(tr("Pitch %1\$s", "%.1f".format(s.speechPitch)), true) })
+        LabeledSlider(tr("Volume"), s.speechVolume, 0.2f..1f, 7, { tr("%1\$s percent", (it * 100).toInt()) },
             { s.speechVolume = Math.round(it * 10) / 10f }, { sp.say(tr("Volume %1\$s percent", (s.speechVolume * 100).toInt()), true) })
     }
 }
@@ -275,7 +275,7 @@ private fun RouteSettings() {
     val app = LocalContext.current.applicationContext as TrekerApp
     val s = app.settings
     Choices(tr("Route type"), listOf(RouteType.FASTEST to tr("Fastest"), RouteType.SHORTEST to tr("Shortest distance")), s.routeType) { s.routeType = it }
-    Choices(tr("Public transit: walk to and from stops, up to"), listOf(5, 10, 15, 20, 30, 45).map { it to "$it minutes" }, s.transitWalkMinutes) { s.transitWalkMinutes = it }
+    Choices(tr("Public transit: walk to and from stops, up to"), listOf(5, 10, 15, 20, 30, 45).map { it to tr("%1\$s minutes", it) }, s.transitWalkMinutes) { s.transitWalkMinutes = it }
 
     if (!pageShowing) return
     Text(tr("Walking"), fontSize = 19.sp, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))

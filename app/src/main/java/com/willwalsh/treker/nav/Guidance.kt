@@ -767,6 +767,6 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
 
     private fun minutes(s: Double): String {
         val m = (s / 60).toInt().coerceAtLeast(1)
-        return if (m >= 60) tr("%1\$s hours %2\$s minutes", m / 60, m % 60) else "$m minutes"
+        return if (m >= 60) tr("%1\$s hours %2\$s minutes", m / 60, m % 60) else tr("%1\$s minutes", m)
     }
 }

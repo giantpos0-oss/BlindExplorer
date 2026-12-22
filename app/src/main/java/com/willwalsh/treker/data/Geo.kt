@@ -58,8 +58,8 @@ object Geo {
     private val compass8 = listOf("north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest")
 
     fun compassWord(bearing: Double, fine: Boolean = false): String =
-        if (fine) compass16[(((bearing % 360) + 360) % 360 / 22.5).roundToInt() % 16]
-        else compass8[(((bearing % 360) + 360) % 360 / 45.0).roundToInt() % 8]
+        tr(if (fine) compass16[(((bearing % 360) + 360) % 360 / 22.5).roundToInt() % 16]
+        else compass8[(((bearing % 360) + 360) % 360 / 45.0).roundToInt() % 8])
 
     /**
      * Where [target] is relative to the way you're facing ([heading]), in plain words:
@@ -84,37 +84,37 @@ object Geo {
         val rel = ((target - heading) % 360 + 360) % 360
         var h = (rel / 30.0).roundToInt() % 12
         if (h == 0) h = 12
-        return "$h o'clock"
+        return tr("%1\$s o'clock", h)
     }
 
     /** Distance in words: feet and miles, yards and miles, or meters and kilometers. */
     fun distanceWords(meters: Double, units: com.willwalsh.treker.Units): String {
         when (units) {
             com.willwalsh.treker.Units.METERS -> {
-                if (meters < 1000) return "${roundNice(meters)} meters"
+                if (meters < 1000) return tr("%1\$s meters", roundNice(meters))
                 val tenths = (meters / 100.0).roundToInt()
                 return when {
                     tenths == 10 -> tr("1 kilometer")
-                    tenths % 10 == 0 -> "${tenths / 10} kilometers"
+                    tenths % 10 == 0 -> tr("%1\$s kilometers", tenths / 10)
                     else -> tr("%1\$s.%2\$s kilometers", tenths / 10, tenths % 10)
                 }
             }
             com.willwalsh.treker.Units.YARDS -> {
                 val yards = meters * 1.09361
-                if (yards < 1000) return "${roundNice(yards)} yards"
+                if (yards < 1000) return tr("%1\$s yards", roundNice(yards))
             }
             com.willwalsh.treker.Units.FEET -> {
                 val feet = meters * 3.28084
-                if (feet < 1000) return "${roundNice(feet)} feet"
+                if (feet < 1000) return tr("%1\$s feet", roundNice(feet))
             }
         }
         val miles = meters / 1609.344
         // "0.2 miles", "1 mile", "1.5 miles", "12 miles".
-        if (miles >= 10) return "${miles.roundToInt()} miles"
+        if (miles >= 10) return tr("%1\$s miles", miles.roundToInt())
         val tenths = (miles * 10).roundToInt()
         return when {
             tenths == 10 -> tr("1 mile")
-            tenths % 10 == 0 -> "${tenths / 10} miles"
+            tenths % 10 == 0 -> tr("%1\$s miles", tenths / 10)
             else -> tr("%1\$s.%2\$s miles", tenths / 10, tenths % 10)
         }
     }

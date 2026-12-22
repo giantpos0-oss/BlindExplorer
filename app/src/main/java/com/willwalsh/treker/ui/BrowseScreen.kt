@@ -131,15 +131,15 @@ class SwipePad(
         contentDescription = tr("Map browsing area. Swipe up to move forward to the next intersection, two fingers up to hear the points of interest on the way. Swipe left or right to go through the streets here, down to turn around. Tap for Where am I, long press for nearby places, double tap to save this spot to Favorites.")
         isFocusable = true
         setBackgroundColor(0xFF101820.toInt())
-        ViewCompat.addAccessibilityAction(this, "Move forward") { _, _ -> up(); true }
-        ViewCompat.addAccessibilityAction(this, "Move forward with points of interest") { _, _ -> upWithPlaces(); true }
-        ViewCompat.addAccessibilityAction(this, "Turn around") { _, _ -> down(); true }
-        ViewCompat.addAccessibilityAction(this, "Previous street, counter-clockwise") { _, _ -> left(); true }
-        ViewCompat.addAccessibilityAction(this, "Next street, clockwise") { _, _ -> right(); true }
-        ViewCompat.addAccessibilityAction(this, "Where am I") { _, _ -> tap(); true }
-        ViewCompat.addAccessibilityAction(this, "Nearby points of interest") { _, _ -> hold(); true }
-        ViewCompat.addAccessibilityAction(this, "Save this spot to Favorites") { _, _ -> doubleTap(); true }
-        ViewCompat.addAccessibilityAction(this, "Report a problem here") { _, _ -> report(); true }
+        ViewCompat.addAccessibilityAction(this, tr("Move forward")) { _, _ -> up(); true }
+        ViewCompat.addAccessibilityAction(this, tr("Move forward with points of interest")) { _, _ -> upWithPlaces(); true }
+        ViewCompat.addAccessibilityAction(this, tr("Turn around")) { _, _ -> down(); true }
+        ViewCompat.addAccessibilityAction(this, tr("Previous street, counter-clockwise")) { _, _ -> left(); true }
+        ViewCompat.addAccessibilityAction(this, tr("Next street, clockwise")) { _, _ -> right(); true }
+        ViewCompat.addAccessibilityAction(this, tr("Where am I")) { _, _ -> tap(); true }
+        ViewCompat.addAccessibilityAction(this, tr("Nearby points of interest")) { _, _ -> hold(); true }
+        ViewCompat.addAccessibilityAction(this, tr("Save this spot to Favorites")) { _, _ -> doubleTap(); true }
+        ViewCompat.addAccessibilityAction(this, tr("Report a problem here")) { _, _ -> report(); true }
     }
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {

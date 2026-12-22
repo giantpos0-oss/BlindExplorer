@@ -89,7 +89,7 @@ fun ExploreScreen() {
         BigButton(tr("Camera: crosswalk, door and traffic lights")) { AppNav.camera.value = com.willwalsh.treker.camera.CameraMode.CROSSWALK }
         BigButton(tr("Save this spot as a favorite")) {
             val f = app.location.fix.value
-            if (f == null) { app.speaker.say("No GPS position yet.", true); return@BigButton }
+            if (f == null) { app.speaker.say(tr("No GPS position yet."), true); return@BigButton }
             val a = app.explorer.area.value
             val name = a?.address ?: app.explorer.street.value ?: tr("Saved spot")
             val place = Place(name, f.pos, address = listOfNotNull(a?.address, a?.city).joinToString(", "), kind = tr("Saved spot"))

@@ -308,11 +308,11 @@ class RegionDb(val file: File) {
         }
         // Apostrophes, periods and dashes don't matter: "mcdonalds" finds McDonald's, "walmart" finds Wal-Mart.
         val like = "%" + q.replace("%", "").replace("_", "\\_").replace(Regex("['’.\\-]"), "") + "%"
-        val plain = tr("REPLACE(REPLACE(REPLACE(REPLACE(name, '''', ''), '’', ''), '.', ''), '-', '')")
+        val plain = "REPLACE(REPLACE(REPLACE(REPLACE(name, '''', ''), '’', ''), '.', ''), '-', '')"
         // Nearest first, so a chain with hundreds of stores gives you the ones close by.
         val order = if (near != null) {
             val k = Math.cos(Math.toRadians(near.lat)).let { it * it }
-            tr(" ORDER BY (lat - %1\$s) * (lat - %2\$s) + (lon - %3\$s) * (lon - %4\$s) * %5\$s", near.lat, near.lat, near.lon, near.lon, k)
+            " ORDER BY (lat - ${near.lat}) * (lat - ${near.lat}) + (lon - ${near.lon}) * (lon - ${near.lon}) * $k"
         } else ""
         db.rawQuery("SELECT id, name, kind, lat, lon, address, osm FROM pois WHERE $plain LIKE ? ESCAPE '\\' OR kind LIKE ? ESCAPE '\\'$order LIMIT 400",
             arrayOf(like, like)).use { c ->

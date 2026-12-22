@@ -196,7 +196,7 @@ object Updater {
                                 if (total > 0) {
                                     val pct = (done * 100 / total).toInt()
                                     status.value = tr("Downloading, %1\$s percent.", pct)
-                                    if (pct >= lastSaid + 25) { lastSaid = pct - pct % 25; if (pct < 100) say("$pct percent.") }
+                                    if (pct >= lastSaid + 25) { lastSaid = pct - pct % 25; if (pct < 100) say(tr("%1\$s percent.", pct)) }
                                 }
                             }
                         }

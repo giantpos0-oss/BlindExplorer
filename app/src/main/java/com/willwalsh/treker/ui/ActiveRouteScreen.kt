@@ -22,8 +22,8 @@ import com.willwalsh.treker.data.Geo
 import com.willwalsh.treker.data.Problem
 import kotlinx.coroutines.launch
 
-private const val STEPS = "Step-by-step directions"
-private const val ANNOUNCE = "Announcements while guiding"
+private const val STEPS = tr("Step-by-step directions")
+private const val ANNOUNCE = tr("Announcements while guiding")
 
 /**
  * The first tab while guidance is running: where you're going, the next instruction and the distances,

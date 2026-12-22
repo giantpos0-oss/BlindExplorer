@@ -48,7 +48,7 @@ object Transit {
     suspend fun plan(from: LatLon, to: LatLon, units: com.willwalsh.treker.Units, walkMinutes: Int = 15): TransitTrip? = withContext(Dispatchers.IO) {
         val walk = walkMinutes.coerceIn(5, 60) * 60
         val q = "fromPlace=${from.lat},${from.lon}&toPlace=${to.lat},${to.lon}&detailedTransfers=false&maxItineraries=3&maxPreTransitTime=$walk&maxPostTransitTime=$walk"
-        val json = try { get(tr("%1\$s/v6/plan?%2\$s", BASE, q)) } catch (e: NotFound) { get(tr("%1\$s/v5/plan?%2\$s", BASE, q)) }
+        val json = try { get("$BASE/v6/plan?$q") } catch (e: NotFound) { get("$BASE/v5/plan?$q") }
         val its = json.optJSONArray("itineraries") ?: return@withContext null
         // The first itinerary that actually uses transit; otherwise the first one (walking only).
         var chosen: JSONObject? = null
@@ -94,7 +94,7 @@ object Transit {
                     if (departs != null) append(tr(", leaving at %1\$s", departs))
                     if (track.isNotBlank()) append(tr(" from track %1\$s", track))
                     val rides = between.size + 1
-                    append(tr(". Ride %1\$s and get off at %2\$s.", if (rides == 1) "1 stop" else "$rides stops", to.name))
+                    append(tr(". Ride %1\$s and get off at %2\$s.", if (rides == 1) tr("1 stop") else tr("%1\$s stops", rides), to.name))
                 }
                 out.add(TransitLeg(false, from, to, text, lineName, between))
             }

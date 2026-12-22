@@ -45,7 +45,7 @@ object VisualHelp {
     private fun notify(ctx: Context, h: ArrivalHelp, launch: Intent) {
         runCatching {
             val nm = ctx.getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "Call for help at arrival", NotificationManager.IMPORTANCE_HIGH))
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, tr("Call for help at arrival"), NotificationManager.IMPORTANCE_HIGH))
             val pi = PendingIntent.getActivity(ctx, 41, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             nm.notify(41, NotificationCompat.Builder(ctx, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_menu_call)

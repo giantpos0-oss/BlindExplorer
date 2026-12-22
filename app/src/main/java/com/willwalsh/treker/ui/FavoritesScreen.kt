@@ -29,7 +29,7 @@ fun FavoritesScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         BigButton(tr("Save my current location")) {
             val fix = app.location.fix.value
-            if (fix == null) { app.speaker.say("No GPS position yet.", true); return@BigButton }
+            if (fix == null) { app.speaker.say(tr("No GPS position yet."), true); return@BigButton }
             scope.launch {
                 val info = runCatching { Offline.areaInfo(fix.pos) }.getOrNull()
                 val name = info?.address ?: info?.street ?: tr("Saved spot %1\$s", app.favorites.items.size + 1)

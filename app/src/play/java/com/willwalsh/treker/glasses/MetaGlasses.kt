@@ -212,7 +212,7 @@ object MetaGlasses {
                 _mic.value = st == PermissionStatus.Granted
                 log("Microphone permission: $st")
                 app.speaker.say(if (_mic.value) tr("Glasses microphone allowed. Voice control will listen through your glasses next time they connect.") else tr("Glasses microphone not allowed."), true)
-            }.onFailure { e, _ -> log("Microphone permission failed: ${e.description}"); app.speaker.say("Couldn't ask Meta AI for the microphone. Are your glasses connected?", true) }
+            }.onFailure { e, _ -> log("Microphone permission failed: ${e.description}"); app.speaker.say(tr("Couldn't ask Meta AI for the microphone. Are your glasses connected?"), true) }
         }
         if (linkedNow && !micNow && started) {
             com.willwalsh.treker.ui.BigButton(tr("Allow voice control through your glasses")) { launcher.launch(Permission.MICROPHONE) }

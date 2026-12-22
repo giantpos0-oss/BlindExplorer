@@ -457,7 +457,7 @@ class CommandRunner(private val app: TrekerApp) {
     private fun setRate(v: Float) {
         s.speechRate = Math.round(v.coerceIn(0.5f, 8f) * 2) / 2f
         app.speaker.rate = s.speechRate
-        say("Speech rate ${s.speechRate.toString().removeSuffix(".0")}.")
+        say(tr("Speech rate %1\$s.", s.speechRate.toString().removeSuffix(".0")))
     }
 
     private fun setBoost(step: Int) {
@@ -480,8 +480,8 @@ class CommandRunner(private val app: TrekerApp) {
         val guiding = has("while guiding", "during guidance", "while guided", "when guided", "on routes?", "while navigating")
 
         // Speech recognition: "use Parakeet", "switch to phone recognition".
-        if (has("parakeet", "parrot ?keet")) { app.voice.setEngine(com.willwalsh.treker.SpeechEngine.PARAKEET); return say("Speech recognition: Parakeet.") }
-        if (has("phone'?s? (speech )?recogni\\w*", "phone speech")) { app.voice.setEngine(com.willwalsh.treker.SpeechEngine.PHONE); return say("Speech recognition: your phone's.") }
+        if (has("parakeet", "parrot ?keet")) { app.voice.setEngine(com.willwalsh.treker.SpeechEngine.PARAKEET); return say(tr("Speech recognition: Parakeet.")) }
+        if (has("phone'?s? (speech )?recogni\\w*", "phone speech")) { app.voice.setEngine(com.willwalsh.treker.SpeechEngine.PHONE); return say(tr("Speech recognition: your phone's.")) }
 
         // Announcements, on or off.
         val item = LIVE_WORDS.entries.firstOrNull { (_, words) -> words.any { has(it) } }?.key
@@ -551,7 +551,7 @@ class CommandRunner(private val app: TrekerApp) {
                 listOf(AnnounceDistance.CLOSE to arrayOf("close", "50"), AnnounceDistance.NORMAL to arrayOf("normal", "100"),
                     AnnounceDistance.EARLY to arrayOf("early", "150"), AnnounceDistance.VERY_EARLY to arrayOf("very early", "200")),
                 { s.intersectionDistance = it }, { it.label })) return
-        if (has("pitch")) { s.speechPitch = (s.speechPitch + if (has("higher", "up", "raise")) 0.1f else -0.1f).coerceIn(0.5f, 2f); app.speaker.pitch = s.speechPitch; return say("Pitch ${"%.1f".format(s.speechPitch)}.") }
+        if (has("pitch")) { s.speechPitch = (s.speechPitch + if (has("higher", "up", "raise")) 0.1f else -0.1f).coerceIn(0.5f, 2f); app.speaker.pitch = s.speechPitch; return say(tr("Pitch %1\$s.", "%.1f".format(s.speechPitch))) }
 
         say(tr("Sorry, I didn't get that. I heard: %1\$s. Say what can I say for a list.", t))
     }
@@ -569,4 +569,4 @@ class CommandRunner(private val app: TrekerApp) {
     }
 }
 
-private const val PLAY_UPDATES = "This copy of BlindExplorer is updated by the Play Store."
+private const val PLAY_UPDATES = tr("This copy of BlindExplorer is updated by the Play Store.")

@@ -63,7 +63,7 @@ fun BackupSection() {
     Column {
         Text(tr("Save your favorites, settings, and map reports and fixes in one file, kept wherever you choose: on your phone, in Google Drive or another app. Restore it on this phone or a new one."), fontSize = 16.sp)
         SwitchRow(tr("Include offline maps, %1\$s", sizeWords(mapsSize)), withMaps.value) { withMaps.value = it }
-        Text(if (withMaps.value) "With maps, the backup is a large .zip file and takes a while; maps can also simply be downloaded again."
+        Text(if (withMaps.value) tr("With maps, the backup is a large .zip file and takes a while; maps can also simply be downloaded again.")
             else "The backup is one small .json file.", fontSize = 15.sp)
         BigButton(if (busy.value) tr("Working…") else tr("Back up to a file")) {
             if (!busy.value) {
@@ -71,7 +71,7 @@ fun BackupSection() {
                 if (withMaps.value) saveZip.launch(name) else saveJson.launch(name)
             }
         }
-        BigButton("Restore from a backup file") { if (!busy.value) open.launch(arrayOf("application/json", "application/zip", "application/octet-stream", "text/plain", "*/*")) }
+        BigButton(tr("Restore from a backup file")) { if (!busy.value) open.launch(arrayOf("application/json", "application/zip", "application/octet-stream", "text/plain", "*/*")) }
         if (status.value.isNotBlank()) Text(status.value, fontSize = 17.sp,
             modifier = Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite })
     }
@@ -96,7 +96,7 @@ fun BackupSection() {
 }
 
 private fun sizeWords(bytes: Long): String = when {
-    bytes >= 1_000_000_000 -> "%.1f gigabytes".format(bytes / 1e9)
-    bytes >= 1_000_000 -> "${bytes / 1_000_000} megabytes"
+    bytes >= 1_000_000_000 -> tr("%1\$s gigabytes", "%.1f".format(bytes / 1e9))
+    bytes >= 1_000_000 -> tr("%1\$s megabytes", bytes / 1_000_000)
     else -> tr("none downloaded")
 }

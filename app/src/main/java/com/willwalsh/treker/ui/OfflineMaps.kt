@@ -73,7 +73,7 @@ fun OfflineMapsSection() {
     val byCountry = catalog.filter { it.id !in ids }.groupBy { it.group.ifBlank { tr("Other maps") } }.toSortedMap()
     for ((country, maps) in byCountry) {
         val expanded = country in open
-        val n = if (maps.size == 1) tr("1 map") else "${maps.size} maps"
+        val n = if (maps.size == 1) tr("1 map") else tr("%1\$s maps", maps.size)
         val hint = if (!expanded && maps.any { it.id == yours?.id }) tr(", includes the map for where you are") else ""
         BigButton(if (expanded) tr("Collapse %1\$s", country) else tr("Expand %1\$s, %2\$s%3\$s", country, n, hint), Modifier.padding(vertical = 2.dp)) {
             open = if (expanded) open - country else open + country

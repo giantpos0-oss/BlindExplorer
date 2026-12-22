@@ -218,4 +218,4 @@ class Settings(context: Context) {
     }
 }
 
-val LocalSettings = staticCompositionLocalOf<Settings> { error("No settings") }
+val LocalSettings = staticCompositionLocalOf<Settings> { error(tr("No settings")) }

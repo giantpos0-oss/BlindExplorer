@@ -71,7 +71,7 @@ fun RoutesScreen() {
                 app.speaker.say(RouteSearch.note.value, true); return@launch
             }
             RouteSearch.results.value = list
-            RouteSearch.note.value = if (list.isEmpty()) tr("Nothing found for %1\$s.", q) else "${list.size} results."
+            RouteSearch.note.value = if (list.isEmpty()) tr("Nothing found for %1\$s.", q) else tr("%1\$s results.", list.size)
             searching = false
             app.speaker.say(RouteSearch.note.value, true)
         }
