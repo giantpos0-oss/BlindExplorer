@@ -147,7 +147,7 @@ class CommandRunner(private val app: TrekerApp) {
 
     private suspend fun address(target: String, here: com.willwalsh.treker.data.LatLon): Place? {
         val found = runCatching { Offline.search(target, here) }.getOrDefault(emptyList())
-        return found.firstOrNull { it.kind.startsWith("Address") } ?: found.firstOrNull { it.kind.startsWith("Street") }
+        return found.firstOrNull { it.kind.startsWith(tr("Address")) } ?: found.firstOrNull { it.kind.startsWith(tr("Street")) }
     }
 
     private suspend fun locate(target: String, nearest: Boolean, here: com.willwalsh.treker.data.LatLon, intent: Intent, mode: String?): Place? {
@@ -165,7 +165,7 @@ class CommandRunner(private val app: TrekerApp) {
     }
 
     private suspend fun describe(p: Place, here: com.willwalsh.treker.data.LatLon): String =
-        listOfNotNull(p.name, p.kind.takeIf { it.isNotBlank() && !p.name.contains(it, true) && it != "Address" }?.lowercase(),
+        listOfNotNull(p.name, p.kind.takeIf { it.isNotBlank() && !p.name.contains(it, true) && it != tr("Address") }?.lowercase(),
             far(p, here)).joinToString(", ")
 
     /** The real distance by road or on foot, as guidance would go; the straight line if there's no route. */
@@ -405,7 +405,7 @@ class CommandRunner(private val app: TrekerApp) {
     private suspend fun openDoorCamera(p: Place) {
         AppNav.doorTarget = p
         val number = Regex("^\\s*(\\d{1,6}[A-Za-z]?)\\b").find(p.address.ifBlank { p.name })?.groupValues?.get(1)
-        val business = !Regex("^\\s*\\d").containsMatchIn(p.name) && p.kind != "Address" && p.kind != "Saved spot"
+        val business = !Regex("^\\s*\\d").containsMatchIn(p.name) && p.kind != tr("Address") && p.kind != tr("Saved spot")
         val what = when {
             business && number != null -> tr("the %1\$s sign or the number %2\$s", p.name, number)
             business -> tr("the %1\$s sign", p.name)
