@@ -3,7 +3,7 @@
 # From the Actions tab, run "Build offline maps":
 #   - leave "only" empty to build every region in tools/*-regions.json: tools/us-regions.json (all 50
 #     states, Washington D.C., Puerto Rico and the U.S. Virgin Islands), tools/uk-regions.json
-#     (England's counties, Scotland and Wales), tools/lb-regions.json (Lebanon), tools/pa-regions.json (Panama), tools/de-regions.json (Germany) and tools/jp-regions.json
+#     (England's counties, Scotland and Wales), tools/lb-regions.json (Lebanon), tools/pa-regions.json (Panama), tools/de-regions.json (Germany), tools/tr-regions.json (Turkey) and tools/jp-regions.json
 #     (Japan's eight regions), or
 #   - put ids in "only", e.g. us-texas or gb-hertfordshire, or a group such as group:United Kingdom.
 # It also runs by itself on the 1st of each month so maps stay current.
