@@ -359,8 +359,6 @@ class RegionDb(val file: File) {
         return best
     }
 
-    private val hasZipCity by lazy { hasTable("zip_city") }
-
     private fun townKey(s: String): String =
         s.lowercase().filter { it.isLetter() }.replace(Regex("(.)\\1+"), "$1")
 
