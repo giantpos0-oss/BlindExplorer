@@ -1,0 +1,130 @@
+[
+ {
+  "path": "europe/germany/baden-wuerttemberg",
+  "id": "de-baden-wuerttemberg",
+  "name": "Baden-Württemberg (Stuttgart)",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ },
+ {
+  "path": "europe/germany/bayern",
+  "id": "de-bayern",
+  "name": "Bavaria (Bayern: Munich, Nuremberg)",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ },
+ {
+  "path": "europe/germany/berlin",
+  "id": "de-berlin",
+  "name": "Berlin",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ },
+ {
+  "path": "europe/germany/brandenburg",
+  "id": "de-brandenburg",
+  "name": "Brandenburg (Potsdam)",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ },
+ {
+  "path": "europe/germany/bremen",
+  "id": "de-bremen",
+  "name": "Bremen",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ },
+ {
+  "path": "europe/germany/hamburg",
+  "id": "de-hamburg",
+  "name": "Hamburg",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ },
+ {
+  "path": "europe/germany/hessen",
+  "id": "de-hessen",
+  "name": "Hesse (Hessen: Frankfurt)",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ },
+ {
+  "path": "europe/germany/mecklenburg-vorpommern",
+  "id": "de-mecklenburg-vorpommern",
+  "name": "Mecklenburg-Vorpommern (Rostock)",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ },
+ {
+  "path": "europe/germany/niedersachsen",
+  "id": "de-niedersachsen",
+  "name": "Lower Saxony (Niedersachsen: Hanover)",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ },
+ {
+  "path": "europe/germany/nordrhein-westfalen",
+  "id": "de-nordrhein-westfalen",
+  "name": "North Rhine-Westphalia (Nordrhein-Westfalen: Cologne, Düsseldorf)",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ },
+ {
+  "path": "europe/germany/rheinland-pfalz",
+  "id": "de-rheinland-pfalz",
+  "name": "Rhineland-Palatinate (Rheinland-Pfalz: Mainz)",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ },
+ {
+  "path": "europe/germany/saarland",
+  "id": "de-saarland",
+  "name": "Saarland (Saarbrücken)",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ },
+ {
+  "path": "europe/germany/sachsen",
+  "id": "de-sachsen",
+  "name": "Saxony (Sachsen: Dresden, Leipzig)",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ },
+ {
+  "path": "europe/germany/sachsen-anhalt",
+  "id": "de-sachsen-anhalt",
+  "name": "Saxony-Anhalt (Sachsen-Anhalt: Magdeburg)",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ },
+ {
+  "path": "europe/germany/schleswig-holstein",
+  "id": "de-schleswig-holstein",
+  "name": "Schleswig-Holstein (Kiel)",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ },
+ {
+  "path": "europe/germany/thueringen",
+  "id": "de-thueringen",
+  "name": "Thuringia (Thüringen: Erfurt)",
+  "group": "Germany",
+  "country": "Germany",
+  "cc": "DE"
+ }
+]

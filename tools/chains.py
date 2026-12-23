@@ -23,7 +23,7 @@ KIND_KEYS = ("amenity", "shop", "tourism", "leisure", "healthcare", "office", "c
 # Rough boxes around each country a map is built for, for stores whose country isn't given.
 BOXES = {
     "US": [(-180, 17.5, -64.5, 72)], "GB": [(-8.7, 49.8, 1.8, 60.9)], "LB": [(35.0, 33.0, 36.7, 34.7)],
-    "PA": [(-83.1, 7.0, -77.1, 9.7)], "JP": [(122.9, 24.0, 146.0, 45.6)],
+    "PA": [(-83.1, 7.0, -77.1, 9.7)], "JP": [(122.9, 24.0, 146.0, 45.6)], "DE": [(5.8, 47.2, 15.1, 55.1)],
 }
 
 
