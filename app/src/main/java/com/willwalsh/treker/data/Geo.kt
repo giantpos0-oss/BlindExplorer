@@ -99,6 +99,9 @@ object Geo {
                     else -> tr("%1\$s.%2\$s kilometers", tenths / 10, tenths % 10)
                 }
             }
+            com.willwalsh.treker.Units.METERS_MILES -> {
+                if (meters < 800) return tr("%1\$s meters", roundNice(meters))
+            }
             com.willwalsh.treker.Units.YARDS -> {
                 val yards = meters * 1.09361
                 if (yards < 1000) return tr("%1\$s yards", roundNice(yards))

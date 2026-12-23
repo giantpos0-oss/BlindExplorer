@@ -1,5 +1,11 @@
 # BlindExplorer release notes
 
+## Version 0.16.1
+
+- Fixed: in any language other than English, the list of maps didn't load and maps couldn't be downloaded or updated, with the message Couldn't load the list of maps. Thanks to Shinji for reporting it.
+- New setting: Announce places you pass within, under Places you pass in Announcements and verbosity: 15, 25, 50 or 100 meters. Thanks to Saq.
+- New choice for Distances: meters and miles, short distances in meters and longer ones in miles. Thanks to Saq.
+
 ## Version 0.16.0
 
 - BlindExplorer now speaks Turkish. It follows your phone's language, or choose Türkçe in Settings and help, Speech, Language. The screens, everything BlindExplorer says, route instructions, and the user guide and release notes are all in Turkish.

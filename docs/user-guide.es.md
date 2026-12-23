@@ -76,6 +76,8 @@ Salidas de autopista: a velocidad de autopista, en un vehículo, las salidas que
 
 Anunciar solo los lugares de la calle en la que estás: en Anuncios y detalle, debajo de Lugares por los que pasas. Al activarlo, los lugares por los que pasas solo se anuncian cuando están en la calle en la que estás, según su dirección, o según la calle más cercana cuando no tienen dirección. Los lugares a la vuelta de la esquina o en la calle de al lado no se dicen. Mientras te guía una ruta, tu destino siempre se anuncia, esté en la calle que esté. Al principio está desactivado.
 
+Anunciar los lugares por los que pasas a menos de: también en Anuncios y detalle, debajo de Lugares por los que pasas. Elige a qué distancia tiene que estar un lugar para anunciarlo al pasar: 15, 25, 50 o 100 metros, en tus unidades. Al principio está en 25 metros.
+
 El tipo de intersección, como de 3 o de 4 vías, cuenta las direcciones en las que puedes ir desde ella. Las dos mitades de una vía dividida, y los carriles de giro a su lado, cuentan como una sola dirección.
 
 Las intersecciones que se acercan se anuncian cuando hay una intersección delante de ti en la dirección en la que vas, y la forma depende de si vas a pie o en un vehículo:
@@ -440,7 +442,7 @@ Precisión del GPS y llegada: muestra lo precisa que es tu posición ahora mismo
 
 Unidades y direcciones:
 
-- Distancias: pies y millas, yardas y millas, o metros y kilómetros.
+- Distancias: pies y millas, yardas y millas, metros y kilómetros, o metros y millas. Metros y millas da las distancias cortas en metros y, a partir de unos 800 metros, en millas, como en el Reino Unido.
 - Direcciones: adelante, detrás, izquierda y derecha, que es el valor predeterminado, o reloj, como a las 2. Adelante significa a menos de unos 15 grados de justo delante; adelante y un poco a la izquierda o a la derecha, hasta unos 60 grados; a la izquierda o a la derecha, hasta unos 120 grados; detrás de ti, a la izquierda o a la derecha, hasta unos 165 grados; y detrás de ti más allá. Las dos son relativas a hacia dónde caminas. Cuando te paras, son relativas a hacia dónde apunta la parte de arriba del teléfono si la varita Qué hay alrededor está activada, y si no, a hacia dónde caminabas por última vez. Si BlindExplorer no sabe hacia dónde miras, da la distancia sin dirección en vez de adivinar. BlindExplorer no usa los puntos cardinales, salvo que la primera indicación de una ruta puede decir hacia dónde dirigirte, como Dirígete al sureste por Jane Doe Avenue.
 
 Agitar y varita Qué hay alrededor: agitar para Dónde estoy activado o desactivado, la fuerza al agitar (suave, medio o firme), la vibración, y hasta dónde mira la varita Qué hay alrededor, de 50 a 500 metros.

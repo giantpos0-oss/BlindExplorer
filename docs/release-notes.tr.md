@@ -2,6 +2,12 @@
 
 0.15.0'dan önceki sürümler İngilizce sürüm notlarındadır, release-notes.md.
 
+## Version 0.16.1
+
+- Düzeltildi: İngilizce dışındaki dillerde harita listesi yüklenmiyor, haritalar indirilemiyor veya güncellenemiyordu. Bildirdiği için Shinji'ye teşekkürler.
+- Yeni ayar: Geçtiğiniz yerleri şu mesafe içinde duyur, Duyurular ve ayrıntı düzeyi'nde: 15, 25, 50 veya 100 metre.
+- Mesafeler için yeni seçenek: metre ve mil.
+
 ## Version 0.16.0
 
 - BlindExplorer artık Türkçe konuşuyor. Telefonunuzun dilini izler veya Ayarlar ve yardım, Konuşma, Dil bölümünden Türkçe'yi seçin. Ekranlar, BlindExplorer'ın söylediği her şey, rota talimatları, kullanım kılavuzu ve sürüm notları Türkçedir.
