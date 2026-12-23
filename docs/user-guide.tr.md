@@ -78,6 +78,8 @@ Otoyol çıkışları: araçta otoyol hızında, yolun sizin tarafınızdaki yak
 
 Yalnızca bulunduğunuz sokaktaki yerleri duyur: Duyurular ve ayrıntı düzeyi'nde, Geçtiğiniz yerler altında. Açtığınızda geçtiğiniz yerler yalnızca bulunduğunuz sokaktaysa duyurulur; adreslerine, adresleri yoksa en yakın oldukları sokağa göre. Köşeyi dönünce veya yan sokaktaki yerler söylenmez. Rehberlik sırasında hedefiniz, hangi sokakta olursa olsun her zaman duyurulur. Başlangıçta kapalıdır.
 
+Geçtiğiniz yerleri şu mesafe içinde duyur: yine Duyurular ve ayrıntı düzeyi'nde, Geçtiğiniz yerler altında. Geçerken bir yerin duyurulması için ne kadar yakın olması gerektiğini seçin: 15, 25, 50 veya 100 metre, birimlerinizle gösterilir. Başlangıçta 25 metredir.
+
 Kavşağın türü, örneğin 3 yollu veya 4 yollu, oradan gidebileceğiniz yön sayısını sayar. Bölünmüş bir yolun iki yarısı ve yanındaki dönüş şeritleri tek yön sayılır.
 
 Yaklaşılan kavşaklar, gittiğiniz yönde önünüzde bir kavşak olduğunda duyurulur ve nasıl duyurulacağı yürüyor veya araçta olmanıza bağlıdır:
@@ -428,7 +430,7 @@ GPS doğruluğu ve varış: konumunuzun şu anda ne kadar hassas olduğunu göst
 
 Birimler ve yönler:
 
-- Mesafeler: fit ve mil, yarda ve mil veya metre ve kilometre. Türkiye'de metre ve kilometre seçin.
+- Mesafeler: fit ve mil, yarda ve mil, metre ve kilometre veya metre ve mil. Metre ve mil, Birleşik Krallık'taki gibi kısa mesafeleri metre, yaklaşık 800 metreden itibaren mil olarak verir. Türkiye'de metre ve kilometre seçin.
 - Yönler: varsayılan olan ileride, arkada, solda ve sağda veya saat 2 yönü gibi saat yönü. İkisi de yürüdüğünüz yöne göredir. BlindExplorer hangi yöne baktığınızı anlayamazsa tahmin etmek yerine yönsüz uzaklık verir.
 
 Sallama ve Çevre Asası: Neredeyim için sallama açık veya kapalı, ne kadar sert sallanmalı (Hafif, Orta veya Sert), titreşim ve Çevre Asası'nın ne kadar uzağa baktığı, 50 ile 500 metre arası.

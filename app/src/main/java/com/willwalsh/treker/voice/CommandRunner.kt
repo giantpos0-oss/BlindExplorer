@@ -564,7 +564,7 @@ class CommandRunner(private val app: TrekerApp) {
                 listOf(DirectionStyle.CLOCK to arrayOf("clock"), DirectionStyle.RELATIVE to arrayOf("relative", "left and right", "ahead", "left right")),
                 { s.directionStyle = it }, { if (it == DirectionStyle.CLOCK) tr("clock face") else tr("left, right, ahead and behind") })) return
         if (choose("Units", arrayOf("units?", "feet", "yards", "meters", "metres", "metric", "imperial"),
-                listOf(Units.FEET to arrayOf("feet", "imperial", "miles"), Units.YARDS to arrayOf("yards"), Units.METERS to arrayOf("meters", "metres", "metric", "kilometers")),
+                listOf(Units.FEET to arrayOf("feet", "imperial", "miles"), Units.YARDS to arrayOf("yards"), Units.METERS_MILES to arrayOf("meters and miles", "metres and miles"), Units.METERS to arrayOf("meters", "metres", "metric", "kilometers")),
                 { s.units = it }, { it.label })) return
         if (choose("Route type", arrayOf("route type", "fastest", "shortest", "quickest"),
                 listOf(RouteType.FASTEST to arrayOf("fastest", "quickest"), RouteType.SHORTEST to arrayOf("shortest")), { s.routeType = it }, { it.label })) return

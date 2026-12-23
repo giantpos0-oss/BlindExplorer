@@ -2,6 +2,12 @@
 
 Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.md.
 
+## Version 0.16.1
+
+- Behoben: In jeder Sprache außer Englisch ließ sich die Kartenliste nicht laden, und Karten konnten nicht heruntergeladen oder aktualisiert werden. Danke an Shinji für die Meldung.
+- Neue Einstellung: Orte, an denen du vorbeikommst, ansagen im Umkreis von, unter Ansagen und Ausführlichkeit: 15, 25, 50 oder 100 Meter.
+- Neue Auswahl bei Entfernungen: Meter und Meilen.
+
 ## Version 0.16.0
 
 - BlindExplorer spricht jetzt Türkisch. Es folgt der Sprache deines Telefons, oder wähle Türkçe unter Einstellungen und Hilfe, Sprachausgabe, Sprache.

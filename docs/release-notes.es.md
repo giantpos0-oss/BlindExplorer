@@ -2,6 +2,12 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.16.1
+
+- Corregido: en cualquier idioma que no fuera inglés, la lista de mapas no se cargaba y no se podían descargar ni actualizar mapas. Gracias a Shinji por avisar.
+- Nuevo ajuste: Anunciar los lugares por los que pasas a menos de, en Anuncios y detalle: 15, 25, 50 o 100 metros.
+- Nueva opción en Distancias: metros y millas.
+
 ## Version 0.16.0
 
 - BlindExplorer ahora habla turco. Sigue el idioma de tu teléfono, o elige Türkçe en Ajustes y ayuda, Voz, Idioma.

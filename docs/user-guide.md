@@ -76,6 +76,8 @@ Highway exits: at highway speed, in a vehicle, the exits coming up on your side 
 
 Only announce places on the street you're on: in Announcements and verbosity, under Places you pass. Turn it on and places you pass are only announced when they're on the street you're on, going by their address, or by the street they're nearest to when they have none. Places around the corner or on the next street over aren't said. While you're being guided, your destination is always announced, whatever street it's on. It starts off.
 
+Announce places you pass within: also in Announcements and verbosity, under Places you pass. Choose how close a place has to be to be announced as you pass it: 15, 25, 50 or 100 meters, shown in your units. It starts at 25 meters, about 80 feet.
+
 The kind of intersection, like 3-way or 4-way, counts the directions you can go from it. The two halves of a divided road, and turn lanes beside it, count as one direction.
 
 Approaching intersections are announced when an intersection is ahead of you in the direction you're going, and how depends on whether you're walking or in a vehicle:
@@ -443,7 +445,7 @@ GPS accuracy and arrival: shows how accurate your position is right now, and has
 
 Units and directions:
 
-- Distances: feet and miles, yards and miles, or meters and kilometers.
+- Distances: feet and miles, yards and miles, meters and kilometers, or meters and miles. Meters and miles gives short distances in meters and anything from about half a mile in miles, the way they're given in the UK.
 - Directions: ahead, behind, left and right, which is the default, or clock face, like 2 o'clock. Ahead means within about 15 degrees of straight ahead; ahead and slightly to the left or right, up to about 60 degrees; to the left or right, up to about 120 degrees; behind you to the left or right, up to about 165 degrees; and behind you beyond that. Both are relative to the way you're walking. When you've stopped, they're relative to the way the top of your phone points if What's Around wand is on, otherwise the way you were last walking. If BlindExplorer can't tell which way you're facing, it gives the distance without a direction rather than guess. BlindExplorer doesn't use compass directions, except that a route's first instruction can say which way to head, like Head southeast on Jane Doe Avenue.
 
 Shake and What's Around wand: shake for Where am I on or off, how hard to shake (light, medium or firm), vibration, and how far What's Around wand looks, from 50 to 500 meters.

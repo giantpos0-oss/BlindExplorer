@@ -19,6 +19,8 @@ enum class Units(val label: String) {
     FEET(tr("Feet and miles")),
     YARDS(tr("Yards and miles")),
     METERS(tr("Meters and kilometers")),
+    /** Meters for short distances, miles for long ones, the way they're given in the UK. */
+    METERS_MILES(tr("Meters and miles")),
 }
 
 /** Walking or in a vehicle: worked out from your speed, or set by hand. */
@@ -203,6 +205,8 @@ class Settings(context: Context) {
     var preferLitStreets by bool("prefer_lit", false)
     /** How far around you What's Around wand and Places you pass look, in meters. */
     var placesRadius by int("places_radius", 150)
+    /** How close a place you pass has to be to be announced, in meters. */
+    var passRadius by int("pass_radius", 25)
     var vibrate by bool("vibrate", true)
     /** Practice mode: walking and driving guidance move along the route by themselves, for trying it at home. */
     var simulate by bool("simulate", false)

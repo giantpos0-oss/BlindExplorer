@@ -485,7 +485,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         placesJob = scope.launch {
             val places = try { Offline.pois(fix.pos, 60.0) } catch (e: Exception) { return@launch }
             val now = System.currentTimeMillis()
-            var close = places.map { it to Geo.distance(fix.pos, it.pos) }.filter { it.second < 25 }.sortedBy { it.second }
+            var close = places.map { it to Geo.distance(fix.pos, it.pos) }.filter { it.second < settings.passRadius }.sortedBy { it.second }
             if (settings.placesOnStreetOnly) {
                 val mine = street.value ?: area.value?.street
                 val goal = app.guidance.destination.value?.takeIf { app.guidance.active.value }

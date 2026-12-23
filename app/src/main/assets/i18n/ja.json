@@ -772,5 +772,7 @@
 "west": "西",
 "west-northwest": "西北西",
 "west-southwest": "西南西",
-"zip code": "郵便番号"
+"zip code": "郵便番号",
+"Meters and miles": "メートルとマイル",
+"Announce places you pass within": "通り過ぎる場所を読み上げる距離"
 }

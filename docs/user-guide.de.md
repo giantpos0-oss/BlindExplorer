@@ -78,6 +78,8 @@ Autobahnausfahrten: Bei Autobahngeschwindigkeit im Fahrzeug werden die Ausfahrte
 
 Nur Orte an der Straße ansagen, auf der du bist: unter Ansagen und Ausführlichkeit, bei Orte, an denen du vorbeikommst. Schalte es ein, und Orte, an denen du vorbeikommst, werden nur angesagt, wenn sie an der Straße liegen, auf der du bist, nach ihrer Adresse oder, wenn sie keine haben, nach der Straße, der sie am nächsten sind. Orte um die Ecke oder in der Nachbarstraße werden nicht genannt. Während du geführt wirst, wird dein Ziel immer angesagt, egal an welcher Straße es liegt. Es ist anfangs aus.
 
+Orte, an denen du vorbeikommst, ansagen im Umkreis von: ebenfalls unter Ansagen und Ausführlichkeit, bei Orte, an denen du vorbeikommst. Wähle, wie nah ein Ort sein muss, damit er beim Vorbeigehen angesagt wird: 15, 25, 50 oder 100 Meter, in deinen Einheiten. Anfangs sind es 25 Meter.
+
 Die Art der Kreuzung, etwa mit 3 oder 4 Wegen, zählt die Richtungen, in die du von dort gehen kannst. Die beiden Hälften einer Straße mit Mittelstreifen und Abbiegespuren daneben zählen als eine Richtung.
 
 Kreuzungen in Annäherung werden angesagt, wenn eine Kreuzung in deiner Richtung vor dir liegt, und wie, hängt davon ab, ob du zu Fuß oder im Fahrzeug bist:
@@ -440,7 +442,7 @@ GPS-Genauigkeit und Ankunft: zeigt, wie genau deine Position gerade ist, und hat
 
 Einheiten und Richtungen:
 
-- Entfernungen: Fuß und Meilen, Yards und Meilen oder Meter und Kilometer. In Deutschland wählst du am besten Meter und Kilometer.
+- Entfernungen: Fuß und Meilen, Yards und Meilen, Meter und Kilometer oder Meter und Meilen. Meter und Meilen gibt kurze Entfernungen in Metern und ab etwa 800 Metern in Meilen an, wie im Vereinigten Königreich. In Deutschland wählst du am besten Meter und Kilometer.
 - Richtungen: geradeaus, hinter dir, links und rechts, die Standardeinstellung, oder Uhrzeiger, wie 2 Uhr. Geradeaus heißt innerhalb von etwa 15 Grad von direkt vor dir; geradeaus und leicht links oder rechts bis etwa 60 Grad; links oder rechts bis etwa 120 Grad; hinter dir links oder rechts bis etwa 165 Grad; und darüber hinaus hinter dir. Beides bezieht sich auf die Richtung, in die du gehst. Wenn du stehen geblieben bist, bezieht es sich auf die Richtung, in die die Oberkante deines Telefons zeigt, wenn der Umgebungsstab an ist, sonst auf die Richtung, in die du zuletzt gegangen bist. Wenn BlindExplorer nicht erkennen kann, wohin du schaust, gibt es die Entfernung ohne Richtung an, statt zu raten. BlindExplorer verwendet keine Himmelsrichtungen, außer dass die erste Anweisung einer Route sagen kann, in welche Richtung du losgehst, etwa Richtung Südosten auf Leopoldstraße.
 
 Schütteln und Umgebungsstab: Schütteln für Wo bin ich an oder aus, wie fest geschüttelt werden muss (Leicht, Mittel oder Fest), Vibration und wie weit der Umgebungsstab schaut, von 50 bis 500 Metern.

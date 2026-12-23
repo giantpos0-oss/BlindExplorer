@@ -145,7 +145,7 @@ object Regions {
                 setRequestProperty("User-Agent", "BlindExplorer (Android; https://github.com/giantpos0-oss/BlindExplorer)")
             }
             val code = c.responseCode
-            if (code in 300..399) { u = URL(u, c.getHeaderField(tr("Location"))); c.disconnect(); return@repeat }
+            if (code in 300..399) { u = URL(u, c.getHeaderField("Location")); c.disconnect(); return@repeat }
             if (code !in 200..299) throw Exception(tr("Download failed, error %1\$s", code))
             return c
         }

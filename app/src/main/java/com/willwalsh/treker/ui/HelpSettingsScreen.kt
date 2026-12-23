@@ -264,6 +264,8 @@ private fun AnnouncementSettings() {
     Choices(tr("Announce intersections ahead"), AnnounceDistance.entries.map { it to it.label }, s.intersectionDistance) { s.intersectionDistance = it }
     Choices(tr("Places you pass"), opts(tr("Corner Cafe"), tr("Corner Cafe, to the right, 50 feet"), tr("Corner Cafe, Cafe, to the right, 50 feet")), s.placeVerbosity) { s.placeVerbosity = it }
     SwitchRow(tr("Only announce places on the street you're on"), s.placesOnStreetOnly) { s.placesOnStreetOnly = it }
+    Choices(tr("Announce places you pass within"), listOf(15, 25, 50, 100).map { it to Geo.distanceWords(it.toDouble(), s.units) },
+        s.passRadius) { s.passRadius = it }
     Choices(tr("Country, state, county, city and zip code"), opts(tr("Austin"), tr("Austin, zip code 7 8 7 0 1"), tr("Entering Austin, zip code 7 8 7 0 1")),
         s.areaVerbosity) { s.areaVerbosity = it }
 
