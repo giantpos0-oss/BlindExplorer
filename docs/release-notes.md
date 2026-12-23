@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.16.3
+
+- An address is found in the town its mail goes to, even outside that town's own limits, like 4267 East Shore Drive, Grawn, Michigan. A house nobody has mapped is now found even when the same address exists in another town.
+
 ## Version 0.16.2
 
 - Search finds a place or address with the town at the end and no in or comma, like Home Depot Newington, or 387 Beach Road Eliot Maine 03903. A state, zip code or country at the end is ignored, a town spelled a little differently is still found, and a town on its own takes you to its middle. Thanks to Douglas.

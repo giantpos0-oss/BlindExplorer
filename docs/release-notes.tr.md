@@ -2,6 +2,10 @@
 
 0.15.0'dan önceki sürümler İngilizce sürüm notlarındadır, release-notes.md.
 
+## Version 0.16.3
+
+- Adresler, kendi sınırlarının dışında olsa bile postasının gittiği yerde bulunur. Haritada olmayan bir ev, aynı adres başka bir yerde olsa bile artık bulunur.
+
 ## Version 0.16.2
 
 - Arama artık sonunda in veya virgül olmadan şehir adı olan yerleri ve adresleri de bulur, örneğin Migros Yenişehir. Sondaki il, posta kodu veya ülke dikkate alınmaz ve tek başına bir şehir adı sizi merkezine götürür.
