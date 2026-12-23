@@ -166,8 +166,22 @@ class RegionDb(val file: File) {
     }
     private val poiCols get() = "id, name, kind, lat, lon, address, osm" + if (hasContact) ", phone, website, hours" else ""
 
+    /** In Germany the house number comes after the street, like Leopoldstraße 12. */
+    val numberAfterStreet = id.startsWith("de-")
+
+    /** A house address the local way: 1303 Emily Morgan Circle, or Leopoldstraße 12 in Germany. */
+    fun house(number: String, street: String): String = if (numberAfterStreet) "$street $number" else "$number $street"
+
+    /** A place's address the local way, whichever order the map has it in. */
+    private fun localAddress(a: String?): String {
+        val s = a?.trim().orEmpty()
+        if (!numberAfterStreet) return s
+        val m = Regex("^(\\d+[A-Za-z]?(?:-\\d+[A-Za-z]?)?)\\s+([^,]+)(.*)$").find(s) ?: return s
+        return "${m.groupValues[2].trim()} ${m.groupValues[1]}${m.groupValues[3]}"
+    }
+
     private fun placeAt(c: android.database.Cursor) = Place(
-        c.getString(1), LatLon(c.getDouble(3), c.getDouble(4)), c.getString(5) ?: "", c.getString(2) ?: "", placeKey(c.getString(6), c.getLong(0)),
+        c.getString(1), LatLon(c.getDouble(3), c.getDouble(4)), localAddress(c.getString(5)), c.getString(2) ?: "", placeKey(c.getString(6), c.getLong(0)),
         if (hasContact) c.getString(7) ?: "" else "", if (hasContact) c.getString(8) ?: "" else "", if (hasContact) c.getString(9) ?: "" else "",
     )
 
@@ -219,7 +233,7 @@ class RegionDb(val file: File) {
                 if (street != null && !tidyStreet(c.getString(1)).equals(street, ignoreCase = true)) d += 25
                 if (d < bestD) {
                     bestD = d
-                    best = Triple("${c.getString(0)} ${tidyStreet(c.getString(1))}", c.getString(2)?.ifBlank { null }, c.getString(3)?.ifBlank { null })
+                    best = Triple(house(c.getString(0), tidyStreet(c.getString(1))), c.getString(2)?.ifBlank { null }, c.getString(3)?.ifBlank { null })
                 }
             }
         }
@@ -366,16 +380,18 @@ class RegionDb(val file: File) {
     fun search(query: String, near: LatLon?): List<Place> {
         val q = query.trim()
         val out = ArrayList<Place>()
+        // 123 Main St, or the German way, Leopoldstraße 12.
         val number = Regex("^(\\d+[A-Za-z]?)\\s+(.+)$").find(q)
-        if (number != null) {
-            val num = number.groupValues[1]
-            val streetPart = number.groupValues[2].substringBefore(",").trim()
+        val after = if (number == null && numberAfterStreet) Regex("^([^,\\d][^,]*?)\\s+(\\d+[A-Za-z]?)\\s*(,.*)?$").find(q) else null
+        if (number != null || after != null) {
+            val num = number?.groupValues?.get(1) ?: after!!.groupValues[2]
+            val streetPart = (number?.groupValues?.get(2) ?: after!!.groupValues[1]).substringBefore(",").trim()
             val pattern = streetPattern(streetPart)
             db.rawQuery("SELECT number, street, city, postcode, lat, lon FROM addresses WHERE number = ? AND street LIKE ? LIMIT 50",
                 arrayOf(num, pattern)).use { c ->
                 while (c.moveToNext()) {
-                    val line = listOfNotNull("${c.getString(0)} ${c.getString(1)}", c.getString(2)?.ifBlank { null }, c.getString(3)?.ifBlank { null }).joinToString(", ")
-                    out.add(Place("${c.getString(0)} ${c.getString(1)}", LatLon(c.getDouble(4), c.getDouble(5)), line, tr("Address")))
+                    val line = listOfNotNull(house(c.getString(0), c.getString(1)), c.getString(2)?.ifBlank { null }, c.getString(3)?.ifBlank { null }).joinToString(", ")
+                    out.add(Place(house(c.getString(0), c.getString(1)), LatLon(c.getDouble(4), c.getDouble(5)), line, tr("Address")))
                 }
             }
             if (out.isEmpty()) {

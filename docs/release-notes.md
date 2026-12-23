@@ -1,5 +1,12 @@
 # BlindExplorer release notes
 
+## Version 0.15.0
+
+- BlindExplorer now speaks German. It follows your phone's language, or choose Deutsch in Settings and help, Speech, Language. The screens, everything BlindExplorer says, route instructions, and the user guide and release notes are all in German.
+- New maps for Germany, one for each of its 16 states, with streets and places named in German.
+- In Germany, addresses are said the German way, street first, like Leopoldstraße 12, and you can search for them that way too.
+- Voice control still understands English only.
+
 ## Version 0.14.2
 
 - New setting: Only announce places on the street you're on, in Announcements and verbosity under Places you pass. Places around the corner or on the next street aren't said. Your destination is still announced while you're guided. Thanks to Janina.
