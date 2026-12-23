@@ -1,5 +1,10 @@
 # BlindExplorer release notes
 
+## Version 0.16.2
+
+- Search finds a place or address with the town at the end and no in or comma, like Home Depot Newington, or 387 Beach Road Eliot Maine 03903. A state, zip code or country at the end is ignored, a town spelled a little differently is still found, and a town on its own takes you to its middle. Thanks to Douglas.
+- In the US, an address on a street nobody has mapped house by house is now found, placed from the Census house number ranges.
+
 ## Version 0.16.1
 
 - Fixed: in any language other than English, the list of maps didn't load and maps couldn't be downloaded or updated, with the message Couldn't load the list of maps. Thanks to Shinji for reporting it.

@@ -2,6 +2,11 @@
 
 Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.md.
 
+## Version 0.16.2
+
+- Die Suche findet Orte und Adressen mit dem Ort am Ende, ohne in oder Komma, etwa Rewe Schwabing. Bundesland, Postleitzahl oder Land am Ende werden ignoriert, und ein Ort allein bringt dich zu seiner Mitte.
+- In den USA werden Adressen in Straßen ohne kartierte Häuser jetzt über die Hausnummernbereiche des Census Bureau gefunden.
+
 ## Version 0.16.1
 
 - Behoben: In jeder Sprache außer Englisch ließ sich die Kartenliste nicht laden, und Karten konnten nicht heruntergeladen oder aktualisiert werden. Danke an Shinji für die Meldung.

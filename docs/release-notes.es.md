@@ -2,6 +2,11 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.16.2
+
+- La búsqueda encuentra un lugar o dirección con el pueblo al final sin in ni coma, como Home Depot Newington. Se ignoran el estado, el código postal o el país al final, y un pueblo solo te lleva a su centro.
+- En EE. UU., una dirección en una calle sin casas mapeadas ahora se encuentra con los rangos de numeración del censo.
+
 ## Version 0.16.1
 
 - Corregido: en cualquier idioma que no fuera inglés, la lista de mapas no se cargaba y no se podían descargar ni actualizar mapas. Gracias a Shinji por avisar.

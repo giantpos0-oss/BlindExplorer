@@ -2,6 +2,11 @@
 
 0.15.0'dan önceki sürümler İngilizce sürüm notlarındadır, release-notes.md.
 
+## Version 0.16.2
+
+- Arama artık sonunda in veya virgül olmadan şehir adı olan yerleri ve adresleri de bulur, örneğin Migros Yenişehir. Sondaki il, posta kodu veya ülke dikkate alınmaz ve tek başına bir şehir adı sizi merkezine götürür.
+- ABD'de evleri haritada olmayan bir sokaktaki adresler artık Nüfus Sayım Bürosu'nun numara aralıklarından bulunur.
+
 ## Version 0.16.1
 
 - Düzeltildi: İngilizce dışındaki dillerde harita listesi yüklenmiyor, haritalar indirilemiyor veya güncellenemiyordu. Bildirdiği için Shinji'ye teşekkürler.

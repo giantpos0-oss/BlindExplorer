@@ -104,37 +104,96 @@ object Offline {
     suspend fun search(query: String, near: LatLon?): List<Place> = withContext(Dispatchers.IO) {
         val list = installed
         if (list.isEmpty()) throw NoMapForHere()
-        inTown(query, list)?.let { return@withContext it }
+        val q = tidyQuery(query)
+        inTown(q, list)?.let { return@withContext it }
+        // "Home Depot Newington", "387 Beach Road Eliot": a town at the end, with nothing before it to say so.
+        trailingTown(q, list)?.let { return@withContext it }
         // The map you're in first, then the others; nearest first across all of them.
         val here = near?.let { regionFor(it) }
         val ordered = listOfNotNull(here) + list.filter { it !== here }
-        val found = ordered.flatMap { runCatching { it.search(query, near) }.getOrDefault(emptyList()) } + Corrections.searchAdded(query)
-        Corrections.applyToPlaces(found, null, 0.0)
+        val found = ordered.flatMap { runCatching { it.search(q, near) }.getOrDefault(emptyList()) } + Corrections.searchAdded(q)
+        val result = Corrections.applyToPlaces(found, null, 0.0)
             .let { all -> if (near != null) all.sortedBy { Geo.distance(near, it.pos) } else all }
             .distinctBy { it.placeId ?: "${it.name}|${it.pos}" }
             .take(50)
+        if (result.isNotEmpty()) return@withContext result
+        // Just a town, like "Portsmouth New Hampshire": its middle.
+        townPlace(q, list)?.let { listOf(it) } ?: result
     }
 
-    private val STATE_WORDS = Regex("\\s*,?\\s+(?:[A-Z]{2}|[a-z]{2}|alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming|england|scotland|wales)$", RegexOption.IGNORE_CASE)
+    private val US_STATES = listOf("alabama", "alaska", "arizona", "arkansas", "california", "colorado", "connecticut", "delaware",
+        "florida", "georgia", "hawaii", "idaho", "illinois", "indiana", "iowa", "kansas", "kentucky", "louisiana", "maine", "maryland",
+        "massachusetts", "michigan", "minnesota", "mississippi", "missouri", "montana", "nebraska", "nevada", "new hampshire",
+        "new jersey", "new mexico", "new york", "north carolina", "north dakota", "ohio", "oklahoma", "oregon", "pennsylvania",
+        "rhode island", "south carolina", "south dakota", "tennessee", "texas", "utah", "vermont", "virginia", "washington",
+        "west virginia", "wisconsin", "wyoming", "district of columbia", "puerto rico", "england", "scotland", "wales")
+    private val US_STATE_CODES = setOf("al", "ak", "az", "ar", "ca", "co", "ct", "de", "dc", "fl", "ga", "hi", "id", "il", "in", "ia", "ks",
+        "ky", "la", "me", "md", "ma", "mi", "mn", "ms", "mo", "mt", "ne", "nv", "nh", "nj", "nm", "ny", "nc", "nd", "oh", "ok", "or",
+        "pa", "ri", "sc", "sd", "tn", "tx", "ut", "vt", "va", "wa", "wv", "wi", "wy", "pr")
+    private val STATE_WORDS = Regex("\\s*,?\\s+(?:" + US_STATES.joinToString("|") + ")$", RegexOption.IGNORE_CASE)
+
+    /** Without a trailing zip code, state or country, like 03903, Maine, NH or USA, and stray commas. */
+    internal fun tidyQuery(query: String): String {
+        var q = query.trim().trimEnd(',', '.', ' ')
+        repeat(4) {
+            val before = q
+            q = q.replace(Regex("[,\\s]+\\d{5}(?:-\\d{4})?$"), "")
+                .replace(Regex("[,\\s]+(?:usa|u\\.s\\.a\\.?|united states|us|uk|united kingdom)$", RegexOption.IGNORE_CASE), "")
+                .replace(STATE_WORDS, "")
+            val last = Regex("[,\\s]+([A-Za-z]{2})$").find(q)
+            // A two-letter state code only counts after a comma or in capitals, so "Main Dr" stays a street.
+            if (last != null && last.groupValues[1].lowercase() in US_STATE_CODES && q.length > 4 &&
+                (last.value.contains(',') || last.groupValues[1].all { it.isUpperCase() })) q = q.substring(0, last.range.first)
+            q = q.trim().trimEnd(',', '.', ' ')
+            if (q == before) return q
+        }
+        return q
+    }
+
+    /** The places matching [what] in the town with bounds [b], nearest its middle first. */
+    private fun searchIn(what: String, b: DoubleArray, list: List<RegionDb>): List<Place> {
+        val center = LatLon((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+        // A little past the town's edge, since stores often sit just outside it.
+        val pad = 0.03
+        val found = list.flatMap { runCatching { it.search(what, center) }.getOrDefault(emptyList()) }
+            .filter { it.pos.lat in (b[0] - pad)..(b[2] + pad) && it.pos.lon in (b[1] - pad)..(b[3] + pad) }
+        return Corrections.applyToPlaces(found, null, 0.0).sortedBy { Geo.distance(center, it.pos) }
+            .distinctBy { it.placeId ?: "${it.name}|${it.pos}" }.take(50)
+    }
+
+    private fun boundsOf(town: String, list: List<RegionDb>): DoubleArray? =
+        list.firstNotNullOfOrNull { r -> runCatching { r.townBounds(town) }.getOrNull() }
 
     /** "X in Town", "X near Town" or "X, Town": the place searched for in that town, if a map has the town. */
     private fun inTown(query: String, list: List<RegionDb>): List<Place>? {
-        val m = Regex("^(.+?)(?:\\s*,\\s*|\\s+(?:in|near|at)\\s+)(.+)$", RegexOption.IGNORE_CASE).find(query.trim()) ?: return null
+        val m = Regex("^(.+?)(?:\\s*,\\s*|\\s+(?:in|near|at)\\s+)(.+)$", RegexOption.IGNORE_CASE).find(query) ?: return null
         val what = m.groupValues[1].trim()
-        if (Regex("^\\d").containsMatchIn(what)) return null  // a street address: "12 Main St, Bath" is handled by the address search
-        val town = m.groupValues[2].trim().replace(STATE_WORDS, "").trim()
+        val town = tidyQuery(m.groupValues[2])
         if (what.isBlank() || town.isBlank()) return null
-        for (r in list) {
-            val b = runCatching { r.townBounds(town) }.getOrNull() ?: continue
-            val center = LatLon((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
-            // A little past the town's edge, since stores often sit just outside it.
-            val pad = 0.03
-            val found = list.flatMap { runCatching { it.search(what, center) }.getOrDefault(emptyList()) }
-                .filter { it.pos.lat in (b[0] - pad)..(b[2] + pad) && it.pos.lon in (b[1] - pad)..(b[3] + pad) }
-            if (found.isNotEmpty())
-                return Corrections.applyToPlaces(found, null, 0.0).sortedBy { Geo.distance(center, it.pos) }.distinctBy { it.placeId ?: "${it.name}|${it.pos}" }.take(50)
+        val b = boundsOf(town, list) ?: return null
+        return searchIn(what, b, list).ifEmpty { null }
+    }
+
+    /** "Home Depot Newington" or "387 Beach Road Eliot": the last one to three words, if a map has a town by that name. */
+    private fun trailingTown(query: String, list: List<RegionDb>): List<Place>? {
+        val words = query.split(Regex("\\s+")).filter { it.isNotBlank() }
+        for (k in 3 downTo 1) {
+            if (words.size <= k) continue
+            val what = words.dropLast(k).joinToString(" ")
+            // At least a word that isn't just a house number has to be left.
+            if (what.all { it.isDigit() }) continue
+            val b = boundsOf(words.takeLast(k).joinToString(" "), list) ?: continue
+            val found = searchIn(what, b, list)
+            if (found.isNotEmpty()) return found
         }
         return null
+    }
+
+    /** A town on its own, as a place at its middle. */
+    private fun townPlace(query: String, list: List<RegionDb>): Place? {
+        val b = boundsOf(query, list) ?: return null
+        return Place(query.split(" ").joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } },
+            LatLon((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "", tr("City or town"))
     }
 
     /** The street of the house you're standing at, if there's one within [maxMeters]. */
