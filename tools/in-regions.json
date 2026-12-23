@@ -1,0 +1,50 @@
+[
+ {
+  "path": "asia/india/central-zone",
+  "id": "in-central-zone",
+  "name": "Central Zone (Madhya Pradesh, Chhattisgarh)",
+  "group": "India",
+  "country": "India",
+  "cc": "IN"
+ },
+ {
+  "path": "asia/india/eastern-zone",
+  "id": "in-eastern-zone",
+  "name": "Eastern Zone (West Bengal, Bihar, Odisha, Jharkhand)",
+  "group": "India",
+  "country": "India",
+  "cc": "IN"
+ },
+ {
+  "path": "asia/india/north-eastern-zone",
+  "id": "in-north-eastern-zone",
+  "name": "North-Eastern Zone (Assam and the north-east)",
+  "group": "India",
+  "country": "India",
+  "cc": "IN"
+ },
+ {
+  "path": "asia/india/northern-zone",
+  "id": "in-northern-zone",
+  "name": "Northern Zone (Delhi, Uttar Pradesh, Punjab, Rajasthan)",
+  "group": "India",
+  "country": "India",
+  "cc": "IN"
+ },
+ {
+  "path": "asia/india/southern-zone",
+  "id": "in-southern-zone",
+  "name": "Southern Zone (Tamil Nadu, Karnataka, Kerala, Andhra Pradesh, Telangana)",
+  "group": "India",
+  "country": "India",
+  "cc": "IN"
+ },
+ {
+  "path": "asia/india/western-zone",
+  "id": "in-western-zone",
+  "name": "Western Zone (Maharashtra, Gujarat, Goa)",
+  "group": "India",
+  "country": "India",
+  "cc": "IN"
+ }
+]
