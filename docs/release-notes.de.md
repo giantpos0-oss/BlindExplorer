@@ -1,0 +1,36 @@
+# BlindExplorer Versionshinweise
+
+Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.md.
+
+## Version 0.15.0
+
+- BlindExplorer spricht jetzt Deutsch. Es folgt der Sprache deines Telefons, oder wähle Deutsch unter Einstellungen und Hilfe, Sprachausgabe, Sprache. Bildschirme, alles, was BlindExplorer sagt, Routenanweisungen sowie Bedienungsanleitung und Versionshinweise sind auf Deutsch.
+- Neue Karten für Deutschland, eine für jedes der 16 Bundesländer, mit deutschen Straßen- und Ortsnamen.
+- In Deutschland werden Adressen auf deutsche Art gesagt, die Straße zuerst, etwa Leopoldstraße 12, und du kannst sie auch so suchen.
+- Die Sprachsteuerung versteht weiterhin nur Englisch.
+
+## Version 0.14.2
+
+- Neue Einstellung: Nur Orte an der Straße ansagen, auf der du bist, unter Ansagen und Ausführlichkeit bei Orte, an denen du vorbeikommst. Orte um die Ecke oder in der Nachbarstraße werden nicht genannt. Dein Ziel wird während der Führung weiterhin angesagt. Danke an Janina.
+
+## Version 0.14.1
+
+- Autobahnausfahrten: Im Fahrzeug bei Autobahngeschwindigkeit werden die Ausfahrten auf deiner Straßenseite etwa 800 Meter vorher angesagt und noch einmal kurz davor. Es gibt einen Schalter Autobahnausfahrten bei den anderen Ansagen. Ausfahrten kommen mit Karten ab Ende Dezember 2026. Danke an Douglas.
+- Routenanweisungen an einer Autobahnausfahrt nennen ihre Nummer und wohin sie führt.
+- Sprachsteuerung: Wähle auf der Seite Sprachsteuerung unter Bluetooth-Mikrofon, welches Bluetooth-Mikrofon sie verwendet, etwa deine Brille. Dann verwendet sie nie das Mikrofon deines Autos, das alle im Auto hört.
+
+## Version 0.14.0
+
+- Öffnungszeiten, Telefonnummern und Websites von Geschäften aus der Offline-Karte, ohne Empfang und ohne Begrenzung.
+- Orte in Suchergebnissen, Orte in der Nähe und Favoriten sagen, ob sie geöffnet sind, etwa Jetzt geöffnet, schließt um 21:00, oder Geschlossen, öffnet morgen um 07:00.
+- Neue Aktionen für Orte: Öffnungszeiten listet die Zeiten jedes Tages; Anrufen öffnet deine Telefon-App mit eingetragener Nummer; Website öffnen öffnet die Seite des Geschäfts.
+- Jede davon ist auch eine Screenreader-Aktion: bei Orten in Listen, beim Ziel oben auf dem Tab Aktive Route und in der Kartenerkundung beim Ort, auf dem du bist.
+- Die Suche sucht in allen Karten, die du heruntergeladen hast, nicht nur in der, in der du bist. Füge einen Ort hinzu, um dort zu suchen, etwa Rewe in Schwabing.
+- Im Fahrzeug werden Querstraßen etwas früher angesagt, etwa 6 Sekunden vorher, damit sie auch bei Autobahngeschwindigkeit rechtzeitig kommen.
+- Filialen von Ketten, die in der Karte fehlen, werden aus deren eigenen Filialsuchen ergänzt.
+
+## Version 0.13.0
+
+- BlindExplorer spricht jetzt Spanisch, Arabisch und Japanisch sowie Englisch. Es folgt der Sprache deines Telefons.
+- Die Sprachsteuerung versteht weiterhin nur Englisch, egal auf welche Sprache BlindExplorer eingestellt ist. Ihre Antworten werden in deiner Sprache gesprochen.
+- Eine neue Karte für Panama, mit Straßen und Orten auf Spanisch.

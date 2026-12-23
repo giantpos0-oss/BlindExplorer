@@ -514,16 +514,20 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     /** The street a place is on: from its address, else the named street nearest to it. */
     private fun placeStreet(p: Place, map: StreetArea?): String? {
         val words = p.address.substringBefore(",").trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        val street = (if (words.firstOrNull()?.any { it.isDigit() } == true) words.drop(1) else words).joinToString(" ")
+        // 1303 Emily Morgan Circle, or Leopoldstraße 12 in Germany.
+        var w = words
+        if (w.firstOrNull()?.any { it.isDigit() } == true) w = w.drop(1)
+        if (w.size > 1 && w.last().any { it.isDigit() }) w = w.dropLast(1)
+        val street = w.joinToString(" ")
         return street.ifBlank { null } ?: map?.nearestStreet(p.pos)?.first?.name
     }
 
     private fun sameStreet(a: String?, b: String): Boolean = a != null && streetKey(a) == streetKey(b)
 
-    /** West 4th St and W 4th Street come out the same. */
+    /** West 4th St and W 4th Street come out the same, and Leopoldstr. and Leopoldstraße. */
     private fun streetKey(name: String): String =
         name.lowercase().replace(Regex("[.,']"), "").split(Regex("\\s+")).filter { it.isNotEmpty() }
-            .joinToString(" ") { w -> STREET_WORDS[w] ?: w.replace(Regex("^(\\d+)(st|nd|rd|th)$"), "$1") }
+            .joinToString(" ") { w -> STREET_WORDS[w] ?: w.replace(Regex("^(\\d+)(st|nd|rd|th)$"), "$1").replace(Regex("(?<=.)(str|strasse)$"), "straße") }
 
     /** Direction to [target] in the chosen style. Clock directions need a direction of travel or the compass. */
     fun direction(fix: Fix?, target: LatLon, facing: Double? = null): String {

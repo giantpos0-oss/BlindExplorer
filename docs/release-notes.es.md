@@ -2,6 +2,13 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.15.0
+
+- BlindExplorer ahora habla alemán. Sigue el idioma de tu teléfono, o elige Deutsch en Ajustes y ayuda, Voz, Idioma.
+- Nuevos mapas de Alemania, uno para cada uno de sus 16 estados, con calles y lugares en alemán.
+- En Alemania, las direcciones se dicen a la alemana, primero la calle, como Leopoldstraße 12, y también puedes buscarlas así.
+- El control por voz sigue entendiendo solo inglés.
+
 ## Version 0.14.2
 
 - Nuevo ajuste: Anunciar solo los lugares de la calle en la que estás, en Anuncios y detalle, debajo de Lugares por los que pasas. Los lugares a la vuelta de la esquina o en la calle de al lado no se dicen. Tu destino se sigue anunciando mientras te guía una ruta. Gracias a Janina.
