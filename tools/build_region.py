@@ -1039,13 +1039,14 @@ def build_zip_cities(db):
     print(f"  {len(best)} zip codes with a mailing city", file=sys.stderr)
 
 
-def check(db):
+def check(db, region_id=""):
     """Stops the build if the map is clearly broken, so a bad map never reaches anyone's phone."""
     q = lambda sql: db.execute(sql).fetchone()[0]
     problems = []
     if q("SELECT COUNT(*) FROM streets") < 100: problems.append("almost no streets")
     if q("SELECT COUNT(*) FROM junctions") < 50: problems.append("almost no intersections")
-    if q("SELECT COUNT(*) FROM areas WHERE level = 'state'") < 1: problems.append("no state boundary")
+    # Outside the US a state's own boundary can be cut by its extract's edge (Sachsen-Anhalt); only US maps need one.
+    if region_id.startswith("us-") and q("SELECT COUNT(*) FROM areas WHERE level = 'state'") < 1: problems.append("no state boundary")
     # Very small regions (like the U.S. Virgin Islands) may have no Census places, and Hawaii has
     # no incorporated cities at all, only census-designated places.
     if q("SELECT COUNT(*) FROM areas WHERE level IN ('city', 'cdp')") < 1 and q("SELECT COUNT(*) FROM streets") > 5000:
@@ -1226,7 +1227,7 @@ def main():
     db.executescript(INDEXES)
     db.commit()
     if not args.id.startswith("test"):
-        problems = check(db)
+        problems = check(db, args.id)
         if problems:
             raise SystemExit("Map check failed: " + ", ".join(problems))
     db.execute("VACUUM")
