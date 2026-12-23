@@ -2,6 +2,13 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.16.0
+
+- BlindExplorer ahora habla turco. Sigue el idioma de tu teléfono, o elige Türkçe en Ajustes y ayuda, Voz, Idioma.
+- Un nuevo mapa de Turquía, para todo el país, con calles y lugares en turco.
+- En Turquía, las direcciones se dicen primero la calle, como Atatürk Caddesi 12.
+- El control por voz sigue entendiendo solo inglés.
+
 ## Version 0.15.0
 
 - BlindExplorer ahora habla alemán. Sigue el idioma de tu teléfono, o elige Deutsch en Ajustes y ayuda, Voz, Idioma.

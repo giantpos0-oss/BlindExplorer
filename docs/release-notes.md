@@ -1,5 +1,13 @@
 # BlindExplorer release notes
 
+## Version 0.16.0
+
+- BlindExplorer now speaks Turkish. It follows your phone's language, or choose Türkçe in Settings and help, Speech, Language. The screens, everything BlindExplorer says, route instructions, and the user guide and release notes are all in Turkish.
+- A new map for Turkey, covering the whole country, with streets and places named in Turkish.
+- In Turkey, addresses are said street first, like Atatürk Caddesi 12, and you can search for them that way too.
+- Places you pass on the street you're on now recognize Turkish abbreviations, like Cad. for Caddesi and Sk. for Sokak.
+- Voice control still understands English only.
+
 ## Version 0.15.0
 
 - BlindExplorer now speaks German. It follows your phone's language, or choose Deutsch in Settings and help, Speech, Language. The screens, everything BlindExplorer says, route instructions, and the user guide and release notes are all in German.

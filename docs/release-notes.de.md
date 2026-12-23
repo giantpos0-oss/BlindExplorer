@@ -2,6 +2,13 @@
 
 Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.md.
 
+## Version 0.16.0
+
+- BlindExplorer spricht jetzt Türkisch. Es folgt der Sprache deines Telefons, oder wähle Türkçe unter Einstellungen und Hilfe, Sprachausgabe, Sprache.
+- Eine neue Karte für die Türkei, für das ganze Land, mit türkischen Straßen- und Ortsnamen.
+- In der Türkei werden Adressen mit der Straße zuerst gesagt, etwa Atatürk Caddesi 12.
+- Die Sprachsteuerung versteht weiterhin nur Englisch.
+
 ## Version 0.15.0
 
 - BlindExplorer spricht jetzt Deutsch. Es folgt der Sprache deines Telefons, oder wähle Deutsch unter Einstellungen und Hilfe, Sprachausgabe, Sprache. Bildschirme, alles, was BlindExplorer sagt, Routenanweisungen sowie Bedienungsanleitung und Versionshinweise sind auf Deutsch.

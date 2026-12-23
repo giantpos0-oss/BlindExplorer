@@ -696,4 +696,7 @@ private val STREET_WORDS = mapOf(
     "sq" to "square", "cir" to "circle", "n" to "north", "s" to "south", "e" to "east", "w" to "west",
     "first" to "1", "second" to "2", "third" to "3", "fourth" to "4", "fifth" to "5", "sixth" to "6",
     "seventh" to "7", "eighth" to "8", "ninth" to "9", "tenth" to "10",
+    // Turkish: Atatürk Cad. and Atatürk Caddesi, 5. Sk. and 5. Sokak.
+    "cad" to "caddesi", "cd" to "caddesi", "cadde" to "caddesi", "sk" to "sokak", "sok" to "sokak", "sokağı" to "sokak",
+    "blv" to "bulvarı", "bul" to "bulvarı", "bulvar" to "bulvarı",
 )
