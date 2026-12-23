@@ -16,9 +16,9 @@ import java.util.Locale
  */
 object I18n {
     /** The languages BlindExplorer speaks: code to its own name for itself. */
-    val languages = listOf("en" to "English", "es" to "Español", "ar" to "العربية", "ja" to "日本語", "de" to "Deutsch")
+    val languages = listOf("en" to "English", "es" to "Español", "ar" to "العربية", "ja" to "日本語", "de" to "Deutsch", "tr" to "Türkçe")
 
-    /** The language in use: en, es, ar, ja or de. */
+    /** The language in use: en, es, ar, ja, de or tr. */
     var lang = "en"
         private set
     val locale: Locale get() = Locale.forLanguageTag(lang)

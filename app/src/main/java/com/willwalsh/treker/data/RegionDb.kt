@@ -166,8 +166,8 @@ class RegionDb(val file: File) {
     }
     private val poiCols get() = "id, name, kind, lat, lon, address, osm" + if (hasContact) ", phone, website, hours" else ""
 
-    /** In Germany the house number comes after the street, like Leopoldstraße 12. */
-    val numberAfterStreet = id.startsWith("de-")
+    /** In Germany and Turkey the house number comes after the street, like Leopoldstraße 12. */
+    val numberAfterStreet = id.startsWith("de-") || id.startsWith("tr-")
 
     /** A house address the local way: 1303 Emily Morgan Circle, or Leopoldstraße 12 in Germany. */
     fun house(number: String, street: String): String = if (numberAfterStreet) "$street $number" else "$number $street"

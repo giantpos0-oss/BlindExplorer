@@ -92,7 +92,7 @@ class Router(private val context: Context) {
                 .put("units", if (settings.units == Units.METERS) "kilometers" else "miles")
                 .put("directions_options", JSONObject().put("language", when (com.willwalsh.treker.I18n.lang) {
                     // Valhalla's own wording, used only where BlindExplorer has no wording of its own; it has no Arabic.
-                    "es" -> "es-ES"; "ja" -> "ja-JP"; "de" -> "de-DE"; else -> "en-US" }))
+                    "es" -> "es-ES"; "ja" -> "ja-JP"; "de" -> "de-DE"; "tr" -> "tr-TR"; else -> "en-US" }))
             // One route at a time: guidance and the distances in lists share the engine.
             val raw = try { synchronized(this@Router) { engineFor(from).routeRaw(req.toString()) } } catch (e: Exception) {
                 throw Exception(friendly(e.message))
