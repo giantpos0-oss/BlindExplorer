@@ -2,6 +2,10 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.16.3
+
+- Una dirección se encuentra en el pueblo al que va su correo, aunque esté fuera de sus límites, como 4267 East Shore Drive, Grawn, Michigan. Una casa sin mapear se encuentra aunque la misma dirección exista en otro pueblo.
+
 ## Version 0.16.2
 
 - La búsqueda encuentra un lugar o dirección con el pueblo al final sin in ni coma, como Home Depot Newington. Se ignoran el estado, el código postal o el país al final, y un pueblo solo te lleva a su centro.

@@ -2,6 +2,10 @@
 
 Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.md.
 
+## Version 0.16.3
+
+- Adressen werden in dem Ort gefunden, an den ihre Post geht, auch außerhalb seiner Grenzen. Ein nicht kartiertes Haus wird jetzt gefunden, auch wenn es dieselbe Adresse in einem anderen Ort gibt.
+
 ## Version 0.16.2
 
 - Die Suche findet Orte und Adressen mit dem Ort am Ende, ohne in oder Komma, etwa Rewe Schwabing. Bundesland, Postleitzahl oder Land am Ende werden ignoriert, und ein Ort allein bringt dich zu seiner Mitte.

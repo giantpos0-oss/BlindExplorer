@@ -334,28 +334,36 @@ class RegionDb(val file: File) {
                 if (size < bestSize) { best = b; bestSize = size }
             }
         }
-        if (best != null || n.length < 4) return best
-        // Spelled a little differently, like Elliot or Elliott for Eliot: same letters, doubled ones counted once.
         val key = townKey(n)
-        db.rawQuery("SELECT level, name, minlat, minlon, maxlat, maxlon FROM areas WHERE name LIKE ? COLLATE NOCASE",
-            arrayOf(n.take(1) + "%")).use { c ->
-            while (c.moveToNext()) {
-                if (c.getString(0) in setOf("country", "state", "zip")) continue
-                if (townKey(c.getString(1) ?: continue) != key) continue
-                val b = doubleArrayOf(c.getDouble(2), c.getDouble(3), c.getDouble(4), c.getDouble(5))
-                val size = (b[2] - b[0]) * (b[3] - b[1])
-                if (size < bestSize) { best = b; bestSize = size }
+        if (best == null && n.length >= 4) {
+            // Spelled a little differently, like Elliot or Elliott for Eliot: same letters, doubled ones counted once.
+            db.rawQuery("SELECT level, name, minlat, minlon, maxlat, maxlon FROM areas WHERE name LIKE ? COLLATE NOCASE",
+                arrayOf(n.take(1) + "%")).use { c ->
+                while (c.moveToNext()) {
+                    if (c.getString(0) in setOf("country", "state", "zip")) continue
+                    if (townKey(c.getString(1) ?: continue) != key) continue
+                    val b = doubleArrayOf(c.getDouble(2), c.getDouble(3), c.getDouble(4), c.getDouble(5))
+                    val size = (b[2] - b[0]) * (b[3] - b[1])
+                    if (size < bestSize) { best = b; bestSize = size }
+                }
             }
         }
-        if (best != null || !hasZipCity) return best
-        // New England towns, like Eliot or Newington, aren't Census places: the zip codes whose mail goes there.
+        if (!hasZipCity || key.length < 3) return best
+        // The zip codes whose mail goes to the town. Addresses use the mailing town, which often covers far more
+        // than the Census place (Grawn, Michigan), and New England towns like Eliot aren't Census places at all.
         val zips = ArrayList<String>()
         db.rawQuery("SELECT zip, city FROM zip_city WHERE city LIKE ? COLLATE NOCASE", arrayOf(n.take(1) + "%")).use { c ->
             while (c.moveToNext()) if (townKey(c.getString(1) ?: "") == key) zips.add(c.getString(0))
         }
-        if (zips.isEmpty()) return null
+        if (zips.isEmpty()) return best
         db.rawQuery("SELECT MIN(minlat), MIN(minlon), MAX(maxlat), MAX(maxlon) FROM areas WHERE level = 'zip' AND name IN (${zips.joinToString(",") { "?" }})",
-            zips.toTypedArray()).use { c -> if (c.moveToFirst() && !c.isNull(0)) best = doubleArrayOf(c.getDouble(0), c.getDouble(1), c.getDouble(2), c.getDouble(3)) }
+            zips.toTypedArray()).use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) {
+                val z = doubleArrayOf(c.getDouble(0), c.getDouble(1), c.getDouble(2), c.getDouble(3))
+                val b = best
+                best = if (b == null) z else doubleArrayOf(minOf(b[0], z[0]), minOf(b[1], z[1]), maxOf(b[2], z[2]), maxOf(b[3], z[3]))
+            }
+        }
         return best
     }
 
@@ -419,7 +427,9 @@ class RegionDb(val file: File) {
                     out.add(Place(house(c.getString(0), c.getString(1)), LatLon(c.getDouble(4), c.getDouble(5)), line, tr("Address")))
                 }
             }
-            if (out.isEmpty()) num.filter { it.isDigit() }.toIntOrNull()?.let { out.addAll(rangeAddresses(it, pattern)) }
+            // No mapped house, or none near where we're looking (the same address in another town): estimate it from the Census ranges.
+            val noneNear = near != null && out.none { Geo.distance(near, it.pos) < 15000 }
+            if (out.isEmpty() || noneNear) num.filter { it.isDigit() }.toIntOrNull()?.let { out.addAll(rangeAddresses(it, pattern, near)) }
             if (out.isEmpty()) {
                 // No exact house: offer the street itself.
                 streets(pattern, 10).forEach { out.add(it.copy(kind = tr("Street, house %1\$s not found", num))) }
@@ -446,12 +456,12 @@ class RegionDb(val file: File) {
      * Where house [number] on a street matching [pattern] is, worked out from the Census house number ranges,
      * for streets nobody has mapped house by house.
      */
-    private fun rangeAddresses(number: Int, pattern: String): List<Place> {
+    private fun rangeAddresses(number: Int, pattern: String, near: LatLon? = null): List<Place> {
         if (!hasRanges) return emptyList()
         val out = ArrayList<Place>()
         val n = number.toString()
         db.rawQuery("SELECT street, lfrom, lto, rfrom, rto, zipl, zipr, geom FROM ranges WHERE street LIKE ? AND " +
-            "((MIN(lfrom, lto) <= ? AND MAX(lfrom, lto) >= ?) OR (MIN(rfrom, rto) <= ? AND MAX(rfrom, rto) >= ?)) LIMIT 40",
+            "((MIN(lfrom, lto) <= ? AND MAX(lfrom, lto) >= ?) OR (MIN(rfrom, rto) <= ? AND MAX(rfrom, rto) >= ?)) LIMIT 500",
             arrayOf(pattern, n, n, n, n)).use { c ->
             while (c.moveToNext()) {
                 val b = ByteBuffer.wrap(c.getBlob(7)).order(ByteOrder.LITTLE_ENDIAN)
@@ -466,10 +476,11 @@ class RegionDb(val file: File) {
                 val pos = pointAlong(pts, t)
                 val street = c.getString(0) ?: continue
                 val zip = (if (left) c.getString(5) else c.getString(6))?.ifBlank { null }
-                out.add(Place(house(n, street), pos, listOfNotNull(house(n, street), zip).joinToString(", "), tr("Address")))
+                out.add(Place(house(n, street), pos, listOfNotNull(house(n, street), zip?.let { mailingCity(it) }, zip).joinToString(", "), tr("Address")))
             }
         }
         return out.distinctBy { "${it.name}|${(it.pos.lat * 200).toInt()}|${(it.pos.lon * 200).toInt()}" }
+            .sortedBy { p -> near?.let { Geo.distance(it, p.pos) } ?: 0.0 }.take(40)
     }
 
     private fun pointAlong(pts: List<LatLon>, t: Double): LatLon {
