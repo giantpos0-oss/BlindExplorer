@@ -347,8 +347,19 @@ class RegionDb(val file: File) {
                 if (size < bestSize) { best = b; bestSize = size }
             }
         }
+        if (best != null || !hasZipCity) return best
+        // New England towns, like Eliot or Newington, aren't Census places: the zip codes whose mail goes there.
+        val zips = ArrayList<String>()
+        db.rawQuery("SELECT zip, city FROM zip_city WHERE city LIKE ? COLLATE NOCASE", arrayOf(n.take(1) + "%")).use { c ->
+            while (c.moveToNext()) if (townKey(c.getString(1) ?: "") == key) zips.add(c.getString(0))
+        }
+        if (zips.isEmpty()) return null
+        db.rawQuery("SELECT MIN(minlat), MIN(minlon), MAX(maxlat), MAX(maxlon) FROM areas WHERE level = 'zip' AND name IN (${zips.joinToString(",") { "?" }})",
+            zips.toTypedArray()).use { c -> if (c.moveToFirst() && !c.isNull(0)) best = doubleArrayOf(c.getDouble(0), c.getDouble(1), c.getDouble(2), c.getDouble(3)) }
         return best
     }
+
+    private val hasZipCity by lazy { hasTable("zip_city") }
 
     private fun townKey(s: String): String =
         s.lowercase().filter { it.isLetter() }.replace(Regex("(.)\\1+"), "$1")
