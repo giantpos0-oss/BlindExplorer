@@ -334,8 +334,24 @@ class RegionDb(val file: File) {
                 if (size < bestSize) { best = b; bestSize = size }
             }
         }
+        if (best != null || n.length < 4) return best
+        // Spelled a little differently, like Elliot or Elliott for Eliot: same letters, doubled ones counted once.
+        val key = townKey(n)
+        db.rawQuery("SELECT level, name, minlat, minlon, maxlat, maxlon FROM areas WHERE name LIKE ? COLLATE NOCASE",
+            arrayOf(n.take(1) + "%")).use { c ->
+            while (c.moveToNext()) {
+                if (c.getString(0) in setOf("country", "state", "zip")) continue
+                if (townKey(c.getString(1) ?: continue) != key) continue
+                val b = doubleArrayOf(c.getDouble(2), c.getDouble(3), c.getDouble(4), c.getDouble(5))
+                val size = (b[2] - b[0]) * (b[3] - b[1])
+                if (size < bestSize) { best = b; bestSize = size }
+            }
+        }
         return best
     }
+
+    private fun townKey(s: String): String =
+        s.lowercase().filter { it.isLetter() }.replace(Regex("(.)\\1+"), "$1")
 
     /** Country, state, county, city, neighborhood and zip areas containing [p], smallest wins per level. */
     fun areasAt(p: LatLon): Map<String, String> {
@@ -394,6 +410,7 @@ class RegionDb(val file: File) {
                     out.add(Place(house(c.getString(0), c.getString(1)), LatLon(c.getDouble(4), c.getDouble(5)), line, tr("Address")))
                 }
             }
+            if (out.isEmpty()) num.filter { it.isDigit() }.toIntOrNull()?.let { out.addAll(rangeAddresses(it, pattern)) }
             if (out.isEmpty()) {
                 // No exact house: offer the street itself.
                 streets(pattern, 10).forEach { out.add(it.copy(kind = tr("Street, house %1\$s not found", num))) }
@@ -414,6 +431,49 @@ class RegionDb(val file: File) {
         if (number == null) streets(streetPattern(q), 10).forEach { out.add(it) }
         val sorted = if (near != null) out.sortedBy { Geo.distance(near, it.pos) } else out
         return sorted.distinctBy { it.placeId ?: "${it.name}|${it.pos}" }.take(50)
+    }
+
+    /**
+     * Where house [number] on a street matching [pattern] is, worked out from the Census house number ranges,
+     * for streets nobody has mapped house by house.
+     */
+    private fun rangeAddresses(number: Int, pattern: String): List<Place> {
+        if (!hasRanges) return emptyList()
+        val out = ArrayList<Place>()
+        val n = number.toString()
+        db.rawQuery("SELECT street, lfrom, lto, rfrom, rto, zipl, zipr, geom FROM ranges WHERE street LIKE ? AND " +
+            "((MIN(lfrom, lto) <= ? AND MAX(lfrom, lto) >= ?) OR (MIN(rfrom, rto) <= ? AND MAX(rfrom, rto) >= ?)) LIMIT 40",
+            arrayOf(pattern, n, n, n, n)).use { c ->
+            while (c.moveToNext()) {
+                val b = ByteBuffer.wrap(c.getBlob(7)).order(ByteOrder.LITTLE_ENDIAN)
+                val pts = ArrayList<LatLon>()
+                while (b.remaining() >= 8) pts.add(LatLon(b.int / 1e6, b.int / 1e6))
+                if (pts.size < 2) continue
+                // The side whose numbers include it, and its share of the way along the line.
+                val left = !c.isNull(1) && !c.isNull(2) && number in minOf(c.getInt(1), c.getInt(2))..maxOf(c.getInt(1), c.getInt(2))
+                val from = if (left) c.getInt(1) else c.getIntOrNull(3) ?: continue
+                val to = if (left) c.getInt(2) else c.getIntOrNull(4) ?: continue
+                val t = if (to == from) 0.5 else ((number - from).toDouble() / (to - from)).coerceIn(0.0, 1.0)
+                val pos = pointAlong(pts, t)
+                val street = c.getString(0) ?: continue
+                val zip = (if (left) c.getString(5) else c.getString(6))?.ifBlank { null }
+                out.add(Place(house(n, street), pos, listOfNotNull(house(n, street), zip).joinToString(", "), tr("Address")))
+            }
+        }
+        return out.distinctBy { "${it.name}|${(it.pos.lat * 200).toInt()}|${(it.pos.lon * 200).toInt()}" }
+    }
+
+    private fun pointAlong(pts: List<LatLon>, t: Double): LatLon {
+        val lengths = DoubleArray(pts.size - 1) { i -> Geo.distance(pts[i], pts[i + 1]) }
+        var want = lengths.sum() * t
+        for (i in lengths.indices) {
+            if (want <= lengths[i] || i == lengths.size - 1) {
+                val f = if (lengths[i] > 0) (want / lengths[i]).coerceIn(0.0, 1.0) else 0.0
+                return LatLon(pts[i].lat + (pts[i + 1].lat - pts[i].lat) * f, pts[i].lon + (pts[i + 1].lon - pts[i].lon) * f)
+            }
+            want -= lengths[i]
+        }
+        return pts.last()
     }
 
     /** "Main St" also matches "Main Street": common abbreviations become wildcards. */
