@@ -239,14 +239,14 @@ jobs:
           python3 - "$rel" <<'PY'
           import sys, os, duckdb, shapefile
           rel = sys.argv[1]
-          sys.path.insert(0, "tools"); from region_shape import region_shape
-          x0, y0, x1, y1 = region_shape().bounds
+          sys.path.insert(0, "tools"); from region_shape import region_shape, lon_lat_sql
+          where = lon_lat_sql(region_shape(), "bbox.xmin", "bbox.ymin")
           con = duckdb.connect()
           con.execute("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
           con.execute(f"""COPY (
               SELECT number, street, unit, postcode, bbox.ymin AS lat, bbox.xmin AS lon
               FROM read_parquet('s3://overturemaps-us-west-2/release/{rel}/theme=addresses/type=address/*', hive_partitioning=1)
-              WHERE country = '{os.environ["CC"]}' AND bbox.xmin BETWEEN {x0} AND {x1} AND bbox.ymin BETWEEN {y0} AND {y1}
+              WHERE country = '{os.environ["CC"]}' AND {where}
           ) TO 'work/points.csv' (HEADER)""")
           print(con.execute("SELECT COUNT(*) FROM read_csv_auto('work/points.csv')").fetchone()[0], "address points")
           PY
@@ -267,9 +267,9 @@ jobs:
           from shapely.geometry import shape
           from shapely import contains_xy, prepare
           rel = sys.argv[1]
-          sys.path.insert(0, "tools"); from region_shape import region_shape
+          sys.path.insert(0, "tools"); from region_shape import region_shape, lon_lat_sql
           state = region_shape()
-          x0, y0, x1, y1 = state.bounds
+          where = lon_lat_sql(state, "bbox.xmin", "bbox.ymin")
           con = duckdb.connect()
           con.execute("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
           # Where the map prefers another language (lang in tools/*-regions.json), use the place's name in it if Overture has one.
@@ -282,7 +282,7 @@ jobs:
                      CAST(phones[1] AS VARCHAR) AS phone, CAST(websites[1] AS VARCHAR) AS website,
                      CAST(to_json(sources) AS VARCHAR) AS sources
               FROM read_parquet('s3://overturemaps-us-west-2/release/{rel}/theme=places/type=place/*', hive_partitioning=1)
-              WHERE bbox.xmin BETWEEN {x0} AND {x1} AND bbox.ymin BETWEEN {y0} AND {y1}
+              WHERE {where}
           """).df()
           prepare(state)
           inside = contains_xy(state, df["lon"].to_numpy(), df["lat"].to_numpy())

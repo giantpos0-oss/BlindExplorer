@@ -35,3 +35,19 @@ def read_poly(path):
     for h in holes:
         geom = geom.difference(Polygon(h))
     return geom.buffer(0)
+
+
+def lon_lat_sql(shape, lon, lat):
+    """A WHERE clause for points in the shape's box. A region that crosses the 180th meridian (Alaska's
+    Aleutians) has a box spanning the whole world, so it gets one box east of 180 and one west of it."""
+    x0, y0, x1, y1 = shape.bounds
+    if x1 - x0 <= 180:
+        return f"{lon} BETWEEN {x0} AND {x1} AND {lat} BETWEEN {y0} AND {y1}"
+    from shapely.geometry import box
+    boxes = []
+    for half in (box(-180, -90, 0, 90), box(0, -90, 180, 90)):
+        part = shape.intersection(half)
+        if not part.is_empty:
+            a, b, c, d = part.bounds
+            boxes.append(f"({lon} BETWEEN {a} AND {c} AND {lat} BETWEEN {b} AND {d})")
+    return "(" + " OR ".join(boxes) + ")"
