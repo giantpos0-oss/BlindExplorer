@@ -9,6 +9,7 @@
 - Aynı anda birden fazla harita indirebilirsiniz; her birinin ilerlemesi haritalarınızın altında listelenir.
 - Arama, okunduğu gibi yazılan sokak adlarını da bulur.
 - Haritalarınızda hiçbir şey eşleşmezse BlindExplorer internette arar. İndirmediğiniz bir haritadaysa, hangisi olduğunu söyler ve indirmeyi önerir.
+- Yazdığınızda fazladan bir boşluk olsa bile arama artık sonuç bulur.
 
 ## Version 0.16.5
 

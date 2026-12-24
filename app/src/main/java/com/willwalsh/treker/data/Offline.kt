@@ -104,7 +104,8 @@ object Offline {
     suspend fun search(query: String, near: LatLon?): List<Place> = withContext(Dispatchers.IO) {
         val list = installed
         if (list.isEmpty()) throw NoMapForHere()
-        val q = tidyQuery(query)
+        // "on the  kirb": extra spaces, easy to type by accident, would match nothing.
+        val q = tidyQuery(query.trim().replace(Regex("\\s+"), " "))
         inTown(q, list)?.let { return@withContext it }
         // "Home Depot Newington", "12 Elm Street Kittery": a town at the end, with nothing before it to say so.
         trailingTown(q, list)?.let { return@withContext it }

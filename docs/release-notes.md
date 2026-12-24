@@ -7,6 +7,7 @@
 - You can download several maps at once, and each one's progress is listed under your maps.
 - Search finds street names spelled the way they sound, like Ashly Road for Ashley Road.
 - When nothing on your maps matches, BlindExplorer looks it up online. If it's on a map you haven't downloaded, it tells you which and offers to download it.
+- Search no longer misses when what you type has an extra space in it.
 
 ## Version 0.16.5
 

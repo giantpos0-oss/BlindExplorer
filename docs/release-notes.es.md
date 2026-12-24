@@ -9,6 +9,7 @@ Las versiones anteriores a la 0.12.21 están en las notas de la versión en ingl
 - Puedes descargar varios mapas a la vez, y el avance de cada uno aparece debajo de tus mapas.
 - La búsqueda encuentra nombres de calles escritos como suenan, como Ashly Road por Ashley Road.
 - Si nada de tus mapas coincide, BlindExplorer lo busca en internet. Si está en un mapa que no has descargado, te dice cuál y ofrece descargarlo.
+- La búsqueda ya no falla cuando lo que escribes tiene un espacio de más.
 
 ## Version 0.16.5
 
