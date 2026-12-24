@@ -1,8 +1,12 @@
 # BlindExplorer release notes
 
+## Version 0.16.4
+
+- The examples in Help and settings, voice help and the user guide now use made-up addresses.
+
 ## Version 0.16.3
 
-- An address is found in the town its mail goes to, even outside that town's own limits, like 4267 East Shore Drive, Grawn, Michigan. A house nobody has mapped is now found even when the same address exists in another town.
+- An address is found in the town its mail goes to, even outside that town's own limits, like 1200 Main Street, Springfield, Michigan. A house nobody has mapped is now found even when the same address exists in another town.
 
 ## Version 0.16.2
 
@@ -122,7 +126,7 @@
 ## Version 0.12.9
 
 - Fixed: in a vehicle, the street you're on no longer flips back and forth between a highway and its frontage road, or to a road you pass over or under. A new street has to hold for several seconds first.
-- Fixed: cities no longer keep being announced where city limits zigzag, like Houston, Richmond and Katy along the Grand Parkway. A city is announced once you've been in it a while, and not again if you come back to it within 10 minutes.
+- Fixed: cities no longer keep being announced where city limits zigzag, like Houston, Sugar Land and Katy along the Grand Parkway. A city is announced once you've been in it a while, and not again if you come back to it within 10 minutes.
 - Fixed: route guidance in a vehicle no longer says Off route, recalculating just because GPS put you on a road running alongside your route for a moment.
 
 ## Version 0.12.8
@@ -275,7 +279,7 @@
 
 ## Version 0.5.0
 
-- Voice control. Switch it on under What's Around wand on the Explore tab. Say wake up, then commands in your own words, like get me driving directions to the nearest gas station, walking directions to 2416 Brazos Street, where am I, repeat, switch to motorized, mute, turn off street names, speak faster or use clock face directions; then go to sleep. Every setting can be changed by voice. Say what can I say for the list. The first time, BlindExplorer asks for the microphone and downloads its voice model, about 40 megabytes. Listening for wake up stays on your phone.
+- Voice control. Switch it on under What's Around wand on the Explore tab. Say wake up, then commands in your own words, like get me driving directions to the nearest gas station, walking directions to 2400 Elm Street, where am I, repeat, switch to motorized, mute, turn off street names, speak faster or use clock face directions; then go to sleep. Every setting can be changed by voice. Say what can I say for the list. The first time, BlindExplorer asks for the microphone and downloads its voice model, about 40 megabytes. Listening for wake up stays on your phone.
 
 ## Version 0.4.2
 
@@ -324,7 +328,7 @@
 
 - New Camera screen, on the Explore tab and the Active route tab, with three choices. Everything is worked out on your phone, with no internet.
 - Crosswalk: hold the phone upright at the curb, tipped down toward the crosswalk, and BlindExplorer tells you which way and how many degrees to turn to face straight along it, like Turn left 8 degrees, or Straight, and keeps telling you as you cross.
-- Find the door: point the camera at doors and signs. BlindExplorer reads house numbers and signs and which way they are, and beeps when it sees your destination's number or name, like 1303 found, ahead.
+- Find the door: point the camera at doors and signs. BlindExplorer reads house numbers and signs and which way they are, and beeps when it sees your destination's number or name, like 1200 found, ahead.
 - Traffic lights: BlindExplorer says when it sees a traffic light, and which way. It never says the light's color; always cross by the walk signal and traffic.
 - New switch, Traffic lights at intersections, off to start with: adds Traffic light. to intersection announcements and to Where am I when the map shows one there. This needs maps built from December 2026 on; Texas is being rebuilt now, and other states get it in the next monthly update.
 
@@ -340,7 +344,7 @@
 
 ## Version 0.2.4
 
-- Where am I now has three levels, in Help and settings, Announcements and verbosity, Where am I. Brief: Heading north. Near 1303 Emily Morgan Circle. Normal, as before: adds the city and the next intersection. Detailed: also adds the neighborhood, zip code, county and state, and how accurate GPS is. While you're being guided, Brief keeps to the destination, distance remaining and next instruction, and Detailed adds where you are and GPS accuracy.
+- Where am I now has three levels, in Help and settings, Announcements and verbosity, Where am I. Brief: Heading north. Near 1200 Main Street. Normal, as before: adds the city and the next intersection. Detailed: also adds the neighborhood, zip code, county and state, and how accurate GPS is. While you're being guided, Brief keeps to the destination, distance remaining and next instruction, and Detailed adds where you are and GPS accuracy.
 
 ## Version 0.2.3
 
@@ -352,7 +356,7 @@
 - Arriving now says: You have arrived at your destination, on the left, or on the right. Then: Route deactivated.
 - The next instruction on the Active route tab now counts down as you go, like Next: In 1.4 miles, turn left onto Main Street. Guidance also finds you again on the route after a GPS jump, instead of getting stuck.
 - Fewer U-turns when rerouting: if a new route would still start with a U-turn, BlindExplorer tries again from further ahead along the way you're going. If you've just stopped, it uses the way you were going in the last minute.
-- No more flipping between Richmond and Pecan Grove. Places like Pecan Grove, which the Census Bureau names but which aren't cities, are now said as the neighborhood, and the city is the one your mail goes to. A city, neighborhood, zip code or address change is only announced once two lookups in a row agree. The Texas map is being rebuilt for this; it updates by itself on Wi-Fi.
+- No more flipping between Springfield and Oak Hills. Places like Oak Hills, which the Census Bureau names but which aren't cities, are now said as the neighborhood, and the city is the one your mail goes to. A city, neighborhood, zip code or address change is only announced once two lookups in a row agree. The Texas map is being rebuilt for this; it updates by itself on Wi-Fi.
 - The Routes tab is now called Go to, and has a Clear text button right next to the search field.
 - New Save this spot as a favorite button on the Explore tab. Favorites now have a Rename action, so you can call a spot Home.
 
@@ -367,17 +371,17 @@
 ## Version 0.1.11
 
 - Fixed: closing Treker from the recent apps list now stops it completely, the same as Stop Treker in the notification. It still keeps running when the screen is off or you switch to another app.
-- Your exact house number indoors: Treker now uses a real address point out to about 160 feet away, preferring houses on the street you're on, so GPS drifting indoors no longer turns 1303 into 1301.
+- Your exact house number indoors: Treker now uses a real address point out to about 160 feet away, preferring houses on the street you're on, so GPS drifting indoors no longer turns 1200 into 1301.
 - Maps update themselves: when Treker starts, it checks for newer builds of your maps. On Wi-Fi it downloads them by itself and tells you; on mobile data it tells you one is ready. Offline maps now says whether each map is up to date.
 
 ## Version 0.1.10
 
-- Fixed: exact house numbers from the new address points were sometimes in capitals, like EMILY MORGAN Circle, which a screen reader could spell out. They're now said normally: 1303 Emily Morgan Circle. The Texas map now has these address points; update it in Offline maps to get your exact house number.
+- Fixed: exact house numbers from the new address points were sometimes in capitals, like MAIN Street, which a screen reader could spell out. They're now said normally: 1200 Main Street. The Texas map now has these address points; update it in Offline maps to get your exact house number.
 
 ## Version 0.1.9
 
 - New Active route tab. While you're being guided, it replaces the Explore tab at the bottom left. It shows where you're going, the next instruction, the distance remaining and traveled, and updates by itself as you move. Its buttons are Repeat instruction, Where am I, Recalculate route, Step-by-step directions, Announcements while guiding, Report a route problem and Stop guidance. Announcements while guiding moved here from settings.
-- Where am I now reads: Heading north. Near 1303 Emily Morgan Circle, Richmond. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place.
+- Where am I now reads: Heading north. Near 1200 Main Street, Springfield. Next intersection in 250 feet. 3 ways, Main Street crossing Oak Avenue.
 - While guided, Where am I says: On route. To. your destination. Traveled, Remaining, the next intersection, then the next instruction.
 - Routes start with, for example: Motorized guidance. To. Corner Cafe. Route length, 4.2 miles. Then the first instruction.
 - In a vehicle, instructions are said at 2 miles, at 1 mile, Get ready to at 0.2 miles, and at the turn. Continue for and the next instruction now come only after you've made the turn, not before.
@@ -386,15 +390,15 @@
 
 ## Version 0.1.8
 
-- The Where am I button is back on the Explore tab, below the GPS line. It, shaking the phone, and the summary when Treker starts all say the same thing, in HumanWare's style, for example: Heading north. 1303 Emily Morgan Circle. Next intersection in 250 feet, 3-way, Emily Morgan Circle crossing Southern Place. Richmond, Fort Bend County, Texas, zip code 7 7 4 0 6.
+- The Where am I button is back on the Explore tab, below the GPS line. It, shaking the phone, and the summary when Treker starts all say the same thing, in HumanWare's style, for example: Heading north. 1200 Main Street. Next intersection in 250 feet, 3-way, Main Street crossing Oak Avenue. Springfield, Greene County, Texas, zip code 1 2 3 4 5.
 - Exact house numbers: maps now include real address points, where counties publish them, so Treker can say your exact house number instead of an estimate. Where there are none, it still works the number out from the street's ranges and says about. This needs the rebuilt maps; update your map once it shows a newer build date.
 
 ## Version 0.1.7
 
 - New: when Treker starts, it says where you are once, as soon as it knows: street, address, city, zip code and so on, whatever your announcement switches are set to.
 - Fixed: Pause no longer stays on after Treker is closed and opened again. Treker always starts unpaused.
-- New: city names outside city limits. Many neighborhoods, like Pecan Grove, aren't inside any city's limits, but their mail goes to a city, like Richmond. Treker now uses that mailing city when you're outside city limits.
-- New: house numbers almost everywhere. Where the map has no house mapped near you, Treker works out your house number from the Census Bureau's house number ranges for your street and which side of it you're on, and says it with about, for example about 1303 Emily Morgan Circle. This needs the updated maps, which are being rebuilt; download your map again once it shows a new build date.
+- New: city names outside city limits. Many neighborhoods, like Oak Hills, aren't inside any city's limits, but their mail goes to a city, like Springfield. Treker now uses that mailing city when you're outside city limits.
+- New: house numbers almost everywhere. Where the map has no house mapped near you, Treker works out your house number from the Census Bureau's house number ranges for your street and which side of it you're on, and says it with about, for example about 1200 Main Street. This needs the updated maps, which are being rebuilt; download your map again once it shows a new build date.
 
 ## Version 0.1.6
 

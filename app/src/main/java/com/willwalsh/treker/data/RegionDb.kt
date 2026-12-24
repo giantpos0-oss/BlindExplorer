@@ -169,7 +169,7 @@ class RegionDb(val file: File) {
     /** In Germany and Turkey the house number comes after the street, like Leopoldstraße 12. */
     val numberAfterStreet = id.startsWith("de-") || id.startsWith("tr-")
 
-    /** A house address the local way: 1303 Emily Morgan Circle, or Leopoldstraße 12 in Germany. */
+    /** A house address the local way: 1200 Main Street, or Leopoldstraße 12 in Germany. */
     fun house(number: String, street: String): String = if (numberAfterStreet) "$street $number" else "$number $street"
 
     /** A place's address the local way, whichever order the map has it in. */
@@ -350,7 +350,7 @@ class RegionDb(val file: File) {
         }
         if (!hasZipCity || key.length < 3) return best
         // The zip codes whose mail goes to the town. Addresses use the mailing town, which often covers far more
-        // than the Census place (Grawn, Michigan), and New England towns like Eliot aren't Census places at all.
+        // than the Census place (Springfield, Michigan), and New England towns like Eliot aren't Census places at all.
         val zips = ArrayList<String>()
         db.rawQuery("SELECT zip, city FROM zip_city WHERE city LIKE ? COLLATE NOCASE", arrayOf(n.take(1) + "%")).use { c ->
             while (c.moveToNext()) if (townKey(c.getString(1) ?: "") == key) zips.add(c.getString(0))
@@ -536,7 +536,7 @@ class RegionDb(val file: File) {
 
 private val KEEP_CAPS = setOf("FM", "RM", "CR", "SH", "US", "IH", "NE", "NW", "SE", "SW", "II", "III", "IV", "PR", "SR")
 
-/** Address files sometimes shout ("EMILY MORGAN Circle"); a screen reader would spell that out, so say it normally. */
+/** Address files sometimes shout ("MAIN Street"); a screen reader would spell that out, so say it normally. */
 fun tidyStreet(name: String): String {
     val words = name.trim().split(Regex("\\s+"))
     val shouting = words.count { w -> w.length > 1 && w.any { it.isLetter() } && w == w.uppercase() }

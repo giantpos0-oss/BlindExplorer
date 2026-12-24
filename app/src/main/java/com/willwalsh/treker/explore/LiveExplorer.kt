@@ -202,7 +202,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                 // Compared with what was last said, not the last lookup: a name still waiting to be confirmed must
                 // keep counting even though the lookups already agree on it.
                 if (new.isNullOrBlank() || spokenAreas[item].equals(new, ignoreCase = true)) { areaPending.remove(item); return }
-                // Where boundaries zigzag (cities along a highway, like Houston, Richmond and Katy on the Grand
+                // Where boundaries zigzag (cities along a highway, like Houston, Sugar Land and Katy on the Grand
                 // Parkway), a place is only announced once you've stayed in it a while: about half a kilometer
                 // or 45 seconds in a vehicle, 50 meters or 20 seconds on foot. And one you were in during the last
                 // 10 minutes isn't announced again: you've just come back to it.
@@ -419,7 +419,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     /** Whether [item] is switched on, using the route guidance switches while guidance is running. */
     private fun on(item: LiveItem) = settings.isOn(item, app.guidance.active.value)
 
-    /** "near 1303 Emily Morgan Circle", or "about 1303 ..." when the number is worked out from the street's ranges. */
+    /** "near 1200 Main Street", or "about 1200 ..." when the number is worked out from the street's ranges. */
     private fun addressWords(a: AreaInfo, brief: Boolean): String {
         val addr = a.address ?: return ""
         return if (brief) addr else "near $addr"
@@ -514,7 +514,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     /** The street a place is on: from its address, else the named street nearest to it. */
     private fun placeStreet(p: Place, map: StreetArea?): String? {
         val words = p.address.substringBefore(",").trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        // 1303 Emily Morgan Circle, or Leopoldstraße 12 in Germany.
+        // 1200 Main Street, or Leopoldstraße 12 in Germany.
         var w = words
         if (w.firstOrNull()?.any { it.isDigit() } == true) w = w.drop(1)
         if (w.size > 1 && w.last().any { it.isDigit() }) w = w.dropLast(1)
@@ -546,7 +546,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
 
     /**
      * The next intersection along your street, HumanWare style:
-     * "Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place."
+     * "Next intersection in 250 feet. 3 ways, Main Street crossing Oak Avenue."
      */
     suspend fun nextIntersectionWords(fix: Fix, heading: Double? = null): String? {
         val map = StreetMap.around(fix.pos) ?: return null
@@ -613,8 +613,8 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
 
     /**
      * Where am I, exactly as HumanWare says it:
-     * "Heading north. Near 1303 Emily Morgan Circle, Richmond. Next intersection in 250 feet.
-     * 3 ways, Emily Morgan Circle crossing Southern Place."
+     * "Heading north. Near 1200 Main Street, Springfield. Next intersection in 250 feet.
+     * 3 ways, Main Street crossing Oak Avenue."
      * During route guidance it's the route version instead ([com.willwalsh.treker.nav.Guidance.whereAmIOnRoute]).
      */
     suspend fun whereAmI(): String {
@@ -639,8 +639,8 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
     }
 
     /**
-     * "Near 1303 Emily Morgan Circle, Richmond." and, in detail, the neighborhood, zip code, county
-     * and state: "Pecan Grove, 77406, Fort Bend County, Texas."
+     * "Near 1200 Main Street, Springfield." and, in detail, the neighborhood, zip code, county
+     * and state: "Oak Hills, 12345, Greene County, Texas."
      */
     suspend fun placeWords(fix: Fix, withCity: Boolean, details: Boolean): List<String> {
         val a = area.value ?: runCatching { Offline.areaInfo(fix.pos, StreetMap.around(fix.pos), fix.course) }.getOrNull()

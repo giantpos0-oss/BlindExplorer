@@ -2,6 +2,10 @@
 
 0.15.0'dan önceki sürümler İngilizce sürüm notlarındadır, release-notes.md.
 
+## Version 0.16.4
+
+- Yardım ve ayarlar, sesli yardım ve kullanım kılavuzundaki örnekler artık uydurma adresler kullanıyor.
+
 ## Version 0.16.3
 
 - Adresler, kendi sınırlarının dışında olsa bile postasının gittiği yerde bulunur. Haritada olmayan bir ev, aynı adres başka bir yerde olsa bile artık bulunur.

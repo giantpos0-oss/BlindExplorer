@@ -218,8 +218,8 @@ object Offline {
             country = areas["country"],
             state = areas["state"],
             county = areas["county"],
-            // Outside any city's limits, the city your mail goes to, like Richmond for Pecan Grove.
-            // Census-designated places like Pecan Grove aren't cities; the mailing city is what people say.
+            // Outside any city's limits, the city your mail goes to, like Springfield for Oak Hills.
+            // Census-designated places like Oak Hills aren't cities; the mailing city is what people say.
             city = areas["city"] ?: zip?.let { runCatching { r.mailingCity(it) }.getOrNull() } ?: addr?.second ?: areas["cdp"],
             neighborhood = areas["neighborhood"] ?: areas["cdp"],
             zip = zip,

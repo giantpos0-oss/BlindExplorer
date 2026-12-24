@@ -262,7 +262,7 @@ fun PlaceRow(listed: Place, distance: Double?, app: TrekerApp, inFavorites: Bool
     }
 }
 
-/** Rename a favorite, like calling 1303 Emily Morgan Circle "Home". */
+/** Rename a favorite, like calling 1200 Main Street "Home". */
 @Composable
 fun RenameDialog(place: Place, onDone: () -> Unit) {
     val app = LocalContext.current.applicationContext as TrekerApp

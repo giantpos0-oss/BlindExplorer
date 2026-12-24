@@ -2,6 +2,10 @@
 
 Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.md.
 
+## Version 0.16.4
+
+- Die Beispiele in Hilfe und Einstellungen, in der Sprachhilfe und im Benutzerhandbuch verwenden jetzt erfundene Adressen.
+
 ## Version 0.16.3
 
 - Adressen werden in dem Ort gefunden, an den ihre Post geht, auch außerhalb seiner Grenzen. Ein nicht kartiertes Haus wird jetzt gefunden, auch wenn es dieselbe Adresse in einem anderen Ort gibt.
