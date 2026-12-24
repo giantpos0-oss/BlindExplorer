@@ -430,14 +430,14 @@ def census_areas(path, bbox, level):
             continue
         geom = geom.simplify(0.00005, preserve_topology=True)
         n += 1
-        # Census-designated places (LSAD 57), like Pecan Grove, aren't cities: their mail goes to a real
+        # Census-designated places (LSAD 57), like Oak Hills, aren't cities: their mail goes to a real
         # city, which is what people say. Kept as "cdp", the community you're in.
         kind = "cdp" if level == "city" and lsad is not None and str(sr.record[lsad]) == "57" else level
         yield (kind, sr.record[fields.index(name_field)], geom)
     print(f"  {n} {level} areas from {path}", file=sys.stderr)
 
 
-# Census street names are abbreviated ("Emily Morgan Cir"); people say them in full.
+# Census street names are abbreviated ("Main St"); people say them in full.
 SUFFIXES = {"aly": "Alley", "ave": "Avenue", "blvd": "Boulevard", "byp": "Bypass", "cir": "Circle", "ct": "Court",
             "cv": "Cove", "dr": "Drive", "expy": "Expressway", "fwy": "Freeway", "hwy": "Highway", "ln": "Lane",
             "loop": "Loop", "pass": "Pass", "path": "Path", "pkwy": "Parkway", "pl": "Place", "plz": "Plaza",
@@ -521,7 +521,7 @@ def tidy_street(name):
     words = name.split()
     shouting = sum(1 for w in words if w.isupper() and len(w) > 1)
     if name.islower() or shouting * 2 >= len(words):
-        # Mixed files like "EMILY MORGAN Circle" count as shouting too. Road prefixes keep their capitals.
+        # Mixed files like "MAIN Street" count as shouting too. Road prefixes keep their capitals.
         name = " ".join(w if any(ch.isdigit() for ch in w) or w.upper() in KEEP_CAPS else w.capitalize() for w in words)
     return full_street_name(name)
 
@@ -638,7 +638,7 @@ US_STATES = set("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA 
 
 
 def looks_like_ad(name):
-    """Listings named like search ads rather than businesses: "Plumber Richmond TX", "Locksmith Near Me"."""
+    """Listings named like search ads rather than businesses: "Plumber Springfield TX", "Locksmith Near Me"."""
     import re
     if re.search(r"\bnear me\b", name, re.I):
         return True
@@ -1028,8 +1028,8 @@ def merge_chains(db, path):
 
 
 def build_zip_cities(db):
-    """The city each zip code's mail goes to, for places outside any city's limits (like Pecan Grove,
-    whose mail says Richmond): the city most addresses in that zip code give."""
+    """The city each zip code's mail goes to, for places outside any city's limits (like Oak Hills,
+    whose mail says Springfield): the city most addresses in that zip code give."""
     rows = db.execute("""SELECT postcode, city, COUNT(*) n FROM addresses
                          WHERE postcode != '' AND city != '' GROUP BY postcode, city ORDER BY postcode, n DESC""").fetchall()
     best = {}

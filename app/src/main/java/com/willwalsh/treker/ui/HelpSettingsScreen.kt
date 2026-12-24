@@ -254,9 +254,9 @@ private fun AnnouncementSettings() {
         Verbosity.DETAILED to tr("Detailed, for example: %1\$s", detailed))
 
     if (pageShowing) Text(tr("Choose what live exploration announces, and how much it says for each."), fontSize = 16.sp)
-    Choices(tr("Where am I"), opts(tr("Heading north. Near 1303 Emily Morgan Circle."),
-        tr("Heading north. Near 1303 Emily Morgan Circle, Richmond. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place."),
-        tr("Heading north. Near 1303 Emily Morgan Circle, Richmond. Pecan Grove, 77406, Fort Bend County, Texas. Next intersection in 250 feet. 3 ways, Emily Morgan Circle crossing Southern Place. GPS accurate to about 15 feet.")),
+    Choices(tr("Where am I"), opts(tr("Heading north. Near 1200 Main Street."),
+        tr("Heading north. Near 1200 Main Street, Springfield. Next intersection in 250 feet. 3 ways, Main Street crossing Oak Avenue."),
+        tr("Heading north. Near 1200 Main Street, Springfield. Oak Hills, 12345, Greene County, Texas. Next intersection in 250 feet. 3 ways, Main Street crossing Oak Avenue. GPS accurate to about 15 feet.")),
         s.whereAmIVerbosity) { s.whereAmIVerbosity = it }
     Choices(tr("Streets"), opts(tr("Main Street"), tr("On Main Street"), tr("On Main Street, residential street")), s.streetVerbosity) { s.streetVerbosity = it }
     Choices(tr("Intersections when walking"), opts(tr("Main Street crossing Oak Avenue."), tr("3-way intersection. Main Street crossing Oak Avenue."),

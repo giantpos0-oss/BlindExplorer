@@ -2,9 +2,13 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.16.4
+
+- Los ejemplos de Ayuda y ajustes, la ayuda de voz y la guía del usuario ahora usan direcciones inventadas.
+
 ## Version 0.16.3
 
-- Una dirección se encuentra en el pueblo al que va su correo, aunque esté fuera de sus límites, como 4267 East Shore Drive, Grawn, Michigan. Una casa sin mapear se encuentra aunque la misma dirección exista en otro pueblo.
+- Una dirección se encuentra en el pueblo al que va su correo, aunque esté fuera de sus límites, como 1200 Main Street, Springfield, Michigan. Una casa sin mapear se encuentra aunque la misma dirección exista en otro pueblo.
 
 ## Version 0.16.2
 

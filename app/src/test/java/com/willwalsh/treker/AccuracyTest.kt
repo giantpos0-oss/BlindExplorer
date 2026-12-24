@@ -102,13 +102,13 @@ class AccuracyTest {
         val north = Geo.move(origin, 0.0, 30.0)
         n[3] = Geo.move(north, 270.0, 100.0); n[4] = Geo.move(north, 90.0, 100.0)
         val t = StreetArea(origin, 600.0, listOf(
-            Way(1, "Emily Morgan Circle", "residential", listOf(1, 2)),
-            Way(2, "Pecan Grove Levee Trail", "footway", listOf(3, 4)),
+            Way(1, "Main Street", "residential", listOf(1, 2)),
+            Way(2, "Oak Hills Levee Trail", "footway", listOf(3, 4)),
         ), n)
         // Standing in a house 17 m from the street and 13 m from the trail: it's the street.
-        assertEquals("Emily Morgan Circle", t.nearestStreet(Geo.move(origin, 0.0, 17.0))!!.first.name)
+        assertEquals("Main Street", t.nearestStreet(Geo.move(origin, 0.0, 17.0))!!.first.name)
         // Actually on the trail: it's the trail.
-        assertEquals("Pecan Grove Levee Trail", t.nearestStreet(Geo.move(origin, 0.0, 28.0))!!.first.name)
+        assertEquals("Oak Hills Levee Trail", t.nearestStreet(Geo.move(origin, 0.0, 28.0))!!.first.name)
     }
 
     @Test fun dividedRoadIsOneIntersection() {
@@ -275,8 +275,8 @@ class AccuracyTest {
         val n = HashMap<Long, LatLon>()
         n[1] = Geo.move(origin, 270.0, 200.0); n[2] = origin; n[3] = Geo.move(origin, 90.0, 200.0); n[4] = Geo.move(origin, 0.0, 200.0)
         val t = StreetArea(origin, 600.0, listOf(
-            Way(1, "Emily Morgan Circle", "residential", listOf(1, 2, 3)),
-            Way(2, "Southern Place", "residential", listOf(2, 4)),
+            Way(1, "Main Street", "residential", listOf(1, 2, 3)),
+            Way(2, "Oak Avenue", "residential", listOf(2, 4)),
         ), n)
         assertEquals(3, t.legs(t.clusters[0]))
     }
