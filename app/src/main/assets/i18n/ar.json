@@ -780,5 +780,8 @@
 "Yes": "نعم",
 "No": "لا",
 "There's no map for your current location yet. You can see every map in Settings and help, Map manager.": "لا توجد خريطة لموقعك الحالي بعد. يمكنك رؤية كل الخرائط في الإعدادات والمساعدة، مدير الخرائط.",
-"You can download maps any time in Settings and help, Map manager.": "يمكنك تنزيل الخرائط في أي وقت من الإعدادات والمساعدة، مدير الخرائط."
+"You can download maps any time in Settings and help, Map manager.": "يمكنك تنزيل الخرائط في أي وقت من الإعدادات والمساعدة، مدير الخرائط.",
+"\n\nThe app said: ": "\n\nقال التطبيق: ",
+"\n\nReported by a blind person using BlindExplorer, a GPS app for blind people that uses OpenStreetMap ": "\n\nأبلغ عنه شخص كفيف يستخدم BlindExplorer، وهو تطبيق GPS للمكفوفين يستخدم OpenStreetMap ",
+"to announce streets, intersections and places. Accurate data here helps them travel safely. #BlindExplorer": "للإعلان عن الشوارع والتقاطعات والأماكن. البيانات الدقيقة هنا تساعده على التنقل بأمان. #BlindExplorer"
 }

@@ -780,5 +780,8 @@
 "Yes": "Evet",
 "No": "Hayır",
 "There's no map for your current location yet. You can see every map in Settings and help, Map manager.": "Bulunduğunuz yer için henüz bir harita yok. Tüm haritaları Ayarlar ve yardım, Harita yöneticisi bölümünde görebilirsiniz.",
-"You can download maps any time in Settings and help, Map manager.": "Haritaları istediğiniz zaman Ayarlar ve yardım, Harita yöneticisi bölümünden indirebilirsiniz."
+"You can download maps any time in Settings and help, Map manager.": "Haritaları istediğiniz zaman Ayarlar ve yardım, Harita yöneticisi bölümünden indirebilirsiniz.",
+"\n\nThe app said: ": "\n\nUygulamanın söylediği: ",
+"\n\nReported by a blind person using BlindExplorer, a GPS app for blind people that uses OpenStreetMap ": "\n\nOpenStreetMap kullanarak sokakları, kavşakları ve yerleri duyuran, görme engelliler için bir GPS uygulaması olan BlindExplorer'ı kullanan görme engelli bir kişi bildirdi. ",
+"to announce streets, intersections and places. Accurate data here helps them travel safely. #BlindExplorer": "Buradaki doğru veriler güvenle yol almasına yardımcı olur. #BlindExplorer"
 }

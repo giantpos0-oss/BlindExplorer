@@ -780,5 +780,8 @@
 "Yes": "はい",
 "No": "いいえ",
 "There's no map for your current location yet. You can see every map in Settings and help, Map manager.": "現在地の地図はまだありません。すべての地図は、設定とヘルプのマップマネージャーで見られます。",
-"You can download maps any time in Settings and help, Map manager.": "地図は、設定とヘルプのマップマネージャーからいつでもダウンロードできます。"
+"You can download maps any time in Settings and help, Map manager.": "地図は、設定とヘルプのマップマネージャーからいつでもダウンロードできます。",
+"\n\nThe app said: ": "\n\nアプリの読み上げ:",
+"\n\nReported by a blind person using BlindExplorer, a GPS app for blind people that uses OpenStreetMap ": "\n\n視覚障害者向けGPSアプリBlindExplorerを使う視覚障害者からの報告です。このアプリはOpenStreetMapを使って",
+"to announce streets, intersections and places. Accurate data here helps them travel safely. #BlindExplorer": "通り、交差点、場所を読み上げます。ここのデータが正確だと、安全に移動できます。#BlindExplorer"
 }

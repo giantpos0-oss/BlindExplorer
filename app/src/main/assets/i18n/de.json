@@ -780,5 +780,8 @@
 "Yes": "Ja",
 "No": "Nein",
 "There's no map for your current location yet. You can see every map in Settings and help, Map manager.": "Für deinen aktuellen Standort gibt es noch keine Karte. Alle Karten findest du unter Einstellungen und Hilfe, Kartenverwaltung.",
-"You can download maps any time in Settings and help, Map manager.": "Du kannst Karten jederzeit unter Einstellungen und Hilfe, Kartenverwaltung herunterladen."
+"You can download maps any time in Settings and help, Map manager.": "Du kannst Karten jederzeit unter Einstellungen und Hilfe, Kartenverwaltung herunterladen.",
+"\n\nThe app said: ": "\n\nDie App sagte: ",
+"\n\nReported by a blind person using BlindExplorer, a GPS app for blind people that uses OpenStreetMap ": "\n\nGemeldet von einer blinden Person, die BlindExplorer nutzt, eine GPS-App für blinde Menschen, die OpenStreetMap verwendet, ",
+"to announce streets, intersections and places. Accurate data here helps them travel safely. #BlindExplorer": "um Straßen, Kreuzungen und Orte anzusagen. Genaue Daten hier helfen ihr, sicher unterwegs zu sein. #BlindExplorer"
 }
