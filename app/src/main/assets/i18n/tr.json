@@ -783,5 +783,11 @@
 "You can download maps any time in Settings and help, Map manager.": "Haritaları istediğiniz zaman Ayarlar ve yardım, Harita yöneticisi bölümünden indirebilirsiniz.",
 "\n\nThe app said: ": "\n\nUygulamanın söylediği: ",
 "\n\nReported by a blind person using BlindExplorer, a GPS app for blind people that uses OpenStreetMap ": "\n\nOpenStreetMap kullanarak sokakları, kavşakları ve yerleri duyuran, görme engelliler için bir GPS uygulaması olan BlindExplorer'ı kullanan görme engelli bir kişi bildirdi. ",
-"to announce streets, intersections and places. Accurate data here helps them travel safely. #BlindExplorer": "Buradaki doğru veriler güvenle yol almasına yardımcı olur. #BlindExplorer"
+"to announce streets, intersections and places. Accurate data here helps them travel safely. #BlindExplorer": "Buradaki doğru veriler güvenle yol almasına yardımcı olur. #BlindExplorer",
+"Nothing on your maps. Looking it up online.": "Haritalarınızda yok. İnternette aranıyor.",
+"%1$s is on the %2$s map, which you haven't downloaded. Do you want to download it? It's %3$s.": "%1$s, indirmediğiniz %2$s haritasında. İndirmek istiyor musunuz? Boyutu %3$s.",
+"The %1$s map is ready. Search again to find %2$s.": "%1$s haritası hazır. %2$s için yeniden arayın.",
+"%1$s is on the %2$s map, which you haven't downloaded.": "%1$s, indirmediğiniz %2$s haritasında.",
+"%1$s isn't on any BlindExplorer map yet.": "%1$s henüz hiçbir BlindExplorer haritasında yok.",
+"Download a map?": "Harita indirilsin mi?"
 }

@@ -783,5 +783,11 @@
 "You can download maps any time in Settings and help, Map manager.": "يمكنك تنزيل الخرائط في أي وقت من الإعدادات والمساعدة، مدير الخرائط.",
 "\n\nThe app said: ": "\n\nقال التطبيق: ",
 "\n\nReported by a blind person using BlindExplorer, a GPS app for blind people that uses OpenStreetMap ": "\n\nأبلغ عنه شخص كفيف يستخدم BlindExplorer، وهو تطبيق GPS للمكفوفين يستخدم OpenStreetMap ",
-"to announce streets, intersections and places. Accurate data here helps them travel safely. #BlindExplorer": "للإعلان عن الشوارع والتقاطعات والأماكن. البيانات الدقيقة هنا تساعده على التنقل بأمان. #BlindExplorer"
+"to announce streets, intersections and places. Accurate data here helps them travel safely. #BlindExplorer": "للإعلان عن الشوارع والتقاطعات والأماكن. البيانات الدقيقة هنا تساعده على التنقل بأمان. #BlindExplorer",
+"Nothing on your maps. Looking it up online.": "ليس على خرائطك. جارٍ البحث عبر الإنترنت.",
+"%1$s is on the %2$s map, which you haven't downloaded. Do you want to download it? It's %3$s.": "%1$s على خريطة %2$s، التي لم تنزّلها. هل تريد تنزيلها؟ حجمها %3$s.",
+"The %1$s map is ready. Search again to find %2$s.": "خريطة %1$s جاهزة. ابحث مرة أخرى للعثور على %2$s.",
+"%1$s is on the %2$s map, which you haven't downloaded.": "%1$s على خريطة %2$s، التي لم تنزّلها.",
+"%1$s isn't on any BlindExplorer map yet.": "%1$s ليس على أي خريطة من خرائط BlindExplorer بعد.",
+"Download a map?": "تنزيل خريطة؟"
 }

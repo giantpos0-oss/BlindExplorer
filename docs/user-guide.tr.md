@@ -133,6 +133,8 @@ Tek alan olan Adres veya yer adı alanına bir adres veya yer adı yazın, sonra
 
 in veya virgül de gerekmez: Migros Yenişehir veya Atatürk Caddesi 12 Mersin 33010 de çalışır. Sondaki il, posta kodu veya ülke dikkate alınmaz, biraz farklı yazılmış bir yer adı yine bulunur ve tek başına bir şehir adı sizi merkezine götürür. ABD'de evleri haritada olmayan bir sokaktaki adres, Nüfus Sayım Bürosu'nun numara aralıklarından hesaplanır ve birkaç ev kayabilir. ABD'de bir yer adı, postası o yere giden her yeri kapsar; kendi sınırlarının dışında kalsa bile.
 
+Okunduğu gibi yazılan sokak adları da bulunur. Haritalarınızda hiçbir şey eşleşmezse BlindExplorer adresi veya yeri internette arar. Haritalarınızdan birindeyse, haritadaki doğru adıyla orada bulursunuz. İndirmediğiniz bir haritadaysa, BlindExplorer hangisi olduğunu söyler ve indirmek isteyip istemediğinizi sorar; hazır olduğunda yeniden arayın. Yalnızca yazdığınız ve yaklaşık konumunuz, Komoot'un işlettiği bir OpenStreetMap araması olan Photon'a gönderilir ve yalnızca haritalarınız hiçbir şey bulamadığında.
+
 Listelerdeki, arama sonuçlarındaki, Favorilerdeki ve Yakındaki yerlerdeki uzaklıklar, BlindExplorer'ın izleyeceği rota boyunca gerçek uzaklıktır: araçla gidiyorsanız veya ulaşım modunuz Araçla ise yol üzerinden, örneğin yol üzerinden 19 kilometre, ve yürürken yollar boyunca, örneğin yürüyerek 1,9 kilometre. Bunları liste göründükten hemen sonra tek tek hesaplar; o zamana kadar veya rota olmayan yerlerde kuş uçuşu uzaklığı verir, örneğin kuş uçuşu 13 kilometre.
 
 Rehberliği başlattığınızda BlindExplorer sizi Etkin rota sekmesine götürür; bu sekme rehberlik bitene kadar sol altta Keşfet sekmesinin yerini alır.

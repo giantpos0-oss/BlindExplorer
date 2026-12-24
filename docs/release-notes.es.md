@@ -7,6 +7,8 @@ Las versiones anteriores a la 0.12.21 están en las notas de la versión en ingl
 - Si abres BlindExplorer sin mapas, encuentra dónde estás y pregunta si quieres descargar el mapa de tu ubicación actual. Elige Sí y se descarga.
 - Mapas sin conexión ahora se llama Gestor de mapas y es el primer botón de la pestaña Ajustes y ayuda.
 - Puedes descargar varios mapas a la vez, y el avance de cada uno aparece debajo de tus mapas.
+- La búsqueda encuentra nombres de calles escritos como suenan, como Ashly Road por Ashley Road.
+- Si nada de tus mapas coincide, BlindExplorer lo busca en internet. Si está en un mapa que no has descargado, te dice cuál y ofrece descargarlo.
 
 ## Version 0.16.5
 

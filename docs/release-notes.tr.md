@@ -7,6 +7,8 @@
 - BlindExplorer'ı haritasız açtığınızda nerede olduğunuzu bulur ve bulunduğunuz yerin haritasını indirmek isteyip istemediğinizi sorar. Evet'i seçin, indirme başlar.
 - Çevrimdışı haritalar artık Harita yöneticisi adını taşıyor ve Ayarlar ve yardım sekmesindeki ilk düğme.
 - Aynı anda birden fazla harita indirebilirsiniz; her birinin ilerlemesi haritalarınızın altında listelenir.
+- Arama, okunduğu gibi yazılan sokak adlarını da bulur.
+- Haritalarınızda hiçbir şey eşleşmezse BlindExplorer internette arar. İndirmediğiniz bir haritadaysa, hangisi olduğunu söyler ve indirmeyi önerir.
 
 ## Version 0.16.5
 

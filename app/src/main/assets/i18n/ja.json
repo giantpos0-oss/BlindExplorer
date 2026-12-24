@@ -783,5 +783,11 @@
 "You can download maps any time in Settings and help, Map manager.": "地図は、設定とヘルプのマップマネージャーからいつでもダウンロードできます。",
 "\n\nThe app said: ": "\n\nアプリの読み上げ:",
 "\n\nReported by a blind person using BlindExplorer, a GPS app for blind people that uses OpenStreetMap ": "\n\n視覚障害者向けGPSアプリBlindExplorerを使う視覚障害者からの報告です。このアプリはOpenStreetMapを使って",
-"to announce streets, intersections and places. Accurate data here helps them travel safely. #BlindExplorer": "通り、交差点、場所を読み上げます。ここのデータが正確だと、安全に移動できます。#BlindExplorer"
+"to announce streets, intersections and places. Accurate data here helps them travel safely. #BlindExplorer": "通り、交差点、場所を読み上げます。ここのデータが正確だと、安全に移動できます。#BlindExplorer",
+"Nothing on your maps. Looking it up online.": "ダウンロード済みの地図にはありません。オンラインで調べています。",
+"%1$s is on the %2$s map, which you haven't downloaded. Do you want to download it? It's %3$s.": "%1$sは%2$sの地図にありますが、その地図はダウンロードされていません。ダウンロードしますか？サイズは%3$sです。",
+"The %1$s map is ready. Search again to find %2$s.": "%1$sの地図の準備ができました。もう一度検索すると%2$sが見つかります。",
+"%1$s is on the %2$s map, which you haven't downloaded.": "%1$sは%2$sの地図にありますが、その地図はダウンロードされていません。",
+"%1$s isn't on any BlindExplorer map yet.": "%1$sは、まだどのBlindExplorerの地図にもありません。",
+"Download a map?": "地図をダウンロードしますか？"
 }

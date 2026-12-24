@@ -5,6 +5,8 @@
 - When you open BlindExplorer with no maps, it finds where you are and asks whether to download the map for your current location. Choose Yes and it downloads.
 - Offline maps is now called Map manager, and it's the first button on the Settings and help tab.
 - You can download several maps at once, and each one's progress is listed under your maps.
+- Search finds street names spelled the way they sound, like Ashly Road for Ashley Road.
+- When nothing on your maps matches, BlindExplorer looks it up online. If it's on a map you haven't downloaded, it tells you which and offers to download it.
 
 ## Version 0.16.5
 

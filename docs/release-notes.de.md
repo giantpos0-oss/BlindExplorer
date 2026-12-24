@@ -7,6 +7,8 @@ Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.m
 - Wenn du BlindExplorer ohne Karten öffnest, ermittelt es deinen Standort und fragt, ob es die Karte dafür herunterladen soll. Wähle Ja, und der Download beginnt.
 - Offline-Karten heißt jetzt Kartenverwaltung und ist die erste Taste im Tab Einstellungen und Hilfe.
 - Du kannst mehrere Karten gleichzeitig herunterladen, und der Fortschritt jeder Karte steht unter deinen Karten.
+- Die Suche findet Straßennamen, die so geschrieben sind, wie sie klingen.
+- Wenn auf deinen Karten nichts passt, sucht BlindExplorer online. Liegt es auf einer Karte, die du nicht hast, sagt es, auf welcher, und bietet an, sie herunterzuladen.
 
 ## Version 0.16.5
 

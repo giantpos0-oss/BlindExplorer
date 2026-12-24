@@ -29,7 +29,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 object FirstMap {
     /** Already checked since BlindExplorer started. */
     private var checked = false
-    val offer = mutableStateOf<RegionInfo?>(null)
+    /** A map to offer, with the question to ask and what to say once it's downloaded. */
+    data class Offer(val map: RegionInfo, val question: String? = null, val done: String? = null)
+    val offer = mutableStateOf<Offer?>(null)
 
     /** The smallest published map around [p]: boxes overlap near borders. */
     fun mapFor(catalog: List<RegionInfo>, p: com.willwalsh.treker.data.LatLon) =
@@ -45,7 +47,7 @@ object FirstMap {
         if (catalog.isEmpty() || Offline.installed.isNotEmpty() || Regions.progress.isNotEmpty()) return
         val map = mapFor(catalog, here)
         if (map == null) app.speaker.say(tr("There's no map for your current location yet. You can see every map in Settings and help, Map manager."), true)
-        else offer.value = map
+        else offer.value = Offer(map)
     }
 }
 
@@ -53,13 +55,14 @@ object FirstMap {
 fun FirstMapPrompt() {
     val app = LocalContext.current.applicationContext as TrekerApp
     LaunchedEffect(Unit) { FirstMap.check(app) }
-    val map = FirstMap.offer.value ?: return
+    val o = FirstMap.offer.value ?: return
+    val map = o.map
     val close = { FirstMap.offer.value = null }
     AlertDialog(
         onDismissRequest = close,
-        title = { Text(tr("No map yet"), modifier = Modifier.semantics { heading() }) },
+        title = { Text(if (o.question == null) tr("No map yet") else tr("Download a map?"), modifier = Modifier.semantics { heading() }) },
         text = {
-            Text(tr("Do you want to download the map for your current location, %1\$s? It's %2\$s.", map.name, Regions.sizeWords(map.totalSize)), fontSize = 18.sp)
+            Text(o.question ?: tr("Do you want to download the map for your current location, %1\$s? It's %2\$s.", map.name, Regions.sizeWords(map.totalSize)), fontSize = 18.sp)
         },
         confirmButton = {
             TextButton(onClick = {
@@ -68,7 +71,7 @@ fun FirstMapPrompt() {
                 app.scope.launch {
                     try {
                         Regions.download(map)
-                        app.speaker.say(tr("The %1\$s map is ready.", map.name), true)
+                        app.speaker.say(o.done ?: tr("The %1\$s map is ready.", map.name), true)
                     } catch (e: Exception) {
                         app.speaker.say(tr("The %1\$s map didn't download: %2\$s", map.name, e.message), true)
                     }

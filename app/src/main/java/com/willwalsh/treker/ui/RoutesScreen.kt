@@ -64,14 +64,16 @@ fun RoutesScreen() {
         RouteSearch.note.value = tr("Searching.")
         scope.launch {
             val here = app.location.fix.value?.pos
-            val list = try {
-                Offline.search(q, here)
+            val r = try {
+                FindAnywhere.search(q, here) { RouteSearch.note.value = tr("Nothing on your maps. Looking it up online.") }
             } catch (e: Exception) {
                 RouteSearch.note.value = e.message ?: tr("Search didn't work."); searching = false
                 app.speaker.say(RouteSearch.note.value, true); return@launch
             }
+            val list = r.places
+            val note = r.note
             RouteSearch.results.value = list
-            RouteSearch.note.value = if (list.isEmpty()) tr("Nothing found for %1\$s.", q) else tr("%1\$s results.", list.size)
+            RouteSearch.note.value = note ?: if (list.isEmpty()) tr("Nothing found for %1\$s.", q) else tr("%1\$s results.", list.size)
             searching = false
             app.speaker.say(RouteSearch.note.value, true)
         }

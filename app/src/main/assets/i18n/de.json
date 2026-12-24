@@ -783,5 +783,11 @@
 "You can download maps any time in Settings and help, Map manager.": "Du kannst Karten jederzeit unter Einstellungen und Hilfe, Kartenverwaltung herunterladen.",
 "\n\nThe app said: ": "\n\nDie App sagte: ",
 "\n\nReported by a blind person using BlindExplorer, a GPS app for blind people that uses OpenStreetMap ": "\n\nGemeldet von einer blinden Person, die BlindExplorer nutzt, eine GPS-App für blinde Menschen, die OpenStreetMap verwendet, ",
-"to announce streets, intersections and places. Accurate data here helps them travel safely. #BlindExplorer": "um Straßen, Kreuzungen und Orte anzusagen. Genaue Daten hier helfen ihr, sicher unterwegs zu sein. #BlindExplorer"
+"to announce streets, intersections and places. Accurate data here helps them travel safely. #BlindExplorer": "um Straßen, Kreuzungen und Orte anzusagen. Genaue Daten hier helfen ihr, sicher unterwegs zu sein. #BlindExplorer",
+"Nothing on your maps. Looking it up online.": "Nicht auf deinen Karten. Suche online.",
+"%1$s is on the %2$s map, which you haven't downloaded. Do you want to download it? It's %3$s.": "%1$s liegt auf der Karte %2$s, die du nicht heruntergeladen hast. Möchtest du sie herunterladen? Sie ist %3$s groß.",
+"The %1$s map is ready. Search again to find %2$s.": "Die Karte %1$s ist bereit. Suche noch einmal, um %2$s zu finden.",
+"%1$s is on the %2$s map, which you haven't downloaded.": "%1$s liegt auf der Karte %2$s, die du nicht heruntergeladen hast.",
+"%1$s isn't on any BlindExplorer map yet.": "%1$s ist noch auf keiner BlindExplorer-Karte.",
+"Download a map?": "Eine Karte herunterladen?"
 }

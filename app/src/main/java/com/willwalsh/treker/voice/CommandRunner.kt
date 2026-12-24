@@ -153,7 +153,11 @@ class CommandRunner(private val app: TrekerApp) {
 
     private suspend fun locate(target: String, nearest: Boolean, here: com.willwalsh.treker.data.LatLon, intent: Intent, mode: String?): Place? {
         if (isAddress(target)) {
-            return address(target, here) ?: run { say(tr("I couldn't find the address %1\$s. Try saying it again, with the street name clearly.", target)); null }
+            address(target, here)?.let { return it }
+            // Not on your maps as said: looked up online, which also offers the map it's on when you don't have it.
+            val r = runCatching { com.willwalsh.treker.ui.FindAnywhere.search(target, here) }.getOrNull()
+            r?.places?.let { p -> p.firstOrNull { it.kind.startsWith(tr("Address")) } ?: p.firstOrNull() }?.let { return it }
+            say(r?.note ?: tr("I couldn't find the address %1\$s. Try saying it again, with the street name clearly.", target)); return null
         }
         resolve(target, nearest, here)?.let { return it }
         val c = candidates(target, here)
