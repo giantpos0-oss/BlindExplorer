@@ -10,7 +10,7 @@ class VoiceCommandTest {
 
     @Test fun directionsAreFlexible() {
         assertEquals(Command.Navigate("motorized", "gas station", true), p("Get me driving directions to the nearest gas station"))
-        assertEquals(Command.Navigate("pedestrian", "2416 brazos street", false), p("Get walking directions to 2400 Elm Street"))
+        assertEquals(Command.Navigate("pedestrian", "2400 elm street", false), p("Get walking directions to 2400 Elm Street"))
         assertEquals(Command.Navigate("motorized", "pharmacy", true), p("take me to a pharmacy by car"))
         assertEquals(Command.Navigate("warmer", "bus stop", true), p("getting warmer to the nearest bus stop"))
         assertEquals(Command.Navigate(null, "back to basics cafe", false), p("go to Back to Basics Cafe"))
