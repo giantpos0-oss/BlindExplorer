@@ -1,8 +1,12 @@
 # BlindExplorer release notes
 
+## Version 0.16.5
+
+- Internal changes and bug fixes.
+
 ## Version 0.16.4
 
-- The examples in Help and settings, voice help and the user guide now use made-up addresses.
+- Internal changes and bug fixes.
 
 ## Version 0.16.3
 
