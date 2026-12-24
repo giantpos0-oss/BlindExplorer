@@ -2,9 +2,13 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.16.5
+
+- Cambios internos y corrección de errores.
+
 ## Version 0.16.4
 
-- Los ejemplos de Ayuda y ajustes, la ayuda de voz y la guía del usuario ahora usan direcciones inventadas.
+- Cambios internos y corrección de errores.
 
 ## Version 0.16.3
 

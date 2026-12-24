@@ -106,7 +106,7 @@ object Offline {
         if (list.isEmpty()) throw NoMapForHere()
         val q = tidyQuery(query)
         inTown(q, list)?.let { return@withContext it }
-        // "Home Depot Newington", "387 Beach Road Eliot": a town at the end, with nothing before it to say so.
+        // "Home Depot Newington", "12 Elm Street Kittery": a town at the end, with nothing before it to say so.
         trailingTown(q, list)?.let { return@withContext it }
         // The map you're in first, then the others; nearest first across all of them.
         val here = near?.let { regionFor(it) }
@@ -174,7 +174,7 @@ object Offline {
         return searchIn(what, b, list).ifEmpty { null }
     }
 
-    /** "Home Depot Newington" or "387 Beach Road Eliot": the last one to three words, if a map has a town by that name. */
+    /** "Home Depot Newington" or "12 Elm Street Kittery": the last one to three words, if a map has a town by that name. */
     private fun trailingTown(query: String, list: List<RegionDb>): List<Place>? {
         val words = query.split(Regex("\\s+")).filter { it.isNotBlank() }
         for (k in 3 downTo 1) {

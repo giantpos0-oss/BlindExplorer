@@ -2,9 +2,13 @@
 
 0.15.0'dan önceki sürümler İngilizce sürüm notlarındadır, release-notes.md.
 
+## Version 0.16.5
+
+- Dahili değişiklikler ve hata düzeltmeleri.
+
 ## Version 0.16.4
 
-- Yardım ve ayarlar, sesli yardım ve kullanım kılavuzundaki örnekler artık uydurma adresler kullanıyor.
+- Dahili değişiklikler ve hata düzeltmeleri.
 
 ## Version 0.16.3
 

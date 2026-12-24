@@ -1,8 +1,12 @@
 # BlindExplorer release notes
 
+## Version 0.16.5
+
+- Internal changes and bug fixes.
+
 ## Version 0.16.4
 
-- The examples in Help and settings, voice help and the user guide now use made-up addresses.
+- Internal changes and bug fixes.
 
 ## Version 0.16.3
 
@@ -10,7 +14,7 @@
 
 ## Version 0.16.2
 
-- Search finds a place or address with the town at the end and no in or comma, like Home Depot Newington, or 387 Beach Road Eliot Maine 03903. A state, zip code or country at the end is ignored, a town spelled a little differently is still found, and a town on its own takes you to its middle. Thanks to Douglas.
+- Search finds a place or address with the town at the end and no in or comma, like Home Depot Newington, or 12 Elm Street Kittery Maine 03904. A state, zip code or country at the end is ignored, a town spelled a little differently is still found, and a town on its own takes you to its middle. Thanks to Douglas.
 - In the US, an address on a street nobody has mapped house by house is now found, placed from the Census house number ranges.
 
 ## Version 0.16.1
@@ -215,7 +219,7 @@
 
 ## Version 0.8.2
 
-- Voice control finds street addresses by voice. Spoken house numbers, like sixteen oh nine Malibu Bay Court, become 1609 Malibu Bay Court, and a house number and street is looked up only as an address, never as a business.
+- Voice control finds street addresses by voice. Spoken house numbers, like fifteen oh five Lakeview Court, become 1505 Lakeview Court, and a house number and street is looked up only as an address, never as a business.
 - Travel mode on the Explore tab is now one button that says the current mode; each tap moves to the next one and says it.
 - Voice control now listens through the phone's own microphone without the phone's speech processing, and never through a Bluetooth headset's microphone, to keep TalkBack and SandFly from lagging.
 

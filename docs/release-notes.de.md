@@ -2,9 +2,13 @@
 
 Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.md.
 
+## Version 0.16.5
+
+- Interne Änderungen und Fehlerbehebungen.
+
 ## Version 0.16.4
 
-- Die Beispiele in Hilfe und Einstellungen, in der Sprachhilfe und im Benutzerhandbuch verwenden jetzt erfundene Adressen.
+- Interne Änderungen und Fehlerbehebungen.
 
 ## Version 0.16.3
 

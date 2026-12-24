@@ -119,8 +119,8 @@ object CommandParser {
         "eighty" to 80, "ninety" to 90)
 
     /**
-     * House numbers said in words become digits, the way people say them: "sixteen oh nine Malibu Bay
-     * Court" and "one six zero nine" are 1609, "twelve thirty four" is 1234, "two hundred twelve" is 212,
+     * House numbers said in words become digits, the way people say them: "fifteen oh five Lakeview
+     * Court" is 1505, "one six zero nine" is 1609, "twelve thirty four" is 1234, "two hundred twelve" is 212,
      * and "16 09" is 1609. Only a number at the start, or after "to" or "at", and followed by a street name.
      */
     fun houseNumbers(t: String): String {
@@ -242,7 +242,7 @@ object CommandParser {
             return Command.ListenLonger(true)
         if (has("(listen|wait) (less|shorter|less long)", "stop waiting so long")) return Command.ListenLonger(false)
 
-        // Finding the door: "I'm looking for Pulido's, help me find the door", "find the entrance to 104 Ranch House Road".
+        // Finding the door: "I'm looking for Pulido's, help me find the door", "find the entrance to 350 Pine Road".
         if (has("(find|show me|where is|where's|locate|help me find|help me with)( the| a)? (front )?(door|entrance|way in)", "find the sign")) {
             val after = Regex("\\b(?:door|entrance|way in|sign)\\s+(?:to|for|of|at|into)\\s+(?:the\\s+)?(.+)$").find(t)?.groupValues?.get(1)
             val before = Regex("^(?:i am |i'm |im |we are |we're )?(?:looking for|trying to find|going to|at|here at|outside)\\s+(?:the\\s+)?(.+?)\\s+(?:and\\s+)?(?:can you\\s+)?(?:help me|please|now)?\\s*(?:find|locate|show me)").find(t)?.groupValues?.get(1)
