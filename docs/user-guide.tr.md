@@ -14,7 +14,7 @@ Ekranın altında soldan sağa beş sekme vardır: Keşfet, Harita gezinme, Nere
 
 BlindExplorer'ı ilk açtığınızda konumunuzu kullanmak ve bildirim göstermek için izin ister. İkisine de izin verin.
 
-Ardından bölgenizin haritasını indirin. Ayarlar ve yardım sekmesine gidin, Çevrimdışı haritalar'ı bulun ve bulunduğunuz yeri kapsadığını söyleyen haritayı seçin. Haritalar büyüktür, Wi-Fi kullanın. İndirme sürerken telefonunuzu kullanmaya devam edebilirsiniz ve BlindExplorer harita hazır olduğunda söyler. Bulunduğunuz yer için harita yoksa Keşfet sekmesi bunu söyler ve Çevrimdışı haritayı al düğmesi sunar.
+Ardından bölgenizin haritasını indirin. Ayarlar ve yardım sekmesine gidin, Harita yöneticisini bulun ve bulunduğunuz yeri kapsadığını söyleyen haritayı seçin. Haritalar büyüktür, Wi-Fi kullanın. İndirme sürerken telefonunuzu kullanmaya devam edebilirsiniz ve BlindExplorer harita hazır olduğunda söyler. Bulunduğunuz yer için harita yoksa Keşfet sekmesi bunu söyler ve Çevrimdışı haritayı al düğmesi sunar.
 
 En hızlı yol: BlindExplorer'ı hiç harita indirmeden açtığınızda, nerede olduğunuzu bulur ve haritanın adı ve boyutuyla birlikte Bulunduğunuz yerin haritasını indirmek istiyor musunuz? diye sorar. İndirmek için Evet'i, daha sonra kendiniz bir harita seçmek için Hayır'ı seçin. Bir haritanız olana kadar BlindExplorer'ı her açtığınızda sorar. Bulunduğunuz yer için henüz harita yoksa bunu söyler.
 
@@ -441,7 +441,9 @@ Sallama ve Çevre Asası: Neredeyim için sallama açık veya kapalı, ne kadar 
 
 Yedekle ve geri yükle: favorilerinizi, ayarlarınızı ve harita bildirimleriyle düzeltmelerinizi, telefonunuzun depolama alanı veya Google Drive gibi istediğiniz yerde tek bir dosyaya kaydeder. Çevrimdışı haritaları dahil et açıkken indirdiğiniz haritalar da yedeğe girer. Bir yedek dosyasından geri yükle, yedeğin favorilerini sizinkilere ekler ve ayarlarınızı değiştirir. Yeni bir telefona geçmek için kullanın.
 
-Çevrimdışı haritalar: haritaları indirin, güncelleyin ve silin. Her ABD eyaleti, Washington D.C., Porto Riko ve ABD Virjin Adaları; Birleşik Krallık'ta İngiltere'nin her kontluğu ile İskoçya ve Galler; Lübnan; Panama; Almanya'nın 16 eyaleti; Türkiye, tüm ülke için tek harita; ve sekiz bölgede Japonya için haritalar vardır. Türkiye'de sokaklar ve yerler haritadaki gibi Türkçe adlandırılır. İndirdiğiniz haritalar önce, alfabetik sırayla gelir. Altında diğer tüm haritalar ülkelere göre gruplanır, her ülke için bir düğme vardır, örneğin Turkey genişlet, 1 harita. Ülke ve harita adları bu listede İngilizcedir. Sayfanın üstünde Harita güncellemelerini denetle ve başlangıçta açık olan Haritaları Wi-Fi'de otomatik güncelle anahtarı vardır.
+Harita yöneticisi: haritaları indirin, güncelleyin ve silin. Her ABD eyaleti, Washington D.C., Porto Riko ve ABD Virjin Adaları; Birleşik Krallık'ta İngiltere'nin her kontluğu ile İskoçya ve Galler; Lübnan; Panama; Almanya'nın 16 eyaleti; Türkiye, tüm ülke için tek harita; ve sekiz bölgede Japonya için haritalar vardır. Türkiye'de sokaklar ve yerler haritadaki gibi Türkçe adlandırılır. İndirdiğiniz haritalar önce, alfabetik sırayla gelir. Altında diğer tüm haritalar ülkelere göre gruplanır, her ülke için bir düğme vardır, örneğin Turkey genişlet, 1 harita. Ülke ve harita adları bu listede İngilizcedir. Sayfanın üstünde Harita güncellemelerini denetle ve başlangıçta açık olan Haritaları Wi-Fi'de otomatik güncelle anahtarı vardır.
+
+Harita yöneticisi ilk düğmedir. Aynı anda birden fazla harita indirebilirsiniz: her birini başlatın, diğerleriyle birlikte iner. İnmekte olan haritalar, haritalarınızın altında, ilerlemesiyle birlikte listelenir, örneğin Texas indiriliyor, yüzde 40.
 
 BlindExplorer ayrıca haritalarınızın daha yeni sürümlerini altı saatte bir ve başladığında, kapalıyken bile denetler. Wi-Fi'de, Haritaları Wi-Fi'de otomatik güncelle açıksa onları kendisi indirir. Haritalar her ay ve bazen bir şey düzeltildiğinde arada yeniden oluşturulur.
 

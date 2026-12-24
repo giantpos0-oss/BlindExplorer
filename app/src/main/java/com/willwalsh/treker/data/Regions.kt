@@ -80,7 +80,7 @@ object Regions {
     suspend fun updateInstalled(unmetered: Boolean, say: (String) -> Unit) {
         val newer = runCatching { loadCatalog() }.getOrDefault(emptyList()).filter { hasUpdate(it) }
         for (r in newer) {
-            if (!unmetered) { say(tr("A newer %1\$s map is ready. Update it on Wi-Fi, or in Settings and help, Offline maps.", r.name)); continue }
+            if (!unmetered) { say(tr("A newer %1\$s map is ready. Update it on Wi-Fi, or in Settings and help, Map manager.", r.name)); continue }
             say(tr("Updating the %1\$s map. You can keep using BlindExplorer.", r.name))
             runCatching { download(r) }
                 .onSuccess { say(tr("The %1\$s map is updated.", r.name)) }

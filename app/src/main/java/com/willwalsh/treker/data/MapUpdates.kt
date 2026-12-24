@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Map updates, in the background: every six hours BlindExplorer checks for newer builds of the maps you
  * have, even when it's closed. On Wi-Fi, with Update maps automatically on, it downloads them; otherwise,
- * and in any case once they're done, a notification says so. Tap it for Offline maps.
+ * and in any case once they're done, a notification says so. Tap it for Map manager.
  */
 object MapUpdates {
     const val EXTRA_OPEN_MAPS = "open_offline_maps"
@@ -80,7 +80,7 @@ object MapUpdates {
         val names = newer.joinToString(", ") { it.name }
         if (!unmetered || !app.settings.autoUpdateMaps) {
             notify(context, tr("Map update ready: %1\$s", names),
-                tr("Newer maps are ready: %1\$s. Tap to update them in Offline maps", names) + if (!unmetered) tr(", ideally on Wi-Fi.") else ".")
+                tr("Newer maps are ready: %1\$s. Tap to update them in Map manager", names) + if (!unmetered) tr(", ideally on Wi-Fi.") else ".")
             return
         }
         val done = ArrayList<String>()
@@ -90,8 +90,8 @@ object MapUpdates {
             runCatching { Regions.download(r) }.onSuccess { done.add(r.name); com.willwalsh.treker.diag.AppLog.i("Maps", "Updated ${r.name}") }.onFailure { failed.add(r.name); com.willwalsh.treker.diag.AppLog.e("Maps", "Update failed: ${r.name}", it) }
         }
         if (done.isNotEmpty()) notify(context, tr("Maps updated: %1\$s", done.joinToString(", ")),
-            tr("Updated: %1\$s.", done.joinToString(", ")) + if (failed.isNotEmpty()) tr(" Didn't update: %1\$s; tap to try in Offline maps.", failed.joinToString(", ")) else "")
-        else if (failed.isNotEmpty()) notify(context, tr("Map update didn't finish"), tr("Didn't update: %1\$s. Tap to try in Offline maps.", failed.joinToString(", ")))
+            tr("Updated: %1\$s.", done.joinToString(", ")) + if (failed.isNotEmpty()) tr(" Didn't update: %1\$s; tap to try in Map manager.", failed.joinToString(", ")) else "")
+        else if (failed.isNotEmpty()) notify(context, tr("Map update didn't finish"), tr("Didn't update: %1\$s. Tap to try in Map manager.", failed.joinToString(", ")))
     }
 }
 

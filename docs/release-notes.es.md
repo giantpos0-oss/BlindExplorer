@@ -5,6 +5,8 @@ Las versiones anteriores a la 0.12.21 están en las notas de la versión en ingl
 ## Version 0.16.6
 
 - Si abres BlindExplorer sin mapas, encuentra dónde estás y pregunta si quieres descargar el mapa de tu ubicación actual. Elige Sí y se descarga.
+- Mapas sin conexión ahora se llama Gestor de mapas y es el primer botón de la pestaña Ajustes y ayuda.
+- Puedes descargar varios mapas a la vez, y el avance de cada uno aparece debajo de tus mapas.
 
 ## Version 0.16.5
 

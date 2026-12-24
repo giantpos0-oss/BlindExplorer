@@ -44,7 +44,7 @@ object FirstMap {
         val catalog = Regions.catalog.value.ifEmpty { Regions.loadCatalog() }
         if (catalog.isEmpty() || Offline.installed.isNotEmpty() || Regions.progress.isNotEmpty()) return
         val map = mapFor(catalog, here)
-        if (map == null) app.speaker.say(tr("There's no map for your current location yet. You can see every map in Settings and help, Offline maps."), true)
+        if (map == null) app.speaker.say(tr("There's no map for your current location yet. You can see every map in Settings and help, Map manager."), true)
         else offer.value = map
     }
 }
@@ -78,7 +78,7 @@ fun FirstMapPrompt() {
         dismissButton = {
             TextButton(onClick = {
                 close()
-                app.speaker.say(tr("You can download maps any time in Settings and help, Offline maps."), true)
+                app.speaker.say(tr("You can download maps any time in Settings and help, Map manager."), true)
             }) { Text(tr("No"), fontSize = 18.sp) }
         },
     )

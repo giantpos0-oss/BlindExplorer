@@ -66,7 +66,7 @@ class VirtualWalker(private val app: TrekerApp) {
     suspend fun startAt(start: LatLon, label: String? = null) {
         say(tr("Loading streets."))
         val a = StreetMap.around(start, 900.0)
-        if (a == null) { say(tr("There's no offline map here. Download one in Settings and help, under Offline maps.")); return }
+        if (a == null) { say(tr("There's no offline map here. Download one in Settings and help, under Map manager.")); return }
         area = a
         val n = a.nearestNode(start)
         if (n == null) { say(tr("No streets found here.")); return }

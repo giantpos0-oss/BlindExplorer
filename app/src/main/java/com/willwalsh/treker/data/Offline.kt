@@ -7,7 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-class NoMapForHere : Exception(tr("No offline map covers this spot. Download the map for this area in Settings and help, under Offline maps."))
+class NoMapForHere : Exception(tr("No offline map covers this spot. Download the map for this area in Settings and help, under Map manager."))
 
 /**
  * BlindExplorer's offline map: every downloaded region, opened once and kept open.

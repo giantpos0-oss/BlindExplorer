@@ -68,7 +68,7 @@ fun HelpSettingsScreen() {
                 BigButton(tr("Open release notes in browser")) { open("$REPO/" + com.willwalsh.treker.I18n.doc("release-notes")) }
                 Text(tr("BlindExplorer version %1\$s", BuildConfig.VERSION_NAME), fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
                 Heading(tr("Settings"))
-                for (p in listOf(Page.VOICE, Page.SPEECH, Page.ANNOUNCEMENTS, Page.ROUTES, Page.UNITS, Page.ACCURACY, Page.GESTURES, Page.GLASSES, Page.MAPS, Page.REPORTS, Page.BACKUP, Page.UPDATES).filter { !(BuildConfig.PLAY && it == Page.UPDATES) && !(!BuildConfig.PLAY && it == Page.GLASSES) }) {
+                for (p in listOf(Page.MAPS, Page.VOICE, Page.SPEECH, Page.ANNOUNCEMENTS, Page.ROUTES, Page.UNITS, Page.ACCURACY, Page.GESTURES, Page.GLASSES, Page.REPORTS, Page.BACKUP, Page.UPDATES).filter { !(BuildConfig.PLAY && it == Page.UPDATES) && !(!BuildConfig.PLAY && it == Page.GLASSES) }) {
                     BigButton(p.title) { AppNav.openPage(p) }
                 }
                 Heading(tr("Help"))

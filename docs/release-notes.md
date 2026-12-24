@@ -3,6 +3,8 @@
 ## Version 0.16.6
 
 - When you open BlindExplorer with no maps, it finds where you are and asks whether to download the map for your current location. Choose Yes and it downloads.
+- Offline maps is now called Map manager, and it's the first button on the Settings and help tab.
+- You can download several maps at once, and each one's progress is listed under your maps.
 
 ## Version 0.16.5
 

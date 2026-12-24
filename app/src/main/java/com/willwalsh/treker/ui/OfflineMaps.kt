@@ -63,6 +63,11 @@ fun OfflineMapsSection() {
         }
     }
 
+    // Maps downloading now, any number at once, each with its own progress, wherever they are in the list below.
+    for (r in catalog.filter { Regions.progress[it.id] != null && !Regions.isInstalled(it.id) }) {
+        Text(tr("Downloading %1\$s, %2\$s percent", r.name, ((Regions.progress[r.id] ?: 0f) * 100).toInt()), fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+    }
+
     // Then every other map, by country: each country is one button that expands to its maps, in
     // alphabetical order, and collapses again, so the list never runs to a hundred buttons.
     val ids = installed.map { it.id }.toSet()
