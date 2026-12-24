@@ -774,5 +774,11 @@
 "west-southwest": "Westsüdwest",
 "zip code": "Postleitzahl",
 "Meters and miles": "Meter und Meilen",
-"Announce places you pass within": "Orte, an denen du vorbeikommst, ansagen im Umkreis von"
+"Announce places you pass within": "Orte, an denen du vorbeikommst, ansagen im Umkreis von",
+"No map yet": "Noch keine Karte",
+"Do you want to download the map for your current location, %1$s? It's %2$s.": "Möchtest du die Karte für deinen aktuellen Standort herunterladen, %1$s? Sie ist %2$s groß.",
+"Yes": "Ja",
+"No": "Nein",
+"There's no map for your current location yet. You can see every map in Settings and help, Offline maps.": "Für deinen aktuellen Standort gibt es noch keine Karte. Alle Karten findest du unter Einstellungen und Hilfe, Offline-Karten.",
+"You can download maps any time in Settings and help, Offline maps.": "Du kannst Karten jederzeit unter Einstellungen und Hilfe, Offline-Karten herunterladen."
 }

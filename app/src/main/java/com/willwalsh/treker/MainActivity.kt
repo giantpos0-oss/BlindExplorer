@@ -189,6 +189,7 @@ private fun AppRoot() {
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
+            com.willwalsh.treker.ui.FirstMapPrompt()
             AppNav.report.value?.let { req -> ReportDialog(req) { AppNav.report.value = null } }
             AppNav.rename.value?.let { p -> com.willwalsh.treker.ui.RenameDialog(p) { AppNav.rename.value = null } }
             AppNav.hours.value?.let { p -> com.willwalsh.treker.ui.HoursDialog(p) { AppNav.hours.value = null } }

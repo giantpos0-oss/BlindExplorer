@@ -16,6 +16,8 @@ BlindExplorer'ı ilk açtığınızda konumunuzu kullanmak ve bildirim gösterme
 
 Ardından bölgenizin haritasını indirin. Ayarlar ve yardım sekmesine gidin, Çevrimdışı haritalar'ı bulun ve bulunduğunuz yeri kapsadığını söyleyen haritayı seçin. Haritalar büyüktür, Wi-Fi kullanın. İndirme sürerken telefonunuzu kullanmaya devam edebilirsiniz ve BlindExplorer harita hazır olduğunda söyler. Bulunduğunuz yer için harita yoksa Keşfet sekmesi bunu söyler ve Çevrimdışı haritayı al düğmesi sunar.
 
+En hızlı yol: BlindExplorer'ı hiç harita indirmeden açtığınızda, nerede olduğunuzu bulur ve haritanın adı ve boyutuyla birlikte Bulunduğunuz yerin haritasını indirmek istiyor musunuz? diye sorar. İndirmek için Evet'i, daha sonra kendiniz bir harita seçmek için Hayır'ı seçin. Bir haritanız olana kadar BlindExplorer'ı her açtığınızda sorar. Bulunduğunuz yer için henüz harita yoksa bunu söyler.
+
 BlindExplorer başladığında, GPS hazır olur olmaz yalnızca şunu söyler: Blind Explorer'a hoş geldiniz. Ardından sokağınız, şehriniz ve GPS hazır. Bundan sonra neyin duyurulacağına, bir şey değiştikçe duyuru anahtarlarınız karar verir.
 
 Çalışırken bildirimi şunu söyler: Blind Explorer çalışıyor. Uygulamaya girmek için dokunun veya daha fazla seçenek için bildirim eylemlerini kullanın. Eylemler Duraklat veya sürdür ve BlindExplorer'ı durdur'dur.

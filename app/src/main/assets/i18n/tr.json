@@ -774,5 +774,11 @@
 "west-southwest": "batı-güneybatı",
 "zip code": "posta kodu",
 "Meters and miles": "Metre ve mil",
-"Announce places you pass within": "Geçtiğiniz yerleri şu mesafe içinde duyur"
+"Announce places you pass within": "Geçtiğiniz yerleri şu mesafe içinde duyur",
+"No map yet": "Henüz harita yok",
+"Do you want to download the map for your current location, %1$s? It's %2$s.": "Bulunduğunuz yerin haritasını, %1$s, indirmek istiyor musunuz? Boyutu %2$s.",
+"Yes": "Evet",
+"No": "Hayır",
+"There's no map for your current location yet. You can see every map in Settings and help, Offline maps.": "Bulunduğunuz yer için henüz bir harita yok. Tüm haritaları Ayarlar ve yardım, Çevrimdışı haritalar bölümünde görebilirsiniz.",
+"You can download maps any time in Settings and help, Offline maps.": "Haritaları istediğiniz zaman Ayarlar ve yardım, Çevrimdışı haritalar bölümünden indirebilirsiniz."
 }

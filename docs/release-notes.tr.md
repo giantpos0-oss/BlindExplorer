@@ -2,6 +2,10 @@
 
 0.15.0'dan önceki sürümler İngilizce sürüm notlarındadır, release-notes.md.
 
+## Version 0.16.6
+
+- BlindExplorer'ı haritasız açtığınızda nerede olduğunuzu bulur ve bulunduğunuz yerin haritasını indirmek isteyip istemediğinizi sorar. Evet'i seçin, indirme başlar.
+
 ## Version 0.16.5
 
 - Dahili değişiklikler ve hata düzeltmeleri.

@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.16.6
+
+- When you open BlindExplorer with no maps, it finds where you are and asks whether to download the map for your current location. Choose Yes and it downloads.
+
 ## Version 0.16.5
 
 - Internal changes and bug fixes.

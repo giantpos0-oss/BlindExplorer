@@ -2,6 +2,10 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.16.6
+
+- Si abres BlindExplorer sin mapas, encuentra dónde estás y pregunta si quieres descargar el mapa de tu ubicación actual. Elige Sí y se descarga.
+
 ## Version 0.16.5
 
 - Cambios internos y corrección de errores.

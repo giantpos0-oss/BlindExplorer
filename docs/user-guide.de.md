@@ -16,6 +16,8 @@ Beim ersten Öffnen fragt BlindExplorer nach der Berechtigung, deinen Standort z
 
 Lade als Nächstes die Karte für deine Gegend herunter. Geh zum Tab Einstellungen und Hilfe, suche Offline-Karten und wähle die Karte, bei der steht, dass sie deinen Standort abdeckt. Karten sind groß, nutze also WLAN. Du kannst dein Telefon während des Downloads weiter benutzen, und BlindExplorer sagt, wenn die Karte bereit ist. Wenn es für deinen Standort keine Karte gibt, sagt das der Tab Erkunden und bietet die Taste Die Offline-Karte holen an.
 
+Am schnellsten geht es so: Wenn du BlindExplorer ohne heruntergeladene Karte öffnest, ermittelt es deinen Standort und fragt: Möchtest du die Karte für deinen aktuellen Standort herunterladen?, mit Name und Größe der Karte. Wähle Ja, um sie herunterzuladen, oder Nein, um später selbst eine Karte auszuwählen. Es fragt bei jedem Öffnen, bis du eine Karte hast. Gibt es für deinen Standort noch keine Karte, sagt es das.
+
 Beim Start sagt BlindExplorer nur das, sobald das GPS bereit ist: Willkommen bei Blind Explorer. Auf, und deine Straße. Deine Stadt. GPS bereit. Danach entscheiden deine Ansage-Schalter, was angesagt wird, wenn sich etwas ändert.
 
 Während es läuft, lautet seine Benachrichtigung: Blind Explorer läuft. Tippe, um die App zu öffnen, oder nutze die Aktionen der Benachrichtigung für weitere Optionen. Die Aktionen sind Pausieren oder fortsetzen und BlindExplorer beenden.

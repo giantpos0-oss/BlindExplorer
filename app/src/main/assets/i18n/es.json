@@ -774,5 +774,11 @@
 "west-southwest": "oeste-suroeste",
 "zip code": "código postal",
 "Meters and miles": "Metros y millas",
-"Announce places you pass within": "Anunciar los lugares por los que pasas a menos de"
+"Announce places you pass within": "Anunciar los lugares por los que pasas a menos de",
+"No map yet": "Todavía no hay mapa",
+"Do you want to download the map for your current location, %1$s? It's %2$s.": "¿Quieres descargar el mapa de tu ubicación actual, %1$s? Ocupa %2$s.",
+"Yes": "Sí",
+"No": "No",
+"There's no map for your current location yet. You can see every map in Settings and help, Offline maps.": "Todavía no hay un mapa para tu ubicación actual. Puedes ver todos los mapas en Ajustes y ayuda, Mapas sin conexión.",
+"You can download maps any time in Settings and help, Offline maps.": "Puedes descargar mapas cuando quieras en Ajustes y ayuda, Mapas sin conexión."
 }

@@ -14,6 +14,8 @@ The first time you open BlindExplorer, it asks for permission to use your locati
 
 Next, download the map for your area. Go to the Settings and help tab, find Offline maps, and choose the map that says it covers where you are. Maps are large, so use Wi-Fi. You can keep using your phone while it downloads, and BlindExplorer says when the map is ready. If there's no map for where you are, the Explore tab says so and has a Get the offline map button.
 
+The quickest way: when you open BlindExplorer with no maps downloaded, it finds where you are and asks, Do you want to download the map for your current location, and the map's name and size. Choose Yes to download it, or No to choose a map yourself later. It asks each time you open BlindExplorer until you have a map. If there's no map for where you are yet, it says so.
+
 When BlindExplorer starts, it says just this, as soon as GPS is ready: Welcome to Blind Explorer. On, and your street. Your city. GPS ready. After that, your announcement switches decide what's announced as things change.
 
 While it's running, its notification reads: Blind Explorer is running. Tap to go into the app or use the notification actions for more options. The actions are Pause or resume, and Stop BlindExplorer.

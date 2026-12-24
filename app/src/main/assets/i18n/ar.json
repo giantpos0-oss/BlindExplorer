@@ -774,5 +774,11 @@
 "west-southwest": "غرب الجنوب الغربي",
 "zip code": "الرمز البريدي",
 "Meters and miles": "أمتار وأميال",
-"Announce places you pass within": "الإعلان عن الأماكن التي تمر بها ضمن مسافة"
+"Announce places you pass within": "الإعلان عن الأماكن التي تمر بها ضمن مسافة",
+"No map yet": "لا توجد خريطة بعد",
+"Do you want to download the map for your current location, %1$s? It's %2$s.": "هل تريد تنزيل خريطة موقعك الحالي، %1$s؟ حجمها %2$s.",
+"Yes": "نعم",
+"No": "لا",
+"There's no map for your current location yet. You can see every map in Settings and help, Offline maps.": "لا توجد خريطة لموقعك الحالي بعد. يمكنك رؤية كل الخرائط في الإعدادات والمساعدة، الخرائط دون اتصال.",
+"You can download maps any time in Settings and help, Offline maps.": "يمكنك تنزيل الخرائط في أي وقت من الإعدادات والمساعدة، الخرائط دون اتصال."
 }

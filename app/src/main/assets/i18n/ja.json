@@ -774,5 +774,11 @@
 "west-southwest": "西南西",
 "zip code": "郵便番号",
 "Meters and miles": "メートルとマイル",
-"Announce places you pass within": "通り過ぎる場所を読み上げる距離"
+"Announce places you pass within": "通り過ぎる場所を読み上げる距離",
+"No map yet": "地図がまだありません",
+"Do you want to download the map for your current location, %1$s? It's %2$s.": "現在地の地図、%1$sをダウンロードしますか？サイズは%2$sです。",
+"Yes": "はい",
+"No": "いいえ",
+"There's no map for your current location yet. You can see every map in Settings and help, Offline maps.": "現在地の地図はまだありません。すべての地図は、設定とヘルプのオフライン地図で見られます。",
+"You can download maps any time in Settings and help, Offline maps.": "地図は、設定とヘルプのオフライン地図からいつでもダウンロードできます。"
 }

@@ -2,6 +2,10 @@
 
 Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.md.
 
+## Version 0.16.6
+
+- Wenn du BlindExplorer ohne Karten öffnest, ermittelt es deinen Standort und fragt, ob es die Karte dafür herunterladen soll. Wähle Ja, und der Download beginnt.
+
 ## Version 0.16.5
 
 - Interne Änderungen und Fehlerbehebungen.

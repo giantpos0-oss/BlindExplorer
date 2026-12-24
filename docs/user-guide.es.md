@@ -14,6 +14,8 @@ La primera vez que abres BlindExplorer, pide permiso para usar tu ubicación y p
 
 Después, descarga el mapa de tu zona. Ve a la pestaña Ajustes y ayuda, busca Mapas sin conexión y elige el mapa que dice que cubre donde estás. Los mapas son grandes, así que usa Wi-Fi. Puedes seguir usando el teléfono mientras se descarga, y BlindExplorer avisa cuando el mapa está listo. Si no hay mapa de donde estás, la pestaña Explorar lo dice y tiene un botón Obtener el mapa sin conexión.
 
+La forma más rápida: si abres BlindExplorer sin ningún mapa descargado, encuentra dónde estás y pregunta: ¿Quieres descargar el mapa de tu ubicación actual?, con el nombre y el tamaño del mapa. Elige Sí para descargarlo, o No para elegir un mapa tú mismo más tarde. Lo pregunta cada vez que abres BlindExplorer hasta que tengas un mapa. Si todavía no hay un mapa para donde estás, lo dice.
+
 Cuando BlindExplorer se inicia, dice solo esto, en cuanto el GPS está listo: Bienvenido a Blind Explorer. En, y tu calle. Tu ciudad. GPS listo. Después, tus interruptores de anuncios deciden qué se anuncia cuando las cosas cambian.
 
 Mientras está en marcha, su notificación dice: Blind Explorer está en marcha. Toca para entrar en la app o usa las acciones de la notificación para más opciones. Las acciones son Pausar o reanudar, y Detener BlindExplorer.
