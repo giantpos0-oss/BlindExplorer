@@ -516,7 +516,7 @@ def load_ranges(db, paths, bbox):
 
 
 def tidy_street(name):
-    """Address files often shout ("EMILY MORGAN CIR"); say it the normal way, in full."""
+    """Address files often shout ("MAIN ST"); say it the normal way, in full."""
     name = " ".join(name.split())
     words = name.split()
     shouting = sum(1 for w in words if w.isupper() and len(w) > 1)
