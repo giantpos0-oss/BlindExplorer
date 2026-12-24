@@ -229,7 +229,7 @@ Android lässt immer nur eine App gleichzeitig das Mikrofon hören. Wenn eine an
 
 Sprich mit ihr, wie du mit einem Menschen sprechen würdest, mit so wenigen Worten, wie du möchtest. Du brauchst keine genauen Befehle. Ähm, wiederholte Wörter und abgebrochene Wortanfänge werden ignoriert, sodass g- g- go to the uh Walmart funktioniert. Ein oder zwei Wörter reichen oft:
 
-- Ein Ort allein: McDonald's, gas station, home oder eine Adresse. Eine Hausnummer mit Straße wird immer als Adresse gesucht, egal wie die Nummer gesagt wird: sixteen oh nine, one six zero nine oder sixteen hundred nine. BlindExplorer startet die Führung zum nächstgelegenen Ort, mit deiner Fortbewegungsart. Nur ein Ort mit genau diesem Namen oder dieser Art zählt; wenn nichts passt, sagt es, was es gehört hat.
+- Ein Ort allein: McDonald's, gas station, home oder eine Adresse. Eine Hausnummer mit Straße wird immer als Adresse gesucht, egal wie die Nummer gesagt wird: fifteen oh five, one five zero five oder fifteen hundred five. BlindExplorer startet die Führung zum nächstgelegenen Ort, mit deiner Fortbewegungsart. Nur ein Ort mit genau diesem Namen oder dieser Art zählt; wenn nichts passt, sagt es, was es gehört hat.
 - Nearest pharmacy. Drive home. Walk McDonald's. Gas station walking. Pedestrian to Wesco Donut. Motorized to the airport.
 - Where's the closest pharmacy oder find a Starbucks: BlindExplorer sagt, wo er ist, wie weit und in welcher Richtung; sage dann go für eine Wegbeschreibung oder beacon für das Leitsignal.
 - Where, repeat, again, far, stop, mute, talk, drive, walk, around, corner, help, louder, faster, sleep.

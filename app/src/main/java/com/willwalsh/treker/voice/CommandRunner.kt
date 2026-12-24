@@ -143,7 +143,7 @@ class CommandRunner(private val app: TrekerApp) {
      * The place meant: found exactly, or else the closest matches are offered to choose from, since what was
      * heard may be a little off, or have extra words: "La Casina Mexican restaurant" offers La Cocina.
      */
-    /** "1609 Malibu Bay Court": a house number and a street, looked up as an address, never as a business. */
+    /** "1505 Lakeview Court": a house number and a street, looked up as an address, never as a business. */
     private fun isAddress(t: String) = Regex("^\\d+[a-z]?\\s+\\S").containsMatchIn(t.trim())
 
     private suspend fun address(target: String, here: com.willwalsh.treker.data.LatLon): Place? {
