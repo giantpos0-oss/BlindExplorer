@@ -89,7 +89,7 @@ Kreuzungen in Annäherung werden angesagt, wenn eine Kreuzung in deiner Richtung
 - Zu Fuß: ein kurzer Piepton, dann die Art der Kreuzung und beide Straßen, zum Beispiel: Kreuzung mit 3 Wegen. Hauptstraße kreuzt Eichenallee.
 - Im Fahrzeug: nur die Querstraße, an der du vorbeifährst, zum Beispiel: Eichenallee.
 
-Wie StellarTrek erkennt BlindExplorer an deiner Geschwindigkeit, ob du zu Fuß oder im Fahrzeug bist. Schneller als etwa 25 km/h zwei Minuten lang bedeutet, dass du im Fahrzeug bist; langsamer als etwa 11 km/h zwei Minuten lang bedeutet, dass du zu Fuß bist. Mit Fortbewegungsart auf dem Tab Erkunden kannst du es fest auf Immer zu Fuß oder Immer motorisiert stellen. Während du geführt wirst, gilt die Fortbewegungsart der Route.
+Wie StellarTrek erkennt BlindExplorer an deiner Geschwindigkeit, ob du zu Fuß oder im Fahrzeug bist. Etwa 20 Sekunden schneller als 25 km/h, auch mit Halten an Ampeln und Stoppschildern dazwischen, bedeutet, dass du im Fahrzeug bist; zwei Minuten ohne dieses Tempo, langsamer als etwa 11 km/h, bedeutet, dass du zu Fuß bist. Beim Wechsel sagt es Motorisierter Modus oder Fußgängermodus. Mit Fortbewegungsart auf dem Tab Erkunden kannst du es fest auf Immer zu Fuß oder Immer motorisiert stellen. Während du geführt wirst, gilt die Fortbewegungsart der Route.
 
 Letzte Ansagen, unten auf dem Tab Erkunden, listet die letzten Dinge auf, die BlindExplorer gesagt hat, die neuesten zuerst: Live-Erkundung, Abbiegehinweise, Wo bin ich und Antworten auf Befehle. Du kannst sie in deinem eigenen Tempo durchlesen, auch auf einer Braillezeile, wenn du etwas verpasst hast.
 

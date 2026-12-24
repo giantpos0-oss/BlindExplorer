@@ -789,5 +789,7 @@
 "The %1$s map is ready. Search again to find %2$s.": "خريطة %1$s جاهزة. ابحث مرة أخرى للعثور على %2$s.",
 "%1$s is on the %2$s map, which you haven't downloaded.": "%1$s على خريطة %2$s، التي لم تنزّلها.",
 "%1$s isn't on any BlindExplorer map yet.": "%1$s ليس على أي خريطة من خرائط BlindExplorer بعد.",
-"Download a map?": "تنزيل خريطة؟"
+"Download a map?": "تنزيل خريطة؟",
+"Motorized mode.": "وضع المركبة.",
+"Pedestrian mode.": "وضع المشي."
 }

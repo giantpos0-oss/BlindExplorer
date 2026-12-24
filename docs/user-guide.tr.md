@@ -89,7 +89,7 @@ Yaklaşılan kavşaklar, gittiğiniz yönde önünüzde bir kavşak olduğunda d
 - Yürürken: kısa bir bip, sonra kavşak türü ve iki sokak, örneğin: 3 yollu kavşak. Atatürk Caddesi ile Gazi Caddesi kesişiyor.
 - Araçta: yalnızca geçtiğiniz ara sokak, örneğin: Gazi Caddesi.
 
-StellarTrek gibi BlindExplorer da yürüyor mu yoksa araçta mı olduğunuzu hızınızdan anlar. İki dakika boyunca saatte yaklaşık 25 kilometreden hızlı gitmek araçta olduğunuz, iki dakika boyunca saatte yaklaşık 11 kilometreden yavaş gitmek yürüdüğünüz anlamına gelir. Keşfet sekmesindeki Ulaşım modu ile her zaman yaya veya her zaman araçla olarak sabitleyebilirsiniz. Rehberlik sırasında rotanın ulaşım modu kullanılır.
+StellarTrek gibi BlindExplorer da yürüyor mu yoksa araçta mı olduğunuzu hızınızdan anlar. Arada ışıklarda ve dur işaretlerinde dursanız bile, yaklaşık 20 saniye saatte 25 kilometreden hızlı gitmek araçta olduğunuz anlamına gelir; iki dakika o hıza çıkmadan, saatte yaklaşık 11 kilometreden yavaş gitmek yürüdüğünüz anlamına gelir. Değiştiğinde Araç modu veya Yaya modu der. Keşfet sekmesindeki Ulaşım modu ile her zaman yaya veya her zaman araçla olarak sabitleyebilirsiniz. Rehberlik sırasında rotanın ulaşım modu kullanılır.
 
 Keşfet sekmesinin altındaki Son duyurular, BlindExplorer'ın söylediği son şeyleri en yeniden başlayarak listeler: canlı keşif, adım adım yol tarifi, Neredeyim ve komutlara verilen yanıtlar. Bir şeyi kaçırdıysanız kendi hızınızda, Braille ekranda da okuyabilirsiniz.
 

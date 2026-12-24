@@ -10,6 +10,7 @@ Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.m
 - Die Suche findet Straßennamen, die so geschrieben sind, wie sie klingen.
 - Wenn auf deinen Karten nichts passt, sucht BlindExplorer online. Liegt es auf einer Karte, die du nicht hast, sagt es, auf welcher, und bietet an, sie herunterzuladen.
 - Die Suche findet jetzt auch etwas, wenn deine Eingabe ein Leerzeichen zu viel hat.
+- Die automatische Fortbewegungsart erkennt jetzt nach etwa 20 Sekunden mit Fahrtempo, dass du im Fahrzeug bist, auch auf Straßen mit Ampeln und Stoppschildern, und sagt beim Wechsel Motorisierter Modus oder Fußgängermodus.
 
 ## Version 0.16.5
 

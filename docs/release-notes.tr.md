@@ -10,6 +10,7 @@
 - Arama, okunduğu gibi yazılan sokak adlarını da bulur.
 - Haritalarınızda hiçbir şey eşleşmezse BlindExplorer internette arar. İndirmediğiniz bir haritadaysa, hangisi olduğunu söyler ve indirmeyi önerir.
 - Yazdığınızda fazladan bir boşluk olsa bile arama artık sonuç bulur.
+- Otomatik ulaşım modu artık ışıklı ve dur işaretli sokaklarda bile, araç hızında yaklaşık 20 saniye sonra araçta olduğunuzu anlar ve değiştiğinde Araç modu veya Yaya modu der.
 
 ## Version 0.16.5
 

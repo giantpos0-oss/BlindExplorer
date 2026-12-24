@@ -789,5 +789,7 @@
 "The %1$s map is ready. Search again to find %2$s.": "%1$s haritası hazır. %2$s için yeniden arayın.",
 "%1$s is on the %2$s map, which you haven't downloaded.": "%1$s, indirmediğiniz %2$s haritasında.",
 "%1$s isn't on any BlindExplorer map yet.": "%1$s henüz hiçbir BlindExplorer haritasında yok.",
-"Download a map?": "Harita indirilsin mi?"
+"Download a map?": "Harita indirilsin mi?",
+"Motorized mode.": "Araç modu.",
+"Pedestrian mode.": "Yaya modu."
 }

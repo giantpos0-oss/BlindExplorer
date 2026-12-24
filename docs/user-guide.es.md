@@ -87,7 +87,7 @@ Las intersecciones que se acercan se anuncian cuando hay una intersección delan
 - A pie: un pitido corto, luego el tipo de intersección y las dos calles, por ejemplo: Intersección de 3 vías. Calle Principal cruzando Avenida Roble.
 - En un vehículo: solo la calle transversal por la que pasas, por ejemplo: Avenida Roble.
 
-Como StellarTrek, BlindExplorer deduce si vas a pie o en un vehículo por tu velocidad. Más de unos 24 kilómetros por hora durante dos minutos significa que vas en un vehículo; menos de unos 11 kilómetros por hora durante dos minutos significa que vas a pie. Puedes fijarlo siempre a pie o siempre en vehículo con Modo de viaje en la pestaña Explorar. Mientras te guía, se usa el modo de viaje de la ruta.
+Como StellarTrek, BlindExplorer deduce si vas a pie o en un vehículo por tu velocidad. Unos 20 segundos a más de 24 kilómetros por hora, aunque haya paradas en semáforos y señales de alto entre medias, significa que vas en un vehículo; dos minutos sin ir tan rápido, a menos de unos 11 kilómetros por hora, significa que vas a pie. Cuando cambia, dice Modo motorizado o Modo peatón. Puedes fijarlo siempre a pie o siempre en vehículo con Modo de viaje en la pestaña Explorar. Mientras te guía, se usa el modo de viaje de la ruta.
 
 Anuncios recientes, al final de la pestaña Explorar, muestra lo último que dijo BlindExplorer, lo más nuevo primero: exploración en vivo, indicaciones paso a paso, Dónde estoy y respuestas a órdenes. Puedes leerlo a tu ritmo, también en una línea braille, si te perdiste algo.
 

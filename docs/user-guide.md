@@ -87,7 +87,7 @@ Approaching intersections are announced when an intersection is ahead of you in 
 - Walking: a short beep, then the kind of intersection and both streets, for example: 3-way intersection. Main Street crossing Oak Avenue.
 - In a vehicle: only the cross street you're passing, for example: Oak Avenue.
 
-Like StellarTrek, BlindExplorer works out whether you're walking or in a vehicle from your speed. Faster than about 15 miles per hour for two minutes means you're in a vehicle; slower than about 7 miles per hour for two minutes means you're walking. You can fix it to always pedestrian or always motorized with Travel mode on the Explore tab. While you're being guided, the travel mode of the route is used.
+Like StellarTrek, BlindExplorer works out whether you're walking or in a vehicle from your speed. About 20 seconds faster than 15 miles per hour, even with stops at lights and stop signs in between, means you're in a vehicle; two minutes without going that fast, while slower than about 7 miles per hour, means you're walking. When it switches, it says Motorized mode or Pedestrian mode. You can fix it to always pedestrian or always motorized with Travel mode on the Explore tab. While you're being guided, the travel mode of the route is used.
 
 Recent announcements, at the bottom of the Explore tab, lists the last things BlindExplorer said, newest first: live exploration, turn-by-turn directions, Where am I and answers to commands. You can read through it at your own pace, on a braille display too, if you missed something.
 

@@ -789,5 +789,7 @@
 "The %1$s map is ready. Search again to find %2$s.": "%1$sの地図の準備ができました。もう一度検索すると%2$sが見つかります。",
 "%1$s is on the %2$s map, which you haven't downloaded.": "%1$sは%2$sの地図にありますが、その地図はダウンロードされていません。",
 "%1$s isn't on any BlindExplorer map yet.": "%1$sは、まだどのBlindExplorerの地図にもありません。",
-"Download a map?": "地図をダウンロードしますか？"
+"Download a map?": "地図をダウンロードしますか？",
+"Motorized mode.": "車モード。",
+"Pedestrian mode.": "徒歩モード。"
 }

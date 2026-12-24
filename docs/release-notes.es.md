@@ -10,6 +10,7 @@ Las versiones anteriores a la 0.12.21 están en las notas de la versión en ingl
 - La búsqueda encuentra nombres de calles escritos como suenan, como Ashly Road por Ashley Road.
 - Si nada de tus mapas coincide, BlindExplorer lo busca en internet. Si está en un mapa que no has descargado, te dice cuál y ofrece descargarlo.
 - La búsqueda ya no falla cuando lo que escribes tiene un espacio de más.
+- El modo de viaje automático ahora nota que vas en un vehículo tras unos 20 segundos a velocidad de coche, incluso en calles con semáforos y señales de alto, y dice Modo motorizado o Modo peatón al cambiar.
 
 ## Version 0.16.5
 

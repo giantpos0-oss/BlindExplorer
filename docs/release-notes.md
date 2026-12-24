@@ -8,6 +8,7 @@
 - Search finds street names spelled the way they sound, like Ashly Road for Ashley Road.
 - When nothing on your maps matches, BlindExplorer looks it up online. If it's on a map you haven't downloaded, it tells you which and offers to download it.
 - Search no longer misses when what you type has an extra space in it.
+- Automatic travel mode now notices you're in a vehicle within about 20 seconds of driving speed, even on streets with stop signs and lights, and says Motorized mode or Pedestrian mode when it switches.
 
 ## Version 0.16.5
 
