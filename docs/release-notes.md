@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.16.7
+
+- Routes from one map into another, like New Hampshire to Maine, now work. Before, they failed with Couldn't find a street or path near the start or the destination. These routes are made online, so they need an internet connection. Thanks to Douglas for the logs.
+
 ## Version 0.16.6
 
 - When you open BlindExplorer with no maps, it finds where you are and asks whether to download the map for your current location. Choose Yes and it downloads.

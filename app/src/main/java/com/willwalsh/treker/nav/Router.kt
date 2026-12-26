@@ -80,7 +80,7 @@ class Router(private val context: Context) {
     @Synchronized
     fun close() { engine?.close(); engine = null; engineRegion = null }
 
-    suspend fun route(from: LatLon, to: LatLon, walking: Boolean, settings: Settings, heading: Double? = null): Route =
+    suspend fun route(from: LatLon, to: LatLon, walking: Boolean, settings: Settings, heading: Double? = null, online: Boolean = true): Route =
         withContext(Dispatchers.IO) {
             val start = JSONObject().put("lat", from.lat).put("lon", from.lon)
             if (heading != null) start.put("heading", ((heading.toInt() % 360) + 360) % 360).put("heading_tolerance", 45)
@@ -93,12 +93,38 @@ class Router(private val context: Context) {
                 .put("directions_options", JSONObject().put("language", when (com.willwalsh.treker.I18n.lang) {
                     // Valhalla's own wording, used only where BlindExplorer has no wording of its own; it has no Arabic.
                     "es" -> "es-ES"; "ja" -> "ja-JP"; "de" -> "de-DE"; "tr" -> "tr-TR"; else -> "en-US" }))
-            // One route at a time: guidance and the distances in lists share the engine.
-            val raw = try { synchronized(this@Router) { engineFor(from).routeRaw(req.toString()) } } catch (e: Exception) {
-                throw Exception(friendly(e.message))
+            // Each map's routing only knows its own roads, so a trip from one map into another, like New Hampshire
+            // to Maine, can't be made on the phone: that one is made online, by the same routing engine, when allowed.
+            val here = Offline.regionFor(from)
+            val there = Offline.regionFor(to)
+            val raw = if (here != null && there != null && here.id != there.id) {
+                if (!online) throw Exception(tr("Couldn't make a route."))
+                try { onlineRoute(req) } catch (e: java.io.IOException) {
+                    throw Exception(tr("That trip goes from the %1\$s map into the %2\$s map. A route across two maps needs an internet connection for now.", here.name, there.name))
+                }
+            } else {
+                // One route at a time: guidance and the distances in lists share the engine.
+                try { synchronized(this@Router) { engineFor(from).routeRaw(req.toString()) } } catch (e: Exception) {
+                    throw Exception(friendly(e.message))
+                }
             }
             mapNames(parse(JSONObject(raw)))
         }
+
+    /** The same Valhalla routing, run by FOSSGIS on the OpenStreetMap servers, for a trip across two maps. */
+    private fun onlineRoute(req: JSONObject): String {
+        val c = java.net.URL("https://valhalla1.openstreetmap.de/route").openConnection() as java.net.HttpURLConnection
+        c.requestMethod = "POST"; c.doOutput = true
+        c.connectTimeout = 10_000; c.readTimeout = 20_000
+        c.setRequestProperty("Content-Type", "application/json")
+        c.setRequestProperty("User-Agent", "BlindExplorer/${com.willwalsh.treker.BuildConfig.VERSION_NAME} (Android GPS for blind people; https://github.com/giantpos0-oss/BlindExplorer)")
+        c.outputStream.use { it.write(req.toString().toByteArray()) }
+        if (c.responseCode !in 200..299) {
+            val err = c.errorStream?.bufferedReader()?.use { it.readText() }
+            throw Exception(friendly(err ?: "HTTP ${c.responseCode}"))
+        }
+        return c.inputStream.bufferedReader().use { it.readText() }
+    }
 
     /** The route settings, in Valhalla's terms. */
     private fun costingOptions(walking: Boolean, s: Settings): JSONObject {
