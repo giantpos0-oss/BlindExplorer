@@ -2,6 +2,16 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.16.6
+
+- Si abres BlindExplorer sin mapas, encuentra dónde estás y pregunta si quieres descargar el mapa de tu ubicación actual. Elige Sí y se descarga.
+- Mapas sin conexión ahora se llama Gestor de mapas y es el primer botón de la pestaña Ajustes y ayuda.
+- Puedes descargar varios mapas a la vez, y el avance de cada uno aparece debajo de tus mapas.
+- La búsqueda encuentra nombres de calles escritos como suenan, como Ashly Road por Ashley Road.
+- Si nada de tus mapas coincide, BlindExplorer lo busca en internet. Si está en un mapa que no has descargado, te dice cuál y ofrece descargarlo.
+- La búsqueda ya no falla cuando lo que escribes tiene un espacio de más.
+- El modo de viaje automático ahora nota que vas en un vehículo tras unos 20 segundos a velocidad de coche, incluso en calles con semáforos y señales de alto, y dice Modo motorizado o Modo peatón al cambiar.
+
 ## Version 0.16.5
 
 - Cambios internos y corrección de errores.

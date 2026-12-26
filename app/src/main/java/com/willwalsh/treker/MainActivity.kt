@@ -89,7 +89,7 @@ class MainActivity : ComponentActivity() {
 
     /** The update notification was tapped: show Settings, Updates, with what's new. */
     private fun openUpdatesIfAsked(intent: android.content.Intent?) {
-        // The map update notification: show Offline maps.
+        // The map update notification: show Map manager.
         if (intent?.getBooleanExtra(com.willwalsh.treker.data.MapUpdates.EXTRA_OPEN_MAPS, false) == true) {
             intent.removeExtra(com.willwalsh.treker.data.MapUpdates.EXTRA_OPEN_MAPS)
             com.willwalsh.treker.ui.AppNav.tab.value = com.willwalsh.treker.ui.Tab.HELP
@@ -189,6 +189,7 @@ private fun AppRoot() {
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
+            com.willwalsh.treker.ui.FirstMapPrompt()
             AppNav.report.value?.let { req -> ReportDialog(req) { AppNav.report.value = null } }
             AppNav.rename.value?.let { p -> com.willwalsh.treker.ui.RenameDialog(p) { AppNav.rename.value = null } }
             AppNav.hours.value?.let { p -> com.willwalsh.treker.ui.HoursDialog(p) { AppNav.hours.value = null } }

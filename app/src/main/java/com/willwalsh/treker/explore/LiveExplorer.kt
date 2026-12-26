@@ -117,7 +117,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         if (!Offline.hasMapFor(fix.pos)) {
             if (!noMapWarned) {
                 noMapWarned = true
-                say(tr("There's no offline map for where you are. Download one in Settings and help, under Offline maps."))
+                say(tr("There's no offline map for where you are. Download one in Settings and help, under Map manager."))
             }
             return
         }
@@ -425,22 +425,36 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         return if (brief) addr else "near $addr"
     }
 
-    // ---- Walking or in a vehicle, the way HumanWare decides: from your speed, switching after two minutes ----
+    // ---- Walking or in a vehicle, from your speed ----
+    // Into a vehicle fast: 20 seconds of driving speed in the last minute, so stop signs and red lights in town
+    // don't hold it back (needing two unbroken minutes, it never switched on residential streets). Back to
+    // walking slowly: two minutes without driving speed, so a long light or a traffic jam doesn't switch it.
 
     private var vehicle = false
-    private var modeCandidateSince = 0L
+    /** When the current run of driving-speed fixes began, and the last one. */
+    private var fastSince = 0L
+    private var lastFast = 0L
 
     private fun updateTravelMode(fix: Fix) {
         val now = System.currentTimeMillis()
-        // Faster than about 15 miles an hour points to a vehicle; slower than about 7 to walking.
-        val looksVehicle = when {
-            fix.speed > 6.7f -> true
-            fix.speed < 3f -> false
-            else -> vehicle
+        // Faster than about 15 miles an hour: nobody walks that fast. A bike can, but not for long at 25.
+        if (fix.speed > 6.7f) {
+            if (fastSince == 0L || now - lastFast > 60_000) fastSince = now
+            lastFast = now
+            val held = now - fastSince
+            if (!vehicle && (held >= 20_000 || (fix.speed > 11f && held >= 5_000))) switchTravelMode(true)
+        } else if (vehicle && fix.speed < 3f && now - lastFast > 120_000) {
+            fastSince = 0L
+            switchTravelMode(false)
         }
-        if (looksVehicle == vehicle) { modeCandidateSince = 0L; return }
-        if (modeCandidateSince == 0L) modeCandidateSince = now
-        if (now - modeCandidateSince > 120_000) { vehicle = looksVehicle; modeCandidateSince = 0L }
+    }
+
+    private fun switchTravelMode(toVehicle: Boolean) {
+        vehicle = toVehicle
+        com.willwalsh.treker.diag.AppLog.i("Explore", if (toVehicle) "Travel mode now motorized" else "Travel mode now pedestrian")
+        // Only worth saying when it's deciding for you and no route has fixed the mode.
+        if (settings.travelMode == com.willwalsh.treker.TravelModeSetting.AUTOMATIC && !app.guidance.active.value)
+            say(if (toVehicle) tr("Motorized mode.") else tr("Pedestrian mode."))
     }
 
     /** True when announcements should be the in-vehicle kind. */

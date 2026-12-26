@@ -7,7 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-class NoMapForHere : Exception(tr("No offline map covers this spot. Download the map for this area in Settings and help, under Offline maps."))
+class NoMapForHere : Exception(tr("No offline map covers this spot. Download the map for this area in Settings and help, under Map manager."))
 
 /**
  * BlindExplorer's offline map: every downloaded region, opened once and kept open.
@@ -104,7 +104,8 @@ object Offline {
     suspend fun search(query: String, near: LatLon?): List<Place> = withContext(Dispatchers.IO) {
         val list = installed
         if (list.isEmpty()) throw NoMapForHere()
-        val q = tidyQuery(query)
+        // "on the  kirb": extra spaces, easy to type by accident, would match nothing.
+        val q = tidyQuery(query.trim().replace(Regex("\\s+"), " "))
         inTown(q, list)?.let { return@withContext it }
         // "Home Depot Newington", "12 Elm Street Kittery": a town at the end, with nothing before it to say so.
         trailingTown(q, list)?.let { return@withContext it }

@@ -431,6 +431,20 @@ class RegionDb(val file: File) {
             val noneNear = near != null && out.none { Geo.distance(near, it.pos) < 15000 }
             if (out.isEmpty() || noneNear) num.filter { it.isDigit() }.toIntOrNull()?.let { out.addAll(rangeAddresses(it, pattern, near)) }
             if (out.isEmpty()) {
+                // Spelled a little differently, like Ashly Road for Ashley Road: the house on the closest-sounding streets.
+                for (name in soundAlikeStreets(streetPart)) {
+                    val exact = name
+                    db.rawQuery("SELECT number, street, city, postcode, lat, lon FROM addresses WHERE number = ? AND street = ? LIMIT 20",
+                        arrayOf(num, name)).use { c ->
+                        while (c.moveToNext()) {
+                            val line = listOfNotNull(house(c.getString(0), c.getString(1)), c.getString(2)?.ifBlank { null }, c.getString(3)?.ifBlank { null }).joinToString(", ")
+                            out.add(Place(house(c.getString(0), c.getString(1)), LatLon(c.getDouble(4), c.getDouble(5)), line, tr("Address")))
+                        }
+                    }
+                    if (out.none { it.name.endsWith(name) }) num.filter { it.isDigit() }.toIntOrNull()?.let { out.addAll(rangeAddresses(it, exact, near)) }
+                }
+            }
+            if (out.isEmpty()) {
                 // No exact house: offer the street itself.
                 streets(pattern, 10).forEach { out.add(it.copy(kind = tr("Street, house %1\$s not found", num))) }
             }
@@ -447,7 +461,11 @@ class RegionDb(val file: File) {
             arrayOf(like, like)).use { c ->
             while (c.moveToNext()) out.add(placeAt(c))
         }
-        if (number == null) streets(streetPattern(q), 10).forEach { out.add(it) }
+        if (number == null) {
+            streets(streetPattern(q), 10).forEach { out.add(it) }
+            // "Ashley Road" typed as "Ashly Road": the closest-sounding streets.
+            if (out.isEmpty()) soundAlikeStreets(q).forEach { name -> streets(name, 1).forEach { out.add(it) } }
+        }
         val sorted = if (near != null) out.sortedBy { Geo.distance(near, it.pos) } else out
         return sorted.distinctBy { it.placeId ?: "${it.name}|${it.pos}" }.take(50)
     }
@@ -519,6 +537,32 @@ class RegionDb(val file: File) {
         return words.joinToString(" ") + "%"
     }
 
+    /**
+     * Street names that sound like [typed], for the way people spell names they've only heard: Ashly
+     * for Ashley, Oakfeld for Oakfield. The street type has to match (Road, Drive) when one is given, and
+     * the first letter. Closest first, at most three.
+     */
+    internal fun soundAlikeStreets(typed: String): List<String> {
+        val words = typed.lowercase().split(Regex("[\\s,]+")).filter { it.isNotBlank() }
+        if (words.isEmpty()) return emptyList()
+        val type = words.last().trimEnd('.').takeIf { it in STREET_TYPES }
+        val core = (if (type != null) words.dropLast(1) else words).joinToString(" ")
+        val key = soundKey(core)
+        if (key.length < 3) return emptyList()
+        val pattern = core.take(1) + "%" + (type?.let { " " + streetPattern(it).trimEnd('%') + "%" } ?: "")
+        val seen = HashMap<String, Int>()
+        db.rawQuery("SELECT DISTINCT name FROM streets WHERE name LIKE ? LIMIT 20000", arrayOf(pattern)).use { c ->
+            while (c.moveToNext()) {
+                val name = c.getString(0) ?: continue
+                val nw = name.lowercase().split(Regex("\\s+"))
+                val nameCore = (if (type != null && nw.size > 1) nw.dropLast(1) else nw).joinToString(" ")
+                val d = editDistance(key, soundKey(nameCore))
+                if (d <= (if (key.length <= 5) 1 else 2)) seen[name] = d
+            }
+        }
+        return seen.entries.sortedBy { it.value }.take(3).map { it.key }
+    }
+
     private fun streets(pattern: String, limit: Int): List<Place> {
         val out = ArrayList<Place>()
         db.rawQuery("SELECT name, geom FROM streets WHERE name LIKE ? GROUP BY name LIMIT ?", arrayOf(pattern, limit.toString())).use { c ->
@@ -544,4 +588,26 @@ fun tidyStreet(name: String): String {
     return words.joinToString(" ") { w ->
         if (w.any { it.isDigit() } || w.uppercase() in KEEP_CAPS) w else w.lowercase().replaceFirstChar { it.uppercase() }
     }
+}
+
+private val STREET_TYPES = setOf("st", "street", "ave", "av", "avenue", "rd", "road", "dr", "drive", "blvd", "boulevard", "ln", "lane",
+    "ct", "court", "pl", "place", "hwy", "highway", "way", "cir", "circle", "trl", "trail", "pkwy", "parkway", "ter", "terrace", "loop")
+
+/** How a name sounds, roughly: letters only, doubled letters once, and endings that sound the same made the same (Ashley, Ashly). */
+internal fun soundKey(s: String): String {
+    var k = s.lowercase().filter { it.isLetter() || it == ' ' }.replace("ph", "f").replace("ck", "k")
+    k = k.split(' ').filter { it.isNotEmpty() }.joinToString(" ") { w -> w.replace(Regex("(ey|ie|ee|i)$"), "y") }
+    return k.replace(Regex("(.)\\1+"), "$1")
+}
+
+/** Letters to change, add or remove to turn [a] into [b]. */
+internal fun editDistance(a: String, b: String): Int {
+    if (kotlin.math.abs(a.length - b.length) > 2) return 99
+    var prev = IntArray(b.length + 1) { it }
+    for (i in 1..a.length) {
+        val cur = IntArray(b.length + 1); cur[0] = i
+        for (j in 1..b.length) cur[j] = minOf(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+        prev = cur
+    }
+    return prev[b.length]
 }
