@@ -4,7 +4,7 @@ BlindExplorer, Android'de görme engelliler için bir GPS uygulamasıdır. Harek
 
 BlindExplorer çevrimdışı çalışır. Haritaları OpenStreetMap'ten gelir ve bölge bölge telefonunuza indirilir; böylece canlı keşif, Çevre Asası, harita gezinme, arama ve yürüyüş ile araç rehberliği internet bağlantısı olmadan çalışır. Yalnızca toplu taşıma yolculukları internet gerektirir.
 
-Bir istisna var: bir haritadan diğerine geçen bir rota, örneğin bir ilden komşu ile, internette hesaplanır, bu yüzden internet bağlantısı gerekir. Bağlantı yoksa BlindExplorer bunu söyler. Tek bir harita içindeki rotalar tamamen çevrimdışı kalır.
+Bir istisna var: bir haritadan diğerine geçen bir rota, örneğin bir eyaletten komşu eyalete, internette hesaplanır, bu yüzden internet bağlantısı gerekir. Bağlantı yoksa BlindExplorer bunu söyler. Tek bir harita içindeki rotalar tamamen çevrimdışı kalır.
 
 BlindExplorer İngilizce, İspanyolca, Arapça, Japonca, Almanca ve Türkçe konuşur. Telefonunuzun dilini izler; Ayarlar ve yardım, Konuşma, Dil bölümünden başka bir dil seçebilirsiniz. Bu kılavuz bu dillerin her birinde de vardır.
 
