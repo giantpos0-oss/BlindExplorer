@@ -2,6 +2,10 @@
 
 Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.md.
 
+## Version 0.16.7
+
+- Routen von einer Karte in eine andere, etwa von New Hampshire nach Maine, funktionieren jetzt. Vorher schlugen sie fehl. Diese Routen werden online berechnet und brauchen eine Internetverbindung.
+
 ## Version 0.16.6
 
 - Wenn du BlindExplorer ohne Karten öffnest, ermittelt es deinen Standort und fragt, ob es die Karte dafür herunterladen soll. Wähle Ja, und der Download beginnt.

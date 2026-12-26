@@ -38,7 +38,7 @@ object RoadDistance {
                 // Still good if you haven't moved much, and it's from the last ten minutes.
                 if (Geo.distance(e.from, here) < 200 && System.currentTimeMillis() - e.at < 600_000) return e.meters
             }
-            val meters = runCatching { app.guidance.router.route(here, p.pos, !car, app.settings).lengthMeters }.getOrNull()
+            val meters = runCatching { app.guidance.router.route(here, p.pos, !car, app.settings, online = false).lengthMeters }.getOrNull()
             cache[key] = Entry(meters, here, System.currentTimeMillis())
             if (cache.size > 500) cache.clear()
             return meters

@@ -2,6 +2,10 @@
 
 0.15.0'dan önceki sürümler İngilizce sürüm notlarındadır, release-notes.md.
 
+## Version 0.16.7
+
+- New Hampshire'dan Maine'e gibi bir haritadan diğerine geçen rotalar artık çalışıyor. Önceden başarısız oluyordu. Bu rotalar internette hesaplandığı için bağlantı gerekir.
+
 ## Version 0.16.6
 
 - BlindExplorer'ı haritasız açtığınızda nerede olduğunuzu bulur ve bulunduğunuz yerin haritasını indirmek isteyip istemediğinizi sorar. Evet'i seçin, indirme başlar.

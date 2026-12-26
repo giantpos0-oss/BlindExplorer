@@ -4,6 +4,8 @@ BlindExplorer is a GPS app for blind people on Android. It tells you where you a
 
 BlindExplorer works offline. Its maps come from OpenStreetMap and are downloaded to your phone, one region at a time, so live exploration, What's Around wand, map browsing, search and walking and driving guidance all work without an internet connection. Only public transit trips need the internet.
 
+One exception: a route that goes from one map into another, like from one state into the next, is made online, so it needs an internet connection. If there's no connection, BlindExplorer says so. Routes within one map stay fully offline.
+
 BlindExplorer speaks English, Spanish, Arabic, Japanese, German and Turkish. It follows your phone's language, and you can choose another in Settings and help, Speech, Language. This guide is also available in each of those languages.
 
 There are five tabs across the bottom of the screen, from left to right: Explore, Map browsing, Where to, Favorites, and Settings and help.
