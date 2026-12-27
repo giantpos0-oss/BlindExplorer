@@ -4,7 +4,7 @@ BlindExplorer es una app de GPS para personas ciegas en Android. Te dice dónde 
 
 BlindExplorer funciona sin conexión. Sus mapas vienen de OpenStreetMap y se descargan en tu teléfono, una región cada vez, así que la exploración en vivo, la varita Qué hay alrededor, la exploración del mapa, la búsqueda y la guía a pie y en coche funcionan sin internet. Solo los viajes en transporte público necesitan internet.
 
-Una excepción: una ruta que pasa de un mapa a otro, por ejemplo de un estado al siguiente, se calcula en internet, así que necesita conexión. Si no hay conexión, BlindExplorer lo dice. Las rutas dentro de un mismo mapa siguen funcionando sin conexión.
+Las rutas que pasan de un mapa a otro, por ejemplo de un estado al siguiente, también funcionan sin conexión, siempre que tengas los dos mapas y se toquen a lo largo del viaje. BlindExplorer los une donde una carretera pasa de un mapa al otro. Si los dos mapas no se tocan, por ejemplo porque la zona intermedia no está descargada, la ruta se calcula en internet y necesita conexión; si no hay conexión, BlindExplorer lo dice y sugiere descargar los mapas intermedios.
 
 BlindExplorer habla español, inglés, árabe, japonés, alemán y turco. Sigue el idioma de tu teléfono, y puedes elegir otro en Ajustes y ayuda, Voz, Idioma. Esta guía también está disponible en cada uno de esos idiomas.
 

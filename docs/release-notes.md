@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.16.8
+
+- Routes from one map into another, like New Hampshire to Maine, now work offline when you have both maps. BlindExplorer joins the two maps where a road crosses between them. Only when the maps don't meet along your trip is the route made online. Thanks to Douglas for the idea.
+
 ## Version 0.16.7
 
 - Routes from one map into another, like New Hampshire to Maine, now work. Before, they failed with Couldn't find a street or path near the start or the destination. These routes are made online, so they need an internet connection. Thanks to Douglas for the logs.

@@ -81,6 +81,30 @@ class RegionDb(val file: File) {
 
     fun close() = db.close()
 
+    /**
+     * Every point of the streets of these [kinds] (all named streets when null) with any part in the box,
+     * each packed as latitude and longitude in millionths of a degree, exactly as the map stores them.
+     * The same OpenStreetMap point has the same packed value in every map, so two maps share a road where
+     * their points match.
+     */
+    fun streetPointsInBox(minLat: Double, minLon: Double, maxLat: Double, maxLon: Double, kinds: Set<String>?): List<Long> {
+        val latLo = ((minLat + 90) / CELL).toLong(); val latHi = ((maxLat + 90) / CELL).toLong()
+        val lonLo = ((minLon + 180) / CELL).toLong(); val lonHi = ((maxLon + 180) / CELL).toLong()
+        val rows = (latLo..latHi).joinToString(" OR ") { "cell BETWEEN ${it * 100000 + lonLo} AND ${it * 100000 + lonHi}" }
+        val kindFilter = kinds?.let { k -> " AND s.kind IN (${k.joinToString(",") { "'$it'" }})" } ?: ""
+        val out = ArrayList<Long>()
+        db.rawQuery("SELECT s.geom FROM streets s WHERE s.id IN (SELECT DISTINCT street FROM street_cells WHERE $rows)$kindFilter", null).use { c ->
+            while (c.moveToNext()) {
+                val buf = ByteBuffer.wrap(c.getBlob(0)).order(ByteOrder.LITTLE_ENDIAN)
+                while (buf.remaining() >= 12) {
+                    val lat = buf.int; val lon = buf.int; buf.int
+                    out.add((lat.toLong() shl 32) or (lon.toLong() and 0xffffffffL))
+                }
+            }
+        }
+        return out
+    }
+
     companion object {
         const val CELL = 0.01
         fun cellOf(lat: Double, lon: Double): Long = ((lat + 90) / CELL).toLong() * 100000 + ((lon + 180) / CELL).toLong()

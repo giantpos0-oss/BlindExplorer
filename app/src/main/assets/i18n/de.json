@@ -792,5 +792,6 @@
 "Download a map?": "Eine Karte herunterladen?",
 "Motorized mode.": "Motorisierter Modus.",
 "Pedestrian mode.": "Fußgängermodus.",
-"That trip goes from the %1$s map into the %2$s map. A route across two maps needs an internet connection for now.": "Diese Fahrt führt von der Karte %1$s in die Karte %2$s. Eine Route über zwei Karten braucht vorerst eine Internetverbindung."
+"That trip goes from the %1$s map into the %2$s map. A route across two maps needs an internet connection for now.": "Diese Fahrt führt von der Karte %1$s in die Karte %2$s. Eine Route über zwei Karten braucht vorerst eine Internetverbindung.",
+"The %1$s and %2$s maps don't meet along this trip, so this route needs an internet connection. Downloading the maps in between may let it work offline.": "Die Karten %1$s und %2$s grenzen auf dieser Strecke nicht aneinander, daher braucht diese Route eine Internetverbindung. Wenn Sie die Karten dazwischen herunterladen, geht es vielleicht auch offline."
 }

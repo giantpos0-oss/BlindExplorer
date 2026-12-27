@@ -792,5 +792,6 @@
 "Download a map?": "Harita indirilsin mi?",
 "Motorized mode.": "Araç modu.",
 "Pedestrian mode.": "Yaya modu.",
-"That trip goes from the %1$s map into the %2$s map. A route across two maps needs an internet connection for now.": "Bu yolculuk %1$s haritasından %2$s haritasına geçiyor. İki haritayı kapsayan bir rota şimdilik internet bağlantısı gerektiriyor."
+"That trip goes from the %1$s map into the %2$s map. A route across two maps needs an internet connection for now.": "Bu yolculuk %1$s haritasından %2$s haritasına geçiyor. İki haritayı kapsayan bir rota şimdilik internet bağlantısı gerektiriyor.",
+"The %1$s and %2$s maps don't meet along this trip, so this route needs an internet connection. Downloading the maps in between may let it work offline.": "%1$s ve %2$s haritaları bu yolculuk boyunca birleşmiyor, bu yüzden bu rota internet bağlantısı gerektiriyor. Aradaki haritaları indirmek rotanın çevrimdışı oluşturulmasını sağlayabilir."
 }
