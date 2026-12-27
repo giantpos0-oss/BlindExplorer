@@ -32,10 +32,10 @@ object CrossMap {
             val shared = runCatching { a.streetPointsInBox(box[0], box[1], box[2], box[3], kinds) }.getOrNull()
                 ?.filter { it in inB }?.distinct()?.map { unpack(it) } ?: continue
             if (shared.isEmpty()) continue
-            // The ones that add least to the trip, at least a mile or so apart so they're different crossings.
+            // The ones that add least to the trip, at least 5 km apart so they're different crossings.
             val picked = ArrayList<LatLon>()
             for (q in shared.sortedBy { Geo.distance(from, it) + Geo.distance(it, to) }) {
-                if (picked.none { Geo.distance(it, q) < 1_500 }) picked.add(q)
+                if (picked.none { Geo.distance(it, q) < 5_000 }) picked.add(q)
                 if (picked.size == 4) break
             }
             return picked
