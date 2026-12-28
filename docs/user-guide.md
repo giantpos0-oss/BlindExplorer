@@ -1,6 +1,6 @@
 # BlindExplorer User Guide
 
-Version 0.16.9
+Version 0.16.10
 
 December 2026
 
@@ -96,7 +96,7 @@ BlindExplorer uses high contrast, so the controls are easy to tell apart:
 
 ### 1.5 Getting Started
 
-The first time you open BlindExplorer, it asks for two permissions: your location and notifications. Allow both.
+The first time you open BlindExplorer, it asks for three permissions: your location, notifications and physical activity. Allow all three. Physical activity lets BlindExplorer use the phone's step counter to tell sooner that you are walking. See section 3.5.
 
 Next, get the map for your area. When you have no maps, BlindExplorer finds where you are and asks: "Do you want to download the map for your current location?" It also says the map's name and size.
 
@@ -261,7 +261,7 @@ Each tap moves to the next choice and says it. The choices are:
 - Always pedestrian. It stays in walking mode until you change it.
 - Always motorized. It stays in vehicle mode until you change it.
 
-In Automatic, BlindExplorer switches to motorized after about 20 seconds faster than 15 miles per hour. Stops at lights and stop signs do not reset this. It switches back to pedestrian after two minutes slower than about 7 miles per hour. When it switches, it says "Motorized mode" or "Pedestrian mode."
+In Automatic, BlindExplorer switches to motorized after about 20 seconds faster than 15 miles per hour. Stops at lights and stop signs do not reset this. It switches back to pedestrian after two minutes slower than about 7 miles per hour. If the phone's step counter hears you walking steadily, it switches back after only about 30 seconds, for example when you get off a bus. Sitting in a stopped vehicle does not count as walking. The step counter needs the Physical activity permission. When it switches, it says "Motorized mode" or "Pedestrian mode."
 
 While you are being guided, the route's travel mode is used.
 
@@ -297,7 +297,7 @@ Addresses: The nearest street address is announced when it changes.
 Intersections: An intersection is announced when it is ahead of you. How it sounds depends on your travel mode:
 
 - Walking: a short beep, then the kind of intersection and both streets. For example: "3-way intersection. Main Street crossing Oak Avenue."
-- In a vehicle: only the cross street. For example: "Oak Avenue."
+- In a vehicle: the cross street, and which side it is on. For example: "Oak Avenue, on the left." A street that goes off on both sides is said as crossing. For example: "Oak Avenue, crossing." You can change how much is said with Cross streets in a vehicle. See section 12.4.
 
 The kind of intersection counts the ways you can go from it. The two halves of a divided road count as one way.
 
@@ -863,7 +863,7 @@ Where am I has three levels:
 
 During guidance, Brief says the destination, the distance remaining and the next instruction. Normal adds the distance traveled and the next intersection. Detailed also adds your address and GPS accuracy.
 
-You can also set how much live exploration says, separately for streets, intersections, places you pass, and areas. Each has three levels. Each choice gives an example of what you will hear.
+You can also set how much live exploration says, separately for streets, intersections when walking, cross streets in a vehicle, places you pass, and areas. Each has three levels. For cross streets in a vehicle, Brief says only the street, Normal adds which side it is on, and Detailed also says the road you are on first. For example: "On Main Street. Oak Avenue, on the left." Each choice gives an example of what you will hear.
 
 Other settings on this page:
 

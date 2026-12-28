@@ -2,6 +2,11 @@
 
 0.15.0'dan önceki sürümler İngilizce sürüm notlarındadır, release-notes.md.
 
+## Version 0.16.10
+
+- Araçtayken kesişen sokaklar artık hangi tarafta olduklarını söylüyor, örneğin "Gazi Caddesi, solda", ya da sokak iki taraftan da çıkıyorsa "kesişiyor". Yeni bir ayar, Araçtayken kesişen sokaklar, ne kadar söyleneceğini seçer. Ayrıntılı, önce bulunduğunuz yolu da söyler. Saqib'e teşekkürler.
+- Otobüsten ya da arabadan indiğinizde, telefonun adım sayarı yürüdüğünüzü algılayınca BlindExplorer artık iki dakika beklemek yerine yaklaşık 30 saniyede yaya moduna dönüyor. Android bunun için bir kez Fiziksel etkinlik izni ister. Saqib'e teşekkürler.
+
 ## Version 0.16.9
 
 - Favori eklemek artık önce adını soruyor: klavye açık halde, önerilen ad yazılı ve seçili bir kutu açılır, böylece üzerine yazabilir veya dikte edebilirsiniz. Metni temizle alanın hemen yanında, ardından İptal ve Kaydet gelir. Bir favoriyi yeniden adlandırmak da aynı şekilde çalışır.

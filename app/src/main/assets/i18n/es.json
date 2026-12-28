@@ -808,5 +808,12 @@
 "Rename favorite": "Cambiar nombre del favorito",
 "Favorite name": "Nombre del favorito",
 "Name cleared.": "Nombre borrado.",
-"Save": "Guardar"
+"Save": "Guardar",
+"%1$s, on the left.": "%1$s, a la izquierda.",
+"%1$s, on the right.": "%1$s, a la derecha.",
+"%1$s, crossing.": "%1$s, cruzando.",
+"Cross streets in a vehicle": "Calles que cruzan en un vehículo",
+"Oak Avenue.": "Avenida Roble.",
+"Oak Avenue, on the left.": "Avenida Roble, a la izquierda.",
+"On Main Street. Oak Avenue, on the left.": "En Calle Principal. Avenida Roble, a la izquierda."
 }

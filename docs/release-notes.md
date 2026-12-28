@@ -1,5 +1,10 @@
 # BlindExplorer release notes
 
+## Version 0.16.10
+
+- In a vehicle, cross streets now say which side they're on, like "Oak Avenue, on the left", or "crossing" when the street goes both ways. A new setting, Cross streets in a vehicle, chooses how much is said. Detailed also says the road you're on first. Thanks to Saqib.
+- After you get off a bus or out of a car, BlindExplorer now switches back to pedestrian mode in about 30 seconds once the phone's step counter hears you walking, instead of waiting two minutes. Android asks once for the Physical activity permission for this. Thanks to Saqib.
+
 ## Version 0.16.9
 
 - Adding a favorite now asks for its name first: a box opens with the keyboard up and the suggested name filled in and selected, so you can type or dictate over it. Clear text is right next to the field, then Cancel and Save. Renaming a favorite works the same way.

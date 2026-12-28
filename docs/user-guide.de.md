@@ -1,6 +1,6 @@
 # BlindExplorer Bedienungsanleitung
 
-Version 0.16.9
+Version 0.16.10
 
 Dezember 2026
 
@@ -96,7 +96,7 @@ BlindExplorer hat einen hohen Kontrast, damit die Bedienelemente gut zu untersch
 
 ### 1.5 Erste Schritte
 
-Wenn du BlindExplorer zum ersten Mal öffnest, fragt es nach zwei Berechtigungen: deinem Standort und Benachrichtigungen. Erlaube beides.
+Wenn du BlindExplorer zum ersten Mal öffnest, fragt es nach drei Berechtigungen: deinem Standort, Benachrichtigungen und körperlicher Aktivität. Erlaube alle drei. Mit körperlicher Aktivität kann BlindExplorer den Schrittzähler des Telefons nutzen und merkt schneller, dass du gehst. Siehe Abschnitt 3.5.
 
 Hol dir dann die Karte für deine Gegend. Wenn du keine Karten hast, findet BlindExplorer heraus, wo du bist, und fragt: "Möchtest du die Karte für deinen aktuellen Standort herunterladen?" Es nennt auch den Namen und die Größe der Karte.
 
@@ -261,7 +261,7 @@ Jedes Tippen geht zur nächsten Wahl und sagt sie. Die Möglichkeiten sind:
 - Immer zu Fuß. Es bleibt beim Gehen, bis du es änderst.
 - Immer motorisiert. Es bleibt beim Fahren, bis du es änderst.
 
-Bei Automatisch wechselt BlindExplorer zu motorisiert, wenn du etwa 20 Sekunden schneller als 25 Kilometer pro Stunde bist. Halte an Ampeln und Stoppschildern setzen das nicht zurück. Es wechselt zurück zu zu Fuß, wenn du zwei Minuten langsamer als etwa 11 Kilometer pro Stunde bist. Beim Wechsel sagt es "Motorisierter Modus." oder "Fußgängermodus."
+Bei Automatisch wechselt BlindExplorer zu motorisiert, wenn du etwa 20 Sekunden schneller als 25 Kilometer pro Stunde bist. Halte an Ampeln und Stoppschildern setzen das nicht zurück. Es wechselt zurück zu zu Fuß, wenn du zwei Minuten langsamer als etwa 11 Kilometer pro Stunde bist. Wenn der Schrittzähler des Telefons merkt, dass du gleichmäßig gehst, wechselt es schon nach etwa 30 Sekunden zurück, zum Beispiel wenn du aus dem Bus steigst. Sitzen in einem stehenden Fahrzeug zählt nicht als Gehen. Der Schrittzähler braucht die Berechtigung für körperliche Aktivität. Beim Wechsel sagt es "Motorisierter Modus." oder "Fußgängermodus."
 
 Während du geführt wirst, gilt die Fortbewegungsart der Route.
 
@@ -297,7 +297,7 @@ Adressen: Die nächste Adresse wird angesagt, wenn sie sich ändert.
 Kreuzungen: Eine Kreuzung wird angesagt, wenn sie vor dir liegt. Wie das klingt, hängt von deiner Fortbewegungsart ab:
 
 - Zu Fuß: ein kurzer Piepton, dann die Art der Kreuzung und beide Straßen. Zum Beispiel: "3-Wege-Kreuzung. Leopoldstraße kreuzt Franz-Joseph-Straße."
-- Im Fahrzeug: nur die Querstraße. Zum Beispiel: "Franz-Joseph-Straße."
+- Im Fahrzeug: die Querstraße, und auf welcher Seite sie liegt. Zum Beispiel: "Eichenallee, links." Eine Straße, die auf beiden Seiten abgeht, wird als kreuzend angesagt. Zum Beispiel: "Eichenallee, kreuzt." Wie viel gesagt wird, stellst du mit Querstraßen im Fahrzeug ein. Siehe Abschnitt 12.4.
 
 Die Art der Kreuzung zählt die Wege, die du von ihr nehmen kannst. Die beiden Hälften einer geteilten Straße zählen als ein Weg.
 
@@ -865,7 +865,7 @@ Wo bin ich hat drei Stufen:
 
 Während der Führung sagt Kurz das Ziel, die verbleibende Strecke und die nächste Anweisung. Normal fügt die zurückgelegte Strecke und die nächste Kreuzung hinzu. Ausführlich fügt auch deine Adresse und die GPS-Genauigkeit hinzu.
 
-Du kannst auch einstellen, wie viel die Live-Erkundung sagt, getrennt für Straßen, Kreuzungen, Orte, an denen du vorbeikommst, und Gebiete. Jedes hat drei Stufen. Jede Wahl gibt ein Beispiel dafür, was du hörst.
+Du kannst auch einstellen, wie viel die Live-Erkundung sagt, getrennt für Straßen, Kreuzungen zu Fuß, Querstraßen im Fahrzeug, Orte, an denen du vorbeikommst, und Gebiete. Jedes hat drei Stufen. Bei Querstraßen im Fahrzeug sagt Kurz nur die Straße, Normal fügt die Seite hinzu, und Ausführlich sagt zuerst auch die Straße, auf der du bist. Zum Beispiel: "Auf der Hauptstraße. Eichenallee, links." Jede Wahl gibt ein Beispiel dafür, was du hörst.
 
 Weitere Einstellungen auf dieser Seite:
 

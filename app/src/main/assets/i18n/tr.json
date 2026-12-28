@@ -808,5 +808,12 @@
 "Rename favorite": "Favoriyi yeniden adlandır",
 "Favorite name": "Favori adı",
 "Name cleared.": "Ad temizlendi.",
-"Save": "Kaydet"
+"Save": "Kaydet",
+"%1$s, on the left.": "%1$s, solda.",
+"%1$s, on the right.": "%1$s, sağda.",
+"%1$s, crossing.": "%1$s, kesişiyor.",
+"Cross streets in a vehicle": "Araçtayken kesişen sokaklar",
+"Oak Avenue.": "Gazi Caddesi.",
+"Oak Avenue, on the left.": "Gazi Caddesi, solda.",
+"On Main Street. Oak Avenue, on the left.": "Atatürk Caddesi üzerinde. Gazi Caddesi, solda."
 }

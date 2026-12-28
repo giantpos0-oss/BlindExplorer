@@ -1,6 +1,6 @@
 # BlindExplorer Kullanım Kılavuzu
 
-Sürüm 0.16.9
+Sürüm 0.16.10
 
 Aralık 2026
 
@@ -96,7 +96,7 @@ BlindExplorer yüksek karşıtlık kullanır, böylece denetimler kolayca ayırt
 
 ### 1.5 Başlarken
 
-BlindExplorer'ı ilk açtığınızda iki izin ister: konumunuz ve bildirimler. İkisine de izin verin.
+BlindExplorer'ı ilk açtığınızda üç izin ister: konumunuz, bildirimler ve fiziksel etkinlik. Üçüne de izin verin. Fiziksel etkinlik, BlindExplorer'ın yürüdüğünüzü daha erken anlamak için telefonun adım sayarını kullanmasını sağlar. Bkz. bölüm 3.5.
 
 Sonra bölgenizin haritasını alın. Hiç haritanız yoksa, BlindExplorer nerede olduğunuzu bulur ve sorar: "Bulunduğunuz yerin haritasını indirmek istiyor musunuz?" Haritanın adını ve boyutunu da söyler.
 
@@ -261,7 +261,7 @@ Her dokunuş bir sonraki seçime geçer ve onu söyler. Seçimler şunlardır:
 - Her zaman yaya. Siz değiştirene kadar yürüme modunda kalır.
 - Her zaman araçla. Siz değiştirene kadar araç modunda kalır.
 
-Otomatikte BlindExplorer, saatte 25 kilometreden hızlı yaklaşık 20 saniyeden sonra araç moduna geçer. Işıklarda ve dur levhalarında durmak bunu sıfırlamaz. Saatte yaklaşık 11 kilometreden yavaş iki dakikadan sonra yaya moduna döner. Geçiş yaptığında "Araç modu." veya "Yaya modu." der.
+Otomatikte BlindExplorer, saatte 25 kilometreden hızlı yaklaşık 20 saniyeden sonra araç moduna geçer. Işıklarda ve dur levhalarında durmak bunu sıfırlamaz. Saatte yaklaşık 11 kilometreden yavaş iki dakikadan sonra yaya moduna döner. Telefonun adım sayarı düzenli yürüdüğünüzü algılarsa, yalnızca yaklaşık 30 saniye sonra döner; örneğin otobüsten indiğinizde. Duran bir araçta oturmak yürümek sayılmaz. Adım sayar, Fiziksel etkinlik iznine ihtiyaç duyar. Geçiş yaptığında "Araç modu." veya "Yaya modu." der.
 
 Size rehberlik edilirken rotanın ulaşım modu kullanılır.
 
@@ -297,7 +297,7 @@ Adresler: En yakın sokak adresi değiştiğinde duyurulur.
 Kavşaklar: Bir kavşak önünüzde olduğunda duyurulur. Nasıl duyulduğu ulaşım modunuza bağlıdır:
 
 - Yürürken: kısa bir bip, ardından kavşağın türü ve iki sokak. Örneğin: "3 yollu kavşak. Atatürk Caddesi ile Gazi Caddesi kesişiyor."
-- Araçta: yalnızca geçtiğiniz ara sokak. Örneğin: "Gazi Caddesi."
+- Araçta: ara sokak ve hangi tarafta olduğu. Örneğin: "Gazi Caddesi, solda." İki taraftan da çıkan bir sokak kesişiyor olarak söylenir. Örneğin: "Gazi Caddesi, kesişiyor." Ne kadar söyleneceğini Araçtayken kesişen sokaklar ile değiştirebilirsiniz. Bkz. bölüm 12.4.
 
 Kavşağın türü, ondan gidebileceğiniz yolları sayar. Bölünmüş bir yolun iki yarısı tek yol sayılır.
 
@@ -865,7 +865,7 @@ Neredeyim'in üç düzeyi vardır:
 
 Rehberlik sırasında Kısa; hedefi, kalan mesafeyi ve bir sonraki talimatı söyler. Normal, gidilen mesafeyi ve bir sonraki kavşağı ekler. Ayrıntılı, ayrıca adresinizi ve GPS doğruluğunu ekler.
 
-Canlı keşfin ne kadar konuşacağını da sokaklar, kavşaklar, geçtiğiniz yerler ve bölgeler için ayrı ayrı ayarlayabilirsiniz. Her birinin üç düzeyi vardır. Her seçenek ne duyacağınıza bir örnek verir.
+Canlı keşfin ne kadar konuşacağını da sokaklar, yürürken kavşaklar, araçtayken kesişen sokaklar, geçtiğiniz yerler ve bölgeler için ayrı ayrı ayarlayabilirsiniz. Her birinin üç düzeyi vardır. Araçtayken kesişen sokaklarda Kısa yalnızca sokağı söyler, Normal hangi tarafta olduğunu ekler, Ayrıntılı ise önce bulunduğunuz yolu da söyler. Örneğin: "Atatürk Caddesi üzerinde. Gazi Caddesi, solda." Her seçenek ne duyacağınıza bir örnek verir.
 
 Bu sayfadaki diğer ayarlar:
 

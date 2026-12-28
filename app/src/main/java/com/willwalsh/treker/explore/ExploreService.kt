@@ -120,6 +120,7 @@ class ExploreService : LifecycleService() {
         instance = null
         shake?.stop()
         (application as TrekerApp).location.stop()
+        (application as TrekerApp).explorer.steps.stop()
         super.onDestroy()
     }
 

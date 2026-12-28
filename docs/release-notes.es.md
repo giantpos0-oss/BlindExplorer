@@ -2,6 +2,11 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.16.10
+
+- En un vehículo, las calles que cruzas ahora dicen en qué lado están, como "Avenida Roble, a la izquierda", o "cruzando" si la calle sale por los dos lados. Un nuevo ajuste, Calles que cruzan en un vehículo, elige cuánto se dice. Detallado dice también primero la calle en la que estás. Gracias a Saqib.
+- Al bajar de un autobús o de un coche, BlindExplorer vuelve ahora al modo peatón en unos 30 segundos cuando el contador de pasos del teléfono nota que caminas, en lugar de esperar dos minutos. Android pide una vez el permiso de actividad física para esto. Gracias a Saqib.
+
 ## Version 0.16.9
 
 - Añadir un favorito ahora pide primero su nombre: se abre un cuadro con el teclado visible y el nombre sugerido escrito y seleccionado, para que escribas o dictes encima. Borrar texto está justo al lado del campo, y luego Cancelar y Guardar. Cambiar el nombre de un favorito funciona igual.

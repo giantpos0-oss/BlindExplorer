@@ -808,5 +808,12 @@
 "Rename favorite": "Favorit umbenennen",
 "Favorite name": "Name des Favoriten",
 "Name cleared.": "Name gelöscht.",
-"Save": "Speichern"
+"Save": "Speichern",
+"%1$s, on the left.": "%1$s, links.",
+"%1$s, on the right.": "%1$s, rechts.",
+"%1$s, crossing.": "%1$s, kreuzt.",
+"Cross streets in a vehicle": "Querstraßen im Fahrzeug",
+"Oak Avenue.": "Eichenallee.",
+"Oak Avenue, on the left.": "Eichenallee, links.",
+"On Main Street. Oak Avenue, on the left.": "Auf der Hauptstraße. Eichenallee, links."
 }

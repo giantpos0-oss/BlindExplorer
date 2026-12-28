@@ -808,5 +808,12 @@
 "Rename favorite": "お気に入りの名前を変更",
 "Favorite name": "お気に入りの名前",
 "Name cleared.": "名前を消去しました。",
-"Save": "保存"
+"Save": "保存",
+"%1$s, on the left.": "左に%1$s。",
+"%1$s, on the right.": "右に%1$s。",
+"%1$s, crossing.": "%1$sと交差。",
+"Cross streets in a vehicle": "乗り物での交差する道",
+"Oak Avenue.": "樫通り。",
+"Oak Avenue, on the left.": "左に樫通り。",
+"On Main Street. Oak Avenue, on the left.": "中央通りにいます。左に樫通り。"
 }

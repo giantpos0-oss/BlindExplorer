@@ -261,6 +261,8 @@ private fun AnnouncementSettings() {
     Choices(tr("Streets"), opts(tr("Main Street"), tr("On Main Street"), tr("On Main Street, residential street")), s.streetVerbosity) { s.streetVerbosity = it }
     Choices(tr("Intersections when walking"), opts(tr("Main Street crossing Oak Avenue."), tr("3-way intersection. Main Street crossing Oak Avenue."),
         tr("3-way intersection. Main Street crossing Oak Avenue. 100 feet, ahead.")), s.intersectionVerbosity) { s.intersectionVerbosity = it }
+    Choices(tr("Cross streets in a vehicle"), opts(tr("Oak Avenue."), tr("Oak Avenue, on the left."), tr("On Main Street. Oak Avenue, on the left.")),
+        s.vehicleIntersectionVerbosity) { s.vehicleIntersectionVerbosity = it }
     Choices(tr("Announce intersections ahead"), AnnounceDistance.entries.map { it to it.label }, s.intersectionDistance) { s.intersectionDistance = it }
     Choices(tr("Places you pass"), opts(tr("Corner Cafe"), tr("Corner Cafe, to the right, 50 feet"), tr("Corner Cafe, Cafe, to the right, 50 feet")), s.placeVerbosity) { s.placeVerbosity = it }
     SwitchRow(tr("Only announce places on the street you're on"), s.placesOnStreetOnly) { s.placesOnStreetOnly = it }

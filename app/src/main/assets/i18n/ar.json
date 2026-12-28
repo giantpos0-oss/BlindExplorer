@@ -808,5 +808,12 @@
 "Rename favorite": "إعادة تسمية المفضلة",
 "Favorite name": "اسم المفضلة",
 "Name cleared.": "تم مسح الاسم.",
-"Save": "حفظ"
+"Save": "حفظ",
+"%1$s, on the left.": "%1$s، على اليسار.",
+"%1$s, on the right.": "%1$s، على اليمين.",
+"%1$s, crossing.": "%1$s، يتقاطع.",
+"Cross streets in a vehicle": "الشوارع المتقاطعة في مركبة",
+"Oak Avenue.": "جادة السنديان.",
+"Oak Avenue, on the left.": "جادة السنديان، على اليسار.",
+"On Main Street. Oak Avenue, on the left.": "على الشارع الرئيسي. جادة السنديان، على اليسار."
 }

@@ -1,6 +1,6 @@
 # Guía del usuario de BlindExplorer
 
-Versión 0.16.9
+Versión 0.16.10
 
 Diciembre de 2026
 
@@ -96,7 +96,7 @@ BlindExplorer usa alto contraste, para que los controles se distingan con facili
 
 ### 1.5 Primeros pasos
 
-La primera vez que abres BlindExplorer, pide dos permisos: tu ubicación y las notificaciones. Permite los dos.
+La primera vez que abres BlindExplorer, pide tres permisos: tu ubicación, las notificaciones y la actividad física. Permite los tres. La actividad física permite a BlindExplorer usar el contador de pasos del teléfono para saber antes que estás caminando. Consulta la sección 3.5.
 
 Después, consigue el mapa de tu zona. Cuando no tienes mapas, BlindExplorer averigua dónde estás y pregunta: "¿Quieres descargar el mapa de tu ubicación actual?" También dice el nombre y el tamaño del mapa.
 
@@ -261,7 +261,7 @@ Cada toque pasa a la siguiente opción y la dice. Las opciones son:
 - Siempre a pie. Se queda en modo a pie hasta que lo cambies.
 - Siempre en vehículo. Se queda en modo vehículo hasta que lo cambies.
 
-En automático, BlindExplorer pasa a vehículo tras unos 20 segundos a más de 25 kilómetros por hora. Las paradas en semáforos y señales de stop no lo reinician. Vuelve a a pie tras dos minutos a menos de unos 11 kilómetros por hora. Cuando cambia, dice "Modo motorizado." o "Modo peatón."
+En automático, BlindExplorer pasa a vehículo tras unos 20 segundos a más de 25 kilómetros por hora. Las paradas en semáforos y señales de stop no lo reinician. Vuelve a a pie tras dos minutos a menos de unos 11 kilómetros por hora. Si el contador de pasos del teléfono nota que caminas de forma constante, vuelve tras solo unos 30 segundos, por ejemplo al bajar de un autobús. Ir sentado en un vehículo parado no cuenta como caminar. El contador de pasos necesita el permiso de actividad física. Cuando cambia, dice "Modo motorizado." o "Modo peatón."
 
 Mientras te guía, se usa el modo de viaje de la ruta.
 
@@ -297,7 +297,7 @@ Direcciones: La dirección más cercana se anuncia cuando cambia.
 Intersecciones: Una intersección se anuncia cuando está delante de ti. Cómo suena depende de tu modo de viaje:
 
 - A pie: un pitido corto, y luego el tipo de intersección y las dos calles. Por ejemplo: "Intersección de 3 vías. Main Street cruzando Oak Avenue."
-- En un vehículo: solo la calle que cruzas. Por ejemplo: "Oak Avenue."
+- En un vehículo: la calle que cruzas, y en qué lado está. Por ejemplo: "Avenida Roble, a la izquierda." Una calle que sale por los dos lados se dice como cruzando. Por ejemplo: "Avenida Roble, cruzando." Puedes cambiar cuánto se dice con Calles que cruzan en un vehículo. Consulta la sección 12.4.
 
 El tipo de intersección cuenta las vías que puedes tomar desde ella. Las dos mitades de una carretera dividida cuentan como una vía.
 
@@ -865,7 +865,7 @@ Dónde estoy tiene tres niveles:
 
 Durante la guía, Breve dice el destino, la distancia que queda y la siguiente indicación. Normal añade la distancia recorrida y la próxima intersección. Detallado añade también tu dirección y la precisión del GPS.
 
-También puedes elegir cuánto dice la exploración en vivo, por separado para calles, intersecciones, lugares por los que pasas y zonas. Cada uno tiene tres niveles. Cada opción da un ejemplo de lo que oirás.
+También puedes elegir cuánto dice la exploración en vivo, por separado para calles, intersecciones al caminar, calles que cruzan en un vehículo, lugares por los que pasas y zonas. Cada uno tiene tres niveles. Para las calles que cruzan en un vehículo, Breve dice solo la calle, Normal añade en qué lado está, y Detallado dice también primero la calle en la que estás. Por ejemplo: "En Calle Principal. Avenida Roble, a la izquierda." Cada opción da un ejemplo de lo que oirás.
 
 Otros ajustes de esta página:
 

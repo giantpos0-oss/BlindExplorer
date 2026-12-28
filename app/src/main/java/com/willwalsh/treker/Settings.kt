@@ -157,6 +157,7 @@ class Settings(context: Context) {
     // Announcements
     var streetVerbosity by enumPref("verbosity_street", Verbosity.NORMAL)
     var intersectionVerbosity by enumPref("verbosity_intersection", Verbosity.NORMAL)
+    var vehicleIntersectionVerbosity by enumPref("verbosity_intersection_vehicle", Verbosity.NORMAL)
     var placeVerbosity by enumPref("verbosity_place", Verbosity.NORMAL)
     var areaVerbosity by enumPref("verbosity_area", Verbosity.NORMAL)
     var whereAmIVerbosity by enumPref("verbosity_where_am_i", Verbosity.NORMAL)
@@ -178,6 +179,8 @@ class Settings(context: Context) {
     var nearFavoriteAlert by bool("near_favorite_alert", true)
     /** Places you pass: only those on the street you're on (plus your destination). */
     var placesOnStreetOnly by bool("places_street_only", false)
+    /** The Physical activity permission has been asked for once, for people set up before the step counter. */
+    var askedActivity by bool("asked_activity", false)
     /** On the Favorites tab, the distance spoken as it changes while your screen reader is on a favorite. */
     var favoriteCountdown by bool("favorite_countdown", true)
     var shakeStrength by enumPref("shake_strength", ShakeStrength.MEDIUM)

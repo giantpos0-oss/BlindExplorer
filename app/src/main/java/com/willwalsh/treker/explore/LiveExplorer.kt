@@ -398,7 +398,18 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                         val routeNow = app.guidance.routeStreets()
                         val cross = i.streets.firstOrNull { s -> s != here && routeNow.none { it.equals(s, true) } } ?: return@launch
                         lastIntersection.value = cross
-                        say("$cross.$light")
+                        // Which side it's on, and with Detailed, the road you're on first.
+                        val side = when (map.sideOf(i, cross, course)) {
+                            -1 -> tr("%1\$s, on the left.", cross)
+                            1 -> tr("%1\$s, on the right.", cross)
+                            0 -> tr("%1\$s, crossing.", cross)
+                            else -> "$cross."
+                        }
+                        say(when (settings.vehicleIntersectionVerbosity) {
+                            Verbosity.BRIEF -> "$cross."
+                            Verbosity.NORMAL -> side
+                            Verbosity.DETAILED -> (here?.let { tr("On %1\$s.", it) + " " } ?: "") + side
+                        } + light)
                     } else {
                         // Walking: a beep, then the kind of intersection and the streets, yours first.
                         val legs = map.legs(i)
@@ -443,11 +454,16 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
             lastFast = now
             val held = now - fastSince
             if (!vehicle && (held >= 20_000 || (fix.speed > 11f && held >= 5_000))) switchTravelMode(true)
-        } else if (vehicle && fix.speed < 3f && now - lastFast > 120_000) {
+        } else if (vehicle && fix.speed < 3f && (now - lastFast > 120_000 || (now - lastFast > 30_000 && steps.walking()))) {
+            // Back to walking: two minutes without driving speed, or 30 seconds when the step counter
+            // hears steady steps, which nobody takes sitting on a bus or in a car.
             fastSince = 0L
             switchTravelMode(false)
         }
     }
+
+    /** The phone's step counter, when there's permission for it. */
+    val steps = StepWatch(app)
 
     private fun switchTravelMode(toVehicle: Boolean) {
         vehicle = toVehicle

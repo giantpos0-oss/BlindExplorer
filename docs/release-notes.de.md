@@ -2,6 +2,11 @@
 
 Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.md.
 
+## Version 0.16.10
+
+- Im Fahrzeug sagen Querstraßen jetzt, auf welcher Seite sie liegen, wie "Eichenallee, links", oder "kreuzt", wenn die Straße auf beiden Seiten abgeht. Eine neue Einstellung, Querstraßen im Fahrzeug, wählt, wie viel gesagt wird. Ausführlich sagt zuerst auch die Straße, auf der du bist. Danke an Saqib.
+- Wenn du aus dem Bus oder Auto steigst, wechselt BlindExplorer jetzt nach etwa 30 Sekunden in den Fußgängermodus, sobald der Schrittzähler des Telefons merkt, dass du gehst, statt zwei Minuten zu warten. Android fragt dafür einmal nach der Berechtigung für körperliche Aktivität. Danke an Saqib.
+
 ## Version 0.16.9
 
 - Beim Hinzufügen eines Favoriten wird jetzt zuerst nach dem Namen gefragt: Ein Fenster öffnet sich mit der Tastatur und dem vorgeschlagenen Namen, eingetragen und markiert, sodass du einfach darüber tippen oder diktieren kannst. Text löschen steht direkt neben dem Feld, dann Abbrechen und Speichern. Das Umbenennen eines Favoriten funktioniert genauso.
