@@ -30,6 +30,16 @@ Writing style for both files: plain English for blind users, short paragraphs, `
 `-` bullet points only. No tables, no images, no nested lists, no HTML. Bold, code marks and
 links are stripped by the in-app reader, so don't rely on them for meaning.
 
+The user guide follows HumanWare's user guides (StellarTrek, Victor Reader Stream, BrailleNote):
+- One `#` title, then `## N Chapter` and `### N.N Section`, numbered, Title Case, no skipped levels.
+  Keep the title block (version and month, updated with each version), About, Contents list,
+  Conventions, and the end chapters: Troubleshooting, Safety Precautions, Privacy, sources, Contact.
+- Procedures: a lead-in line "To do something:" then one `-` bullet per step, in order.
+- "Note:", "Important:" and "Tip:" start a paragraph. Spoken words go in double quotes; buttons and
+  settings use their exact on-screen names without quotes. Cross-references say "See section N.N."
+- Eighth-grade reading level: short sentences, common words, one idea per sentence. Spell out an
+  abbreviation the first time.
+
 ## Map data
 
 BlindExplorer is fully OpenStreetMap and offline. tools/build_region.py builds a region's street
