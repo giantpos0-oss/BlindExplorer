@@ -4,7 +4,8 @@ Las versiones anteriores a la 0.12.21 están en las notas de la versión en ingl
 
 ## Version 0.16.8
 
-- Las rutas de un mapa a otro, como de New Hampshire a Maine, ahora funcionan sin conexión cuando tienes los dos mapas. BlindExplorer une los dos mapas donde una carretera pasa de uno a otro. Solo si los mapas no se tocan a lo largo del viaje la ruta se calcula en internet. Gracias a Douglas por la idea.
+- Las rutas de un mapa a otro, como de New Hampshire a Maine, ahora se pueden calcular sin conexión si tienes los dos mapas. BlindExplorer une los dos mapas donde una carretera pasa de uno a otro.
+- Al iniciar una ruta entre dos mapas, BlindExplorer pregunta si calcularla en línea, la más precisa, o sin conexión, que no necesita internet. Para elegir una vez para todos los viajes, ve a Ajustes y ayuda, Rutas de un mapa a otro. Gracias a Douglas por la idea.
 
 ## Version 0.16.7
 

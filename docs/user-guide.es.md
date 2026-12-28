@@ -4,7 +4,7 @@ BlindExplorer es una app de GPS para personas ciegas en Android. Te dice dónde 
 
 BlindExplorer funciona sin conexión. Sus mapas vienen de OpenStreetMap y se descargan en tu teléfono, una región cada vez, así que la exploración en vivo, la varita Qué hay alrededor, la exploración del mapa, la búsqueda y la guía a pie y en coche funcionan sin internet. Solo los viajes en transporte público necesitan internet.
 
-Las rutas que pasan de un mapa a otro, por ejemplo de un estado al siguiente, también funcionan sin conexión, siempre que tengas los dos mapas y se toquen a lo largo del viaje. BlindExplorer los une donde una carretera pasa de un mapa al otro. Si los dos mapas no se tocan, por ejemplo porque la zona intermedia no está descargada, la ruta se calcula en internet y necesita conexión; si no hay conexión, BlindExplorer lo dice y sugiere descargar los mapas intermedios.
+Las rutas de un mapa a otro, por ejemplo de un estado al siguiente, se pueden calcular de dos formas. En línea es la más precisa, porque todo el viaje se planifica como una sola red de carreteras; necesita conexión a internet. Sin conexión no necesita internet, siempre que tengas los dos mapas y se toquen a lo largo del viaje: BlindExplorer los une donde una carretera pasa de un mapa al otro. Al iniciar una ruta así, BlindExplorer pregunta: Ruta entre dos mapas, con los botones En línea y Sin conexión. Si nadie responde en un minuto, la calcula sin conexión. Puedes elegir una vez para todos los viajes en Ajustes y ayuda, Rutas de un mapa a otro. Si la forma elegida no funciona, por ejemplo porque no hay internet o los mapas no se tocan, BlindExplorer prueba la otra.
 
 BlindExplorer habla español, inglés, árabe, japonés, alemán y turco. Sigue el idioma de tu teléfono, y puedes elegir otro en Ajustes y ayuda, Voz, Idioma. Esta guía también está disponible en cada uno de esos idiomas.
 
@@ -435,6 +435,7 @@ Anuncios y detalle: cuánto dice Dónde estoy, con tres niveles: Breve, por ejem
 Rutas:
 
 - Tipo de ruta: la más rápida o distancia más corta.
+- Rutas de un mapa a otro: Preguntar cada vez, En línea, la más precisa, o Sin conexión, no necesita internet. Preguntar cada vez es la opción predeterminada.
 - A pie: evitar escaleras, preferir aceras y senderos, evitar callejones y preferir calles iluminadas. Evitar escaleras, preferir aceras y evitar callejones están activados al principio.
 - En coche: evitar autopistas, evitar peajes y evitar ferris.
 - Modo de práctica: las guías a pie y en coche avanzan por la ruta solas, para que puedas probar la guía en casa.

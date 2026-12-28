@@ -793,5 +793,15 @@
 "Motorized mode.": "وضع المركبة.",
 "Pedestrian mode.": "وضع المشي.",
 "That trip goes from the %1$s map into the %2$s map. A route across two maps needs an internet connection for now.": "هذه الرحلة تنتقل من خريطة %1$s إلى خريطة %2$s. المسار بين خريطتين يحتاج حالياً إلى اتصال بالإنترنت.",
-"The %1$s and %2$s maps don't meet along this trip, so this route needs an internet connection. Downloading the maps in between may let it work offline.": "خريطتا %1$s و%2$s لا تلتقيان على طول هذه الرحلة، لذا يحتاج هذا المسار إلى اتصال بالإنترنت. قد يتيح تنزيل الخرائط الواقعة بينهما إنشاءه دون اتصال."
+"The %1$s and %2$s maps don't meet along this trip, so this route needs an internet connection. Downloading the maps in between may let it work offline.": "خريطتا %1$s و%2$s لا تلتقيان على طول هذه الرحلة، لذا يحتاج هذا المسار إلى اتصال بالإنترنت. قد يتيح تنزيل الخرائط الواقعة بينهما إنشاءه دون اتصال.",
+"Routes from one map into another": "المسارات من خريطة إلى أخرى",
+"Ask each time": "السؤال في كل مرة",
+"Online, most accurate": "عبر الإنترنت، الأدق",
+"Offline, no internet needed": "دون اتصال، لا يحتاج إلى إنترنت",
+"Couldn't make this route online, and the %1$s and %2$s maps don't meet along this trip to make it offline.": "تعذّر إنشاء هذا المسار عبر الإنترنت، وخريطتا %1$s و%2$s لا تلتقيان على طول هذه الرحلة لإنشائه دون اتصال.",
+"Route across two maps": "مسار عبر خريطتين",
+"This trip goes from the %1$s map into the %2$s map. An online route is the most accurate. An offline route needs no internet; it joins the two maps where a road crosses between them.": "تنتقل هذه الرحلة من خريطة %1$s إلى خريطة %2$s. المسار عبر الإنترنت هو الأدق. أما المسار دون اتصال فلا يحتاج إلى إنترنت؛ إذ يربط الخريطتين حيث يعبر طريق بينهما.",
+"Online": "عبر الإنترنت",
+"Offline": "دون اتصال",
+"No choice made, so the route is made offline.": "لم يتم الاختيار، لذا يُنشأ المسار دون اتصال."
 }

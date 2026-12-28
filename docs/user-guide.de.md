@@ -4,7 +4,7 @@ BlindExplorer ist eine GPS-App für blinde Menschen unter Android. Sie sagt dir 
 
 BlindExplorer funktioniert offline. Die Karten stammen von OpenStreetMap und werden Region für Region auf dein Telefon geladen, sodass Live-Erkundung, Umgebungsstab, Kartenerkundung, Suche sowie die Führung zu Fuß und mit dem Auto ohne Internetverbindung funktionieren. Nur Fahrten mit öffentlichen Verkehrsmitteln brauchen das Internet.
 
-Routen, die von einer Karte in eine andere führen, etwa von einem Bundesland ins nächste, funktionieren ebenfalls offline, sofern Sie beide Karten haben und sie entlang Ihrer Strecke aneinandergrenzen. BlindExplorer verbindet sie dort, wo eine Straße von einer Karte in die andere führt. Grenzen die beiden Karten nicht aneinander, etwa weil das Gebiet dazwischen nicht heruntergeladen ist, wird die Route online berechnet und braucht eine Internetverbindung; ohne Verbindung sagt BlindExplorer das und schlägt vor, die Karten dazwischen herunterzuladen.
+Routen von einer Karte in eine andere, etwa von einem Bundesland ins nächste, lassen sich auf zwei Arten berechnen. Online ist am genauesten, weil die ganze Strecke als ein Straßennetz geplant wird; dafür braucht es eine Internetverbindung. Offline braucht kein Internet, sofern Sie beide Karten haben und sie entlang Ihrer Strecke aneinandergrenzen: BlindExplorer verbindet sie dort, wo eine Straße von einer Karte in die andere führt. Wenn Sie eine solche Route starten, fragt BlindExplorer: Route über zwei Karten, mit den Schaltflächen Online und Offline. Antwortet innerhalb einer Minute niemand, wird die Route offline berechnet. Sie können einmal für alle Strecken unter Einstellungen und Hilfe, Routen von einer Karte in eine andere, wählen. Klappt die gewählte Art nicht, etwa ohne Internet oder weil die Karten nicht aneinandergrenzen, versucht BlindExplorer die andere.
 
 BlindExplorer spricht Englisch, Spanisch, Arabisch, Japanisch, Deutsch und Türkisch. Es folgt der Sprache deines Telefons, und du kannst unter Einstellungen und Hilfe, Sprachausgabe, Sprache eine andere wählen. Diese Anleitung gibt es auch in jeder dieser Sprachen.
 
@@ -435,6 +435,7 @@ Ansagen und Ausführlichkeit: wie viel Wo bin ich sagt, mit drei Stufen: Kurz, z
 Routen:
 
 - Routenart: Schnellste oder Kürzeste Strecke.
+- Routen von einer Karte in eine andere: Jedes Mal fragen, Online, am genauesten, oder Offline, kein Internet nötig. Jedes Mal fragen ist die Voreinstellung.
 - Zu Fuß: Treppen meiden, Gehwege und Fußwege bevorzugen, Gassen meiden und Beleuchtete Straßen bevorzugen. Treppen meiden, Gehwege bevorzugen und Gassen meiden sind anfangs an.
 - Mit dem Auto: Autobahnen meiden, Mautstraßen meiden und Fähren meiden.
 - Übungsmodus: Die Führung zu Fuß und mit dem Auto bewegt sich von selbst entlang der Route, damit du die Führung zu Hause ausprobieren kannst.

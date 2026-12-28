@@ -307,6 +307,31 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
     private var lastTraveledAt: LatLon? = null
 
     val router by lazy { Router(app) }
+
+    /** A trip from one map into another, waiting for the choice of an online or offline route. */
+    class CrossMapQuestion(val fromMap: String, val toMap: String, val answer: kotlinx.coroutines.CompletableDeferred<Boolean>)
+    val crossMapQuestion = mutableStateOf<CrossMapQuestion?>(null)
+    /** For this trip, if it goes from one map into another: online first (true) or offline first (false). */
+    private var tripOnline: Boolean? = null
+
+    /** Online or offline for a trip from one map into another, as set, or asked when the setting says to. */
+    private suspend fun chooseCrossMap(from: LatLon, to: LatLon): Boolean? {
+        val maps = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { router.mapsCrossed(from, to) }.getOrNull() } ?: return null
+        return when (app.settings.crossMapRoutes) {
+            com.willwalsh.treker.CrossMapRoutes.ONLINE -> true
+            com.willwalsh.treker.CrossMapRoutes.OFFLINE -> false
+            com.willwalsh.treker.CrossMapRoutes.ASK -> {
+                val q = CrossMapQuestion(maps.first, maps.second, kotlinx.coroutines.CompletableDeferred())
+                crossMapQuestion.value = q
+                // Started by voice with the screen off, say, nobody may see the question: offline after a minute.
+                try {
+                    kotlinx.coroutines.withTimeoutOrNull(60_000) { q.answer.await() } ?: false.also {
+                        say(tr("No choice made, so the route is made offline."), true)
+                    }
+                } finally { if (crossMapQuestion.value === q) crossMapQuestion.value = null }
+            }
+        }
+    }
     private var follower: RouteFollower? = null
 
     /** While guiding: the names of the street the route has you on right now. */
@@ -364,6 +389,7 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
     private suspend fun startRoute(here: Fix, place: Place, walking: Boolean) {
         lastApproachSaid = Double.MAX_VALUE; precisionWarned = false
         noteCourse(here)
+        tripOnline = chooseCrossMap(here.pos, place.pos)
         val route = routeAhead(here, place.pos, walking)
         follow(route, walking, onArrive = { if (walking) endOfWalkingRoute() else arrive() }, final = true)
         remaining.value = route.lengthMeters
@@ -458,13 +484,13 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         // (in a building or a car park). It's followed from where you are, so you're on it from the start
         // and not told you're off route straight away.
         fun fromHere(r: Route) = if (Geo.distance(f.pos, r.points.firstOrNull() ?: f.pos) > 10) r.startingFrom(f.pos) else r
-        val first = fromHere(router.route(f.pos, target, walking, app.settings, h))
+        val first = fromHere(router.route(f.pos, target, walking, app.settings, h, preferOnline = tripOnline))
         if (h == null) return first
         val near = if (walking) 150.0 else 3000.0
         if (!first.uTurnWithin(near)) return first
         for (ahead in if (walking) listOf(25.0, 60.0) else listOf(150.0, 400.0, 900.0)) {
             val start = Geo.move(f.pos, h, ahead)
-            val r = runCatching { router.route(start, target, walking, app.settings, h) }.getOrNull() ?: continue
+            val r = runCatching { router.route(start, target, walking, app.settings, h, preferOnline = tripOnline) }.getOrNull() ?: continue
             if (!r.uTurnWithin(near)) return r.startingFrom(f.pos)
         }
         return first
@@ -765,7 +791,8 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         active.value = false
         job?.cancel(); job = null
         simJob?.cancel(); simJob = null
-        follower = null; trip = null
+        follower = null; trip = null; tripOnline = null
+        crossMapQuestion.value = null
         if (wasActive && !silent) app.speaker.say(tr("Guidance stopped."), true)
     }
 

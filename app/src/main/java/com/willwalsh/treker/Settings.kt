@@ -36,6 +36,9 @@ enum class Verbosity(val label: String) { BRIEF(tr("Brief")), NORMAL(tr("Normal"
 /** Driving routes: quickest or shortest. */
 enum class RouteType(val label: String) { FASTEST(tr("Fastest")), SHORTEST(tr("Shortest")) }
 
+/** How a route from one map into another is made: asked each time, online (most accurate) or offline. */
+enum class CrossMapRoutes { ASK, ONLINE, OFFLINE }
+
 /** How hard a shake has to be to say where you are. */
 /**
  * Audio ducking: other audio is lowered while BlindExplorer speaks, and BlindExplorer's voice is lifted
@@ -193,6 +196,7 @@ class Settings(context: Context) {
 
     // Routes
     var routeType by enumPref("route_type", RouteType.FASTEST)
+    var crossMapRoutes by enumPref("cross_map_routes", CrossMapRoutes.ASK)
     var autoUpdateMaps by bool("auto_update_maps", true)
     /** Public transit: the longest walk to the first stop, and from the last stop to where you're going, in minutes. */
     var transitWalkMinutes by int("transit_walk_minutes", 15)

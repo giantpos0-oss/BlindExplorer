@@ -4,7 +4,7 @@ BlindExplorer, Android'de görme engelliler için bir GPS uygulamasıdır. Harek
 
 BlindExplorer çevrimdışı çalışır. Haritaları OpenStreetMap'ten gelir ve bölge bölge telefonunuza indirilir; böylece canlı keşif, Çevre Asası, harita gezinme, arama ve yürüyüş ile araç rehberliği internet bağlantısı olmadan çalışır. Yalnızca toplu taşıma yolculukları internet gerektirir.
 
-Bir haritadan diğerine geçen rotalar, örneğin bir eyaletten komşu eyalete, iki haritaya da sahipseniz ve yolculuğunuz boyunca birleşiyorlarsa çevrimdışı da çalışır. BlindExplorer, bir yolun bir haritadan diğerine geçtiği yerde iki haritayı birleştirir. İki harita birleşmiyorsa, örneğin aradaki bölge indirilmemişse, rota internette hesaplanır ve internet bağlantısı gerekir; bağlantı yoksa BlindExplorer bunu söyler ve aradaki haritaları indirmeyi önerir.
+Bir haritadan diğerine geçen rotalar, örneğin bir eyaletten komşu eyalete, iki şekilde oluşturulabilir. Çevrimiçi en doğrusudur, çünkü tüm yolculuk tek bir yol ağı olarak planlanır; internet bağlantısı gerekir. Çevrimdışı internet gerektirmez, yeter ki iki haritaya da sahip olun ve yolculuğunuz boyunca birleşsinler: BlindExplorer onları bir yolun bir haritadan diğerine geçtiği yerde birleştirir. Böyle bir rotayı başlattığınızda BlindExplorer, Çevrimiçi ve Çevrimdışı düğmeleriyle İki harita arasında rota diye sorar. Bir dakika içinde yanıt verilmezse rotayı çevrimdışı oluşturur. Tüm yolculuklar için bir kez seçmek isterseniz Ayarlar ve yardım, Bir haritadan diğerine rotalar bölümünü kullanın. Seçtiğiniz yol işe yaramazsa, örneğin internet yoksa ya da haritalar birleşmiyorsa, BlindExplorer diğerini dener.
 
 BlindExplorer İngilizce, İspanyolca, Arapça, Japonca, Almanca ve Türkçe konuşur. Telefonunuzun dilini izler; Ayarlar ve yardım, Konuşma, Dil bölümünden başka bir dil seçebilirsiniz. Bu kılavuz bu dillerin her birinde de vardır.
 
@@ -423,6 +423,7 @@ Duyurular ve ayrıntı düzeyi: Neredeyim'in ne kadar söyleyeceği, üç düzey
 Rotalar:
 
 - Rota türü: En hızlı veya En kısa mesafe.
+- Bir haritadan diğerine rotalar: Her seferinde sor, Çevrimiçi, en doğru, veya Çevrimdışı, internet gerekmez. Varsayılan Her seferinde sor'dur.
 - Yürüyüş: Merdivenlerden kaçın, Kaldırımları ve yaya yollarını tercih et, Ara sokaklardan kaçın ve Aydınlatılmış sokakları tercih et.
 - Araç: Otoyollardan kaçın, Ücretli yollardan kaçın ve Feribotlardan kaçın.
 - Alıştırma modu: yürüyüş ve araç rehberliği rota boyunca kendi kendine ilerler, böylece rehberliği evde deneyebilirsiniz.

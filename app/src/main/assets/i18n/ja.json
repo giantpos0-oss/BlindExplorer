@@ -793,5 +793,15 @@
 "Motorized mode.": "車モード。",
 "Pedestrian mode.": "徒歩モード。",
 "That trip goes from the %1$s map into the %2$s map. A route across two maps needs an internet connection for now.": "このルートは%1$sの地図から%2$sの地図にまたがります。今のところ、2つの地図をまたぐルートにはインターネット接続が必要です。",
-"The %1$s and %2$s maps don't meet along this trip, so this route needs an internet connection. Downloading the maps in between may let it work offline.": "このルートでは%1$sの地図と%2$sの地図がつながっていないため、インターネット接続が必要です。間の地域の地図をダウンロードすると、オフラインで作れる場合があります。"
+"The %1$s and %2$s maps don't meet along this trip, so this route needs an internet connection. Downloading the maps in between may let it work offline.": "このルートでは%1$sの地図と%2$sの地図がつながっていないため、インターネット接続が必要です。間の地域の地図をダウンロードすると、オフラインで作れる場合があります。",
+"Routes from one map into another": "地図をまたぐルート",
+"Ask each time": "毎回確認する",
+"Online, most accurate": "オンライン、最も正確",
+"Offline, no internet needed": "オフライン、インターネット不要",
+"Couldn't make this route online, and the %1$s and %2$s maps don't meet along this trip to make it offline.": "このルートをオンラインで作れませんでした。また、このルートでは%1$sの地図と%2$sの地図がつながっていないため、オフラインでも作れません。",
+"Route across two maps": "2つの地図をまたぐルート",
+"This trip goes from the %1$s map into the %2$s map. An online route is the most accurate. An offline route needs no internet; it joins the two maps where a road crosses between them.": "このルートは%1$sの地図から%2$sの地図へ続きます。オンラインのルートが最も正確です。オフラインのルートはインターネット不要で、道路が2つの地図をまたぐ地点で地図をつなぎます。",
+"Online": "オンライン",
+"Offline": "オフライン",
+"No choice made, so the route is made offline.": "選択がなかったため、ルートをオフラインで作ります。"
 }

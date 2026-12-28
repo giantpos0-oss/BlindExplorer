@@ -4,7 +4,8 @@
 
 ## Version 0.16.8
 
-- New Hampshire'dan Maine'e gibi bir haritadan diğerine geçen rotalar, iki haritaya da sahipseniz artık çevrimdışı çalışıyor. BlindExplorer iki haritayı, bir yolun aralarından geçtiği yerde birleştirir. Rota yalnızca haritalar yolculuğunuz boyunca birleşmiyorsa internette hesaplanır. Fikir için Douglas'a teşekkürler.
+- New Hampshire'dan Maine'e gibi bir haritadan diğerine geçen rotalar, iki haritaya da sahipseniz artık çevrimdışı oluşturulabiliyor. BlindExplorer iki haritayı, bir yolun aralarından geçtiği yerde birleştirir.
+- İki harita arasında bir rota başlattığınızda BlindExplorer, en doğru olan çevrimiçi mi yoksa internet gerektirmeyen çevrimdışı mı oluşturulacağını sorar. Tüm yolculuklar için bir kez seçmek isterseniz Ayarlar ve yardım, Bir haritadan diğerine rotalar bölümüne gidin. Fikir için Douglas'a teşekkürler.
 
 ## Version 0.16.7
 

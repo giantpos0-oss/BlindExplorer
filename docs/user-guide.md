@@ -4,7 +4,7 @@ BlindExplorer is a GPS app for blind people on Android. It tells you where you a
 
 BlindExplorer works offline. Its maps come from OpenStreetMap and are downloaded to your phone, one region at a time, so live exploration, What's Around wand, map browsing, search and walking and driving guidance all work without an internet connection. Only public transit trips need the internet.
 
-Routes from one map into another, like from one state into the next, also work offline, as long as you have both maps and they meet along your trip. BlindExplorer joins them where a road crosses from one map into the other. If the two maps don't meet, for example because the area in between isn't downloaded, the route is made online and needs an internet connection; if there's no connection, BlindExplorer says so and suggests downloading the maps in between.
+Routes from one map into another, like from one state into the next, can be made two ways. Online is the most accurate, because the whole trip is planned as one road network; it needs an internet connection. Offline needs no internet, as long as you have both maps and they meet along your trip: BlindExplorer joins them where a road crosses from one map into the other. When you start such a route, BlindExplorer asks: Route across two maps, with Online and Offline buttons. If nobody answers within a minute, it makes the route offline. You can choose once for all trips in Settings and help, Routes from one map into another. If the way you chose doesn't work, for example there's no internet or the two maps don't meet, BlindExplorer tries the other way.
 
 BlindExplorer speaks English, Spanish, Arabic, Japanese, German and Turkish. It follows your phone's language, and you can choose another in Settings and help, Speech, Language. This guide is also available in each of those languages.
 
@@ -438,6 +438,7 @@ Announcements and verbosity: how much Where am I says, with three levels: Brief,
 Routes:
 
 - Route type: fastest or shortest distance.
+- Routes from one map into another: Ask each time, Online, most accurate, or Offline, no internet needed. Ask each time is the default.
 - Walking: avoid stairs, prefer sidewalks and footpaths, avoid alleys, and prefer lit streets. Avoid stairs, prefer sidewalks and avoid alleys are on to start with.
 - Driving: avoid highways, avoid toll roads, and avoid ferries.
 - Practice mode: walking and driving guidance move along the route by themselves, so you can try guidance at home.

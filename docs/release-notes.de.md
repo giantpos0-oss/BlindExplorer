@@ -4,7 +4,8 @@ Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.m
 
 ## Version 0.16.8
 
-- Routen von einer Karte in eine andere, etwa von New Hampshire nach Maine, funktionieren jetzt offline, wenn Sie beide Karten haben. BlindExplorer verbindet die beiden Karten dort, wo eine Straße von einer in die andere führt. Nur wenn die Karten entlang Ihrer Strecke nicht aneinandergrenzen, wird die Route online berechnet. Danke an Douglas für die Idee.
+- Routen von einer Karte in eine andere, etwa von New Hampshire nach Maine, lassen sich jetzt offline berechnen, wenn Sie beide Karten haben. BlindExplorer verbindet die beiden Karten dort, wo eine Straße von einer in die andere führt.
+- Wenn Sie eine Route über zwei Karten starten, fragt BlindExplorer, ob sie online, am genauesten, oder offline, ohne Internet, berechnet werden soll. Um einmal für alle Strecken zu wählen, gehen Sie zu Einstellungen und Hilfe, Routen von einer Karte in eine andere. Danke an Douglas für die Idee.
 
 ## Version 0.16.7
 

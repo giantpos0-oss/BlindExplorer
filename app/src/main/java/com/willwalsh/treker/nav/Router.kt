@@ -88,8 +88,20 @@ class Router(private val context: Context) {
     /** The border crossing the last trip across two maps used, tried first when rerouting the same trip. */
     private var lastCrossing: Triple<String, LatLon, LatLon>? = null
 
+    /** The two maps a trip from [from] to [to] goes between, or null if it stays on one map. Reads the maps. */
+    fun mapsCrossed(from: LatLon, to: LatLon): Pair<String, String>? {
+        val here = Offline.regionFor(from) ?: return null
+        val there = Offline.regionFor(to) ?: return null
+        return if (here.id != there.id) here.name to there.name else null
+    }
+
+    /**
+     * [preferOnline]: for a trip from one map into another, make it online first (most accurate, as one
+     * network) or offline first (joined at the border). Null goes by the setting. Either way, the other
+     * is tried if the first can't be made.
+     */
     suspend fun route(from: LatLon, to: LatLon, walking: Boolean, settings: Settings, heading: Double? = null, online: Boolean = true,
-                      acrossMaps: Boolean = true): Route =
+                      acrossMaps: Boolean = true, preferOnline: Boolean? = null): Route =
         withContext(Dispatchers.IO) {
             val start = JSONObject().put("lat", from.lat).put("lon", from.lon)
             if (heading != null) start.put("heading", ((heading.toInt() % 360) + 360) % 360).put("heading_tolerance", 45)
@@ -109,6 +121,13 @@ class Router(private val context: Context) {
             val there = Offline.regionFor(to)
             if (here != null && there != null && here.id != there.id) {
                 if (!acrossMaps) throw Exception(tr("Couldn't make a route."))
+                val onlineFirst = online && (preferOnline ?: (settings.crossMapRoutes == com.willwalsh.treker.CrossMapRoutes.ONLINE))
+                if (onlineFirst) {
+                    // No connection, or the server is busy: the offline route is the fallback.
+                    runCatching { onlineRoute(req) }.getOrNull()?.let { return@withContext mapNames(parse(JSONObject(it))) }
+                    acrossTwoMaps(here, there, from, to, heading, walking, req)?.let { return@withContext mapNames(it) }
+                    throw Exception(tr("Couldn't make this route online, and the %1\$s and %2\$s maps don't meet along this trip to make it offline.", here.name, there.name))
+                }
                 acrossTwoMaps(here, there, from, to, heading, walking, req)?.let { return@withContext mapNames(it) }
                 if (!online) throw Exception(tr("Couldn't make a route."))
                 val raw = try { onlineRoute(req) } catch (e: java.io.IOException) {

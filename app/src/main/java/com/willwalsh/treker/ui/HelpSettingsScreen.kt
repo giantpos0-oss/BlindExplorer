@@ -279,6 +279,11 @@ private fun RouteSettings() {
     val app = LocalContext.current.applicationContext as TrekerApp
     val s = app.settings
     Choices(tr("Route type"), listOf(RouteType.FASTEST to tr("Fastest"), RouteType.SHORTEST to tr("Shortest distance")), s.routeType) { s.routeType = it }
+    Choices(tr("Routes from one map into another"), listOf(
+        com.willwalsh.treker.CrossMapRoutes.ASK to tr("Ask each time"),
+        com.willwalsh.treker.CrossMapRoutes.ONLINE to tr("Online, most accurate"),
+        com.willwalsh.treker.CrossMapRoutes.OFFLINE to tr("Offline, no internet needed"),
+    ), s.crossMapRoutes) { s.crossMapRoutes = it }
     Choices(tr("Public transit: walk to and from stops, up to"), listOf(5, 10, 15, 20, 30, 45).map { it to tr("%1\$s minutes", it) }, s.transitWalkMinutes) { s.transitWalkMinutes = it }
 
     if (!pageShowing) return
