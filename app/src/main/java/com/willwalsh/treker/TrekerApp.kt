@@ -36,7 +36,14 @@ class TrekerApp : Application() {
     lateinit var favoriteAlerts: com.willwalsh.treker.explore.FavoriteAlerts
 
     /** Pause or resume live exploration and route guidance together. */
+    private var lastToggle = 0L
     fun togglePause() {
+        // Two presses within a second are one press registered twice (a sticky screen, or the button and the
+        // notification together): the second would undo the first, so you'd hear Resumed when you pressed Pause.
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastToggle < 1_000) { com.willwalsh.treker.diag.AppLog.i("Pause", "Ignored a second press within a second"); return }
+        lastToggle = now
+        com.willwalsh.treker.diag.AppLog.i("Pause", if (settings.liveExploration) "Pausing" else "Resuming")
         settings.liveExploration = !settings.liveExploration
         if (!settings.liveExploration) {
             speaker.stop()

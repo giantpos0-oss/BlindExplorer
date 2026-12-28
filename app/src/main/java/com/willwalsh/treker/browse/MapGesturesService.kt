@@ -19,21 +19,47 @@ import androidx.compose.runtime.mutableStateOf
  * usual everywhere else. It reads nothing on the screen.
  */
 class MapGesturesService : AccessibilityService() {
+    /** The screen going off takes the area away, so the lock screen is never affected. */
+    private val screenOff = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: Context?, i: android.content.Intent?) {
+            if (i?.action == android.content.Intent.ACTION_SCREEN_OFF) { inFront = false; apply() }
+        }
+    }
+
     override fun onServiceConnected() {
         instance = this
         running.value = true
+        runCatching { registerReceiver(screenOff, android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_OFF)) }
         apply()
     }
 
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
-    override fun onInterrupt() {}
+    /**
+     * Whenever another app, the lock screen, the notification shade or a system dialog comes to the front,
+     * the area is taken away straight away, whatever BlindExplorer's own screen last said. It only comes
+     * back when BlindExplorer is in front again. Without this, the area could stay set over another app,
+     * and touches there would stop reaching the screen reader, so the phone would seem stuck.
+     */
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        val pkg = event.packageName?.toString() ?: return
+        val ours = pkg == packageName
+        if (ours != inFront) {
+            com.willwalsh.treker.diag.AppLog.i("MapGestures", if (ours) "BlindExplorer in front" else "Area off: $pkg in front")
+            inFront = ours; apply()
+        }
+    }
+
+    override fun onInterrupt() { clearRegion() }
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
         clearRegion()
+        runCatching { unregisterReceiver(screenOff) }
         instance = null
         running.value = false
         return super.onUnbind(intent)
     }
+
+    override fun onDestroy() { clearRegion(); instance = null; running.value = false; super.onDestroy() }
 
     private fun clearRegion() = setRegion(Region())
 
@@ -46,6 +72,8 @@ class MapGesturesService : AccessibilityService() {
     companion object {
         private var instance: MapGesturesService? = null
         private var pad: Rect? = null
+        /** Whether BlindExplorer is the app in front, as far as the last window change said. */
+        @Volatile private var inFront = true
         private val main = Handler(Looper.getMainLooper())
 
         /** True while the service is turned on in Accessibility settings and connected. */
@@ -53,12 +81,14 @@ class MapGesturesService : AccessibilityService() {
 
         /** The map browsing area's place on screen, or null when it isn't showing. */
         fun setPad(rect: Rect?) {
-            main.post { pad = rect?.takeIf { !it.isEmpty }; apply() }
+            // The area only reports itself while BlindExplorer's window has focus, so that also means it's in front
+            // again, for instance after the keyboard or a screen reader menu closes over it.
+            main.post { pad = rect?.takeIf { !it.isEmpty }; if (pad != null) inFront = true; apply() }
         }
 
         private fun apply() {
             val s = instance ?: return
-            val r = pad
+            val r = pad?.takeIf { inFront }
             s.setRegion(if (r == null) Region() else Region(r))
         }
 
