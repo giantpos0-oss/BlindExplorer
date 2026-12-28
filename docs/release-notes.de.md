@@ -2,10 +2,15 @@
 
 Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.md.
 
+## Version 0.16.9
+
+- Beim Hinzufügen eines Favoriten wird jetzt zuerst nach dem Namen gefragt: Ein Fenster öffnet sich mit der Tastatur und dem vorgeschlagenen Namen, eingetragen und markiert, sodass du einfach darüber tippen oder diktieren kannst. Text löschen steht direkt neben dem Feld, dann Abbrechen und Speichern. Das Umbenennen eines Favoriten funktioniert genauso.
+- Wenn der Cursor am Ende des Namens stehen soll statt ihn zu markieren, schalte Namen beim Hinzufügen oder Umbenennen eines Favoriten markieren aus, unter Einstellungen und Hilfe, Routen.
+
 ## Version 0.16.8
 
-- Routen von einer Karte in eine andere, etwa von New Hampshire nach Maine, lassen sich jetzt offline berechnen, wenn Sie beide Karten haben. BlindExplorer verbindet die beiden Karten dort, wo eine Straße von einer in die andere führt.
-- Wenn Sie eine Route über zwei Karten starten, fragt BlindExplorer, ob sie online, am genauesten, oder offline, ohne Internet, berechnet werden soll. Um einmal für alle Strecken zu wählen, gehen Sie zu Einstellungen und Hilfe, Routen von einer Karte in eine andere. Danke an Douglas für die Idee.
+- Routen von einer Karte in eine andere, etwa von New Hampshire nach Maine, lassen sich jetzt offline berechnen, wenn du beide Karten hast. BlindExplorer verbindet die beiden Karten dort, wo eine Straße von einer in die andere führt.
+- Wenn du eine Route über zwei Karten startest, fragt BlindExplorer, ob sie online, am genauesten, oder offline, ohne Internet, berechnet werden soll. Um einmal für alle Strecken zu wählen, geh zu Einstellungen und Hilfe, Routen von einer Karte in eine andere. Danke an Douglas für die Idee.
 
 ## Version 0.16.7
 

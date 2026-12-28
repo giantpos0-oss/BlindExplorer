@@ -2,6 +2,11 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.16.9
+
+- Añadir un favorito ahora pide primero su nombre: se abre un cuadro con el teclado visible y el nombre sugerido escrito y seleccionado, para que escribas o dictes encima. Borrar texto está justo al lado del campo, y luego Cancelar y Guardar. Cambiar el nombre de un favorito funciona igual.
+- Para empezar con el cursor al final del nombre en lugar de seleccionado, desactiva Seleccionar el nombre al añadir o cambiar el nombre de un favorito, en Ajustes y ayuda, Rutas.
+
 ## Version 0.16.8
 
 - Las rutas de un mapa a otro, como de New Hampshire a Maine, ahora se pueden calcular sin conexión si tienes los dos mapas. BlindExplorer une los dos mapas donde una carretera pasa de uno a otro.

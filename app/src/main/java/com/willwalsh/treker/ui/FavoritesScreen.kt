@@ -33,8 +33,7 @@ fun FavoritesScreen() {
             scope.launch {
                 val info = runCatching { Offline.areaInfo(fix.pos) }.getOrNull()
                 val name = info?.address ?: info?.street ?: tr("Saved spot %1\$s", app.favorites.items.size + 1)
-                app.favorites.add(Place(name, fix.pos, info?.address.orEmpty(), tr("Saved location")))
-                app.speaker.say(if (info?.address == null && info?.street == null) tr("Saved this spot to favorites as %1\$s.", name) else tr("Saved %1\$s to favorites.", name), true)
+                addFavorite(app, Place(name, fix.pos, info?.address.orEmpty(), tr("Saved location")))
             }
         }
         Heading(tr("Favorites"))

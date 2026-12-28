@@ -803,5 +803,11 @@
 "This trip goes from the %1$s map into the %2$s map. An online route is the most accurate. An offline route needs no internet; it joins the two maps where a road crosses between them.": "Este viaje va del mapa de %1$s al mapa de %2$s. Una ruta en línea es la más precisa. Una ruta sin conexión no necesita internet; une los dos mapas donde una carretera pasa de uno a otro.",
 "Online": "En línea",
 "Offline": "Sin conexión",
-"No choice made, so the route is made offline.": "No elegiste, así que la ruta se calcula sin conexión."
+"No choice made, so the route is made offline.": "No elegiste, así que la ruta se calcula sin conexión.",
+"Type a name first.": "Escribe un nombre primero.",
+"Rename favorite": "Cambiar nombre del favorito",
+"Favorite name": "Nombre del favorito",
+"Name cleared.": "Nombre borrado.",
+"Save": "Guardar",
+"Select the name when adding or renaming a favorite": "Seleccionar el nombre al añadir o cambiar el nombre de un favorito"
 }

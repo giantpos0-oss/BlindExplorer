@@ -48,7 +48,7 @@ Debajo hay una línea que dice lo buena que es la señal de GPS.
 - Control por voz, justo debajo de la varita Qué hay alrededor: actívalo para usar BlindExplorer con la voz. Consulta Control por voz más abajo.
 - Modo de viaje, justo debajo de Dónde estoy: un botón que dice el modo actual, como Modo de viaje: Automático, según tu velocidad. Cada toque pasa al siguiente modo, Automático, A pie y luego En vehículo, y lo dice. A pie y En vehículo se mantienen hasta que los cambies.
 - Cámara: paso de peatones, puerta y semáforos abre la pantalla Cámara, descrita en Cámara más abajo.
-- Guardar este lugar como favorito guarda donde estás enseguida, con el nombre de su dirección, y lo dice. Puedes cambiarle el nombre en la pestaña Favoritos.
+- Guardar este lugar como favorito abre Añadir a favoritos, con tu dirección como nombre. Escribe o dicta otro nombre, o elige Guardar para mantenerlo.
 - Lugares cercanos muestra los lugares a tu alrededor, el más cercano primero. Cada lugar tiene acciones, descritas en Acciones de un lugar más abajo.
 
 # Anunciar mientras te mueves
@@ -107,7 +107,7 @@ La gran zona de exploración del mapa ocupa la parte de abajo de la pantalla. En
 - Desliza hacia abajo para dar la vuelta. Es la tecla 8 del Trek.
 - Toca para Dónde estoy: tu dirección, la dirección postal más cercana, y la intersección más cercana y a qué distancia.
 - Mantén pulsado para los puntos de interés cerca de ti, el más cercano primero, con su distancia y dirección. Desliza a la izquierda o a la derecha para recorrerlos, y hacia abajo para volver al mapa. Es mantener pulsada la tecla Dónde estoy del Trek.
-- Toca dos veces para guardar en Favoritos el lugar al que llegaste explorando, como la tecla Grabar del Trek. Recibe el nombre de la intersección en la que estás, o de la dirección más cercana.
+- Toca dos veces para guardar en Favoritos el lugar al que llegaste explorando, como la tecla Grabar del Trek. Añadir a favoritos se abre con el nombre de la intersección en la que estás, o de la dirección más cercana.
 
 En una lista de puntos de interés, cada lugar también dice si está abierto, cuando el mapa tiene su horario. Mientras estás en uno, las acciones del lector de pantalla Horario de este lugar, Llamar a este lugar y Abrir el sitio web de este lugar funcionan con él.
 
@@ -184,8 +184,8 @@ Cada lugar en BlindExplorer, ya sea un resultado de búsqueda, un lugar cercano 
 - Empezar en modo Transporte público: caminar hasta la parada, qué autobús o tren tomar y un aviso antes de tu parada, y luego caminar el resto. Las dos partes a pie se guían paso a paso, como la guía a pie. Cuánto estás dispuesto a caminar hasta las paradas y desde ellas se ajusta en Ajustes y ayuda, Rutas, en Transporte público: caminar hasta y desde las paradas, hasta; 15 minutos al principio, de 5 a 45.
 - Horario, Llamar y Abrir el sitio web, cuando el mapa los tiene para el lugar. Consulta Horarios, teléfonos y sitios web más abajo.
 - Exploración virtual del mapa: abre Explorar el mapa empezando en ese lugar.
-- Añadir a favoritos, o Quitar de favoritos si ya está guardado.
-- Cambiar nombre, para favoritos: ponle tu propio nombre, como Casa, y elige Guardar nombre.
+- Añadir a favoritos, o Quitar de favoritos si ya está guardado. Añadir a favoritos primero pide el nombre; consulta Ponerle nombre a un favorito, en Pestaña Favoritos.
+- Cambiar nombre, para favoritos: abre Cambiar nombre del favorito, para ponerle tu propio nombre, como Casa.
 
 # Horarios, teléfonos y sitios web
 
@@ -325,7 +325,9 @@ Si sales de la ruta o vas en la dirección equivocada, BlindExplorer dice Fuera 
 
 # Pestaña Favoritos
 
-Guardar mi ubicación actual guarda donde estás, con el nombre de su dirección; el botón Guardar este lugar como favorito de la pestaña Explorar hace lo mismo. Para ponerle tu propio nombre a un favorito, como Casa, usa su acción Cambiar nombre. Los lugares que añades desde los resultados de búsqueda o los lugares cercanos también aparecen aquí, el más cercano primero, con las mismas acciones de lugar.
+Guardar mi ubicación actual guarda donde estás, después de pedirte el nombre, con su dirección ya escrita; el botón Guardar este lugar como favorito de la pestaña Explorar hace lo mismo. Para ponerle a un favorito tu propio nombre, como Casa, usa su acción Cambiar nombre. Los lugares que añades desde los resultados de búsqueda o los lugares cercanos también aparecen aquí, el más cercano primero, con las mismas acciones.
+
+Ponerle nombre a un favorito: cada vez que añades un favorito o le cambias el nombre, se abre un cuadro con el teclado ya visible. Tiene el campo Nombre del favorito con el nombre escrito, un botón Borrar texto justo al lado, y luego Cancelar y Guardar. El nombre empieza seleccionado, así que lo que escribas o dictes lo reemplaza; para cambiar solo una parte, mueve antes el cursor. Borrar texto vacía el campo y te deja en él. Guardar, o Listo en el teclado, guarda el nombre; Cancelar cierra sin guardar, y si estabas añadiendo, el lugar no se añade. Para tener el cursor al final en lugar del nombre seleccionado, desactiva Seleccionar el nombre al añadir o cambiar el nombre de un favorito, en Ajustes y ayuda, Rutas. Guardar por voz, como Save this spot, o Save this spot as home, sigue guardando enseguida, con el nombre que digas o el sugerido.
 
 La lista está ordenada por distancia, el más cercano primero, cuando abres la pestaña. No se reordena mientras caminas, así que tu lector de pantalla no pierde su sitio, pero las distancias se van actualizando. Los favoritos a menos de unos 300 metros muestran la distancia en línea recta, que cambia mientras te mueves; los más lejanos muestran la distancia por la ruta.
 
@@ -436,6 +438,7 @@ Rutas:
 
 - Tipo de ruta: la más rápida o distancia más corta.
 - Rutas de un mapa a otro: Preguntar cada vez, En línea, la más precisa, o Sin conexión, no necesita internet. Preguntar cada vez es la opción predeterminada.
+- Seleccionar el nombre al añadir o cambiar el nombre de un favorito: activado al principio. El nombre del cuadro empieza seleccionado, así que escribir o dictar lo reemplaza. Desactívalo para empezar con el cursor al final del nombre.
 - A pie: evitar escaleras, preferir aceras y senderos, evitar callejones y preferir calles iluminadas. Evitar escaleras, preferir aceras y evitar callejones están activados al principio.
 - En coche: evitar autopistas, evitar peajes y evitar ferris.
 - Modo de práctica: las guías a pie y en coche avanzan por la ruta solas, para que puedas probar la guía en casa.

@@ -803,5 +803,11 @@
 "This trip goes from the %1$s map into the %2$s map. An online route is the most accurate. An offline route needs no internet; it joins the two maps where a road crosses between them.": "تنتقل هذه الرحلة من خريطة %1$s إلى خريطة %2$s. المسار عبر الإنترنت هو الأدق. أما المسار دون اتصال فلا يحتاج إلى إنترنت؛ إذ يربط الخريطتين حيث يعبر طريق بينهما.",
 "Online": "عبر الإنترنت",
 "Offline": "دون اتصال",
-"No choice made, so the route is made offline.": "لم يتم الاختيار، لذا يُنشأ المسار دون اتصال."
+"No choice made, so the route is made offline.": "لم يتم الاختيار، لذا يُنشأ المسار دون اتصال.",
+"Type a name first.": "اكتب اسمًا أولًا.",
+"Rename favorite": "إعادة تسمية المفضلة",
+"Favorite name": "اسم المفضلة",
+"Name cleared.": "تم مسح الاسم.",
+"Save": "حفظ",
+"Select the name when adding or renaming a favorite": "تحديد الاسم عند إضافة مفضلة أو إعادة تسميتها"
 }

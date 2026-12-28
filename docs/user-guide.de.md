@@ -4,7 +4,7 @@ BlindExplorer ist eine GPS-App für blinde Menschen unter Android. Sie sagt dir 
 
 BlindExplorer funktioniert offline. Die Karten stammen von OpenStreetMap und werden Region für Region auf dein Telefon geladen, sodass Live-Erkundung, Umgebungsstab, Kartenerkundung, Suche sowie die Führung zu Fuß und mit dem Auto ohne Internetverbindung funktionieren. Nur Fahrten mit öffentlichen Verkehrsmitteln brauchen das Internet.
 
-Routen von einer Karte in eine andere, etwa von einem Bundesland ins nächste, lassen sich auf zwei Arten berechnen. Online ist am genauesten, weil die ganze Strecke als ein Straßennetz geplant wird; dafür braucht es eine Internetverbindung. Offline braucht kein Internet, sofern Sie beide Karten haben und sie entlang Ihrer Strecke aneinandergrenzen: BlindExplorer verbindet sie dort, wo eine Straße von einer Karte in die andere führt. Wenn Sie eine solche Route starten, fragt BlindExplorer: Route über zwei Karten, mit den Schaltflächen Online und Offline. Antwortet innerhalb einer Minute niemand, wird die Route offline berechnet. Sie können einmal für alle Strecken unter Einstellungen und Hilfe, Routen von einer Karte in eine andere, wählen. Klappt die gewählte Art nicht, etwa ohne Internet oder weil die Karten nicht aneinandergrenzen, versucht BlindExplorer die andere.
+Routen von einer Karte in eine andere, etwa von einem Bundesland ins nächste, lassen sich auf zwei Arten berechnen. Online ist am genauesten, weil die ganze Strecke als ein Straßennetz geplant wird; dafür braucht es eine Internetverbindung. Offline braucht kein Internet, sofern du beide Karten hast und sie entlang deiner Strecke aneinandergrenzen: BlindExplorer verbindet sie dort, wo eine Straße von einer Karte in die andere führt. Wenn du eine solche Route startest, fragt BlindExplorer: Route über zwei Karten, mit den Schaltflächen Online und Offline. Antwortet innerhalb einer Minute niemand, wird die Route offline berechnet. Du kannst einmal für alle Strecken unter Einstellungen und Hilfe, Routen von einer Karte in eine andere, wählen. Klappt die gewählte Art nicht, etwa ohne Internet oder weil die Karten nicht aneinandergrenzen, versucht BlindExplorer die andere.
 
 BlindExplorer spricht Englisch, Spanisch, Arabisch, Japanisch, Deutsch und Türkisch. Es folgt der Sprache deines Telefons, und du kannst unter Einstellungen und Hilfe, Sprachausgabe, Sprache eine andere wählen. Diese Anleitung gibt es auch in jeder dieser Sprachen.
 
@@ -50,7 +50,7 @@ Darunter steht eine Zeile, die sagt, wie gut das GPS-Signal ist.
 - Sprachsteuerung, direkt unter dem Umgebungsstab: Schalte sie ein, um BlindExplorer mit der Stimme zu bedienen. Siehe Sprachsteuerung weiter unten.
 - Fortbewegungsart, direkt unter Wo bin ich: eine Taste, die die aktuelle Art nennt, etwa Fortbewegungsart: Automatisch. Jedes Tippen wechselt zur nächsten Art, Automatisch, Zu Fuß, dann Motorisiert, und sagt sie an. Zu Fuß und Motorisiert bleiben, bis du sie änderst.
 - Kamera: Fußgängerüberweg, Tür und Ampeln öffnet den Kamerabildschirm, beschrieben unter Kamera weiter unten.
-- Diese Stelle als Favorit speichern speichert sofort, wo du bist, benannt nach der Adresse, und sagt das an. Du kannst den Namen auf dem Tab Favoriten ändern.
+- Diese Stelle als Favorit speichern öffnet Zu Favoriten hinzufügen, mit deiner Adresse als Namen. Tippe oder diktiere einen anderen Namen, oder wähle Speichern, um ihn zu behalten.
 - Orte in der Nähe listet die Orte um dich herum auf, die nächsten zuerst. Jeder Ort hat Aktionen, beschrieben unter Aktionen für Orte weiter unten.
 
 # Unterwegs ansagen
@@ -109,7 +109,7 @@ Der große Bereich der Kartenerkundung füllt den unteren Teil des Bildschirms. 
 - Wische nach unten, um umzukehren. Das ist die Taste 8 beim Trek.
 - Tippe für Wo bin ich: deine Richtung, die nächste Adresse und die nächste Kreuzung und wie weit sie entfernt ist.
 - Lange drücken für die Orte in deiner Nähe, die nächsten zuerst, mit Entfernung und Richtung. Wische nach links oder rechts, um sie durchzugehen, und nach unten, um zur Karte zurückzukehren. Das entspricht dem Gedrückthalten der Wo-bin-ich-Taste beim Trek.
-- Doppeltippe, um die Stelle, zu der du dich bewegt hast, in den Favoriten zu speichern, wie mit der Aufnahmetaste beim Trek. Sie wird nach der Kreuzung benannt, an der du bist, oder nach der nächsten Adresse.
+- Doppeltippe, um die Stelle, zu der du dich bewegt hast, in den Favoriten zu speichern, wie mit der Aufnahmetaste beim Trek. Zu Favoriten hinzufügen öffnet sich mit dem Namen der Kreuzung, an der du bist, oder der nächsten Adresse.
 
 In einer Liste von Orten sagt jeder Ort auch, ob er geöffnet ist, wenn die Karte seine Öffnungszeiten hat. Während du auf einem bist, funktionieren die Screenreader-Aktionen Öffnungszeiten dieses Ortes, Diesen Ort anrufen und Die Website dieses Ortes öffnen für ihn.
 
@@ -185,8 +185,8 @@ Jeder Ort in BlindExplorer, ob Suchergebnis, Ort in der Nähe oder Favorit, hat 
 - Im Modus Öffentliche Verkehrsmittel starten: der Weg zur Haltestelle, welchen Bus oder Zug du nimmst und eine Warnung vor deiner Haltestelle, dann der restliche Fußweg. Beide Fußwege werden Schritt für Schritt geführt, wie bei der Führung zu Fuß. Wie weit du zu und von Haltestellen gehen möchtest, stellst du unter Einstellungen und Hilfe, Routen, bei Öffentliche Verkehrsmittel: zu und von Haltestellen gehen, bis zu ein; anfangs 15 Minuten, von 5 bis 45.
 - Öffnungszeiten, Anrufen und Website öffnen, wenn die Karte diese Angaben für den Ort hat. Siehe Öffnungszeiten, Telefonnummern und Websites weiter unten.
 - Virtuelle Kartenerkundung: öffnet die Kartenerkundung an diesem Ort.
-- Zu Favoriten hinzufügen, oder Aus den Favoriten entfernen, wenn er schon gespeichert ist.
-- Umbenennen, bei Favoriten: Gib ihm einen eigenen Namen, etwa Zuhause, und wähle dann Namen speichern.
+- Zu Favoriten hinzufügen, oder Aus den Favoriten entfernen, wenn er schon gespeichert ist. Zu Favoriten hinzufügen fragt zuerst nach dem Namen; siehe Einen Favoriten benennen, unter Tab Favoriten.
+- Umbenennen, bei Favoriten: öffnet Favorit umbenennen, damit du ihm einen eigenen Namen gibst, etwa Zuhause.
 
 # Öffnungszeiten, Telefonnummern und Websites
 
@@ -325,7 +325,9 @@ Zu Fuß funktioniert es genauso, mit kürzeren Entfernungen: etwa 60 Meter vorhe
 Wenn du die Route verlässt oder in die falsche Richtung gehst, sagt BlindExplorer Von der Route abgekommen. Wird neu berechnet, und erstellt eine neue Route. Im Fahrzeug zählt eine Straße, die neben deiner Route verläuft, etwa eine Parallelstraße, nicht sofort als Verlassen: Solange du noch in dieselbe Richtung wie die Route fährst, bist du erst von der Route abgekommen, wenn du etwa 100 Meter von ihr entfernt bist oder 15 Sekunden lang von ihr weg geblieben bist. In eine andere Richtung sind es etwa 45 Meter für 4 Sekunden. Wenn das GPS dich auch von der neuen Route weg verortet, etwa in Gebäuden, berechnet BlindExplorer 15 Sekunden lang nicht erneut, damit du nicht immer wieder Von der Route abgekommen hörst. Eine neue Route beginnt immer genau dort, wo du bist, auch wenn der nächste Weg oder die nächste Straße etwas entfernt ist, sodass du von Anfang an auf ihr bist. Die neue Route beginnt in der Richtung, in die du schon gehst, wie bei Google Maps oder Waze, statt dir zu sagen, dass du wenden sollst. Wenn die erste neue Route früh doch noch ein Wenden hätte, versucht BlindExplorer es erneut von weiter vorn in deiner Richtung, sodass die neue Route ganz natürlich abbiegt. Wenn du gerade angehalten hast, nimmt es die Richtung, in die du in der letzten Minute unterwegs warst. Dann sagt es Neue Route, ihre Länge, die erste Anweisung und wie weit es bis zum nächsten Abbiegen ist.
 
 # Tab Favoriten
-Meinen aktuellen Standort speichern speichert, wo du bist, benannt nach der Adresse; die Taste Diese Stelle als Favorit speichern auf dem Tab Erkunden tut dasselbe. Um einem Favoriten einen eigenen Namen zu geben, etwa Zuhause, nutze seine Aktion Umbenennen. Orte, die du aus Suchergebnissen oder Orten in der Nähe hinzufügst, erscheinen ebenfalls hier, die nächsten zuerst, mit denselben Aktionen für Orte.
+Meinen aktuellen Standort speichern speichert, wo du bist, nachdem es nach dem Namen gefragt hat, mit der Adresse schon eingetragen; die Taste Diese Stelle als Favorit speichern auf dem Tab Erkunden tut dasselbe. Um einem Favoriten einen eigenen Namen zu geben, etwa Zuhause, nutze seine Aktion Umbenennen. Orte, die du aus Suchergebnissen oder Orten in der Nähe hinzufügst, erscheinen hier auch, die nächsten zuerst, mit denselben Aktionen.
+
+Einen Favoriten benennen: Immer wenn du einen Favoriten hinzufügst oder umbenennst, öffnet sich ein Fenster, in dem die Tastatur schon da ist. Es hat das Feld Name des Favoriten mit dem eingetragenen Namen, direkt daneben die Taste Text löschen, dann Abbrechen und Speichern. Der Name ist anfangs markiert, sodass alles, was du tippst oder diktierst, ihn ersetzt; um nur einen Teil zu ändern, bewege zuerst den Cursor. Text löschen leert das Feld und lässt dich darin. Speichern, oder Fertig auf der Tastatur, speichert den Namen; Abbrechen schließt, ohne zu speichern, und beim Hinzufügen wird der Ort nicht hinzugefügt. Wenn der Cursor stattdessen am Ende stehen soll, schalte Namen beim Hinzufügen oder Umbenennen eines Favoriten markieren aus, unter Einstellungen und Hilfe, Routen. Speichern per Sprache, etwa mit Save this spot oder Save this spot as home, speichert weiterhin sofort, mit dem gesagten oder dem vorgeschlagenen Namen.
 
 Die Liste ist beim Öffnen des Tabs nach Entfernung sortiert, die nächsten zuerst. Sie sortiert sich beim Gehen nicht um, damit dein Screenreader an seiner Stelle bleibt, aber die Entfernungen bleiben aktuell. Favoriten, die weniger als etwa 300 Meter entfernt sind, zeigen die Entfernung in Luftlinie, die sich beim Gehen ändert; weiter entfernte zeigen die Entfernung entlang der Route.
 
@@ -436,6 +438,7 @@ Routen:
 
 - Routenart: Schnellste oder Kürzeste Strecke.
 - Routen von einer Karte in eine andere: Jedes Mal fragen, Online, am genauesten, oder Offline, kein Internet nötig. Jedes Mal fragen ist die Voreinstellung.
+- Namen beim Hinzufügen oder Umbenennen eines Favoriten markieren: anfangs an. Der Name im Fenster ist anfangs markiert, sodass Tippen oder Diktieren ihn ersetzt. Schalte es aus, damit der Cursor am Ende des Namens steht.
 - Zu Fuß: Treppen meiden, Gehwege und Fußwege bevorzugen, Gassen meiden und Beleuchtete Straßen bevorzugen. Treppen meiden, Gehwege bevorzugen und Gassen meiden sind anfangs an.
 - Mit dem Auto: Autobahnen meiden, Mautstraßen meiden und Fähren meiden.
 - Übungsmodus: Die Führung zu Fuß und mit dem Auto bewegt sich von selbst entlang der Route, damit du die Führung zu Hause ausprobieren kannst.

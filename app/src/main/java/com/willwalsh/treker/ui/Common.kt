@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -154,12 +155,10 @@ fun placeActions(app: TrekerApp, activity: Activity?, place: Place, inFavorites:
         AppNav.report.value = ReportRequest(place.pos, place = place)
     })
     if (inFavorites || app.favorites.contains(place)) {
-        list.add(tr("Rename") to { AppNav.rename.value = place })
+        list.add(tr("Rename") to { AppNav.favoriteName.value = FavoriteNaming(place, adding = false) })
         list.add(tr("Remove from favorites") to { app.favorites.remove(place); app.speaker.say(tr("Removed %1\$s from favorites.", place.name), true) })
     } else {
-        list.add(tr("Add to favorites") to {
-            app.favorites.add(place); app.speaker.say(tr("Added %1\$s to favorites.", place.name), true)
-        })
+        list.add(tr("Add to favorites") to { addFavorite(app, place) })
     }
     return list
 }
@@ -262,25 +261,61 @@ fun PlaceRow(listed: Place, distance: Double?, app: TrekerApp, inFavorites: Bool
     }
 }
 
-/** Rename a favorite, like calling 1200 Main Street "Home". */
+/**
+ * Naming a favorite, when adding one or renaming one: the name field opens with the keyboard up and, with
+ * Select the name when naming a favorite on, the whole name selected, so typing or dictating replaces it.
+ * Clear text sits right next to the field, as on Where to; then Cancel and Save.
+ */
 @Composable
-fun RenameDialog(place: Place, onDone: () -> Unit) {
+fun FavoriteNameDialog(naming: FavoriteNaming, onDone: () -> Unit) {
     val app = LocalContext.current.applicationContext as TrekerApp
-    var name by remember { mutableStateOf(place.name) }
+    val place = naming.place
+    val selectAll = app.settings.selectFavoriteName
+    var name by remember {
+        mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(place.name,
+            if (selectAll) androidx.compose.ui.text.TextRange(0, place.name.length) else androidx.compose.ui.text.TextRange(place.name.length)))
+    }
+    val field = remember { androidx.compose.ui.focus.FocusRequester() }
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(150)
+        runCatching { field.requestFocus() }
+        keyboard?.show()
+    }
+    fun save() {
+        val n = name.text.trim()
+        if (n.isEmpty()) { app.speaker.say(tr("Type a name first."), true); return }
+        if (naming.adding) {
+            val added = app.favorites.add(place.copy(name = n))
+            app.speaker.say(if (added) tr("Saved %1\$s to favorites.", n) else tr("%1\$s is already in your favorites.", n), true)
+        } else {
+            app.favorites.rename(place, n)
+            app.speaker.say(tr("Renamed to %1\$s.", n), true)
+        }
+        keyboard?.hide()
+        onDone()
+    }
     AlertDialog(
         onDismissRequest = onDone,
-        title = { Text(tr("Rename %1\$s", place.name)) },
+        title = { Text(if (naming.adding) tr("Add to favorites") else tr("Rename favorite"), modifier = Modifier.semantics { heading() }) },
         text = {
-            androidx.compose.material3.OutlinedTextField(value = name, onValueChange = { name = it },
-                label = { Text(tr("Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.OutlinedTextField(value = name, onValueChange = { name = it },
+                    label = { Text(tr("Favorite name")) }, singleLine = true,
+                    modifier = Modifier.weight(1f).focusRequester(field),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words,
+                        imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { save() }))
+                Button(onClick = {
+                    name = androidx.compose.ui.text.input.TextFieldValue("")
+                    runCatching { field.requestFocus() }
+                    keyboard?.show()
+                    app.speaker.say(tr("Name cleared."), true)
+                }, modifier = Modifier.padding(start = 8.dp).heightIn(min = 56.dp)) { Text(tr("Clear text"), fontSize = 16.sp) }
+            }
         },
-        confirmButton = {
-            TextButton(onClick = {
-                val n = name.trim()
-                if (n.isNotEmpty()) { app.favorites.rename(place, n); app.speaker.say(tr("Renamed to %1\$s.", n), true) }
-                onDone()
-            }) { Text(tr("Save name")) }
-        },
-        dismissButton = { TextButton(onClick = onDone) { Text(tr("Cancel")) } },
+        dismissButton = { TextButton(onClick = { keyboard?.hide(); onDone() }) { Text(tr("Cancel"), fontSize = 18.sp) } },
+        confirmButton = { TextButton(onClick = { save() }) { Text(tr("Save"), fontSize = 18.sp) } },
     )
 }

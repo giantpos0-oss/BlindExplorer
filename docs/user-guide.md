@@ -48,7 +48,7 @@ Below that is a line saying how good the GPS signal is.
 - Voice control, right under What's Around wand: switch it on to run BlindExplorer by voice. See Voice control below.
 - Travel mode, right under Where am I: a button that says the current mode, like Travel mode: Automatic. Each tap moves to the next mode, Automatic, Pedestrian, then Motorized, and says it. Pedestrian and Motorized stay until you change them.
 - Camera: crosswalk, door and traffic lights opens the Camera screen, described under Camera below.
-- Save this spot as a favorite saves where you are straight away, named by its street address, and says so. You can rename it on the Favorites tab.
+- Save this spot as a favorite opens Add to favorites, with your street address filled in as the name. Type or dictate a different name, or choose Save to keep it.
 - Places nearby lists the places around you, nearest first. Each place has actions, described under Place actions below.
 
 # Announce while moving
@@ -107,7 +107,7 @@ The large map browsing area fills the bottom of the screen. In it:
 - Swipe down to turn around. This is the Trek's 8 key.
 - Tap for Where am I: your heading, the nearest address, and the nearest intersection and how far.
 - Long press for the points of interest near you, nearest first, with how far and which way. Swipe left or right to go through them, and swipe down to go back to the map. This is holding the Trek's Where am I key.
-- Double tap to save the spot you've browsed to in Favorites, like the Trek's Record key. It's named after the intersection you're at, or the nearest address.
+- Double tap to save the spot you've browsed to in Favorites, like the Trek's Record key. Add to favorites opens with the name of the intersection you're at, or the nearest address, filled in.
 
 In a list of points of interest, each place also says whether it's open, when the map has its hours. While you're on one, the screen reader actions Opening hours of this place, Call this place and Open this place's website work for it.
 
@@ -186,8 +186,8 @@ Every place in BlindExplorer, whether a search result, a place nearby or a favor
 - Start in public transit mode: walking to the stop, which bus or train to take, and a warning before your stop, then walking the rest of the way. Both walking parts are guided turn by turn, like pedestrian guidance. How far you're willing to walk to and from stops is set in Settings and help, Routes, under Public transit: walk to and from stops, up to; 15 minutes at first, from 5 to 45.
 - Opening hours, Call and Open website, when the map has them for the place. See Opening hours, phone numbers and websites below.
 - Virtual map exploration: opens Map browsing starting at that place.
-- Add to favorites, or Remove from favorites if it's already saved.
-- Rename, for favorites: give it your own name, like Home, then choose Save name.
+- Add to favorites, or Remove from favorites if it's already saved. Add to favorites first asks for the name; see Naming a favorite, under Favorites tab.
+- Rename, for favorites: opens Rename favorite, to give it your own name, like Home.
 
 # Opening hours, phone numbers and websites
 
@@ -328,7 +328,9 @@ If you leave the route or head the wrong way, BlindExplorer says Off route, reca
 
 # Favorites tab
 
-Save my current location saves where you are, named by its street address; the Explore tab's Save this spot as a favorite button does the same. To give a favorite your own name, like Home, use its Rename action. Places you add from search results or places nearby also appear here, nearest first, with the same place actions.
+Save my current location saves where you are, after asking for its name, with its street address filled in; the Explore tab's Save this spot as a favorite button does the same. To give a favorite your own name, like Home, use its Rename action. Places you add from search results or places nearby also appear here, nearest first, with the same place actions.
+
+Naming a favorite: whenever you add a favorite or rename one, a box opens with the keyboard already up. It has the Favorite name field with the name filled in, a Clear text button right next to it, then Cancel and Save. The name starts selected, so whatever you type or dictate replaces it; to change only part of it, move the cursor first. Clear text empties the field and leaves you in it. Save, or Done on the keyboard, saves the name; Cancel closes without saving, and when you're adding, the place isn't added. To have the cursor at the end instead of the name selected, turn off Select the name when adding or renaming a favorite, in Settings and help, Routes. Saving by voice, like Save this spot, or Save this spot as home, still saves straight away, with the name you say or the suggested one.
 
 The list is in order of distance, nearest first, when you open the tab. It doesn't reshuffle as you walk, so your screen reader's place in it stays put, but the distances keep up. Favorites less than about 1,000 feet away show the distance in a straight line, which changes as you move; farther ones show the distance along the route.
 
@@ -439,6 +441,7 @@ Routes:
 
 - Route type: fastest or shortest distance.
 - Routes from one map into another: Ask each time, Online, most accurate, or Offline, no internet needed. Ask each time is the default.
+- Select the name when adding or renaming a favorite: on at first. The name in the box starts selected, so typing or dictating replaces it. Turn it off to start with the cursor at the end of the name.
 - Walking: avoid stairs, prefer sidewalks and footpaths, avoid alleys, and prefer lit streets. Avoid stairs, prefer sidewalks and avoid alleys are on to start with.
 - Driving: avoid highways, avoid toll roads, and avoid ferries.
 - Practice mode: walking and driving guidance move along the route by themselves, so you can try guidance at home.

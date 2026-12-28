@@ -50,7 +50,7 @@ Bunun altında GPS sinyalinin ne kadar iyi olduğunu söyleyen bir satır vardı
 - Sesli kontrol, Çevre Asası'nın hemen altında: BlindExplorer'ı sesle kullanmak için açın. Aşağıdaki Sesli kontrol bölümüne bakın.
 - Ulaşım modu, Neredeyim'in hemen altında: geçerli modu söyleyen bir düğme, örneğin Ulaşım modu: Otomatik. Her dokunuş sıradaki moda, Otomatik, Yaya, sonra Araçla, geçer ve onu söyler. Yaya ve Araçla, siz değiştirene kadar kalır.
 - Kamera: yaya geçidi, kapı ve trafik ışıkları, aşağıda Kamera bölümünde anlatılan Kamera ekranını açar.
-- Bu noktayı favori olarak kaydet, bulunduğunuz yeri hemen sokak adresiyle adlandırarak kaydeder ve bunu söyler. Favoriler sekmesinde yeniden adlandırabilirsiniz.
+- Bu noktayı favori olarak kaydet, sokak adresiniz ad olarak yazılı şekilde Favorilere ekle'yi açar. Başka bir ad yazın veya dikte edin ya da aynen tutmak için Kaydet'i seçin.
 - Yakındaki yerler, çevrenizdeki yerleri en yakından başlayarak listeler. Her yerin, aşağıda Yer eylemleri bölümünde anlatılan eylemleri vardır.
 
 # Hareket halindeyken duyur
@@ -109,7 +109,7 @@ Büyük harita gezinme alanı ekranın alt kısmını kaplar. İçinde:
 - Geri dönmek için aşağı kaydırın. Bu, Trek'in 8 tuşudur.
 - Neredeyim için dokunun: yönünüz, en yakın adres ve en yakın kavşak ile uzaklığı.
 - Yakınınızdaki ilgi noktaları için uzun basın; en yakından başlayarak, uzaklık ve yönle. Aralarında dolaşmak için sola veya sağa, haritaya dönmek için aşağı kaydırın. Bu, Trek'in Neredeyim tuşunu basılı tutmaktır.
-- Gezindiğiniz noktayı Favorilere kaydetmek için çift dokunun; Trek'in Kayıt tuşu gibi. Bulunduğunuz kavşağın veya en yakın adresin adını alır.
+- Gezindiğiniz noktayı Favorilere kaydetmek için çift dokunun; Trek'in Kayıt tuşu gibi. Favorilere ekle, bulunduğunuz kavşağın veya en yakın adresin adı yazılı olarak açılır.
 
 Bir ilgi noktası listesinde, harita çalışma saatlerini biliyorsa her yer açık olup olmadığını da söyler. Bir yerin üzerindeyken Bu yerin çalışma saatleri, Bu yeri ara ve Bu yerin web sitesini aç ekran okuyucu eylemleri onun için çalışır.
 
@@ -186,8 +186,8 @@ BlindExplorer'daki her yer, ister arama sonucu, ister yakındaki bir yer, ister 
 - Toplu taşıma modunda başlat: durağa yürüyüş, hangi otobüs veya trene bineceğiniz ve durağınızdan önce bir uyarı, sonra yolun geri kalanını yürüme. İki yürüyüş bölümü de yaya rehberliği gibi adım adım yönlendirilir. Duraklara ne kadar yürümek istediğiniz Ayarlar ve yardım, Rotalar, Toplu taşıma: duraklara gidip gelirken en fazla şu kadar yürü bölümünden ayarlanır; başlangıçta 15 dakika, 5 ile 45 arasında.
 - Harita yer için biliyorsa Çalışma saatleri, Ara ve Web sitesini aç. Aşağıdaki Çalışma saatleri, telefon numaraları ve web siteleri bölümüne bakın.
 - Sanal harita keşfi: Harita gezinme'yi o yerden başlatır.
-- Favorilere ekle veya zaten kayıtlıysa Favorilerden kaldır.
-- Yeniden adlandır, favoriler için: Ev gibi kendi adınızı verin, sonra Adı kaydet'i seçin.
+- Favorilere ekle veya zaten kayıtlıysa Favorilerden kaldır. Favorilere ekle önce adı sorar; Favoriler sekmesindeki Favoriye ad verme bölümüne bakın.
+- Yeniden adlandır, favoriler için: Ev gibi kendi adınızı vermek için Favoriyi yeniden adlandır'ı açar.
 
 # Çalışma saatleri, telefon numaraları ve web siteleri
 
@@ -324,7 +324,9 @@ Rotadan çıkarsanız veya yanlış yöne giderseniz BlindExplorer Rotadan çık
 
 # Favoriler sekmesi
 
-Mevcut konumumu kaydet, bulunduğunuz yeri sokak adresiyle adlandırarak kaydeder; Keşfet sekmesindeki Bu noktayı favori olarak kaydet düğmesi de aynısını yapar. Bir favoriye Ev gibi kendi adınızı vermek için Yeniden adlandır eylemini kullanın. Arama sonuçlarından veya yakındaki yerlerden eklediğiniz yerler de burada, en yakından başlayarak, aynı yer eylemleriyle görünür.
+Mevcut konumumu kaydet, bulunduğunuz yeri, sokak adresi önceden yazılı olarak adını sorduktan sonra kaydeder; Keşfet sekmesindeki Bu noktayı favori olarak kaydet düğmesi de aynısını yapar. Bir favoriye Ev gibi kendi adınızı vermek için Yeniden adlandır eylemini kullanın. Arama sonuçlarından veya yakındaki yerlerden eklediğiniz yerler de burada en yakından başlayarak aynı eylemlerle görünür.
+
+Favoriye ad verme: bir favori eklediğinizde veya yeniden adlandırdığınızda, klavye açık halde bir kutu açılır. Adın yazılı olduğu Favori adı alanı, hemen yanında Metni temizle düğmesi, ardından İptal ve Kaydet vardır. Ad seçili olarak başlar, böylece yazdığınız veya dikte ettiğiniz şey onun yerine geçer; yalnızca bir kısmını değiştirmek için önce imleci taşıyın. Metni temizle alanı boşaltır ve sizi alanda bırakır. Kaydet veya klavyedeki Bitti adı kaydeder; İptal kaydetmeden kapatır ve ekleme yapıyorsanız yer eklenmez. Adın seçili olması yerine imlecin sonda olmasını istiyorsanız Ayarlar ve yardım, Rotalar'da Favori eklerken veya yeniden adlandırırken adı seç'i kapatın. Save this spot veya Save this spot as home gibi sesle kaydetmek ise söylediğiniz adla ya da önerilen adla hemen kaydetmeye devam eder.
 
 Liste, sekmeyi açtığınızda uzaklığa göre sıralıdır. Siz yürürken yeniden sıralanmaz, böylece ekran okuyucunuzun yeri değişmez, ama uzaklıklar güncel kalır.
 
@@ -424,6 +426,7 @@ Rotalar:
 
 - Rota türü: En hızlı veya En kısa mesafe.
 - Bir haritadan diğerine rotalar: Her seferinde sor, Çevrimiçi, en doğru, veya Çevrimdışı, internet gerekmez. Varsayılan Her seferinde sor'dur.
+- Favori eklerken veya yeniden adlandırırken adı seç: başta açık. Kutudaki ad seçili olarak başlar, böylece yazmak veya dikte etmek onun yerine geçer. İmlecin adın sonunda başlaması için kapatın.
 - Yürüyüş: Merdivenlerden kaçın, Kaldırımları ve yaya yollarını tercih et, Ara sokaklardan kaçın ve Aydınlatılmış sokakları tercih et.
 - Araç: Otoyollardan kaçın, Ücretli yollardan kaçın ve Feribotlardan kaçın.
 - Alıştırma modu: yürüyüş ve araç rehberliği rota boyunca kendi kendine ilerler, böylece rehberliği evde deneyebilirsiniz.

@@ -93,8 +93,7 @@ fun ExploreScreen() {
             val a = app.explorer.area.value
             val name = a?.address ?: app.explorer.street.value ?: tr("Saved spot")
             val place = Place(name, f.pos, address = listOfNotNull(a?.address, a?.city).joinToString(", "), kind = tr("Saved spot"))
-            if (app.favorites.add(place)) app.speaker.say(tr("Saved %1\$s to favorites. You can rename it on the Favorites tab.", name), true)
-            else app.speaker.say(tr("%1\$s is already in your favorites.", name), true)
+            addFavorite(app, place)
         }
         BigButton(tr("Places nearby")) {
             scope.launch {

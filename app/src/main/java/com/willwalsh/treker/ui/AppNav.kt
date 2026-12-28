@@ -86,12 +86,24 @@ object AppNav {
     val browseFrom = mutableStateOf<Place?>(null)
     /** When set, the report-a-map-problem dialog is showing. */
     val report = mutableStateOf<ReportRequest?>(null)
-    /** When set, the rename-a-favorite dialog is showing. */
-    val rename = mutableStateOf<com.willwalsh.treker.data.Place?>(null)
+    /** When set, the dialog for naming a favorite you're adding, or renaming one, is showing. */
+    val favoriteName = mutableStateOf<FavoriteNaming?>(null)
     /** When set, the opening hours of this place are showing. */
     val hours = mutableStateOf<com.willwalsh.treker.data.Place?>(null)
     /** When set, the Camera screen is open in this mode, over whichever tab you were on. */
     val camera = mutableStateOf<com.willwalsh.treker.camera.CameraMode?>(null)
     /** The place whose door, sign or house number the camera is looking for. */
     @Volatile var doorTarget: com.willwalsh.treker.data.Place? = null
+}
+
+/** A favorite being named: [adding] a new one (saved only when you choose Save), or renaming one already saved. */
+data class FavoriteNaming(val place: com.willwalsh.treker.data.Place, val adding: Boolean)
+
+/**
+ * Adding [place] to favorites: asks for its name first, with the suggested name filled in. Says so instead if
+ * it's already saved.
+ */
+fun addFavorite(app: com.willwalsh.treker.TrekerApp, place: com.willwalsh.treker.data.Place) {
+    if (app.favorites.contains(place)) { app.speaker.say(com.willwalsh.treker.tr("%1\$s is already in your favorites.", place.name), true); return }
+    AppNav.favoriteName.value = FavoriteNaming(place, adding = true)
 }

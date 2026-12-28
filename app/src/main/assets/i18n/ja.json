@@ -803,5 +803,11 @@
 "This trip goes from the %1$s map into the %2$s map. An online route is the most accurate. An offline route needs no internet; it joins the two maps where a road crosses between them.": "このルートは%1$sの地図から%2$sの地図へ続きます。オンラインのルートが最も正確です。オフラインのルートはインターネット不要で、道路が2つの地図をまたぐ地点で地図をつなぎます。",
 "Online": "オンライン",
 "Offline": "オフライン",
-"No choice made, so the route is made offline.": "選択がなかったため、ルートをオフラインで作ります。"
+"No choice made, so the route is made offline.": "選択がなかったため、ルートをオフラインで作ります。",
+"Type a name first.": "先に名前を入力してください。",
+"Rename favorite": "お気に入りの名前を変更",
+"Favorite name": "お気に入りの名前",
+"Name cleared.": "名前を消去しました。",
+"Save": "保存",
+"Select the name when adding or renaming a favorite": "お気に入りの追加や名前変更のときに名前を選択する"
 }

@@ -793,7 +793,7 @@
 "Motorized mode.": "Motorisierter Modus.",
 "Pedestrian mode.": "Fußgängermodus.",
 "That trip goes from the %1$s map into the %2$s map. A route across two maps needs an internet connection for now.": "Diese Fahrt führt von der Karte %1$s in die Karte %2$s. Eine Route über zwei Karten braucht vorerst eine Internetverbindung.",
-"The %1$s and %2$s maps don't meet along this trip, so this route needs an internet connection. Downloading the maps in between may let it work offline.": "Die Karten %1$s und %2$s grenzen auf dieser Strecke nicht aneinander, daher braucht diese Route eine Internetverbindung. Wenn Sie die Karten dazwischen herunterladen, geht es vielleicht auch offline.",
+"The %1$s and %2$s maps don't meet along this trip, so this route needs an internet connection. Downloading the maps in between may let it work offline.": "Die Karten %1$s und %2$s grenzen auf dieser Strecke nicht aneinander, daher braucht diese Route eine Internetverbindung. Wenn du die Karten dazwischen herunterlädst, geht es vielleicht auch offline.",
 "Routes from one map into another": "Routen von einer Karte in eine andere",
 "Ask each time": "Jedes Mal fragen",
 "Online, most accurate": "Online, am genauesten",
@@ -803,5 +803,11 @@
 "This trip goes from the %1$s map into the %2$s map. An online route is the most accurate. An offline route needs no internet; it joins the two maps where a road crosses between them.": "Diese Strecke führt von der Karte %1$s in die Karte %2$s. Eine Online-Route ist am genauesten. Eine Offline-Route braucht kein Internet; sie verbindet die beiden Karten dort, wo eine Straße von einer in die andere führt.",
 "Online": "Online",
 "Offline": "Offline",
-"No choice made, so the route is made offline.": "Keine Auswahl getroffen, daher wird die Route offline berechnet."
+"No choice made, so the route is made offline.": "Keine Auswahl getroffen, daher wird die Route offline berechnet.",
+"Type a name first.": "Gib zuerst einen Namen ein.",
+"Rename favorite": "Favorit umbenennen",
+"Favorite name": "Name des Favoriten",
+"Name cleared.": "Name gelöscht.",
+"Save": "Speichern",
+"Select the name when adding or renaming a favorite": "Namen beim Hinzufügen oder Umbenennen eines Favoriten markieren"
 }

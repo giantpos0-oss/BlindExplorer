@@ -299,8 +299,7 @@ class VirtualWalker(private val app: TrekerApp) {
         val inter = node?.let { area?.clusterIntersection(it) }?.takeIf { Geo.distance(p, it.pos) < 10 }
         val addr = if (inter == null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { com.willwalsh.treker.data.Offline.regionFor(p)?.nearestAddress(p, 30.0, w.name)?.first }.getOrNull() } else null
         val name = inter?.crossing(w.name) ?: addr ?: w.name
-        val added = app.favorites.add(com.willwalsh.treker.data.Place(name, p))
-        say(if (added) tr("Saved %1\$s to Favorites.", name) else tr("%1\$s is already in your Favorites.", name))
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { com.willwalsh.treker.ui.addFavorite(app, com.willwalsh.treker.data.Place(name, p)) }
     }
 
     private fun sideWord(d: Double) = when {
