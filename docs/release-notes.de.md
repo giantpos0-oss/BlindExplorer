@@ -5,6 +5,8 @@ Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.m
 ## Version 0.16.9
 
 - Beim Hinzufügen eines Favoriten wird jetzt zuerst nach dem Namen gefragt: Ein Fenster öffnet sich mit der Tastatur und dem vorgeschlagenen Namen, eingetragen und markiert, sodass du einfach darüber tippen oder diktieren kannst. Text löschen steht direkt neben dem Feld, dann Abbrechen und Speichern. Das Umbenennen eines Favoriten funktioniert genauso.
+- Behoben: Bei eingeschalteten BlindExplorer-Kartengesten reagierte das Telefon manchmal nicht mehr auf Berührungen, obwohl der Screenreader weiter sprach. Die Kartengesten nehmen Berührungen jetzt nur noch an, solange BlindExplorer im Vordergrund und der Bildschirm an ist.
+- Pause zu drücken sagt nicht mehr manchmal stattdessen Fortgesetzt. Danke an Ravi für die Meldung.
 
 ## Version 0.16.8
 

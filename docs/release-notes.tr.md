@@ -5,6 +5,8 @@
 ## Version 0.16.9
 
 - Favori eklemek artık önce adını soruyor: klavye açık halde, önerilen ad yazılı ve seçili bir kutu açılır, böylece üzerine yazabilir veya dikte edebilirsiniz. Metni temizle alanın hemen yanında, ardından İptal ve Kaydet gelir. Bir favoriyi yeniden adlandırmak da aynı şekilde çalışır.
+- BlindExplorer harita hareketleri açıkken, ekran okuyucu konuşmaya devam ettiği halde telefonun bazen dokunmalara yanıt vermemesi düzeltildi. Harita hareketleri artık dokunmaları yalnızca BlindExplorer öndeyken ve ekran açıkken alır.
+- Duraklat'a basmak artık bazen bunun yerine Devam edildi demiyor. Bildirim için Ravi'ye teşekkürler.
 
 ## Version 0.16.8
 

@@ -3,6 +3,8 @@
 ## Version 0.16.9
 
 - Adding a favorite now asks for its name first: a box opens with the keyboard up and the suggested name filled in and selected, so you can type or dictate over it. Clear text is right next to the field, then Cancel and Save. Renaming a favorite works the same way.
+- Fixed the phone sometimes not responding to touches, while your screen reader still spoke, when BlindExplorer map gestures is turned on. Map gestures now only takes touches while BlindExplorer is in front with the screen on.
+- Pressing Pause no longer sometimes says Resumed instead. Thanks to Ravi for the report.
 
 ## Version 0.16.8
 

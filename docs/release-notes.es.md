@@ -5,6 +5,8 @@ Las versiones anteriores a la 0.12.21 están en las notas de la versión en ingl
 ## Version 0.16.9
 
 - Añadir un favorito ahora pide primero su nombre: se abre un cuadro con el teclado visible y el nombre sugerido escrito y seleccionado, para que escribas o dictes encima. Borrar texto está justo al lado del campo, y luego Cancelar y Guardar. Cambiar el nombre de un favorito funciona igual.
+- Corregido que el teléfono a veces no respondiera a los toques, aunque el lector de pantalla siguiera hablando, con los gestos de mapa de BlindExplorer activados. Ahora los gestos de mapa solo toman los toques mientras BlindExplorer está delante y la pantalla encendida.
+- Pulsar Pausa ya no dice a veces Reanudado en su lugar. Gracias a Ravi por el aviso.
 
 ## Version 0.16.8
 
