@@ -326,7 +326,7 @@ Rotadan çıkarsanız veya yanlış yöne giderseniz BlindExplorer Rotadan çık
 
 Mevcut konumumu kaydet, bulunduğunuz yeri, sokak adresi önceden yazılı olarak adını sorduktan sonra kaydeder; Keşfet sekmesindeki Bu noktayı favori olarak kaydet düğmesi de aynısını yapar. Bir favoriye Ev gibi kendi adınızı vermek için Yeniden adlandır eylemini kullanın. Arama sonuçlarından veya yakındaki yerlerden eklediğiniz yerler de burada en yakından başlayarak aynı eylemlerle görünür.
 
-Favoriye ad verme: bir favori eklediğinizde veya yeniden adlandırdığınızda, klavye açık halde bir kutu açılır. Adın yazılı olduğu Favori adı alanı, hemen yanında Metni temizle düğmesi, ardından İptal ve Kaydet vardır. Ad seçili olarak başlar, böylece yazdığınız veya dikte ettiğiniz şey onun yerine geçer; yalnızca bir kısmını değiştirmek için önce imleci taşıyın. Metni temizle alanı boşaltır ve sizi alanda bırakır. Kaydet veya klavyedeki Bitti adı kaydeder; İptal kaydetmeden kapatır ve ekleme yapıyorsanız yer eklenmez. Adın seçili olması yerine imlecin sonda olmasını istiyorsanız Ayarlar ve yardım, Rotalar'da Favori eklerken veya yeniden adlandırırken adı seç'i kapatın. Save this spot veya Save this spot as home gibi sesle kaydetmek ise söylediğiniz adla ya da önerilen adla hemen kaydetmeye devam eder.
+Favoriye ad verme: bir favori eklediğinizde veya yeniden adlandırdığınızda, klavye açık halde bir kutu açılır. Adın yazılı olduğu Favori adı alanı, hemen yanında Metni temizle düğmesi, ardından İptal ve Kaydet vardır. Ad seçili olarak başlar, böylece yazdığınız veya dikte ettiğiniz şey onun yerine geçer; yalnızca bir kısmını değiştirmek için önce imleci taşıyın. Metni temizle alanı boşaltır ve sizi alanda bırakır. Kaydet veya klavyedeki Bitti adı kaydeder; İptal kaydetmeden kapatır ve ekleme yapıyorsanız yer eklenmez. Save this spot veya Save this spot as home gibi sesle kaydetmek ise söylediğiniz adla ya da önerilen adla hemen kaydetmeye devam eder.
 
 Liste, sekmeyi açtığınızda uzaklığa göre sıralıdır. Siz yürürken yeniden sıralanmaz, böylece ekran okuyucunuzun yeri değişmez, ama uzaklıklar güncel kalır.
 
@@ -426,7 +426,6 @@ Rotalar:
 
 - Rota türü: En hızlı veya En kısa mesafe.
 - Bir haritadan diğerine rotalar: Her seferinde sor, Çevrimiçi, en doğru, veya Çevrimdışı, internet gerekmez. Varsayılan Her seferinde sor'dur.
-- Favori eklerken veya yeniden adlandırırken adı seç: başta açık. Kutudaki ad seçili olarak başlar, böylece yazmak veya dikte etmek onun yerine geçer. İmlecin adın sonunda başlaması için kapatın.
 - Yürüyüş: Merdivenlerden kaçın, Kaldırımları ve yaya yollarını tercih et, Ara sokaklardan kaçın ve Aydınlatılmış sokakları tercih et.
 - Araç: Otoyollardan kaçın, Ücretli yollardan kaçın ve Feribotlardan kaçın.
 - Alıştırma modu: yürüyüş ve araç rehberliği rota boyunca kendi kendine ilerler, böylece rehberliği evde deneyebilirsiniz.

@@ -3,7 +3,6 @@
 ## Version 0.16.9
 
 - Adding a favorite now asks for its name first: a box opens with the keyboard up and the suggested name filled in and selected, so you can type or dictate over it. Clear text is right next to the field, then Cancel and Save. Renaming a favorite works the same way.
-- To start with the cursor at the end of the name instead of it selected, turn off Select the name when adding or renaming a favorite, in Settings and help, Routes.
 
 ## Version 0.16.8
 

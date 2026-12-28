@@ -327,7 +327,7 @@ Si sales de la ruta o vas en la dirección equivocada, BlindExplorer dice Fuera 
 
 Guardar mi ubicación actual guarda donde estás, después de pedirte el nombre, con su dirección ya escrita; el botón Guardar este lugar como favorito de la pestaña Explorar hace lo mismo. Para ponerle a un favorito tu propio nombre, como Casa, usa su acción Cambiar nombre. Los lugares que añades desde los resultados de búsqueda o los lugares cercanos también aparecen aquí, el más cercano primero, con las mismas acciones.
 
-Ponerle nombre a un favorito: cada vez que añades un favorito o le cambias el nombre, se abre un cuadro con el teclado ya visible. Tiene el campo Nombre del favorito con el nombre escrito, un botón Borrar texto justo al lado, y luego Cancelar y Guardar. El nombre empieza seleccionado, así que lo que escribas o dictes lo reemplaza; para cambiar solo una parte, mueve antes el cursor. Borrar texto vacía el campo y te deja en él. Guardar, o Listo en el teclado, guarda el nombre; Cancelar cierra sin guardar, y si estabas añadiendo, el lugar no se añade. Para tener el cursor al final en lugar del nombre seleccionado, desactiva Seleccionar el nombre al añadir o cambiar el nombre de un favorito, en Ajustes y ayuda, Rutas. Guardar por voz, como Save this spot, o Save this spot as home, sigue guardando enseguida, con el nombre que digas o el sugerido.
+Ponerle nombre a un favorito: cada vez que añades un favorito o le cambias el nombre, se abre un cuadro con el teclado ya visible. Tiene el campo Nombre del favorito con el nombre escrito, un botón Borrar texto justo al lado, y luego Cancelar y Guardar. El nombre empieza seleccionado, así que lo que escribas o dictes lo reemplaza; para cambiar solo una parte, mueve antes el cursor. Borrar texto vacía el campo y te deja en él. Guardar, o Listo en el teclado, guarda el nombre; Cancelar cierra sin guardar, y si estabas añadiendo, el lugar no se añade. Guardar por voz, como Save this spot, o Save this spot as home, sigue guardando enseguida, con el nombre que digas o el sugerido.
 
 La lista está ordenada por distancia, el más cercano primero, cuando abres la pestaña. No se reordena mientras caminas, así que tu lector de pantalla no pierde su sitio, pero las distancias se van actualizando. Los favoritos a menos de unos 300 metros muestran la distancia en línea recta, que cambia mientras te mueves; los más lejanos muestran la distancia por la ruta.
 
@@ -438,7 +438,6 @@ Rutas:
 
 - Tipo de ruta: la más rápida o distancia más corta.
 - Rutas de un mapa a otro: Preguntar cada vez, En línea, la más precisa, o Sin conexión, no necesita internet. Preguntar cada vez es la opción predeterminada.
-- Seleccionar el nombre al añadir o cambiar el nombre de un favorito: activado al principio. El nombre del cuadro empieza seleccionado, así que escribir o dictar lo reemplaza. Desactívalo para empezar con el cursor al final del nombre.
 - A pie: evitar escaleras, preferir aceras y senderos, evitar callejones y preferir calles iluminadas. Evitar escaleras, preferir aceras y evitar callejones están activados al principio.
 - En coche: evitar autopistas, evitar peajes y evitar ferris.
 - Modo de práctica: las guías a pie y en coche avanzan por la ruta solas, para que puedas probar la guía en casa.

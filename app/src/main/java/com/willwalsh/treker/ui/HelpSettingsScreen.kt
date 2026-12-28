@@ -298,9 +298,6 @@ private fun RouteSettings() {
     SwitchRow(tr("Avoid toll roads"), s.avoidTolls) { s.avoidTolls = it }
     SwitchRow(tr("Avoid ferries"), s.avoidFerries) { s.avoidFerries = it }
 
-    Text(tr("Favorites"), fontSize = 19.sp, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
-    SwitchRow(tr("Select the name when adding or renaming a favorite"), s.selectFavoriteName) { s.selectFavoriteName = it }
-
     Text(tr("Testing"), fontSize = 19.sp, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
     SwitchRow(tr("Practice mode: guidance moves along the route by itself"), s.simulate) { s.simulate = it }
     Text(tr("Route settings apply to the next route you start."), fontSize = 16.sp)

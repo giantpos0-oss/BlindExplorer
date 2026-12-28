@@ -5,7 +5,6 @@ Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.m
 ## Version 0.16.9
 
 - Beim Hinzufügen eines Favoriten wird jetzt zuerst nach dem Namen gefragt: Ein Fenster öffnet sich mit der Tastatur und dem vorgeschlagenen Namen, eingetragen und markiert, sodass du einfach darüber tippen oder diktieren kannst. Text löschen steht direkt neben dem Feld, dann Abbrechen und Speichern. Das Umbenennen eines Favoriten funktioniert genauso.
-- Wenn der Cursor am Ende des Namens stehen soll statt ihn zu markieren, schalte Namen beim Hinzufügen oder Umbenennen eines Favoriten markieren aus, unter Einstellungen und Hilfe, Routen.
 
 ## Version 0.16.8
 

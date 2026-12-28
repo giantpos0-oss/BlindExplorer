@@ -197,8 +197,6 @@ class Settings(context: Context) {
     // Routes
     var routeType by enumPref("route_type", RouteType.FASTEST)
     var crossMapRoutes by enumPref("cross_map_routes", CrossMapRoutes.ASK)
-    /** Naming a favorite: the name starts selected, so typing or dictating replaces it. */
-    var selectFavoriteName by bool("select_favorite_name", true)
     var autoUpdateMaps by bool("auto_update_maps", true)
     /** Public transit: the longest walk to the first stop, and from the last stop to where you're going, in minutes. */
     var transitWalkMinutes by int("transit_walk_minutes", 15)

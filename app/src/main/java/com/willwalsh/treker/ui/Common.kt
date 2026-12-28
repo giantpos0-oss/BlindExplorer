@@ -262,18 +262,16 @@ fun PlaceRow(listed: Place, distance: Double?, app: TrekerApp, inFavorites: Bool
 }
 
 /**
- * Naming a favorite, when adding one or renaming one: the name field opens with the keyboard up and, with
- * Select the name when naming a favorite on, the whole name selected, so typing or dictating replaces it.
+ * Naming a favorite, when adding one or renaming one: the name field opens with the keyboard up and the
+ * whole name selected, so typing or dictating replaces it.
  * Clear text sits right next to the field, as on Where to; then Cancel and Save.
  */
 @Composable
 fun FavoriteNameDialog(naming: FavoriteNaming, onDone: () -> Unit) {
     val app = LocalContext.current.applicationContext as TrekerApp
     val place = naming.place
-    val selectAll = app.settings.selectFavoriteName
     var name by remember {
-        mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(place.name,
-            if (selectAll) androidx.compose.ui.text.TextRange(0, place.name.length) else androidx.compose.ui.text.TextRange(place.name.length)))
+        mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(place.name, androidx.compose.ui.text.TextRange(0, place.name.length)))
     }
     val field = remember { androidx.compose.ui.focus.FocusRequester() }
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current

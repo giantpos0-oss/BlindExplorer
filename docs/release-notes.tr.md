@@ -5,7 +5,6 @@
 ## Version 0.16.9
 
 - Favori eklemek artık önce adını soruyor: klavye açık halde, önerilen ad yazılı ve seçili bir kutu açılır, böylece üzerine yazabilir veya dikte edebilirsiniz. Metni temizle alanın hemen yanında, ardından İptal ve Kaydet gelir. Bir favoriyi yeniden adlandırmak da aynı şekilde çalışır.
-- Ad seçili olmak yerine imleç adın sonunda başlasın istiyorsanız Ayarlar ve yardım, Rotalar'da Favori eklerken veya yeniden adlandırırken adı seç'i kapatın.
 
 ## Version 0.16.8
 

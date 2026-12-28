@@ -330,7 +330,7 @@ If you leave the route or head the wrong way, BlindExplorer says Off route, reca
 
 Save my current location saves where you are, after asking for its name, with its street address filled in; the Explore tab's Save this spot as a favorite button does the same. To give a favorite your own name, like Home, use its Rename action. Places you add from search results or places nearby also appear here, nearest first, with the same place actions.
 
-Naming a favorite: whenever you add a favorite or rename one, a box opens with the keyboard already up. It has the Favorite name field with the name filled in, a Clear text button right next to it, then Cancel and Save. The name starts selected, so whatever you type or dictate replaces it; to change only part of it, move the cursor first. Clear text empties the field and leaves you in it. Save, or Done on the keyboard, saves the name; Cancel closes without saving, and when you're adding, the place isn't added. To have the cursor at the end instead of the name selected, turn off Select the name when adding or renaming a favorite, in Settings and help, Routes. Saving by voice, like Save this spot, or Save this spot as home, still saves straight away, with the name you say or the suggested one.
+Naming a favorite: whenever you add a favorite or rename one, a box opens with the keyboard already up. It has the Favorite name field with the name filled in, a Clear text button right next to it, then Cancel and Save. The name starts selected, so whatever you type or dictate replaces it; to change only part of it, move the cursor first. Clear text empties the field and leaves you in it. Save, or Done on the keyboard, saves the name; Cancel closes without saving, and when you're adding, the place isn't added. Saving by voice, like Save this spot, or Save this spot as home, still saves straight away, with the name you say or the suggested one.
 
 The list is in order of distance, nearest first, when you open the tab. It doesn't reshuffle as you walk, so your screen reader's place in it stays put, but the distances keep up. Favorites less than about 1,000 feet away show the distance in a straight line, which changes as you move; farther ones show the distance along the route.
 
@@ -441,7 +441,6 @@ Routes:
 
 - Route type: fastest or shortest distance.
 - Routes from one map into another: Ask each time, Online, most accurate, or Offline, no internet needed. Ask each time is the default.
-- Select the name when adding or renaming a favorite: on at first. The name in the box starts selected, so typing or dictating replaces it. Turn it off to start with the cursor at the end of the name.
 - Walking: avoid stairs, prefer sidewalks and footpaths, avoid alleys, and prefer lit streets. Avoid stairs, prefer sidewalks and avoid alleys are on to start with.
 - Driving: avoid highways, avoid toll roads, and avoid ferries.
 - Practice mode: walking and driving guidance move along the route by themselves, so you can try guidance at home.
