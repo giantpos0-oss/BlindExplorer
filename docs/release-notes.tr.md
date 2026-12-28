@@ -7,6 +7,8 @@
 - Favori eklemek artık önce adını soruyor: klavye açık halde, önerilen ad yazılı ve seçili bir kutu açılır, böylece üzerine yazabilir veya dikte edebilirsiniz. Metni temizle alanın hemen yanında, ardından İptal ve Kaydet gelir. Bir favoriyi yeniden adlandırmak da aynı şekilde çalışır.
 - BlindExplorer harita hareketleri açıkken, ekran okuyucu konuşmaya devam ettiği halde telefonun bazen dokunmalara yanıt vermemesi düzeltildi. Harita hareketleri artık dokunmaları yalnızca BlindExplorer öndeyken ve ekran açıkken alır.
 - Duraklat'a basmak artık bazen bunun yerine Devam edildi demiyor. Bildirim için Ravi'ye teşekkürler.
+- Harita sorunu bildir'de klavyedeki Bitti artık klavyeyi kapatıyor, böylece Bildirimi gönder ve İptal kolayca bulunuyor. Açıklama artık en başta, ayrıntı alanı ise en sonda, düğmelerin hemen üstünde.
+- Kullanım kılavuzu HumanWare kılavuzları tarzında yeniden yazıldı: numaralı bölümler, adım adım talimatlar, sorun giderme, güvenlik ve gizlilik bölümleri ve daha sade bir dil.
 
 ## Version 0.16.8
 

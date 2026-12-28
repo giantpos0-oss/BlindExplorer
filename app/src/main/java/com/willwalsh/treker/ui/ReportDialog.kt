@@ -97,11 +97,16 @@ fun ReportDialog(req: ReportRequest, onClose: () -> Unit) {
         }
     }
 
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    // Done on the keyboard closes it, so Send report and Cancel are never hidden behind it.
+    fun doneTyping() { keyboard?.hide(); focus.clearFocus() }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(tr("Report a map problem") + (req.place?.let { ": ${it.name}" } ?: "")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(tr("Your report becomes a public OpenStreetMap note at this spot, so volunteers nearby can fix the map. It doesn't include your name."), fontSize = 15.sp, modifier = Modifier.padding(bottom = 8.dp))
                 Text(tr("What's wrong?"), fontSize = 18.sp)
                 Column(Modifier.selectableGroup()) {
                     for (pr in problems) {
@@ -115,23 +120,25 @@ fun ReportDialog(req: ReportRequest, onClose: () -> Unit) {
                         }
                     }
                 }
+                if (localFix != null) SwitchRow(localFix, fixHere) { fixHere = it }
                 if (needsName) {
                     OutlinedTextField(
                         value = correctName, onValueChange = { correctName = it },
                         label = { Text(if (problem == Problem.PLACE_MISSING) tr("Name of the missing place") else tr("Correct name")) },
                         singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Next),
                     )
                 }
                 OutlinedTextField(
                     value = details, onValueChange = { details = it },
                     label = { Text(tr("Tell mappers more (optional)")) },
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { doneTyping() }),
                 )
-                if (localFix != null) SwitchRow(localFix, fixHere) { fixHere = it }
-                Text(tr("Your report becomes a public OpenStreetMap note at this spot, so volunteers nearby can fix the map. It doesn't include your name."), fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
             }
         },
-        confirmButton = { TextButton(onClick = { send() }, enabled = problem != null) { Text(tr("Send report")) } },
-        dismissButton = { TextButton(onClick = onClose) { Text(tr("Cancel")) } },
+        dismissButton = { TextButton(onClick = { doneTyping(); onClose() }) { Text(tr("Cancel")) } },
+        confirmButton = { TextButton(onClick = { doneTyping(); send() }, enabled = problem != null) { Text(tr("Send report")) } },
     )
 }

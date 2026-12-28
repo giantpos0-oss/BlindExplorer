@@ -58,6 +58,7 @@ This guide explains how to set up and use every part of BlindExplorer. It is sho
 - Steps start with a line such as "To download a map:". Do the steps in order.
 - A note starts with "Note:". It gives extra information.
 - A warning starts with "Important:". Read it before you go on.
+- A tip starts with "Tip:". It gives a helpful hint.
 - Voice commands are shown as you say them, in English. For example: where am I.
 - Distances in this guide are in feet and miles. You can change the units. See section 12.7.
 
@@ -252,15 +253,15 @@ BlindExplorer says the place in that direction, what kind of place it is, and ho
 
 ### 3.5 Travel Mode
 
-BlindExplorer has two travel modes: Pedestrian, for walking, and Motorized, for riding in a vehicle. The Travel mode button says the current mode. For example: Travel mode: Automatic.
+BlindExplorer has two travel modes: pedestrian, for walking, and motorized, for riding in a vehicle. The Travel mode button says the current choice. For example: Travel mode: Automatic, from your speed.
 
-Each tap moves to the next mode and says it. The modes are:
+Each tap moves to the next choice and says it. The choices are:
 
-- Automatic. BlindExplorer works out the mode from your speed. This is how it starts.
-- Pedestrian. It stays in walking mode until you change it.
-- Motorized. It stays in vehicle mode until you change it.
+- Automatic, from your speed. BlindExplorer works out the mode from how fast you move. This is how it starts.
+- Always pedestrian. It stays in walking mode until you change it.
+- Always motorized. It stays in vehicle mode until you change it.
 
-In Automatic, BlindExplorer switches to Motorized after about 20 seconds faster than 15 miles per hour. Stops at lights and stop signs do not reset this. It switches back to Pedestrian after two minutes slower than about 7 miles per hour. When it switches, it says "Motorized mode" or "Pedestrian mode."
+In Automatic, BlindExplorer switches to motorized after about 20 seconds faster than 15 miles per hour. Stops at lights and stop signs do not reset this. It switches back to pedestrian after two minutes slower than about 7 miles per hour. When it switches, it says "Motorized mode" or "Pedestrian mode."
 
 While you are being guided, the route's travel mode is used.
 
@@ -714,7 +715,7 @@ The two choices are:
 - Your phone's speech recognition. Uses the speech recognition built into your phone. About 50 megabytes to download. Needs Android 13 or later.
 - Parakeet. The most accurate, especially with names and addresses. About 720 megabytes. It downloads on Wi-Fi and uses more of the phone's memory. Voice control works while it downloads, just less accurately.
 
-You can change this later on the Voice control page, under Speech recognition. You can also say use Parakeet or use phone recognition. With your phone's speech recognition chosen, Delete Parakeet frees about 700 megabytes.
+You can change this later on the Voice control page, under Speech recognition. You can also say use Parakeet or use phone recognition. With your phone's speech recognition chosen, the Delete Parakeet, freeing about 700 megabytes button removes Parakeet.
 
 Note: Voice control understands English only. Its answers are spoken in BlindExplorer's language.
 
@@ -880,7 +881,7 @@ Other settings on this page:
 - Walking. Avoid stairs, prefer sidewalks and footpaths, avoid alleys, and prefer lit streets. The first three are on at first.
 - Driving. Avoid highways, avoid toll roads, and avoid ferries.
 - Public transit: walk to and from stops, up to. From 5 to 45 minutes. It starts at 15 minutes.
-- Practice mode. Walking and driving guidance move along the route by themselves, so you can try guidance at home.
+- Practice mode: guidance moves along the route by itself. Use it to try guidance at home.
 
 Route settings apply to the next route you start.
 
@@ -916,7 +917,7 @@ This saves your favorites, settings, and map reports and fixes in one file. You 
 To back up:
 
 - Choose Back up and restore.
-- If you want your maps in the backup too, switch on Include offline maps. It is off at first. A backup with maps is large and slow.
+- If you want your maps in the backup too, switch on Include offline maps. The switch also says how big they are. It is off at first. A backup with maps is large and slow.
 - Choose Back up to a file.
 - Choose where to save it.
 
@@ -932,7 +933,7 @@ Tip: To move to a new phone, back up on the old phone. Then restore on the new p
 
 ### 12.10 Map Reports and Fixes
 
-This lists the map fixes you made on your phone, each with an Undo button. It also lists the reports you have sent. Each one opens its OpenStreetMap note, so you can see if it has been fixed. A button sends any reports still waiting. See section 13.
+This lists the map fixes you made on your phone. Each fix has its own Undo button. It also lists the reports you have sent. Each one opens its OpenStreetMap note, so you can see if it has been fixed. A button sends any reports still waiting. See section 13.
 
 ### 12.11 Updates
 
@@ -972,7 +973,8 @@ To send a report:
 
 - Choose what is wrong from the list. For example: a place is missing, or a street name is wrong.
 - If you are correcting a name, type the correct name.
-- Add more detail if you want.
+- Add more detail if you want, in Tell mappers more (optional).
+- Choose Done on the keyboard to close it.
 - Choose Send report.
 
 Your report becomes a public note on OpenStreetMap at that spot. It includes what BlindExplorer said there, so local mappers can see what is wrong. It does not include your name. Once a mapper fixes it, the fix reaches BlindExplorer with the next monthly map update.
@@ -1055,6 +1057,7 @@ BlindExplorer is not saying anything:
 
 - Check that it is not paused. The button at the top right says Resume when it is paused.
 - Check your media volume. BlindExplorer's voice follows it.
+- Check Braille display on the Speech page. With On, screen reader only, BlindExplorer does not use its own voice while the screen is on.
 - Make sure you have a map for where you are.
 
 "GPS signal weak":

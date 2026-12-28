@@ -5,6 +5,8 @@
 - Adding a favorite now asks for its name first: a box opens with the keyboard up and the suggested name filled in and selected, so you can type or dictate over it. Clear text is right next to the field, then Cancel and Save. Renaming a favorite works the same way.
 - Fixed the phone sometimes not responding to touches, while your screen reader still spoke, when BlindExplorer map gestures is turned on. Map gestures now only takes touches while BlindExplorer is in front with the screen on.
 - Pressing Pause no longer sometimes says Resumed instead. Thanks to Ravi for the report.
+- In Report a map problem, Done on the keyboard now closes it, so Send report and Cancel are easy to reach. The explanation now comes first, and the details field comes last, just above the buttons.
+- The user guide is rewritten in the style of HumanWare's guides, with numbered chapters and sections, step-by-step instructions, troubleshooting, safety and privacy chapters, and simpler wording.
 
 ## Version 0.16.8
 

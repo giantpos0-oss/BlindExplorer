@@ -7,6 +7,8 @@ Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.m
 - Beim Hinzufügen eines Favoriten wird jetzt zuerst nach dem Namen gefragt: Ein Fenster öffnet sich mit der Tastatur und dem vorgeschlagenen Namen, eingetragen und markiert, sodass du einfach darüber tippen oder diktieren kannst. Text löschen steht direkt neben dem Feld, dann Abbrechen und Speichern. Das Umbenennen eines Favoriten funktioniert genauso.
 - Behoben: Bei eingeschalteten BlindExplorer-Kartengesten reagierte das Telefon manchmal nicht mehr auf Berührungen, obwohl der Screenreader weiter sprach. Die Kartengesten nehmen Berührungen jetzt nur noch an, solange BlindExplorer im Vordergrund und der Bildschirm an ist.
 - Pause zu drücken sagt nicht mehr manchmal stattdessen Fortgesetzt. Danke an Ravi für die Meldung.
+- In Ein Kartenproblem melden schließt Fertig auf der Tastatur sie jetzt, sodass Meldung senden und Abbrechen leicht zu erreichen sind. Die Erklärung steht jetzt zuerst, und das Feld für Details zuletzt, direkt über den Tasten.
+- Die Bedienungsanleitung ist im Stil der Anleitungen von HumanWare neu geschrieben, mit nummerierten Kapiteln und Abschnitten, Schritt-für-Schritt-Anleitungen, Kapiteln zu Fehlerbehebung, Sicherheit und Datenschutz, und einfacheren Worten.
 
 ## Version 0.16.8
 
