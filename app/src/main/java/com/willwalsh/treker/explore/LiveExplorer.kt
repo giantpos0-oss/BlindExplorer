@@ -398,7 +398,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                         val routeNow = app.guidance.routeStreets()
                         val cross = i.streets.firstOrNull { s -> s != here && routeNow.none { it.equals(s, true) } } ?: return@launch
                         lastIntersection.value = cross
-                        say("$cross.$light")
+                        say("$cross.$light" + distanceWords(fix, i.pos, dist))
                     } else {
                         // The kind of intersection and the streets. Detailed says where each way out goes,
                         // clockwise from in front, like HumanWare's Trek. Walking, a beep comes first.
@@ -411,7 +411,7 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                             Verbosity.BRIEF -> "${i.crossing(here)}."
                             Verbosity.NORMAL -> "$kind ${i.crossing(here)}."
                             Verbosity.DETAILED -> "$kind ${around ?: i.crossing(here) + "."}"
-                        } + light)
+                        } + light + distanceWords(fix, i.pos, dist))
                     }
                 }
             }
@@ -439,6 +439,10 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
         val list = joinList(parts)
         return if (here != null) tr("%1\$s with %2\$s.", here, list) else "$list."
     }
+
+    /** " 100 feet, ahead.", when Say the distance to intersections is on. */
+    private fun distanceWords(fix: Fix, pos: LatLon, dist: String): String =
+        if (settings.intersectionDistanceSpoken) " " + words(dist, direction(fix, pos)) + "." else ""
 
     /** 0 in front, then clockwise in eighths: 2 on the right, 4 behind, 6 on the left. */
     private fun sector(rel: Double): Int = (Math.floorMod(Math.round(rel / 45.0).toInt(), 8))

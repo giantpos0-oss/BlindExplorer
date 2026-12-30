@@ -159,6 +159,8 @@ class Settings(context: Context) {
     var intersectionVerbosity by enumPref("verbosity_intersection", Verbosity.DETAILED)
     /** In a vehicle, say only the cross street, as before version 0.16.12. */
     var vehicleCrossStreetOnly by bool("vehicle_cross_street_only", false)
+    /** Adds how far away and which way, like "100 feet, ahead.", to intersection announcements. */
+    var intersectionDistanceSpoken by bool("intersection_distance_spoken", false)
     var placeVerbosity by enumPref("verbosity_place", Verbosity.NORMAL)
     var areaVerbosity by enumPref("verbosity_area", Verbosity.NORMAL)
     var whereAmIVerbosity by enumPref("verbosity_where_am_i", Verbosity.NORMAL)

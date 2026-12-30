@@ -7,6 +7,7 @@ Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.m
 - Einstellungen mit mehreren Möglichkeiten funktionieren jetzt wie bei SandFly: Wähl eine, und BlindExplorer übernimmt sie sofort und geht zurück zur Seite. Du brauchst Nach oben oder die Zurück-Geste nicht mehr.
 - Kreuzungen sagen jetzt, wohin jede Straße geht. Mit Kreuzungen auf Ausführlich, der neuen Startwahl, hörst du die Art der Kreuzung, die Straße, auf der du bist, dann jede andere Straße im Uhrzeigersinn von vorne. Zum Beispiel: "3-Wege-Kreuzung. Hauptstraße, mit Ulmenweg vorne und Eichenallee rechts." Das ist zu Fuß und im Fahrzeug gleich.
 - Die Einstellung Querstraßen im Fahrzeug ist weg. Stattdessen bringt Im Fahrzeug nur die Querstraße sagen die Fahrzeug-Ansage von vor 0.16.10 zurück, wie "Eichenallee."
+- Ein neuer Schalter, Entfernung zu Kreuzungen sagen, fügt wie früher hinzu, wie weit jede Kreuzung weg ist und in welcher Richtung, wie "30 Meter, vorne". Er ist am Anfang aus und geht zu Fuß oder im Fahrzeug.
 
 ## Version 0.16.11
 

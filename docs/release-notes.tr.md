@@ -7,6 +7,7 @@
 - Birkaç seçeneği olan ayarlar artık SandFly'daki gibi çalışıyor: birini seçin, BlindExplorer onu hemen kullanır ve sayfaya geri döner. Artık Yukarı git'e veya geri hareketine gerek yok.
 - Kavşaklar artık her sokağın nereye gittiğini söylüyor. Kavşaklar Ayrıntılı'dayken, ki bu yeni başlangıç seçimidir, kavşağın türünü, bulunduğunuz sokağı, ardından önünüzden saat yönünde diğer her sokağı duyarsınız. Örneğin: "3 yollu kavşak. Atatürk Caddesi; önde Cumhuriyet Caddesi ve sağda Gazi Caddesi." Yürürken ve araçta aynıdır.
 - Araçtayken kesişen sokaklar ayarı kaldırıldı. Onun yerine, Araçtayken yalnızca kesişen sokağı söyle ayarı 0.16.10 öncesindeki araç duyurusunu geri getirir, örneğin "Gazi Caddesi."
+- Yeni bir anahtar, Kavşaklara olan mesafeyi söyle, eskisi gibi her kavşağın ne kadar uzakta ve hangi yönde olduğunu ekler, örneğin "30 metre, önde". Başta kapalıdır; yürürken veya araçta çalışır.
 
 ## Version 0.16.11
 

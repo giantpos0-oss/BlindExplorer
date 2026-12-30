@@ -272,6 +272,7 @@ private fun AnnouncementSettings() {
         tr("3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.")), s.intersectionVerbosity) { s.intersectionVerbosity = it }
     Choices(tr("Announce intersections ahead"), AnnounceDistance.entries.map { it to it.label }, s.intersectionDistance) { s.intersectionDistance = it }
     if (pageShowing) SwitchRow(tr("In a vehicle, only say the cross street"), s.vehicleCrossStreetOnly) { s.vehicleCrossStreetOnly = it }
+    if (pageShowing) SwitchRow(tr("Say the distance to intersections"), s.intersectionDistanceSpoken) { s.intersectionDistanceSpoken = it }
     Choices(tr("Places you pass"), opts(tr("Corner Cafe"), tr("Corner Cafe, to the right, 50 feet"), tr("Corner Cafe, Cafe, to the right, 50 feet")), s.placeVerbosity) { s.placeVerbosity = it }
     SwitchRow(tr("Only announce places on the street you're on"), s.placesOnStreetOnly) { s.placesOnStreetOnly = it }
     Choices(tr("Announce places you pass within"), listOf(15, 25, 50, 100).map { it to Geo.distanceWords(it.toDouble(), s.units) },

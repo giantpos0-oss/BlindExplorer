@@ -300,7 +300,7 @@ Kreuzungen: Eine Kreuzung wird angesagt, wenn sie vor dir liegt. Wie viel gesagt
 - Normal: die Art der Kreuzung, dann beide Straßen. Zum Beispiel: "3-Wege-Kreuzung. Hauptstraße kreuzt Eichenallee."
 - Ausführlich: die Art der Kreuzung, die Straße, auf der du bist, dann jede andere Straße und wohin sie geht. Die Straßen werden im Uhrzeigersinn genannt, von vorne an. Zum Beispiel: "3-Wege-Kreuzung. Hauptstraße, mit Ulmenweg vorne und Eichenallee rechts." Eine Straße, die auf beiden Seiten abgeht, wird einmal genannt. Zum Beispiel: "Eichenallee links und rechts." So startet BlindExplorer.
 
-Im Fahrzeug kannst du stattdessen nur die Querstraße hören, wie früher. Zum Beispiel: "Eichenallee." Schalte dafür Im Fahrzeug nur die Querstraße sagen ein. Siehe Abschnitt 12.4.
+Im Fahrzeug kannst du stattdessen nur die Querstraße hören, wie früher. Zum Beispiel: "Eichenallee." Schalte dafür Im Fahrzeug nur die Querstraße sagen ein. Siehe Abschnitt 12.4. Um auch zu hören, wie weit jede Kreuzung weg ist, schalte Entfernung zu Kreuzungen sagen ein. Siehe Abschnitt 12.4.
 
 Die Art der Kreuzung zählt die Wege, die du von ihr nehmen kannst. Die beiden Hälften einer geteilten Straße zählen als ein Weg.
 
@@ -874,6 +874,7 @@ Weitere Einstellungen auf dieser Seite:
 
 - Kreuzungen vorher ansagen. Wie früh Kreuzungen angesagt werden, von etwa 15 Metern bis etwa 60 Metern.
 - Im Fahrzeug nur die Querstraße sagen. Am Anfang aus. Wenn es an ist, hörst du im Fahrzeug nur die Querstraße, wie "Eichenallee." Zu Fuß ändert sich nichts.
+- Entfernung zu Kreuzungen sagen. Am Anfang aus. Wenn es an ist, sagt jede Kreuzung auch, wie weit sie weg ist und in welcher Richtung. Zum Beispiel: "3-Wege-Kreuzung. Hauptstraße kreuzt Eichenallee. 30 Meter, vorne." Das geht mit jeder Wahl bei Kreuzungen, zu Fuß oder im Fahrzeug.
 - Nur Orte an der Straße ansagen, auf der du bist. Am Anfang aus. Wenn es an ist, werden Orte um die Ecke nicht angesagt. Dein Ziel wird immer angesagt.
 - Orte, an denen du vorbeikommst, ansagen im Umkreis von. 15, 25, 50 oder 100 Metern. Am Anfang 25 Meter.
 - Die Entfernung zum Favoriten herunterzählen, auf dem dein Screenreader steht. Siehe Abschnitt 9.4.

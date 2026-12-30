@@ -300,7 +300,7 @@ Intersecciones: Una intersección se anuncia cuando está delante de ti. Cuánto
 - Normal: el tipo de intersección y luego las dos calles. Por ejemplo: "Intersección de 3 vías. Calle Principal cruzando Avenida Roble."
 - Detallado: el tipo de intersección, la calle en la que estás, y luego cada otra calle y hacia dónde va. Las calles se nombran en el sentido de las agujas del reloj, empezando por delante de ti. Por ejemplo: "Intersección de 3 vías. Calle Principal con Calle Olmo al frente y Avenida Roble a la derecha." Una calle que sale por los dos lados se dice una vez. Por ejemplo: "Avenida Roble a la izquierda y a la derecha." Así empieza BlindExplorer.
 
-En un vehículo, puedes oír solo la calle que cruza, como antes. Por ejemplo: "Avenida Roble." Para ello, activa En un vehículo, decir solo la calle que cruza. Consulta la sección 12.4.
+En un vehículo, puedes oír solo la calle que cruza, como antes. Por ejemplo: "Avenida Roble." Para ello, activa En un vehículo, decir solo la calle que cruza. Consulta la sección 12.4. Para oír también a qué distancia está cada intersección, activa Decir la distancia a las intersecciones. Consulta la sección 12.4.
 
 El tipo de intersección cuenta las vías que puedes tomar desde ella. Las dos mitades de una carretera dividida cuentan como una vía.
 
@@ -874,6 +874,7 @@ Otros ajustes de esta página:
 
 - Anunciar las intersecciones que vienen. Con cuánta antelación se anuncian las intersecciones, de unos 15 metros a unos 60 metros.
 - En un vehículo, decir solo la calle que cruza. Desactivado al principio. Activado, en un vehículo se oye solo la calle que cruza, como "Avenida Roble." A pie no cambia nada.
+- Decir la distancia a las intersecciones. Desactivado al principio. Activado, cada intersección dice también a qué distancia está y en qué dirección. Por ejemplo: "Intersección de 3 vías. Calle Principal cruzando Avenida Roble. 30 metros, adelante." Funciona con cualquier opción de Intersecciones, a pie o en un vehículo.
 - Anunciar solo los lugares de la calle en la que estás. Desactivado al principio. Cuando está activado, no se anuncian los lugares a la vuelta de la esquina. Tu destino siempre se anuncia.
 - Anunciar los lugares por los que pasas a menos de. 15, 25, 50 o 100 metros. Empieza en 25 metros.
 - Contar la distancia al favorito en el que está tu lector de pantalla. Consulta la sección 9.4.

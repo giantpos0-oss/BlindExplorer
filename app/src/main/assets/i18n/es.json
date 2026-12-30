@@ -831,5 +831,6 @@
 "%1$s, and %2$s": "%1$s y %2$s",
 "Intersections": "Intersecciones",
 "In a vehicle, only say the cross street": "En un vehículo, decir solo la calle que cruza",
-"3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.": "Intersección de 3 vías. Calle Principal con Calle Olmo al frente y Avenida Roble a la derecha."
+"3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.": "Intersección de 3 vías. Calle Principal con Calle Olmo al frente y Avenida Roble a la derecha.",
+"Say the distance to intersections": "Decir la distancia a las intersecciones"
 }

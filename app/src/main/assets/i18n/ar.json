@@ -831,5 +831,6 @@
 "%1$s, and %2$s": "%1$s، و%2$s",
 "Intersections": "التقاطعات",
 "In a vehicle, only say the cross street": "في المركبة، قل الشارع العرضي فقط",
-"3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.": "تقاطع ثلاثي. الشارع الرئيسي مع شارع الدردار أمامك، وجادة السنديان على اليمين."
+"3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.": "تقاطع ثلاثي. الشارع الرئيسي مع شارع الدردار أمامك، وجادة السنديان على اليمين.",
+"Say the distance to intersections": "قل المسافة إلى التقاطعات"
 }
