@@ -2,6 +2,10 @@
 
 Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.md.
 
+## Version 0.16.11
+
+- Der Wechsel zurück in den Fußgängermodus nach einer Bus- oder Autofahrt nutzt jetzt den Bewegungssensor des Telefons. BlindExplorer fragt daher nicht mehr nach der Berechtigung für körperliche Aktivität.
+
 ## Version 0.16.10
 
 - Im Fahrzeug sagen Querstraßen jetzt, auf welcher Seite sie liegen, wie "Eichenallee, links", oder "kreuzt", wenn die Straße auf beiden Seiten abgeht. Eine neue Einstellung, Querstraßen im Fahrzeug, wählt, wie viel gesagt wird. Ausführlich sagt zuerst auch die Straße, auf der du bist. Danke an Saqib.

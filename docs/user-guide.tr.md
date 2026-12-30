@@ -1,6 +1,6 @@
 # BlindExplorer Kullanım Kılavuzu
 
-Sürüm 0.16.10
+Sürüm 0.16.11
 
 Aralık 2026
 
@@ -96,7 +96,7 @@ BlindExplorer yüksek karşıtlık kullanır, böylece denetimler kolayca ayırt
 
 ### 1.5 Başlarken
 
-BlindExplorer'ı ilk açtığınızda üç izin ister: konumunuz, bildirimler ve fiziksel etkinlik. Üçüne de izin verin. Fiziksel etkinlik, BlindExplorer'ın yürüdüğünüzü daha erken anlamak için telefonun adım sayarını kullanmasını sağlar. Bkz. bölüm 3.5.
+BlindExplorer'ı ilk açtığınızda iki izin ister: konumunuz ve bildirimler. İkisine de izin verin.
 
 Sonra bölgenizin haritasını alın. Hiç haritanız yoksa, BlindExplorer nerede olduğunuzu bulur ve sorar: "Bulunduğunuz yerin haritasını indirmek istiyor musunuz?" Haritanın adını ve boyutunu da söyler.
 
@@ -261,7 +261,7 @@ Her dokunuş bir sonraki seçime geçer ve onu söyler. Seçimler şunlardır:
 - Her zaman yaya. Siz değiştirene kadar yürüme modunda kalır.
 - Her zaman araçla. Siz değiştirene kadar araç modunda kalır.
 
-Otomatikte BlindExplorer, saatte 25 kilometreden hızlı yaklaşık 20 saniyeden sonra araç moduna geçer. Işıklarda ve dur levhalarında durmak bunu sıfırlamaz. Saatte yaklaşık 11 kilometreden yavaş iki dakikadan sonra yaya moduna döner. Telefonun adım sayarı düzenli yürüdüğünüzü algılarsa, yalnızca yaklaşık 30 saniye sonra döner; örneğin otobüsten indiğinizde. Duran bir araçta oturmak yürümek sayılmaz. Adım sayar, Fiziksel etkinlik iznine ihtiyaç duyar. Geçiş yaptığında "Araç modu." veya "Yaya modu." der.
+Otomatikte BlindExplorer, saatte 25 kilometreden hızlı yaklaşık 20 saniyeden sonra araç moduna geçer. Işıklarda ve dur levhalarında durmak bunu sıfırlamaz. Saatte yaklaşık 11 kilometreden yavaş iki dakikadan sonra yaya moduna döner. Telefonun hareket sensörü düzenli yürüdüğünüzü algılarsa, yalnızca yaklaşık 30 saniye sonra döner; örneğin otobüsten indiğinizde. Duran bir araçta oturmak yürümek sayılmaz. Geçiş yaptığında "Araç modu." veya "Yaya modu." der.
 
 Size rehberlik edilirken rotanın ulaşım modu kullanılır.
 

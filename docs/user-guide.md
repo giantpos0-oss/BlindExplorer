@@ -1,6 +1,6 @@
 # BlindExplorer User Guide
 
-Version 0.16.10
+Version 0.16.11
 
 December 2026
 
@@ -96,7 +96,7 @@ BlindExplorer uses high contrast, so the controls are easy to tell apart:
 
 ### 1.5 Getting Started
 
-The first time you open BlindExplorer, it asks for three permissions: your location, notifications and physical activity. Allow all three. Physical activity lets BlindExplorer use the phone's step counter to tell sooner that you are walking. See section 3.5.
+The first time you open BlindExplorer, it asks for two permissions: your location and notifications. Allow both.
 
 Next, get the map for your area. When you have no maps, BlindExplorer finds where you are and asks: "Do you want to download the map for your current location?" It also says the map's name and size.
 
@@ -261,7 +261,7 @@ Each tap moves to the next choice and says it. The choices are:
 - Always pedestrian. It stays in walking mode until you change it.
 - Always motorized. It stays in vehicle mode until you change it.
 
-In Automatic, BlindExplorer switches to motorized after about 20 seconds faster than 15 miles per hour. Stops at lights and stop signs do not reset this. It switches back to pedestrian after two minutes slower than about 7 miles per hour. If the phone's step counter hears you walking steadily, it switches back after only about 30 seconds, for example when you get off a bus. Sitting in a stopped vehicle does not count as walking. The step counter needs the Physical activity permission. When it switches, it says "Motorized mode" or "Pedestrian mode."
+In Automatic, BlindExplorer switches to motorized after about 20 seconds faster than 15 miles per hour. Stops at lights and stop signs do not reset this. It switches back to pedestrian after two minutes slower than about 7 miles per hour. If the phone's motion sensor feels you walking steadily, it switches back after only about 30 seconds, for example when you get off a bus. Sitting in a stopped vehicle does not count as walking. When it switches, it says "Motorized mode" or "Pedestrian mode."
 
 While you are being guided, the route's travel mode is used.
 

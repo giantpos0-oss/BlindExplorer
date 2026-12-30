@@ -455,18 +455,20 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
             val held = now - fastSince
             if (!vehicle && (held >= 20_000 || (fix.speed > 11f && held >= 5_000))) switchTravelMode(true)
         } else if (vehicle && fix.speed < 3f && (now - lastFast > 120_000 || (now - lastFast > 30_000 && steps.walking()))) {
-            // Back to walking: two minutes without driving speed, or 30 seconds when the step counter
-            // hears steady steps, which nobody takes sitting on a bus or in a car.
+            // Back to walking: two minutes without driving speed, or 30 seconds when the motion sensor
+            // feels steady steps, which nobody takes sitting on a bus or in a car.
             fastSince = 0L
             switchTravelMode(false)
         }
     }
 
-    /** The phone's step counter, when there's permission for it. */
+    /** Feels for walking with the motion sensor; only listens while you're in a vehicle. */
     val steps = StepWatch(app)
 
     private fun switchTravelMode(toVehicle: Boolean) {
         vehicle = toVehicle
+        // The motion sensor is only needed to notice you've started walking again.
+        if (toVehicle) steps.start() else steps.stop()
         com.willwalsh.treker.diag.AppLog.i("Explore", if (toVehicle) "Travel mode now motorized" else "Travel mode now pedestrian")
         // Only worth saying when it's deciding for you and no route has fixed the mode.
         if (settings.travelMode == com.willwalsh.treker.TravelModeSetting.AUTOMATIC && !app.guidance.active.value)

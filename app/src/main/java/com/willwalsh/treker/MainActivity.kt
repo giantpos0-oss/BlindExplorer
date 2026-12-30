@@ -68,12 +68,6 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) com.willwalsh.treker.ui.AppNav.reset()
         refreshPermission()
         if (!hasLocation.value) requestPermissions()
-        // Already set up before the step counter came along: ask for it once.
-        else if (Build.VERSION.SDK_INT >= 29 && !app.settings.askedActivity &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED) {
-            app.settings.askedActivity = true
-            askPermissions.launch(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION))
-        }
         openUpdatesIfAsked(intent)
         com.willwalsh.treker.glasses.MetaGlasses.onIntent(intent)
         setContent {
@@ -132,8 +126,6 @@ class MainActivity : ComponentActivity() {
     private fun requestPermissions() {
         val perms = mutableListOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         if (Build.VERSION.SDK_INT >= 33) perms.add(Manifest.permission.POST_NOTIFICATIONS)
-        // The step counter, to notice sooner that you're walking again after a bus or a car.
-        if (Build.VERSION.SDK_INT >= 29) perms.add(Manifest.permission.ACTIVITY_RECOGNITION)
         askPermissions.launch(perms.toTypedArray())
     }
 }

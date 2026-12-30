@@ -2,6 +2,10 @@
 
 0.15.0'dan önceki sürümler İngilizce sürüm notlarındadır, release-notes.md.
 
+## Version 0.16.11
+
+- Otobüs ya da araba yolculuğundan sonra yaya moduna dönüş artık telefonun hareket sensörünü kullanıyor; bu yüzden BlindExplorer artık Fiziksel etkinlik izni istemiyor.
+
 ## Version 0.16.10
 
 - Araçtayken kesişen sokaklar artık hangi tarafta olduklarını söylüyor, örneğin "Gazi Caddesi, solda", ya da sokak iki taraftan da çıkıyorsa "kesişiyor". Yeni bir ayar, Araçtayken kesişen sokaklar, ne kadar söyleneceğini seçer. Ayrıntılı, önce bulunduğunuz yolu da söyler. Saqib'e teşekkürler.

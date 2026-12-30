@@ -2,6 +2,10 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.16.11
+
+- Volver al modo peatón tras un viaje en autobús o coche usa ahora el sensor de movimiento del teléfono, así que BlindExplorer ya no pide el permiso de actividad física.
+
 ## Version 0.16.10
 
 - En un vehículo, las calles que cruzas ahora dicen en qué lado están, como "Avenida Roble, a la izquierda", o "cruzando" si la calle sale por los dos lados. Un nuevo ajuste, Calles que cruzan en un vehículo, elige cuánto se dice. Detallado dice también primero la calle en la que estás. Gracias a Saqib.

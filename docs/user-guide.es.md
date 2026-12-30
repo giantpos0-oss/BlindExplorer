@@ -1,6 +1,6 @@
 # Guía del usuario de BlindExplorer
 
-Versión 0.16.10
+Versión 0.16.11
 
 Diciembre de 2026
 
@@ -96,7 +96,7 @@ BlindExplorer usa alto contraste, para que los controles se distingan con facili
 
 ### 1.5 Primeros pasos
 
-La primera vez que abres BlindExplorer, pide tres permisos: tu ubicación, las notificaciones y la actividad física. Permite los tres. La actividad física permite a BlindExplorer usar el contador de pasos del teléfono para saber antes que estás caminando. Consulta la sección 3.5.
+La primera vez que abres BlindExplorer, pide dos permisos: tu ubicación y las notificaciones. Permite los dos.
 
 Después, consigue el mapa de tu zona. Cuando no tienes mapas, BlindExplorer averigua dónde estás y pregunta: "¿Quieres descargar el mapa de tu ubicación actual?" También dice el nombre y el tamaño del mapa.
 
@@ -261,7 +261,7 @@ Cada toque pasa a la siguiente opción y la dice. Las opciones son:
 - Siempre a pie. Se queda en modo a pie hasta que lo cambies.
 - Siempre en vehículo. Se queda en modo vehículo hasta que lo cambies.
 
-En automático, BlindExplorer pasa a vehículo tras unos 20 segundos a más de 25 kilómetros por hora. Las paradas en semáforos y señales de stop no lo reinician. Vuelve a a pie tras dos minutos a menos de unos 11 kilómetros por hora. Si el contador de pasos del teléfono nota que caminas de forma constante, vuelve tras solo unos 30 segundos, por ejemplo al bajar de un autobús. Ir sentado en un vehículo parado no cuenta como caminar. El contador de pasos necesita el permiso de actividad física. Cuando cambia, dice "Modo motorizado." o "Modo peatón."
+En automático, BlindExplorer pasa a vehículo tras unos 20 segundos a más de 25 kilómetros por hora. Las paradas en semáforos y señales de stop no lo reinician. Vuelve a a pie tras dos minutos a menos de unos 11 kilómetros por hora. Si el sensor de movimiento del teléfono nota que caminas de forma constante, vuelve tras solo unos 30 segundos, por ejemplo al bajar de un autobús. Ir sentado en un vehículo parado no cuenta como caminar. Cuando cambia, dice "Modo motorizado." o "Modo peatón."
 
 Mientras te guía, se usa el modo de viaje de la ruta.
 

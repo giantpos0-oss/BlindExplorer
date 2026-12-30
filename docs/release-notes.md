@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.16.11
+
+- Switching back to pedestrian mode after a bus or car ride now uses the phone's motion sensor, so BlindExplorer no longer asks for the Physical activity permission.
+
 ## Version 0.16.10
 
 - In a vehicle, cross streets now say which side they're on, like "Oak Avenue, on the left", or "crossing" when the street goes both ways. A new setting, Cross streets in a vehicle, chooses how much is said. Detailed also says the road you're on first. Thanks to Saqib.
