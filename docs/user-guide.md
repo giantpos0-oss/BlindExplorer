@@ -294,13 +294,13 @@ Streets: A new street is announced as soon as you turn onto it. When walking, th
 
 Addresses: The nearest street address is announced when it changes.
 
-Intersections: An intersection is announced when it is ahead of you. How much is said depends on Intersections, on the Announcements page. It works the same walking or in a vehicle. When walking, a short beep comes first.
+Intersections: An intersection is announced when it is ahead of you. Walking and riding in a vehicle each have their own setting, on the Announcements page: Intersections when walking, and Intersections in a vehicle. You can set them differently. When walking, a short beep comes first. Both have these levels:
 
 - Brief: both streets. For example: "Main Street crossing Oak Avenue."
 - Normal: the kind of intersection, then both streets. For example: "3-way intersection. Main Street crossing Oak Avenue."
 - Detailed: the kind of intersection, the street you are on, then each other street and where it goes. Streets are named clockwise, starting in front of you. For example: "3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right." A street that goes off both sides is said once. For example: "Oak Avenue on the left and right." This is how BlindExplorer starts.
 
-In a vehicle, you can hear only the cross street instead, the way BlindExplorer did before. For example: "Oak Avenue." To do this, turn on In a vehicle, only say the cross street. See section 12.4. To also hear how far away each intersection is, turn on Say the distance to intersections. See section 12.4.
+Intersections in a vehicle has one more choice, Cross street only. It says just the cross street, the way BlindExplorer did before. For example: "Oak Avenue." Each also has its own switch to add how far away the intersection is and which way: Say the distance to intersections when walking, and Say the distance to intersections in a vehicle. For example: "3-way intersection. Main Street crossing Oak Avenue. 100 feet, ahead." See section 12.4.
 
 The kind of intersection counts the ways you can go from it. The two halves of a divided road count as one way.
 
@@ -866,13 +866,13 @@ Where am I has three levels:
 
 During guidance, Brief says the destination, the distance remaining and the next instruction. Normal adds the distance traveled and the next intersection. Detailed also adds your address and GPS accuracy.
 
-You can also set how much live exploration says, separately for streets, intersections, places you pass, and areas. Each has three levels. Each choice gives an example of what you will hear. For intersections, see section 3.7.
+You can also set how much live exploration says, separately for streets, intersections when walking, intersections in a vehicle, places you pass, and areas. Each has three levels. Each choice gives an example of what you will hear. For intersections, see section 3.7.
 
 Other settings on this page:
 
 - Announce intersections ahead. How early intersections are announced, from about 50 feet to about 200 feet.
-- In a vehicle, only say the cross street. Off at first. When it is on, a vehicle hears only the cross street, such as "Oak Avenue." Walking is not changed.
-- Say the distance to intersections. Off at first. When it is on, each intersection also says how far away it is and which way. For example: "3-way intersection. Main Street crossing Oak Avenue. 100 feet, ahead." It works with any Intersections choice, walking or in a vehicle.
+- Say the distance to intersections when walking. Off at first. Adds how far away each intersection is and which way, such as "100 feet, ahead."
+- Say the distance to intersections in a vehicle. The same, in a vehicle. Off at first.
 - Only announce places on the street you're on. Off at first. When it is on, places around the corner are not announced. Your destination is always announced.
 - Announce places you pass within. 15, 25, 50 or 100 meters. It starts at 25 meters, about 80 feet.
 - Count down the distance to the favorite your screen reader is on. See section 9.4.

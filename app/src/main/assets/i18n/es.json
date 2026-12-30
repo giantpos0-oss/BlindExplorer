@@ -832,5 +832,9 @@
 "Intersections": "Intersecciones",
 "In a vehicle, only say the cross street": "En un vehículo, decir solo la calle que cruza",
 "3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.": "Intersección de 3 vías. Calle Principal con Calle Olmo al frente y Avenida Roble a la derecha.",
-"Say the distance to intersections": "Decir la distancia a las intersecciones"
+"Say the distance to intersections": "Decir la distancia a las intersecciones",
+"Intersections in a vehicle": "Intersecciones en un vehículo",
+"Cross street only, for example: %1$s": "Solo la calle que cruza, por ejemplo: %1$s",
+"Say the distance to intersections when walking": "Decir la distancia a las intersecciones al caminar",
+"Say the distance to intersections in a vehicle": "Decir la distancia a las intersecciones en un vehículo"
 }

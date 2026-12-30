@@ -294,13 +294,13 @@ Sokaklar: Yeni bir sokak, ona döner dönmez duyurulur. Yürürken bu bir iki ad
 
 Adresler: En yakın sokak adresi değiştiğinde duyurulur.
 
-Kavşaklar: Bir kavşak önünüzde olduğunda duyurulur. Ne kadar söyleneceği, Duyurular sayfasındaki Kavşaklar ayarına bağlıdır. Yürürken ve araçta aynıdır. Yürürken önce kısa bir bip gelir.
+Kavşaklar: Bir kavşak önünüzde olduğunda duyurulur. Yürürken ve araçtayken her birinin Duyurular sayfasında kendi ayarı vardır: Yürürken kavşaklar ve Araçtayken kavşaklar. Bunları farklı ayarlayabilirsiniz. Yürürken önce kısa bir bip gelir. İkisinin de şu düzeyleri vardır:
 
 - Kısa: iki sokak. Örneğin: "Atatürk Caddesi ile Gazi Caddesi kesişiyor."
 - Normal: kavşağın türü, ardından iki sokak. Örneğin: "3 yollu kavşak. Atatürk Caddesi ile Gazi Caddesi kesişiyor."
 - Ayrıntılı: kavşağın türü, bulunduğunuz sokak, ardından diğer her sokak ve nereye gittiği. Sokaklar önünüzden başlayarak saat yönünde söylenir. Örneğin: "3 yollu kavşak. Atatürk Caddesi; önde Cumhuriyet Caddesi ve sağda Gazi Caddesi." İki taraftan da çıkan bir sokak bir kez söylenir. Örneğin: "Solda ve sağda Gazi Caddesi." BlindExplorer böyle başlar.
 
-Araçtayken, eskisi gibi yalnızca kesişen sokağı da duyabilirsiniz. Örneğin: "Gazi Caddesi." Bunun için Araçtayken yalnızca kesişen sokağı söyle ayarını açın. Bkz. bölüm 12.4. Her kavşağın ne kadar uzakta olduğunu da duymak için Kavşaklara olan mesafeyi söyle ayarını açın. Bkz. bölüm 12.4.
+Araçtayken kavşaklar ayarında bir seçenek daha vardır: Yalnızca kesişen sokak. Eskisi gibi yalnızca kesişen sokağı söyler. Örneğin: "Gazi Caddesi." Her birinin, kavşağın ne kadar uzakta ve hangi yönde olduğunu ekleyen kendi anahtarı da vardır: Yürürken kavşaklara olan mesafeyi söyle ve Araçtayken kavşaklara olan mesafeyi söyle. Örneğin: "3 yollu kavşak. Atatürk Caddesi ile Gazi Caddesi kesişiyor. 30 metre, önde." Bkz. bölüm 12.4.
 
 Kavşağın türü, ondan gidebileceğiniz yolları sayar. Bölünmüş bir yolun iki yarısı tek yol sayılır.
 
@@ -868,13 +868,13 @@ Neredeyim'in üç düzeyi vardır:
 
 Rehberlik sırasında Kısa; hedefi, kalan mesafeyi ve bir sonraki talimatı söyler. Normal, gidilen mesafeyi ve bir sonraki kavşağı ekler. Ayrıntılı, ayrıca adresinizi ve GPS doğruluğunu ekler.
 
-Canlı keşfin ne kadar konuşacağını da sokaklar, kavşaklar, geçtiğiniz yerler ve bölgeler için ayrı ayrı ayarlayabilirsiniz. Her birinin üç düzeyi vardır. Her seçenek ne duyacağınıza bir örnek verir. Kavşaklar için bkz. bölüm 3.7.
+Canlı keşfin ne kadar konuşacağını da sokaklar, yürürken kavşaklar, araçtayken kavşaklar, geçtiğiniz yerler ve bölgeler için ayrı ayrı ayarlayabilirsiniz. Her birinin üç düzeyi vardır. Her seçenek ne duyacağınıza bir örnek verir. Kavşaklar için bkz. bölüm 3.7.
 
 Bu sayfadaki diğer ayarlar:
 
 - Kavşakları önceden duyur. Kavşakların ne kadar erken duyurulacağı, yaklaşık 15 metreden yaklaşık 60 metreye kadar.
-- Araçtayken yalnızca kesişen sokağı söyle. Başta kapalıdır. Açıkken araçta yalnızca kesişen sokak söylenir, örneğin "Gazi Caddesi." Yürürken bir şey değişmez.
-- Kavşaklara olan mesafeyi söyle. Başta kapalıdır. Açıkken her kavşak ne kadar uzakta ve hangi yönde olduğunu da söyler. Örneğin: "3 yollu kavşak. Atatürk Caddesi ile Gazi Caddesi kesişiyor. 30 metre, önde." Yürürken veya araçta, her Kavşaklar seçimiyle çalışır.
+- Yürürken kavşaklara olan mesafeyi söyle. Başta kapalıdır. Her kavşağın ne kadar uzakta ve hangi yönde olduğunu ekler, örneğin "30 metre, önde."
+- Araçtayken kavşaklara olan mesafeyi söyle. Araçta aynısı. Başta kapalıdır.
 - Yalnızca bulunduğunuz sokaktaki yerleri duyur. Başta kapalı. Açıkken köşeyi dönünce olan yerler duyurulmaz. Hedefiniz her zaman duyurulur.
 - Geçtiğiniz yerleri şu mesafe içinde duyur. 15, 25, 50 veya 100 metre. 25 metreyle başlar.
 - Ekran okuyucunuzun üzerinde olduğu favoriye kalan mesafeyi geri say. Bölüm 9.4'e bakın.

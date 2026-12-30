@@ -832,5 +832,9 @@
 "Intersections": "Kreuzungen",
 "In a vehicle, only say the cross street": "Im Fahrzeug nur die Querstraße sagen",
 "3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.": "3-Wege-Kreuzung. Hauptstraße, mit Ulmenweg vorne und Eichenallee rechts.",
-"Say the distance to intersections": "Entfernung zu Kreuzungen sagen"
+"Say the distance to intersections": "Entfernung zu Kreuzungen sagen",
+"Intersections in a vehicle": "Kreuzungen im Fahrzeug",
+"Cross street only, for example: %1$s": "Nur die Querstraße, zum Beispiel: %1$s",
+"Say the distance to intersections when walking": "Entfernung zu Kreuzungen zu Fuß sagen",
+"Say the distance to intersections in a vehicle": "Entfernung zu Kreuzungen im Fahrzeug sagen"
 }

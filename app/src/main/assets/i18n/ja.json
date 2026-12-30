@@ -832,5 +832,9 @@
 "Intersections": "交差点",
 "In a vehicle, only say the cross street": "乗り物では交差する道だけを言う",
 "3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.": "3方向の交差点。中央通り。前に楡通り、右に樫通り。",
-"Say the distance to intersections": "交差点までの距離を言う"
+"Say the distance to intersections": "交差点までの距離を言う",
+"Intersections in a vehicle": "乗り物での交差点",
+"Cross street only, for example: %1$s": "交差する道だけ。例：%1$s",
+"Say the distance to intersections when walking": "歩行中に交差点までの距離を言う",
+"Say the distance to intersections in a vehicle": "乗り物で交差点までの距離を言う"
 }

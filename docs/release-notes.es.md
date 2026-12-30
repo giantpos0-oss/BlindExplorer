@@ -4,10 +4,10 @@ Las versiones anteriores a la 0.12.21 están en las notas de la versión en ingl
 
 ## Version 0.16.12
 
-- Los ajustes con varias opciones ahora funcionan como los de SandFly: elige una, y BlindExplorer la usa enseguida y vuelve a la página. Ya no necesitas Navegar hacia arriba ni el gesto de volver.
-- Las intersecciones ahora dicen hacia dónde va cada calle. Con Intersecciones en Detallado, la nueva opción inicial, oyes el tipo de intersección, la calle en la que estás, y luego cada otra calle en el sentido de las agujas del reloj desde delante. Por ejemplo: "Intersección de 3 vías. Calle Principal con Calle Olmo al frente y Avenida Roble a la derecha." Funciona igual a pie o en un vehículo.
-- El ajuste Calles que cruzan en un vehículo ya no está. En su lugar, En un vehículo, decir solo la calle que cruza recupera el estilo de vehículo de antes de la 0.16.10, como "Avenida Roble."
-- Un nuevo interruptor, Decir la distancia a las intersecciones, añade a qué distancia está cada intersección y en qué dirección, como "30 metros, adelante", como antes. Está desactivado al principio y funciona a pie o en un vehículo.
+- Los ajustes con varias opciones ahora funcionan como los de SandFly: elige una, y BlindExplorer la usa enseguida y vuelve a la página. Ya no necesitas Navegar hacia arriba ni el gesto de volver. Los interruptores se quedan donde están.
+- Las intersecciones ahora pueden decir hacia dónde va cada calle. En Detallado, la nueva opción inicial, oyes el tipo de intersección, la calle en la que estás, y luego cada otra calle en el sentido de las agujas del reloj desde delante. Por ejemplo: "Intersección de 3 vías. Calle Principal con Calle Olmo al frente y Avenida Roble a la derecha."
+- A pie y en un vehículo ahora tienen ajustes de intersecciones totalmente separados: Intersecciones al caminar e Intersecciones en un vehículo. Intersecciones en un vehículo tiene además Solo la calle que cruza, el estilo de vehículo de antes de la 0.16.10, como "Avenida Roble." El ajuste Calles que cruzan en un vehículo de la 0.16.10 ya no está.
+- Cada uno tiene su propio interruptor de distancia, Decir la distancia a las intersecciones al caminar y Decir la distancia a las intersecciones en un vehículo. Añaden a qué distancia está cada intersección y en qué dirección, como "30 metros, adelante", como antes. Los dos están desactivados al principio.
 
 ## Version 0.16.11
 

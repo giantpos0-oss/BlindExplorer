@@ -832,5 +832,9 @@
 "Intersections": "Kavşaklar",
 "In a vehicle, only say the cross street": "Araçtayken yalnızca kesişen sokağı söyle",
 "3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.": "3 yollu kavşak. Atatürk Caddesi; önde Cumhuriyet Caddesi ve sağda Gazi Caddesi.",
-"Say the distance to intersections": "Kavşaklara olan mesafeyi söyle"
+"Say the distance to intersections": "Kavşaklara olan mesafeyi söyle",
+"Intersections in a vehicle": "Araçtayken kavşaklar",
+"Cross street only, for example: %1$s": "Yalnızca kesişen sokak, örneğin: %1$s",
+"Say the distance to intersections when walking": "Yürürken kavşaklara olan mesafeyi söyle",
+"Say the distance to intersections in a vehicle": "Araçtayken kavşaklara olan mesafeyi söyle"
 }

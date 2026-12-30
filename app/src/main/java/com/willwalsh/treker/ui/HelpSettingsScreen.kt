@@ -268,11 +268,17 @@ private fun AnnouncementSettings() {
         tr("Heading north. Near 1200 Main Street, Springfield. Oak Hills, 12345, Greene County, Texas. Next intersection in 250 feet. 3 ways, Main Street crossing Oak Avenue. GPS accurate to about 15 feet.")),
         s.whereAmIVerbosity) { s.whereAmIVerbosity = it }
     Choices(tr("Streets"), opts(tr("Main Street"), tr("On Main Street"), tr("On Main Street, residential street")), s.streetVerbosity) { s.streetVerbosity = it }
-    Choices(tr("Intersections"), opts(tr("Main Street crossing Oak Avenue."), tr("3-way intersection. Main Street crossing Oak Avenue."),
+    Choices(tr("Intersections when walking"), opts(tr("Main Street crossing Oak Avenue."), tr("3-way intersection. Main Street crossing Oak Avenue."),
         tr("3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.")), s.intersectionVerbosity) { s.intersectionVerbosity = it }
+    if (pageShowing) SwitchRow(tr("Say the distance to intersections when walking"), s.walkingIntersectionDistance) { s.walkingIntersectionDistance = it }
+    Choices(tr("Intersections in a vehicle"), listOf(
+        com.willwalsh.treker.VehicleIntersections.CROSS_STREET to tr("Cross street only, for example: %1\$s", tr("Oak Avenue.")),
+        com.willwalsh.treker.VehicleIntersections.BRIEF to tr("Brief, for example: %1\$s", tr("Main Street crossing Oak Avenue.")),
+        com.willwalsh.treker.VehicleIntersections.NORMAL to tr("Normal, for example: %1\$s", tr("3-way intersection. Main Street crossing Oak Avenue.")),
+        com.willwalsh.treker.VehicleIntersections.DETAILED to tr("Detailed, for example: %1\$s", tr("3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right."))),
+        s.vehicleIntersections) { s.vehicleIntersections = it }
+    if (pageShowing) SwitchRow(tr("Say the distance to intersections in a vehicle"), s.vehicleIntersectionDistance) { s.vehicleIntersectionDistance = it }
     Choices(tr("Announce intersections ahead"), AnnounceDistance.entries.map { it to it.label }, s.intersectionDistance) { s.intersectionDistance = it }
-    if (pageShowing) SwitchRow(tr("In a vehicle, only say the cross street"), s.vehicleCrossStreetOnly) { s.vehicleCrossStreetOnly = it }
-    if (pageShowing) SwitchRow(tr("Say the distance to intersections"), s.intersectionDistanceSpoken) { s.intersectionDistanceSpoken = it }
     Choices(tr("Places you pass"), opts(tr("Corner Cafe"), tr("Corner Cafe, to the right, 50 feet"), tr("Corner Cafe, Cafe, to the right, 50 feet")), s.placeVerbosity) { s.placeVerbosity = it }
     SwitchRow(tr("Only announce places on the street you're on"), s.placesOnStreetOnly) { s.placesOnStreetOnly = it }
     Choices(tr("Announce places you pass within"), listOf(15, 25, 50, 100).map { it to Geo.distanceWords(it.toDouble(), s.units) },

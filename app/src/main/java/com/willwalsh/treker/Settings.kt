@@ -33,6 +33,9 @@ enum class TravelModeSetting(val label: String) {
 /** How much BlindExplorer says for one kind of announcement. */
 enum class Verbosity(val label: String) { BRIEF(tr("Brief")), NORMAL(tr("Normal")), DETAILED(tr("Detailed")) }
 
+/** Intersections in a vehicle: the cross street alone, or one of the verbosity levels. */
+enum class VehicleIntersections { CROSS_STREET, BRIEF, NORMAL, DETAILED }
+
 /** Driving routes: quickest or shortest. */
 enum class RouteType(val label: String) { FASTEST(tr("Fastest")), SHORTEST(tr("Shortest")) }
 
@@ -156,11 +159,13 @@ class Settings(context: Context) {
 
     // Announcements
     var streetVerbosity by enumPref("verbosity_street", Verbosity.NORMAL)
+    /** Intersections when walking. */
     var intersectionVerbosity by enumPref("verbosity_intersection", Verbosity.DETAILED)
-    /** In a vehicle, say only the cross street, as before version 0.16.12. */
-    var vehicleCrossStreetOnly by bool("vehicle_cross_street_only", false)
-    /** Adds how far away and which way, like "100 feet, ahead.", to intersection announcements. */
-    var intersectionDistanceSpoken by bool("intersection_distance_spoken", false)
+    /** Intersections in a vehicle, set apart from walking. */
+    var vehicleIntersections by enumPref("vehicle_intersections", VehicleIntersections.DETAILED)
+    /** Adds how far away and which way, like "100 feet, ahead.", to intersections: walking, and in a vehicle. */
+    var walkingIntersectionDistance by bool("intersection_distance_walking", false)
+    var vehicleIntersectionDistance by bool("intersection_distance_vehicle", false)
     var placeVerbosity by enumPref("verbosity_place", Verbosity.NORMAL)
     var areaVerbosity by enumPref("verbosity_area", Verbosity.NORMAL)
     var whereAmIVerbosity by enumPref("verbosity_where_am_i", Verbosity.NORMAL)
