@@ -165,18 +165,22 @@ class StreetArea(val center: LatLon, val radius: Double, val ways: List<Way>, va
     }
 
     /**
-     * Which side [street] leaves the intersection on, for someone going [course]: -1 left, 1 right,
-     * 0 both (it crosses), or null when it only goes ahead or behind.
+     * The ways out of an intersection for someone going [course], clockwise from straight ahead:
+     * each with its street name and its angle from ahead (-180 to 180, positive to the right).
+     * Ways leaving in about the same direction count once, as in [legs].
      */
-    fun sideOf(i: Intersection, street: String, course: Double): Int? {
-        var left = false; var right = false
-        for ((b, name) in legBearings(i)) {
-            if (!name.equals(street, true)) continue
-            val rel = Geo.angleDiff(course, b)
-            if (rel in -160.0..-20.0) left = true
-            if (rel in 20.0..160.0) right = true
+    fun waysOut(i: Intersection, course: Double): List<Pair<String, Double>> {
+        val groups = ArrayList<MutableList<Pair<Double, String>>>()
+        for (leg in legBearings(i).sortedBy { it.first }) {
+            val g = groups.firstOrNull { grp -> grp.any { o ->
+                Math.abs(Geo.angleDiff(o.first, leg.first)) < (if (o.second.equals(leg.second, true)) 35.0 else 20.0)
+            } }
+            if (g != null) g.add(leg) else groups.add(arrayListOf(leg))
         }
-        return when { left && right -> 0; left -> -1; right -> 1; else -> null }
+        return groups.map { g ->
+            val name = g.groupingBy { it.second }.eachCount().maxByOrNull { it.value }!!.key
+            name to Geo.angleDiff(course, g.first().first)
+        }.sortedBy { (_, rel) -> (rel + 360) % 360 }
     }
 
     /** Each named way out of an intersection: its bearing, about 30 meters out, and its name. */

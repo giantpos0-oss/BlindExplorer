@@ -815,5 +815,21 @@
 "Cross streets in a vehicle": "Calles que cruzan en un vehículo",
 "Oak Avenue.": "Avenida Roble.",
 "Oak Avenue, on the left.": "Avenida Roble, a la izquierda.",
-"On Main Street. Oak Avenue, on the left.": "En Calle Principal. Avenida Roble, a la izquierda."
+"On Main Street. Oak Avenue, on the left.": "En Calle Principal. Avenida Roble, a la izquierda.",
+"%1$s in front": "%1$s al frente",
+"%1$s ahead on the right": "%1$s adelante a la derecha",
+"%1$s on the right": "%1$s a la derecha",
+"%1$s behind on the right": "%1$s detrás a la derecha",
+"%1$s behind": "%1$s detrás",
+"%1$s behind on the left": "%1$s detrás a la izquierda",
+"%1$s on the left": "%1$s a la izquierda",
+"%1$s ahead on the left": "%1$s adelante a la izquierda",
+"%1$s on the left and right": "%1$s a la izquierda y a la derecha",
+"%1$s in front and behind": "%1$s al frente y detrás",
+"%1$s with %2$s.": "%1$s con %2$s.",
+"%1$s and %2$s": "%1$s y %2$s",
+"%1$s, and %2$s": "%1$s y %2$s",
+"Intersections": "Intersecciones",
+"In a vehicle, only say the cross street": "En un vehículo, decir solo la calle que cruza",
+"3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.": "Intersección de 3 vías. Calle Principal con Calle Olmo al frente y Avenida Roble a la derecha."
 }

@@ -815,5 +815,21 @@
 "Cross streets in a vehicle": "Querstraßen im Fahrzeug",
 "Oak Avenue.": "Eichenallee.",
 "Oak Avenue, on the left.": "Eichenallee, links.",
-"On Main Street. Oak Avenue, on the left.": "Auf der Hauptstraße. Eichenallee, links."
+"On Main Street. Oak Avenue, on the left.": "Auf der Hauptstraße. Eichenallee, links.",
+"%1$s in front": "%1$s vorne",
+"%1$s ahead on the right": "%1$s vorne rechts",
+"%1$s on the right": "%1$s rechts",
+"%1$s behind on the right": "%1$s hinten rechts",
+"%1$s behind": "%1$s hinten",
+"%1$s behind on the left": "%1$s hinten links",
+"%1$s on the left": "%1$s links",
+"%1$s ahead on the left": "%1$s vorne links",
+"%1$s on the left and right": "%1$s links und rechts",
+"%1$s in front and behind": "%1$s vorne und hinten",
+"%1$s with %2$s.": "%1$s, mit %2$s.",
+"%1$s and %2$s": "%1$s und %2$s",
+"%1$s, and %2$s": "%1$s und %2$s",
+"Intersections": "Kreuzungen",
+"In a vehicle, only say the cross street": "Im Fahrzeug nur die Querstraße sagen",
+"3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.": "3-Wege-Kreuzung. Hauptstraße, mit Ulmenweg vorne und Eichenallee rechts."
 }

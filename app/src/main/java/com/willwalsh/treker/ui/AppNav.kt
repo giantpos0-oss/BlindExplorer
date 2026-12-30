@@ -39,6 +39,8 @@ object AppNav {
     val settingsPage = mutableStateOf(SettingsPage.MAIN)
     /** The single option open inside a settings page, by title, or null. */
     val settingsOption = mutableStateOf<String?>(null)
+    /** The option whose screen was last opened, so coming back puts the screen reader on it again. */
+    var lastOption: String? = null
     /** A sub-screen of the Active route tab, by title, or null. */
     val routePage = mutableStateOf<String?>(null)
     /** True while route guidance runs: the first tab is then Active route instead of Explore. */

@@ -815,5 +815,21 @@
 "Cross streets in a vehicle": "Araçtayken kesişen sokaklar",
 "Oak Avenue.": "Gazi Caddesi.",
 "Oak Avenue, on the left.": "Gazi Caddesi, solda.",
-"On Main Street. Oak Avenue, on the left.": "Atatürk Caddesi üzerinde. Gazi Caddesi, solda."
+"On Main Street. Oak Avenue, on the left.": "Atatürk Caddesi üzerinde. Gazi Caddesi, solda.",
+"%1$s in front": "önde %1$s",
+"%1$s ahead on the right": "sağ önde %1$s",
+"%1$s on the right": "sağda %1$s",
+"%1$s behind on the right": "sağ arkada %1$s",
+"%1$s behind": "arkada %1$s",
+"%1$s behind on the left": "sol arkada %1$s",
+"%1$s on the left": "solda %1$s",
+"%1$s ahead on the left": "sol önde %1$s",
+"%1$s on the left and right": "solda ve sağda %1$s",
+"%1$s in front and behind": "önde ve arkada %1$s",
+"%1$s with %2$s.": "%1$s; %2$s.",
+"%1$s and %2$s": "%1$s ve %2$s",
+"%1$s, and %2$s": "%1$s ve %2$s",
+"Intersections": "Kavşaklar",
+"In a vehicle, only say the cross street": "Araçtayken yalnızca kesişen sokağı söyle",
+"3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.": "3 yollu kavşak. Atatürk Caddesi; önde Cumhuriyet Caddesi ve sağda Gazi Caddesi."
 }

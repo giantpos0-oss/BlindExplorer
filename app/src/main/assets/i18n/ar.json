@@ -815,5 +815,21 @@
 "Cross streets in a vehicle": "الشوارع المتقاطعة في مركبة",
 "Oak Avenue.": "جادة السنديان.",
 "Oak Avenue, on the left.": "جادة السنديان، على اليسار.",
-"On Main Street. Oak Avenue, on the left.": "على الشارع الرئيسي. جادة السنديان، على اليسار."
+"On Main Street. Oak Avenue, on the left.": "على الشارع الرئيسي. جادة السنديان، على اليسار.",
+"%1$s in front": "%1$s أمامك",
+"%1$s ahead on the right": "%1$s أمامك على اليمين",
+"%1$s on the right": "%1$s على اليمين",
+"%1$s behind on the right": "%1$s خلفك على اليمين",
+"%1$s behind": "%1$s خلفك",
+"%1$s behind on the left": "%1$s خلفك على اليسار",
+"%1$s on the left": "%1$s على اليسار",
+"%1$s ahead on the left": "%1$s أمامك على اليسار",
+"%1$s on the left and right": "%1$s على اليسار واليمين",
+"%1$s in front and behind": "%1$s أمامك وخلفك",
+"%1$s with %2$s.": "%1$s، مع %2$s.",
+"%1$s and %2$s": "%1$s و%2$s",
+"%1$s, and %2$s": "%1$s، و%2$s",
+"Intersections": "التقاطعات",
+"In a vehicle, only say the cross street": "في المركبة، قل الشارع العرضي فقط",
+"3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.": "تقاطع ثلاثي. الشارع الرئيسي مع شارع الدردار أمامك، وجادة السنديان على اليمين."
 }

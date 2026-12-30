@@ -156,8 +156,9 @@ class Settings(context: Context) {
 
     // Announcements
     var streetVerbosity by enumPref("verbosity_street", Verbosity.NORMAL)
-    var intersectionVerbosity by enumPref("verbosity_intersection", Verbosity.NORMAL)
-    var vehicleIntersectionVerbosity by enumPref("verbosity_intersection_vehicle", Verbosity.NORMAL)
+    var intersectionVerbosity by enumPref("verbosity_intersection", Verbosity.DETAILED)
+    /** In a vehicle, say only the cross street, as before version 0.16.12. */
+    var vehicleCrossStreetOnly by bool("vehicle_cross_street_only", false)
     var placeVerbosity by enumPref("verbosity_place", Verbosity.NORMAL)
     var areaVerbosity by enumPref("verbosity_area", Verbosity.NORMAL)
     var whereAmIVerbosity by enumPref("verbosity_where_am_i", Verbosity.NORMAL)

@@ -1,6 +1,6 @@
 # BlindExplorer Bedienungsanleitung
 
-Version 0.16.11
+Version 0.16.12
 
 Dezember 2026
 
@@ -294,10 +294,13 @@ Straßen: Eine neue Straße wird angesagt, sobald du in sie einbiegst. Zu Fuß i
 
 Adressen: Die nächste Adresse wird angesagt, wenn sie sich ändert.
 
-Kreuzungen: Eine Kreuzung wird angesagt, wenn sie vor dir liegt. Wie das klingt, hängt von deiner Fortbewegungsart ab:
+Kreuzungen: Eine Kreuzung wird angesagt, wenn sie vor dir liegt. Wie viel gesagt wird, stellst du mit Kreuzungen auf der Seite Ansagen ein. Es ist zu Fuß und im Fahrzeug gleich. Zu Fuß kommt zuerst ein kurzer Piepton.
 
-- Zu Fuß: ein kurzer Piepton, dann die Art der Kreuzung und beide Straßen. Zum Beispiel: "3-Wege-Kreuzung. Leopoldstraße kreuzt Franz-Joseph-Straße."
-- Im Fahrzeug: die Querstraße, und auf welcher Seite sie liegt. Zum Beispiel: "Eichenallee, links." Eine Straße, die auf beiden Seiten abgeht, wird als kreuzend angesagt. Zum Beispiel: "Eichenallee, kreuzt." Wie viel gesagt wird, stellst du mit Querstraßen im Fahrzeug ein. Siehe Abschnitt 12.4.
+- Kurz: beide Straßen. Zum Beispiel: "Hauptstraße kreuzt Eichenallee."
+- Normal: die Art der Kreuzung, dann beide Straßen. Zum Beispiel: "3-Wege-Kreuzung. Hauptstraße kreuzt Eichenallee."
+- Ausführlich: die Art der Kreuzung, die Straße, auf der du bist, dann jede andere Straße und wohin sie geht. Die Straßen werden im Uhrzeigersinn genannt, von vorne an. Zum Beispiel: "3-Wege-Kreuzung. Hauptstraße, mit Ulmenweg vorne und Eichenallee rechts." Eine Straße, die auf beiden Seiten abgeht, wird einmal genannt. Zum Beispiel: "Eichenallee links und rechts." So startet BlindExplorer.
+
+Im Fahrzeug kannst du stattdessen nur die Querstraße hören, wie früher. Zum Beispiel: "Eichenallee." Schalte dafür Im Fahrzeug nur die Querstraße sagen ein. Siehe Abschnitt 12.4.
 
 Die Art der Kreuzung zählt die Wege, die du von ihr nehmen kannst. Die beiden Hälften einer geteilten Straße zählen als ein Weg.
 
@@ -825,7 +828,7 @@ Die Seite Meta-Brille zeigt, wie alles steht, etwa "Brille bereit." Sie hat auch
 
 Oben im Tab Einstellungen und Hilfe sind Bedienungsanleitung im Browser öffnen und Versionshinweise im Browser öffnen. Darunter hat jede Gruppe von Einstellungen ihre eigene Taste. Jede Gruppe öffnet sich auf einer eigenen Seite.
 
-In einer Gruppe hat eine Einstellung mit mehreren Möglichkeiten ihre eigene Taste. Die Taste nennt die Einstellung und die aktuelle Wahl. Zum Beispiel: "Sprachausgabe-Engine: Standard-Engine des Telefons." Drück sie, um die Möglichkeiten zu sehen. Schalter und Schieberegler sind direkt auf der Seite der Gruppe.
+In einer Gruppe hat eine Einstellung mit mehreren Möglichkeiten ihre eigene Taste. Die Taste nennt die Einstellung und die aktuelle Wahl. Zum Beispiel: "Sprachausgabe-Engine: Standard-Engine des Telefons." Drück sie, um die Möglichkeiten zu sehen. Wähl eine, und BlindExplorer übernimmt sie sofort und geht zurück zur Seite. Schalter und Schieberegler sind direkt auf der Seite der Gruppe.
 
 Um zurückzugehen, nutze Nach oben navigieren oben links oder die Zurück-Geste deines Telefons.
 
@@ -865,11 +868,12 @@ Wo bin ich hat drei Stufen:
 
 Während der Führung sagt Kurz das Ziel, die verbleibende Strecke und die nächste Anweisung. Normal fügt die zurückgelegte Strecke und die nächste Kreuzung hinzu. Ausführlich fügt auch deine Adresse und die GPS-Genauigkeit hinzu.
 
-Du kannst auch einstellen, wie viel die Live-Erkundung sagt, getrennt für Straßen, Kreuzungen zu Fuß, Querstraßen im Fahrzeug, Orte, an denen du vorbeikommst, und Gebiete. Jedes hat drei Stufen. Bei Querstraßen im Fahrzeug sagt Kurz nur die Straße, Normal fügt die Seite hinzu, und Ausführlich sagt zuerst auch die Straße, auf der du bist. Zum Beispiel: "Auf der Hauptstraße. Eichenallee, links." Jede Wahl gibt ein Beispiel dafür, was du hörst.
+Du kannst auch einstellen, wie viel die Live-Erkundung sagt, getrennt für Straßen, Kreuzungen, Orte, an denen du vorbeikommst, und Gebiete. Jedes hat drei Stufen. Jede Wahl gibt ein Beispiel dafür, was du hörst. Zu Kreuzungen siehe Abschnitt 3.7.
 
 Weitere Einstellungen auf dieser Seite:
 
 - Kreuzungen vorher ansagen. Wie früh Kreuzungen angesagt werden, von etwa 15 Metern bis etwa 60 Metern.
+- Im Fahrzeug nur die Querstraße sagen. Am Anfang aus. Wenn es an ist, hörst du im Fahrzeug nur die Querstraße, wie "Eichenallee." Zu Fuß ändert sich nichts.
 - Nur Orte an der Straße ansagen, auf der du bist. Am Anfang aus. Wenn es an ist, werden Orte um die Ecke nicht angesagt. Dein Ziel wird immer angesagt.
 - Orte, an denen du vorbeikommst, ansagen im Umkreis von. 15, 25, 50 oder 100 Metern. Am Anfang 25 Meter.
 - Die Entfernung zum Favoriten herunterzählen, auf dem dein Screenreader steht. Siehe Abschnitt 9.4.

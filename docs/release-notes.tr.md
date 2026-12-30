@@ -2,6 +2,12 @@
 
 0.15.0'dan önceki sürümler İngilizce sürüm notlarındadır, release-notes.md.
 
+## Version 0.16.12
+
+- Birkaç seçeneği olan ayarlar artık SandFly'daki gibi çalışıyor: birini seçin, BlindExplorer onu hemen kullanır ve sayfaya geri döner. Artık Yukarı git'e veya geri hareketine gerek yok.
+- Kavşaklar artık her sokağın nereye gittiğini söylüyor. Kavşaklar Ayrıntılı'dayken, ki bu yeni başlangıç seçimidir, kavşağın türünü, bulunduğunuz sokağı, ardından önünüzden saat yönünde diğer her sokağı duyarsınız. Örneğin: "3 yollu kavşak. Atatürk Caddesi; önde Cumhuriyet Caddesi ve sağda Gazi Caddesi." Yürürken ve araçta aynıdır.
+- Araçtayken kesişen sokaklar ayarı kaldırıldı. Onun yerine, Araçtayken yalnızca kesişen sokağı söyle ayarı 0.16.10 öncesindeki araç duyurusunu geri getirir, örneğin "Gazi Caddesi."
+
 ## Version 0.16.11
 
 - Otobüs ya da araba yolculuğundan sonra yaya moduna dönüş artık telefonun hareket sensörünü kullanıyor; bu yüzden BlindExplorer artık Fiziksel etkinlik izni istemiyor.

@@ -815,5 +815,21 @@
 "Cross streets in a vehicle": "乗り物での交差する道",
 "Oak Avenue.": "樫通り。",
 "Oak Avenue, on the left.": "左に樫通り。",
-"On Main Street. Oak Avenue, on the left.": "中央通りにいます。左に樫通り。"
+"On Main Street. Oak Avenue, on the left.": "中央通りにいます。左に樫通り。",
+"%1$s in front": "前に%1$s",
+"%1$s ahead on the right": "右前に%1$s",
+"%1$s on the right": "右に%1$s",
+"%1$s behind on the right": "右後ろに%1$s",
+"%1$s behind": "後ろに%1$s",
+"%1$s behind on the left": "左後ろに%1$s",
+"%1$s on the left": "左に%1$s",
+"%1$s ahead on the left": "左前に%1$s",
+"%1$s on the left and right": "左右に%1$s",
+"%1$s in front and behind": "前後に%1$s",
+"%1$s with %2$s.": "%1$s。%2$s。",
+"%1$s and %2$s": "%1$s、%2$s",
+"%1$s, and %2$s": "%1$s、%2$s",
+"Intersections": "交差点",
+"In a vehicle, only say the cross street": "乗り物では交差する道だけを言う",
+"3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.": "3方向の交差点。中央通り。前に楡通り、右に樫通り。"
 }

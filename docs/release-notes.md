@@ -1,5 +1,11 @@
 # BlindExplorer release notes
 
+## Version 0.16.12
+
+- Settings with several choices now work like SandFly's: choose one, and BlindExplorer uses it right away and goes back to the page. You no longer need Navigate up or the back gesture.
+- Intersections now say where each street goes. With Intersections set to Detailed, which is the new starting choice, you hear the kind of intersection, the street you're on, then each other street clockwise from in front. For example: "3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right." This works the same walking or in a vehicle.
+- The Cross streets in a vehicle setting is gone. In its place, In a vehicle, only say the cross street brings back the vehicle style from before 0.16.10, such as "Oak Avenue."
+
 ## Version 0.16.11
 
 - Switching back to pedestrian mode after a bus or car ride now uses the phone's motion sensor, so BlindExplorer no longer asks for the Physical activity permission.

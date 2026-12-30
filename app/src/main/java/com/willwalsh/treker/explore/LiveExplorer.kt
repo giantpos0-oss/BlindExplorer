@@ -392,39 +392,74 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                     val here = street.value
                     // With Traffic lights at intersections on: " Traffic light." when the map has one there.
                     val light = if (on(LiveItem.TRAFFIC_LIGHTS) && signalAt(i.pos)) tr(" Traffic light.") else ""
-                    if (driving) {
-                        // Like HumanWare in a vehicle: only the cross street, not the one you're on.
-                        // Not the street you're on, nor the one the route has you on.
+                    if (driving && settings.vehicleCrossStreetOnly) {
+                        // The original vehicle style: only the cross street, not the one you're on,
+                        // nor the one the route has you on.
                         val routeNow = app.guidance.routeStreets()
                         val cross = i.streets.firstOrNull { s -> s != here && routeNow.none { it.equals(s, true) } } ?: return@launch
                         lastIntersection.value = cross
-                        // Which side it's on, and with Detailed, the road you're on first.
-                        val side = when (map.sideOf(i, cross, course)) {
-                            -1 -> tr("%1\$s, on the left.", cross)
-                            1 -> tr("%1\$s, on the right.", cross)
-                            0 -> tr("%1\$s, crossing.", cross)
-                            else -> "$cross."
-                        }
-                        say(when (settings.vehicleIntersectionVerbosity) {
-                            Verbosity.BRIEF -> "$cross."
-                            Verbosity.NORMAL -> side
-                            Verbosity.DETAILED -> (here?.let { tr("On %1\$s.", it) + " " } ?: "") + side
-                        } + light)
+                        say("$cross.$light")
                     } else {
-                        // Walking: a beep, then the kind of intersection and the streets, yours first.
+                        // The kind of intersection and the streets. Detailed says where each way out goes,
+                        // clockwise from in front, like HumanWare's Trek. Walking, a beep comes first.
                         val legs = map.legs(i)
                         val kind = if (legs >= 3) tr("%1\$s-way intersection.", legs) else tr("Intersection.")
-                        lastIntersection.value = "${i.crossing(here)}, $dist"
-                        app.speaker.beep()
+                        val around = if (settings.intersectionVerbosity == Verbosity.DETAILED) aroundWords(map, i, course, here) else null
+                        lastIntersection.value = around ?: "${i.crossing(here)}, $dist"
+                        if (!driving) app.speaker.beep()
                         say(when (settings.intersectionVerbosity) {
                             Verbosity.BRIEF -> "${i.crossing(here)}."
                             Verbosity.NORMAL -> "$kind ${i.crossing(here)}."
-                            Verbosity.DETAILED -> "$kind ${i.crossing(here)}. " + words(dist, direction(fix, i.pos)) + "."
+                            Verbosity.DETAILED -> "$kind ${around ?: i.crossing(here) + "."}"
                         } + light)
                     }
                 }
             }
         }
+    }
+
+    /**
+     * "Main Street with Elm Street in front, and Oak Avenue on the left and right.": the street you're on,
+     * then each other way out and where it goes, clockwise from in front. Null when there's nothing to say.
+     */
+    private fun aroundWords(map: StreetArea, i: com.willwalsh.treker.data.Intersection, course: Double, here: String?): String? {
+        val ways = map.waysOut(i, course).filter { !it.first.equals(here, true) }
+        if (ways.isEmpty()) return null
+        // Each street once, with all the directions it goes, in the order first met.
+        val byName = LinkedHashMap<String, MutableList<Int>>()
+        for ((name, rel) in ways) byName.getOrPut(name) { ArrayList() }.add(sector(rel))
+        val parts = byName.map { (name, sectors) ->
+            val set = sectors.toSet()
+            when {
+                set == setOf(2, 6) -> tr("%1\$s on the left and right", name)
+                set == setOf(0, 4) -> tr("%1\$s in front and behind", name)
+                else -> sectors.distinct().map { sectorWords(it, name) }.let { joinList(it) }
+            }
+        }
+        val list = joinList(parts)
+        return if (here != null) tr("%1\$s with %2\$s.", here, list) else "$list."
+    }
+
+    /** 0 in front, then clockwise in eighths: 2 on the right, 4 behind, 6 on the left. */
+    private fun sector(rel: Double): Int = (Math.floorMod(Math.round(rel / 45.0).toInt(), 8))
+
+    private fun sectorWords(sector: Int, name: String): String = when (sector) {
+        0 -> tr("%1\$s in front", name)
+        1 -> tr("%1\$s ahead on the right", name)
+        2 -> tr("%1\$s on the right", name)
+        3 -> tr("%1\$s behind on the right", name)
+        4 -> tr("%1\$s behind", name)
+        5 -> tr("%1\$s behind on the left", name)
+        6 -> tr("%1\$s on the left", name)
+        else -> tr("%1\$s ahead on the left", name)
+    }
+
+    /** "A", "A and B", "A, B, and C", in the app's language. */
+    private fun joinList(items: List<String>): String = when (items.size) {
+        0 -> ""
+        1 -> items[0]
+        2 -> tr("%1\$s and %2\$s", items[0], items[1])
+        else -> tr("%1\$s, and %2\$s", items.dropLast(1).reduce { a, b -> tr("%1\$s, %2\$s", a, b) }, items.last())
     }
 
     /** Whether [item] is switched on, using the route guidance switches while guidance is running. */

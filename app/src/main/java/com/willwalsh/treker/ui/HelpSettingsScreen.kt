@@ -26,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -131,13 +132,21 @@ private val pageShowing: Boolean get() = AppNav.settingsOption.value == null
 @Composable
 fun OptionPage(title: String, current: String, content: @Composable () -> Unit) {
     when (AppNav.settingsOption.value) {
-        null -> BigButton(if (current.isBlank()) title else "$title: $current") { AppNav.settingsOption.value = title }
+        null -> {
+            // Coming back from this option's screen, the screen reader lands on it again.
+            val focus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
+            BigButton(if (current.isBlank()) title else "$title: $current",
+                Modifier.focusRequester(focus)) { AppNav.lastOption = title; AppNav.settingsOption.value = title }
+            if (AppNav.lastOption == title) androidx.compose.runtime.LaunchedEffect(Unit) {
+                kotlinx.coroutines.delay(150); runCatching { focus.requestFocus() }; AppNav.lastOption = null
+            }
+        }
         title -> content()
         else -> {}
     }
 }
 
-/** An option with exactly one choice selected; on its screen they're radio buttons. */
+/** An option with exactly one choice selected; on its screen they're radio buttons. Choosing one takes it at once and goes back. */
 @Composable
 fun <T> Choices(title: String, options: List<Pair<T, String>>, selected: T, extra: @Composable () -> Unit = {}, onSelect: (T) -> Unit) {
     val current = options.firstOrNull { it.first == selected }?.second.orEmpty()
@@ -147,7 +156,7 @@ fun <T> Choices(title: String, options: List<Pair<T, String>>, selected: T, extr
             for ((value, label) in options) {
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .selectable(selected = value == selected, role = Role.RadioButton, onClick = { onSelect(value) }),
+                        .selectable(selected = value == selected, role = Role.RadioButton, onClick = { onSelect(value); AppNav.settingsOption.value = null }),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     RadioButton(selected = value == selected, onClick = null)
@@ -259,11 +268,10 @@ private fun AnnouncementSettings() {
         tr("Heading north. Near 1200 Main Street, Springfield. Oak Hills, 12345, Greene County, Texas. Next intersection in 250 feet. 3 ways, Main Street crossing Oak Avenue. GPS accurate to about 15 feet.")),
         s.whereAmIVerbosity) { s.whereAmIVerbosity = it }
     Choices(tr("Streets"), opts(tr("Main Street"), tr("On Main Street"), tr("On Main Street, residential street")), s.streetVerbosity) { s.streetVerbosity = it }
-    Choices(tr("Intersections when walking"), opts(tr("Main Street crossing Oak Avenue."), tr("3-way intersection. Main Street crossing Oak Avenue."),
-        tr("3-way intersection. Main Street crossing Oak Avenue. 100 feet, ahead.")), s.intersectionVerbosity) { s.intersectionVerbosity = it }
-    Choices(tr("Cross streets in a vehicle"), opts(tr("Oak Avenue."), tr("Oak Avenue, on the left."), tr("On Main Street. Oak Avenue, on the left.")),
-        s.vehicleIntersectionVerbosity) { s.vehicleIntersectionVerbosity = it }
+    Choices(tr("Intersections"), opts(tr("Main Street crossing Oak Avenue."), tr("3-way intersection. Main Street crossing Oak Avenue."),
+        tr("3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.")), s.intersectionVerbosity) { s.intersectionVerbosity = it }
     Choices(tr("Announce intersections ahead"), AnnounceDistance.entries.map { it to it.label }, s.intersectionDistance) { s.intersectionDistance = it }
+    if (pageShowing) SwitchRow(tr("In a vehicle, only say the cross street"), s.vehicleCrossStreetOnly) { s.vehicleCrossStreetOnly = it }
     Choices(tr("Places you pass"), opts(tr("Corner Cafe"), tr("Corner Cafe, to the right, 50 feet"), tr("Corner Cafe, Cafe, to the right, 50 feet")), s.placeVerbosity) { s.placeVerbosity = it }
     SwitchRow(tr("Only announce places on the street you're on"), s.placesOnStreetOnly) { s.placesOnStreetOnly = it }
     Choices(tr("Announce places you pass within"), listOf(15, 25, 50, 100).map { it to Geo.distanceWords(it.toDouble(), s.units) },

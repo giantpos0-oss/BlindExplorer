@@ -1,6 +1,6 @@
 # Guía del usuario de BlindExplorer
 
-Versión 0.16.11
+Versión 0.16.12
 
 Diciembre de 2026
 
@@ -294,10 +294,13 @@ Calles: Una calle nueva se anuncia en cuanto entras en ella. A pie, es en uno o 
 
 Direcciones: La dirección más cercana se anuncia cuando cambia.
 
-Intersecciones: Una intersección se anuncia cuando está delante de ti. Cómo suena depende de tu modo de viaje:
+Intersecciones: Una intersección se anuncia cuando está delante de ti. Cuánto se dice depende de Intersecciones, en la página Anuncios. Funciona igual a pie o en un vehículo. A pie, primero suena un pitido corto.
 
-- A pie: un pitido corto, y luego el tipo de intersección y las dos calles. Por ejemplo: "Intersección de 3 vías. Main Street cruzando Oak Avenue."
-- En un vehículo: la calle que cruzas, y en qué lado está. Por ejemplo: "Avenida Roble, a la izquierda." Una calle que sale por los dos lados se dice como cruzando. Por ejemplo: "Avenida Roble, cruzando." Puedes cambiar cuánto se dice con Calles que cruzan en un vehículo. Consulta la sección 12.4.
+- Breve: las dos calles. Por ejemplo: "Calle Principal cruzando Avenida Roble."
+- Normal: el tipo de intersección y luego las dos calles. Por ejemplo: "Intersección de 3 vías. Calle Principal cruzando Avenida Roble."
+- Detallado: el tipo de intersección, la calle en la que estás, y luego cada otra calle y hacia dónde va. Las calles se nombran en el sentido de las agujas del reloj, empezando por delante de ti. Por ejemplo: "Intersección de 3 vías. Calle Principal con Calle Olmo al frente y Avenida Roble a la derecha." Una calle que sale por los dos lados se dice una vez. Por ejemplo: "Avenida Roble a la izquierda y a la derecha." Así empieza BlindExplorer.
+
+En un vehículo, puedes oír solo la calle que cruza, como antes. Por ejemplo: "Avenida Roble." Para ello, activa En un vehículo, decir solo la calle que cruza. Consulta la sección 12.4.
 
 El tipo de intersección cuenta las vías que puedes tomar desde ella. Las dos mitades de una carretera dividida cuentan como una vía.
 
@@ -825,7 +828,7 @@ La página Gafas Meta muestra cómo está todo, como "Gafas listas." También ti
 
 Arriba de la pestaña Ajustes y ayuda están Abrir la guía del usuario en el navegador y Abrir las notas de la versión en el navegador. Debajo, cada grupo de ajustes tiene su propio botón. Cada grupo se abre en su propia página.
 
-Dentro de un grupo, un ajuste con varias opciones tiene su propio botón. El botón dice el ajuste y su opción actual. Por ejemplo: "Motor de voz: motor predeterminado del teléfono." Púlsalo para ver las opciones. Los interruptores y deslizadores están directamente en la página del grupo.
+Dentro de un grupo, un ajuste con varias opciones tiene su propio botón. El botón dice el ajuste y su opción actual. Por ejemplo: "Motor de voz: motor predeterminado del teléfono." Púlsalo para ver las opciones. Elige una, y BlindExplorer la usa enseguida y vuelve a la página. Los interruptores y deslizadores están directamente en la página del grupo.
 
 Para volver, usa Volver arriba a la izquierda, o el gesto Atrás del teléfono.
 
@@ -865,11 +868,12 @@ Dónde estoy tiene tres niveles:
 
 Durante la guía, Breve dice el destino, la distancia que queda y la siguiente indicación. Normal añade la distancia recorrida y la próxima intersección. Detallado añade también tu dirección y la precisión del GPS.
 
-También puedes elegir cuánto dice la exploración en vivo, por separado para calles, intersecciones al caminar, calles que cruzan en un vehículo, lugares por los que pasas y zonas. Cada uno tiene tres niveles. Para las calles que cruzan en un vehículo, Breve dice solo la calle, Normal añade en qué lado está, y Detallado dice también primero la calle en la que estás. Por ejemplo: "En Calle Principal. Avenida Roble, a la izquierda." Cada opción da un ejemplo de lo que oirás.
+También puedes elegir cuánto dice la exploración en vivo, por separado para calles, intersecciones, lugares por los que pasas y zonas. Cada uno tiene tres niveles. Cada opción da un ejemplo de lo que oirás. Para las intersecciones, consulta la sección 3.7.
 
 Otros ajustes de esta página:
 
 - Anunciar las intersecciones que vienen. Con cuánta antelación se anuncian las intersecciones, de unos 15 metros a unos 60 metros.
+- En un vehículo, decir solo la calle que cruza. Desactivado al principio. Activado, en un vehículo se oye solo la calle que cruza, como "Avenida Roble." A pie no cambia nada.
 - Anunciar solo los lugares de la calle en la que estás. Desactivado al principio. Cuando está activado, no se anuncian los lugares a la vuelta de la esquina. Tu destino siempre se anuncia.
 - Anunciar los lugares por los que pasas a menos de. 15, 25, 50 o 100 metros. Empieza en 25 metros.
 - Contar la distancia al favorito en el que está tu lector de pantalla. Consulta la sección 9.4.

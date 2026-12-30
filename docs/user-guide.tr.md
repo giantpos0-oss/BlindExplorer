@@ -1,6 +1,6 @@
 # BlindExplorer Kullanım Kılavuzu
 
-Sürüm 0.16.11
+Sürüm 0.16.12
 
 Aralık 2026
 
@@ -294,10 +294,13 @@ Sokaklar: Yeni bir sokak, ona döner dönmez duyurulur. Yürürken bu bir iki ad
 
 Adresler: En yakın sokak adresi değiştiğinde duyurulur.
 
-Kavşaklar: Bir kavşak önünüzde olduğunda duyurulur. Nasıl duyulduğu ulaşım modunuza bağlıdır:
+Kavşaklar: Bir kavşak önünüzde olduğunda duyurulur. Ne kadar söyleneceği, Duyurular sayfasındaki Kavşaklar ayarına bağlıdır. Yürürken ve araçta aynıdır. Yürürken önce kısa bir bip gelir.
 
-- Yürürken: kısa bir bip, ardından kavşağın türü ve iki sokak. Örneğin: "3 yollu kavşak. Atatürk Caddesi ile Gazi Caddesi kesişiyor."
-- Araçta: ara sokak ve hangi tarafta olduğu. Örneğin: "Gazi Caddesi, solda." İki taraftan da çıkan bir sokak kesişiyor olarak söylenir. Örneğin: "Gazi Caddesi, kesişiyor." Ne kadar söyleneceğini Araçtayken kesişen sokaklar ile değiştirebilirsiniz. Bkz. bölüm 12.4.
+- Kısa: iki sokak. Örneğin: "Atatürk Caddesi ile Gazi Caddesi kesişiyor."
+- Normal: kavşağın türü, ardından iki sokak. Örneğin: "3 yollu kavşak. Atatürk Caddesi ile Gazi Caddesi kesişiyor."
+- Ayrıntılı: kavşağın türü, bulunduğunuz sokak, ardından diğer her sokak ve nereye gittiği. Sokaklar önünüzden başlayarak saat yönünde söylenir. Örneğin: "3 yollu kavşak. Atatürk Caddesi; önde Cumhuriyet Caddesi ve sağda Gazi Caddesi." İki taraftan da çıkan bir sokak bir kez söylenir. Örneğin: "Solda ve sağda Gazi Caddesi." BlindExplorer böyle başlar.
+
+Araçtayken, eskisi gibi yalnızca kesişen sokağı da duyabilirsiniz. Örneğin: "Gazi Caddesi." Bunun için Araçtayken yalnızca kesişen sokağı söyle ayarını açın. Bkz. bölüm 12.4.
 
 Kavşağın türü, ondan gidebileceğiniz yolları sayar. Bölünmüş bir yolun iki yarısı tek yol sayılır.
 
@@ -825,7 +828,7 @@ Meta gözlük sayfası, "Gözlük hazır" gibi durumu gösterir. Ayrıca Meta g�
 
 Ayarlar ve yardım sekmesinin üstünde Kullanım kılavuzunu tarayıcıda aç ve Sürüm notlarını tarayıcıda aç vardır. Altında her ayar grubunun kendi düğmesi vardır. Her grup kendi sayfasında açılır.
 
-Bir grubun içinde, birkaç seçeneği olan bir ayarın kendi düğmesi vardır. Düğme ayarı ve geçerli seçimini söyler. Örneğin: "Konuşma motoru: Telefonun varsayılan motoru." Seçenekleri görmek için basın. Anahtarlar ve kaydırıcılar doğrudan grubun sayfasındadır.
+Bir grubun içinde, birkaç seçeneği olan bir ayarın kendi düğmesi vardır. Düğme ayarı ve geçerli seçimini söyler. Örneğin: "Konuşma motoru: Telefonun varsayılan motoru." Seçenekleri görmek için basın. Birini seçin; BlindExplorer onu hemen kullanır ve sayfaya geri döner. Anahtarlar ve kaydırıcılar doğrudan grubun sayfasındadır.
 
 Geri dönmek için sol üstteki Yukarı git'i veya telefonunuzun geri hareketini kullanın.
 
@@ -865,11 +868,12 @@ Neredeyim'in üç düzeyi vardır:
 
 Rehberlik sırasında Kısa; hedefi, kalan mesafeyi ve bir sonraki talimatı söyler. Normal, gidilen mesafeyi ve bir sonraki kavşağı ekler. Ayrıntılı, ayrıca adresinizi ve GPS doğruluğunu ekler.
 
-Canlı keşfin ne kadar konuşacağını da sokaklar, yürürken kavşaklar, araçtayken kesişen sokaklar, geçtiğiniz yerler ve bölgeler için ayrı ayrı ayarlayabilirsiniz. Her birinin üç düzeyi vardır. Araçtayken kesişen sokaklarda Kısa yalnızca sokağı söyler, Normal hangi tarafta olduğunu ekler, Ayrıntılı ise önce bulunduğunuz yolu da söyler. Örneğin: "Atatürk Caddesi üzerinde. Gazi Caddesi, solda." Her seçenek ne duyacağınıza bir örnek verir.
+Canlı keşfin ne kadar konuşacağını da sokaklar, kavşaklar, geçtiğiniz yerler ve bölgeler için ayrı ayrı ayarlayabilirsiniz. Her birinin üç düzeyi vardır. Her seçenek ne duyacağınıza bir örnek verir. Kavşaklar için bkz. bölüm 3.7.
 
 Bu sayfadaki diğer ayarlar:
 
 - Kavşakları önceden duyur. Kavşakların ne kadar erken duyurulacağı, yaklaşık 15 metreden yaklaşık 60 metreye kadar.
+- Araçtayken yalnızca kesişen sokağı söyle. Başta kapalıdır. Açıkken araçta yalnızca kesişen sokak söylenir, örneğin "Gazi Caddesi." Yürürken bir şey değişmez.
 - Yalnızca bulunduğunuz sokaktaki yerleri duyur. Başta kapalı. Açıkken köşeyi dönünce olan yerler duyurulmaz. Hedefiniz her zaman duyurulur.
 - Geçtiğiniz yerleri şu mesafe içinde duyur. 15, 25, 50 veya 100 metre. 25 metreyle başlar.
 - Ekran okuyucunuzun üzerinde olduğu favoriye kalan mesafeyi geri say. Bölüm 9.4'e bakın.
