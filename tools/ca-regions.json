@@ -1,0 +1,106 @@
+[
+ {
+  "path": "north-america/canada/alberta",
+  "id": "ca-alberta",
+  "name": "Alberta",
+  "group": "Canada",
+  "country": "Canada",
+  "cc": "CA"
+ },
+ {
+  "path": "north-america/canada/british-columbia",
+  "id": "ca-british-columbia",
+  "name": "British Columbia",
+  "group": "Canada",
+  "country": "Canada",
+  "cc": "CA"
+ },
+ {
+  "path": "north-america/canada/manitoba",
+  "id": "ca-manitoba",
+  "name": "Manitoba",
+  "group": "Canada",
+  "country": "Canada",
+  "cc": "CA"
+ },
+ {
+  "path": "north-america/canada/new-brunswick",
+  "id": "ca-new-brunswick",
+  "name": "New Brunswick",
+  "group": "Canada",
+  "country": "Canada",
+  "cc": "CA"
+ },
+ {
+  "path": "north-america/canada/newfoundland-and-labrador",
+  "id": "ca-newfoundland-and-labrador",
+  "name": "Newfoundland and Labrador",
+  "group": "Canada",
+  "country": "Canada",
+  "cc": "CA"
+ },
+ {
+  "path": "north-america/canada/northwest-territories",
+  "id": "ca-northwest-territories",
+  "name": "Northwest Territories",
+  "group": "Canada",
+  "country": "Canada",
+  "cc": "CA"
+ },
+ {
+  "path": "north-america/canada/nova-scotia",
+  "id": "ca-nova-scotia",
+  "name": "Nova Scotia",
+  "group": "Canada",
+  "country": "Canada",
+  "cc": "CA"
+ },
+ {
+  "path": "north-america/canada/nunavut",
+  "id": "ca-nunavut",
+  "name": "Nunavut",
+  "group": "Canada",
+  "country": "Canada",
+  "cc": "CA"
+ },
+ {
+  "path": "north-america/canada/ontario",
+  "id": "ca-ontario",
+  "name": "Ontario",
+  "group": "Canada",
+  "country": "Canada",
+  "cc": "CA"
+ },
+ {
+  "path": "north-america/canada/prince-edward-island",
+  "id": "ca-prince-edward-island",
+  "name": "Prince Edward Island",
+  "group": "Canada",
+  "country": "Canada",
+  "cc": "CA"
+ },
+ {
+  "path": "north-america/canada/quebec",
+  "id": "ca-quebec",
+  "name": "Quebec (Québec)",
+  "group": "Canada",
+  "country": "Canada",
+  "cc": "CA"
+ },
+ {
+  "path": "north-america/canada/saskatchewan",
+  "id": "ca-saskatchewan",
+  "name": "Saskatchewan",
+  "group": "Canada",
+  "country": "Canada",
+  "cc": "CA"
+ },
+ {
+  "path": "north-america/canada/yukon",
+  "id": "ca-yukon",
+  "name": "Yukon",
+  "group": "Canada",
+  "country": "Canada",
+  "cc": "CA"
+ }
+]
