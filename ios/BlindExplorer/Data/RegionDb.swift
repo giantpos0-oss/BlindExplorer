@@ -328,23 +328,29 @@ final class RegionDb {
         query("SELECT street, lfrom, lto, rfrom, rto, zipl, zipr, geom FROM ranges WHERE id IN (SELECT DISTINCT range FROM range_cells WHERE cell IN (\(cellList(p, maxMeters))))") { s in
             let pts = RegionDb.points(blob(s, 7))
             guard pts.count >= 2 else { return }
-            let lengths = (0..<(pts.count - 1)).map { Geo.distance(pts[$0], pts[$0 + 1]) }
-            let total = lengths.reduce(0, +)
+            var lengths: [Double] = []
+            for i in 0..<(pts.count - 1) { lengths.append(Geo.distance(pts[i], pts[i + 1])) }
+            let total: Double = lengths.reduce(0, +)
             var segBest = -1, dBest = Double.greatestFiniteMagnitude
             for i in 0..<(pts.count - 1) { let d = Geo.distanceToSegment(p, pts[i], pts[i + 1]); if d < dBest { dBest = d; segBest = i } }
             guard dBest <= maxMeters, total > 0, let name = optText(s, 0) else { return }
-            let score = dBest - ((street != nil && name.caseInsensitiveCompare(street!) == .orderedSame) ? 25 : 0)
+            let onStreet: Bool = street.map { name.caseInsensitiveCompare($0) == .orderedSame } ?? false
+            let score: Double = dBest - (onStreet ? 25.0 : 0.0)
             guard score < bestScore else { return }
             let a = pts[segBest], bb = pts[segBest + 1]
             let t = Geo.projectT(p, a, bb)
-            let along = (lengths.prefix(segBest).reduce(0, +) + t * lengths[segBest]) / total
+            let before: Double = lengths.prefix(segBest).reduce(0, +)
+            let along: Double = (before + t * lengths[segBest]) / total
             // Which side: left or right of the line's direction (flat-earth cross product).
             let k = cos(p.lat * .pi / 180)
-            let left = (bb.lon - a.lon) * k * (p.lat - a.lat) - (bb.lat - a.lat) * (p.lon - a.lon) * k > 0
+            let c1: Double = (bb.lon - a.lon) * k * (p.lat - a.lat)
+            let c2: Double = (bb.lat - a.lat) * (p.lon - a.lon) * k
+            let left = c1 - c2 > 0
             var from = optInt(s, left ? 1 : 3), to = optInt(s, left ? 2 : 4)
             if from == nil || to == nil { from = optInt(s, left ? 3 : 1); to = optInt(s, left ? 4 : 2) }
             guard let f = from, let tt = to else { return }
-            var n = Int((Double(f) + along * Double(tt - f)).rounded())
+            let exact: Double = Double(f) + along * Double(tt - f)
+            var n = Int(exact.rounded())
             if (n - f) % 2 != 0 { n += tt >= f ? 1 : -1 } // same odd or even as that side
             let zip = text(s, left ? 5 : 6)
             bestScore = score

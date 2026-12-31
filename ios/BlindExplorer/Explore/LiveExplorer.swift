@@ -150,7 +150,7 @@ final class LiveExplorer: ObservableObject {
             var parts: [String] = []
             let v = s.areaVerbosity
             let t = Date()
-            func changed(_ item: LiveItem, _ new: String?, _ detailed: String) {
+            @MainActor func changed(_ item: LiveItem, _ new: String?, _ detailed: String) {
                 guard let new, !new.isEmpty, spokenAreas[item]?.caseInsensitiveCompare(new) != .orderedSame else { areaPending[item] = nil; return }
                 // Where boundaries zigzag, a place is only announced once you've stayed in it a while.
                 let p = areaPending[item]

@@ -139,11 +139,19 @@ final class Offline {
     private func searchIn(_ what: String, _ b: [Double], _ list: [RegionDb]) -> [Place] {
         let center = LatLon((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
         let pad = 0.03
-        let found = list.flatMap { $0.search(what, near: center) }
-            .filter { ($0.pos.lat >= b[0] - pad && $0.pos.lat <= b[2] + pad) && ($0.pos.lon >= b[1] - pad && $0.pos.lon <= b[3] + pad) }
+        var found: [Place] = []
+        for r in list {
+            for p in r.search(what, near: center) {
+                let la = p.pos.lat, lo = p.pos.lon
+                if la >= b[0] - pad && la <= b[2] + pad && lo >= b[1] - pad && lo <= b[3] + pad { found.append(p) }
+            }
+        }
+        let fixed = Corrections.shared.applyToPlaces(found, center: nil, radius: 0)
+        let sorted = fixed.sorted { (x: Place, y: Place) -> Bool in Geo.distance(center, x.pos) < Geo.distance(center, y.pos) }
         var seen = Set<String>()
-        return Array(Corrections.shared.applyToPlaces(found, center: nil, radius: 0).sorted { Geo.distance(center, $0.pos) < Geo.distance(center, $1.pos) }
-            .filter { seen.insert($0.placeId ?? "\($0.name)|\($0.pos)").inserted }.prefix(50))
+        var out: [Place] = []
+        for p in sorted where seen.insert(p.placeId ?? "\(p.name)|\(p.pos.lat)|\(p.pos.lon)").inserted { out.append(p); if out.count == 50 { break } }
+        return out
     }
 
     private func boundsOf(_ town: String, _ list: [RegionDb]) -> [Double]? { list.lazy.compactMap { $0.townBounds(town) }.first }
