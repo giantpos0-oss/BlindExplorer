@@ -2,7 +2,9 @@ import SwiftUI
 import AVFoundation
 import CoreMotion
 import Vision
-import onnxruntime_objc
+#if canImport(onnxruntime)
+import onnxruntime
+#endif
 
 enum CameraMode: String, CaseIterable {
     case CROSSWALK, DOOR, LIGHTS
@@ -316,25 +318,55 @@ enum Crosswalk {
 }
 
 /// Spots traffic lights in the camera picture with YOLOX-Nano (Apache 2.0, trained on the COCO photos), on the
-/// phone. It only says a traffic light is there and where, never what color it shows: that would be far too risky.
+/// phone, with ONNX Runtime, as on Android. It only says a traffic light is there and where, never what color it
+/// shows: that would be far too risky to trust.
 final class LightDetector {
     struct Box { let cx, cy, w, h, score: Double }
-    private let env: ORTEnv
-    private let session: ORTSession
-    private let input: String
     private let size = 416
     private let grid: [(Int, Int, Int)]
+    #if canImport(onnxruntime)
+    private let api: UnsafePointer<OrtApi>
+    private var env: OpaquePointer?
+    private var session: OpaquePointer?
+    private var inputName = "images", outputName = "output"
+
+    private func check(_ s: OpaquePointer?) throws {
+        guard let s else { return }
+        let msg = api.pointee.GetErrorMessage(s).map { String(cString: $0) } ?? "ONNX Runtime"
+        api.pointee.ReleaseStatus(s)
+        throw RouteError(msg)
+    }
+    #endif
 
     init() throws {
-        env = try ORTEnv(loggingLevel: .warning)
-        guard let path = Bundle.main.path(forResource: "yolox_nano", ofType: "onnx") else { throw RouteError("model") }
-        let opts = try ORTSessionOptions()
-        try opts.setIntraOpNumThreads(2)
-        session = try ORTSession(env: env, modelPath: path, sessionOptions: opts)
-        input = try session.inputNames().first ?? "images"
         var g: [(Int, Int, Int)] = []
         for stride in [8, 16, 32] { let n = 416 / stride; for y in 0..<n { for x in 0..<n { g.append((x, y, stride)) } } }
         grid = g
+        #if canImport(onnxruntime)
+        guard let base = OrtGetApiBase(), let a = base.pointee.GetApi(UInt32(ORT_API_VERSION)) else { throw RouteError("ONNX Runtime") }
+        api = a
+        guard let path = Bundle.main.path(forResource: "yolox_nano", ofType: "onnx") else { throw RouteError("model") }
+        try check(api.pointee.CreateEnv(ORT_LOGGING_LEVEL_WARNING, "BlindExplorer", &env))
+        var opts: OpaquePointer?
+        try check(api.pointee.CreateSessionOptions(&opts))
+        _ = api.pointee.SetIntraOpNumThreads(opts, 2)
+        try check(api.pointee.CreateSession(env, path, opts, &session))
+        api.pointee.ReleaseSessionOptions(opts)
+        var alloc: UnsafeMutablePointer<OrtAllocator>?
+        try check(api.pointee.GetAllocatorWithDefaultOptions(&alloc))
+        var name: UnsafeMutablePointer<CChar>?
+        if api.pointee.SessionGetInputName(session, 0, alloc, &name) == nil, let n = name { inputName = String(cString: n) }
+        if api.pointee.SessionGetOutputName(session, 0, alloc, &name) == nil, let n = name { outputName = String(cString: n) }
+        #else
+        throw RouteError("ONNX Runtime")
+        #endif
+    }
+
+    deinit {
+        #if canImport(onnxruntime)
+        if let session { api.pointee.ReleaseSession(session) }
+        if let env { api.pointee.ReleaseEnv(env) }
+        #endif
     }
 
     /// Traffic lights in the picture, in its own pixels, most certain first.
@@ -352,11 +384,7 @@ final class LightDetector {
             let sx = min(w - 1, Int(Double(x) / r)), o = sy * row + sx * 4, i = y * size + x
             data[i] = Float(p[o]); data[plane + i] = Float(p[o + 1]); data[2 * plane + i] = Float(p[o + 2])
         } }
-        let bytes = NSMutableData(bytes: &data, length: data.count * MemoryLayout<Float>.size)
-        guard let t = try? ORTValue(tensorData: bytes, elementType: .float, shape: [1, 3, NSNumber(value: size), NSNumber(value: size)]),
-              let outs = try? session.run(withInputs: [input: t], outputNames: Set(try session.outputNames()), runOptions: nil),
-              let outV = outs.values.first, let raw = try? outV.tensorData() as Data else { return [] }
-        let floats: [Float] = raw.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
+        let floats = run(&data)
         let cols = 85
         var found: [Box] = []
         for i in 0..<min(grid.count, floats.count / cols) {
@@ -372,6 +400,43 @@ final class LightDetector {
         var kept: [Box] = []
         for b in found.sorted(by: { $0.score > $1.score }) where !kept.contains(where: { overlap($0, b) > 0.45 }) { kept.append(b) }
         return kept
+    }
+
+    private func run(_ data: inout [Float]) -> [Float] {
+        #if canImport(onnxruntime)
+        var mem: OpaquePointer?
+        guard api.pointee.CreateCpuMemoryInfo(OrtArenaAllocator, OrtMemTypeDefault, &mem) == nil else { return [] }
+        defer { api.pointee.ReleaseMemoryInfo(mem) }
+        var shape: [Int64] = [1, 3, Int64(size), Int64(size)]
+        var input: OpaquePointer?
+        let ok = data.withUnsafeMutableBytes { buf in
+            api.pointee.CreateTensorWithDataAsOrtValue(mem, buf.baseAddress, buf.count, &shape, 4, ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT, &input) == nil
+        }
+        guard ok, let input else { return [] }
+        defer { api.pointee.ReleaseValue(input) }
+        var output: OpaquePointer?
+        let status: OpaquePointer? = inputName.withCString { inName in
+            outputName.withCString { outName in
+                var ins: [UnsafePointer<CChar>?] = [inName]
+                var outs: [UnsafePointer<CChar>?] = [outName]
+                var inputs: [OpaquePointer?] = [input]
+                return api.pointee.Run(session, nil, &ins, &inputs, 1, &outs, 1, &output)
+            }
+        }
+        guard status == nil, let output else { if let status { api.pointee.ReleaseStatus(status) }; return [] }
+        defer { api.pointee.ReleaseValue(output) }
+        var info: OpaquePointer?
+        var count = 0
+        if api.pointee.GetTensorTypeAndShape(output, &info) == nil {
+            _ = api.pointee.GetTensorShapeElementCount(info, &count)
+            api.pointee.ReleaseTensorTypeAndShapeInfo(info)
+        }
+        var raw: UnsafeMutableRawPointer?
+        guard api.pointee.GetTensorMutableData(output, &raw) == nil, let raw, count > 0 else { return [] }
+        return Array(UnsafeBufferPointer(start: raw.assumingMemoryBound(to: Float.self), count: count))
+        #else
+        return []
+        #endif
     }
 
     private func overlap(_ a: Box, _ b: Box) -> Double {

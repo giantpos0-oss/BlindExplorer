@@ -13,9 +13,6 @@ packages:
   Valhalla:
     url: https://github.com/rallista/valhalla-mobile.git
     from: 0.6.6
-  onnxruntime:
-    url: https://github.com/microsoft/onnxruntime-swift-package-manager.git
-    from: 1.20.0
 targets:
   BlindExplorer:
     type: application
@@ -41,7 +38,8 @@ targets:
     dependencies:
       - package: Valhalla
         product: Valhalla
-      - package: onnxruntime
-        product: onnxruntime
+      # Downloaded by the build (see .github/workflows/ios.yml).
+      - framework: Vendor/onnxruntime.xcframework
+        embed: true
       - sdk: libsqlite3.tbd
       - sdk: libz.tbd
