@@ -40,8 +40,8 @@ struct CameraView: View {
                 .accessibilityAddTraits(mode == m ? [.isSelected] : [])
                 .accessibilityValue(tr("Radio button"))
             }
-            Body(mode.help).padding(.vertical, 8)
-            Body(brain.status, size: 18).padding(.vertical, 8)
+            BodyText(mode.help).padding(.vertical, 8)
+            BodyText(brain.status, size: 18).padding(.vertical, 8)
             if !allowed { BigButton(tr("Allow the camera")) { ask() } }
         }
         .onAppear {
@@ -451,6 +451,6 @@ final class LightDetector {
 struct GlassesSection: View {
     var body: some View {
         Heading(tr("Meta glasses"))
-        Body(tr("With Ray-Ban Meta, Oakley Meta or Meta Ray-Ban Display glasses: BlindExplorer's voice already plays through your glasses like any Bluetooth headset, and voice control can listen through their microphone: in Voice control, set Microphone to A headset's, when one is connected."), size: 16)
+        BodyText(tr("With Ray-Ban Meta, Oakley Meta or Meta Ray-Ban Display glasses: BlindExplorer's voice already plays through your glasses like any Bluetooth headset, and voice control can listen through their microphone: in Voice control, set Microphone to A headset's, when one is connected."), size: 16)
     }
 }

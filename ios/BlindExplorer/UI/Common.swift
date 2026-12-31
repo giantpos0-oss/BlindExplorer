@@ -83,7 +83,7 @@ struct BigButton: View {
 }
 
 /// Body text in the app's sizes.
-struct Body: View {
+struct BodyText: View {
     let text: String; let size: CGFloat
     init(_ text: String, size: CGFloat = 16) { self.text = text; self.size = size }
     var body: some View { Text(text).font(.system(size: size)).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 2) }
@@ -97,7 +97,7 @@ struct CalmText: View {
     @State private var shown = ""
     @State private var shownAt = Date.distantPast
     var body: some View {
-        Body(shown, size: size)
+        BodyText(shown, size: size)
             .onAppear { shown = read(); shownAt = Date() }
             .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
                 let now = read()

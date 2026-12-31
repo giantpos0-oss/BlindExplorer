@@ -15,7 +15,7 @@ struct BrowseView: View {
                 if let here = LocationHub.shared.fix?.pos { Task { await walker.startAt(here) } }
                 else { Speaker.shared.say(tr("No GPS position yet."), interrupt: true) }
             }
-            Body(walker.description, size: 18).padding(.vertical, 8)
+            BodyText(walker.description, size: 18).padding(.vertical, 8)
             BigButton(tr("Report a problem here")) {
                 if let p = walker.position { nav.report = ReportRequest(pos: p, heard: walker.description) }
                 else { Speaker.shared.say(tr("Map browsing hasn't started."), interrupt: true) }

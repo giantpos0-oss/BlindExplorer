@@ -17,10 +17,10 @@ struct ExploreView: View {
             SwitchRow(tr("What's Around wand"), wand.running) { on in s.whatsAround = on; if on { wand.start() } else { wand.stop() } }
             // Voice control, right under the wand: say "wake up", then a command.
             VoiceControlSwitch()
-            if !wand.pointingAt.isEmpty { Body(wand.pointingAt, size: 18).accessibilityAddTraits(.updatesFrequently) }
+            if !wand.pointingAt.isEmpty { BodyText(wand.pointingAt, size: 18).accessibilityAddTraits(.updatesFrequently) }
             CalmText(read: { explorer.status }).padding(.vertical, 4)
             if let f = loc.fix, !Offline.shared.hasMapFor(f.pos) {
-                Body(tr("There's no offline map for where you are yet."), size: 18)
+                BodyText(tr("There's no offline map for where you are yet."), size: 18)
                 BigButton(tr("Get the offline map")) { AppNav.shared.tab = .HELP }
             }
             // The beacon: beeps that rise in pitch as you get closer.
@@ -64,7 +64,7 @@ struct ExploreView: View {
             }
             if let list = places {
                 Heading(tr("Places nearby"))
-                Body(placesNote)
+                BodyText(placesNote)
                 ForEach(list, id: \.0.id) { p, d in PlaceRow(listed: p, distance: d) }
             }
             Heading(tr("Announce while moving"))
@@ -74,8 +74,8 @@ struct ExploreView: View {
                 SwitchRow(value.map { "\(item.label): \($0)" } ?? item.label, s.isOn(item)) { s.set(item, $0) }
             }
             Heading(tr("Recent announcements"))
-            if speaker.history.isEmpty { Body(tr("Nothing announced yet.")) }
-            ForEach(Array(speaker.history.prefix(15).enumerated()), id: \.offset) { _, h in Body(h).padding(.vertical, 2) }
+            if speaker.history.isEmpty { BodyText(tr("Nothing announced yet.")) }
+            ForEach(Array(speaker.history.prefix(15).enumerated()), id: \.offset) { _, h in BodyText(h).padding(.vertical, 2) }
         }
     }
 
@@ -117,10 +117,10 @@ struct ActiveRouteView: View {
         Page {
             switch nav.routePage {
             case ActiveRouteView.stepsTitle:
-                if g.steps.isEmpty { Body(tr("No more instructions."), size: 17) }
-                ForEach(Array(g.steps.enumerated()), id: \.offset) { i, step in Body("\(i + 1). \(step)", size: 18).padding(.vertical, 6) }
+                if g.steps.isEmpty { BodyText(tr("No more instructions."), size: 17) }
+                ForEach(Array(g.steps.enumerated()), id: \.offset) { i, step in BodyText("\(i + 1). \(step)", size: 18).padding(.vertical, 6) }
             case ActiveRouteView.announceTitle:
-                Body(tr("What's announced while you're being guided, in every travel mode. The Explore tab's switches are used when you're not being guided."))
+                BodyText(tr("What's announced while you're being guided, in every travel mode. The Explore tab's switches are used when you're not being guided."))
                 ForEach(LiveItem.allCases, id: \.self) { item in SwitchRow(item.label, s.isOn(item, guiding: true)) { s.set(item, $0, guiding: true) } }
             default: main
             }
@@ -139,7 +139,7 @@ struct ActiveRouteView: View {
             return l
         } ?? []
         let open = dest.flatMap { Hours.status($0.hours) }
-        Body(tr("%1$s guidance. To. %2$s.", g.mode?.label ?? "", g.destination?.name ?? "") + (open.map { " \($0)." } ?? ""), size: 19)
+        BodyText(tr("%1$s guidance. To. %2$s.", g.mode?.label ?? "", g.destination?.name ?? "") + (open.map { " \($0)." } ?? ""), size: 19)
             .padding(.top, 8)
             .accessibilityActions { ForEach(destActions.indices, id: \.self) { i in Button(destActions[i].0) { destActions[i].1() } } }
         ForEach(destActions.indices, id: \.self) { i in BigButton(destActions[i].0) { destActions[i].1() } }

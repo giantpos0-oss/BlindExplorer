@@ -39,7 +39,7 @@ struct SettingsHelpView: View {
     @ViewBuilder private var main: some View {
         BigButton(tr("Open user guide in browser")) { open("\(repo)/\(I18n.doc("user-guide"))") }
         BigButton(tr("Open release notes in browser")) { open("\(repo)/\(I18n.doc("release-notes"))") }
-        Body(tr("BlindExplorer version %1$s", AppInfo.version)).padding(.vertical, 4)
+        BodyText(tr("BlindExplorer version %1$s", AppInfo.version)).padding(.vertical, 4)
         Heading(tr("Settings"))
         // The App Store version is updated by the App Store, like the Play Store version on Android.
         ForEach([SettingsPage.MAPS, .VOICE, .SPEECH, .ANNOUNCEMENTS, .ROUTES, .UNITS, .ACCURACY, .GESTURES, .GLASSES, .REPORTS, .BACKUP], id: \.self) { p in
@@ -57,7 +57,7 @@ struct SettingsHelpView: View {
             Speaker.shared.say(tr("Logs copied. Paste them into a message to send them."), interrupt: true)
         }
         Heading(tr("Map data"))
-        Body(tr("Map data © OpenStreetMap contributors, available under the Open Database License. Routes by Valhalla. Public transit trips by Transitous, transitous.org, from open timetable data. Zip code areas from the U.S. Census Bureau."))
+        BodyText(tr("Map data © OpenStreetMap contributors, available under the Open Database License. Routes by Valhalla. Public transit trips by Transitous, transitous.org, from open timetable data. Zip code areas from the U.S. Census Bureau."))
         BigButton("Transitous data sources") { open("https://transitous.org/sources/") }
     }
 
@@ -85,7 +85,7 @@ struct GuideText: View {
         let blocks = md.components(separatedBy: "\n\n").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         ForEach(Array(blocks.enumerated()), id: \.offset) { _, t in
             if t.hasPrefix("#") { Heading(String(t.drop { $0 == "#" }).trimmingCharacters(in: .whitespaces)) }
-            else { Body(t.replacingOccurrences(of: "(?m)^- ", with: "• ", options: .regularExpression), size: 17).padding(.vertical, 4) }
+            else { BodyText(t.replacingOccurrences(of: "(?m)^- ", with: "• ", options: .regularExpression), size: 17).padding(.vertical, 4) }
         }
     }
 }
@@ -171,7 +171,7 @@ private struct SpeechSettings: View {
             if code != I18n.chosen { I18n.choose(code); AppNav.shared.reset() }
         }
         if pageShowing {
-            Body(tr("BlindExplorer's own voice speaks live exploration, What's Around wand and guidance, so it works with the screen off. It's separate from your screen reader's voice."))
+            BodyText(tr("BlindExplorer's own voice speaks live exploration, What's Around wand and guidance, so it works with the screen off. It's separate from your screen reader's voice."))
             BigButton(tr("Test speech")) { Speaker.shared.say(tr("This is BlindExplorer. Approaching Main Street and Oak Avenue, 100 feet."), interrupt: true) }
         }
         let lang = I18n.language
@@ -184,7 +184,7 @@ private struct SpeechSettings: View {
             Speaker.shared.applyAudio()
             Speaker.shared.say(v == .OFF ? tr("Audio ducking off.") : tr("Audio ducking %1$s. Music and other audio is turned down while I speak.", v.label.lowercased()), interrupt: true)
         }
-        if pageShowing { Body(tr("Audio ducking turns music, podcasts and other audio down while BlindExplorer's own voice speaks, then back up. Medium and Strong also lift BlindExplorer's voice further above it. It never changes your phone's volume settings, and doesn't affect your screen reader.")) }
+        if pageShowing { BodyText(tr("Audio ducking turns music, podcasts and other audio down while BlindExplorer's own voice speaks, then back up. Medium and Strong also lift BlindExplorer's voice further above it. It never changes your phone's volume settings, and doesn't affect your screen reader.")) }
         Choices(tr("Braille display"), BrailleOutput.allCases.map { ($0, $0.label) }, s.brailleOutput) { v in
             s.brailleOutput = v
             let on = UIAccessibility.isVoiceOverRunning
@@ -193,13 +193,13 @@ private struct SpeechSettings: View {
                 : v == .WITH_VOICE ? tr("Braille display on. Announcements go to your screen reader too.")
                 : tr("Braille display on. Announcements now go to your screen reader only."), interrupt: true)
         }
-        if pageShowing { Body(tr("Braille display sends everything BlindExplorer says, including live exploration, turn-by-turn directions and Where am I, to your screen reader as well, so it shows on your braille display. With BlindExplorer's voice keeps BlindExplorer's own voice too; turn your screen reader's speech off if you only want braille. Screen reader only leaves BlindExplorer quiet and lets your screen reader speak and braille it. In your screen reader's braille display settings, turn on Show device messages, or announcements won't show in braille. Screen readers clear the braille display while the screen is off, so keep the screen on to read along; with the screen off, or with no screen reader running, BlindExplorer always speaks.")) }
+        if pageShowing { BodyText(tr("Braille display sends everything BlindExplorer says, including live exploration, turn-by-turn directions and Where am I, to your screen reader as well, so it shows on your braille display. With BlindExplorer's voice keeps BlindExplorer's own voice too; turn your screen reader's speech off if you only want braille. Screen reader only leaves BlindExplorer quiet and lets your screen reader speak and braille it. In your screen reader's braille display settings, turn on Show device messages, or announcements won't show in braille. Screen readers clear the braille display while the screen is off, so keep the screen on to read along; with the screen off, or with no screen reader running, BlindExplorer always speaks.")) }
         Choices(tr("Voice boost"), VoiceBoost.allCases.map { ($0, $0.label) }, s.voiceBoost) { v in
             s.voiceBoost = v
             Speaker.shared.say(tr("Voice boost %1$s. This is how loud I am now.", v.label.lowercased()), interrupt: true)
         }
         if pageShowing {
-            Body(tr("Voice boost makes BlindExplorer's own voice louder than your media volume alone would, without changing any volume setting. Medium is the default."))
+            BodyText(tr("Voice boost makes BlindExplorer's own voice louder than your media volume alone would, without changing any volume setting. Medium is the default."))
             LabeledSlider(label: tr("Speech rate"), value: Binding(get: { s.speechRate }, set: { s.speechRate = ($0 * 2).rounded() / 2 }), range: 0.5...8, step: 0.5,
                           spoken: { String(format: "%.1f", $0) }) { Speaker.shared.say(tr("Speech rate %1$s", String(format: "%.1f", s.speechRate)), interrupt: true) }
             LabeledSlider(label: tr("Pitch"), value: Binding(get: { s.speechPitch }, set: { s.speechPitch = ($0 * 10).rounded() / 10 }), range: 0.5...2, step: 0.1,
@@ -218,7 +218,7 @@ private struct AnnouncementSettings: View {
         [(.BRIEF, tr("Brief, for example: %1$s", brief)), (.NORMAL, tr("Normal, for example: %1$s", normal)), (.DETAILED, tr("Detailed, for example: %1$s", detailed))]
     }
     var body: some View {
-        if pageShowing { Body(tr("Choose what live exploration announces, and how much it says for each.")) }
+        if pageShowing { BodyText(tr("Choose what live exploration announces, and how much it says for each.")) }
         Choices(tr("Where am I"), opts(tr("Heading north. Near 1200 Main Street."),
             tr("Heading north. Near 1200 Main Street, Springfield. Next intersection in 250 feet. 3 ways, Main Street crossing Oak Avenue."),
             tr("Heading north. Near 1200 Main Street, Springfield. Oak Hills, 12345, Greene County, Texas. Next intersection in 250 feet. 3 ways, Main Street crossing Oak Avenue. GPS accurate to about 15 feet.")),
@@ -259,7 +259,7 @@ private struct RouteSettings: View {
             SwitchRow(tr("Avoid ferries"), s.avoidFerries) { s.avoidFerries = $0 }
             Text(tr("Testing")).font(.system(size: 19)).padding(.top, 14).padding(.bottom, 4)
             SwitchRow(tr("Practice mode: guidance moves along the route by itself"), s.simulate) { s.simulate = $0 }
-            Body(tr("Route settings apply to the next route you start."))
+            BodyText(tr("Route settings apply to the next route you start."))
         }
     }
 }
@@ -276,9 +276,9 @@ private struct AccuracySettings: View {
     @ObservedObject private var s = Settings.shared
     @ObservedObject private var loc = LocationHub.shared
     var body: some View {
-        if pageShowing { Body(loc.fix.map { tr("Right now, GPS is accurate to about %1$s.", Units.words($0.accuracy)) } ?? tr("No GPS position yet."), size: 17) }
+        if pageShowing { BodyText(loc.fix.map { tr("Right now, GPS is accurate to about %1$s.", Units.words($0.accuracy)) } ?? tr("No GPS position yet."), size: 17) }
         Choices(tr("Required GPS accuracy"), GpsAccuracy.allCases.map { ($0, $0.label) }, s.gpsAccuracy) { s.gpsAccuracy = $0 }
-        if pageShowing { Body(tr("BlindExplorer only announces intersections, addresses and places you pass, and only says you've arrived, when your GPS position is at least this precise. Street names can be given with GPS up to about 100 feet off, but only when one street is clearly the nearest. When GPS isn't good enough, BlindExplorer says nothing rather than guess. Out in the open, most phones manage about 15 feet; between tall buildings, under trees or indoors, GPS can't reach 30 feet, and BlindExplorer will tell you so.")) }
+        if pageShowing { BodyText(tr("BlindExplorer only announces intersections, addresses and places you pass, and only says you've arrived, when your GPS position is at least this precise. Street names can be given with GPS up to about 100 feet off, but only when one street is clearly the nearest. When GPS isn't good enough, BlindExplorer says nothing rather than guess. Out in the open, most phones manage about 15 feet; between tall buildings, under trees or indoors, GPS can't reach 30 feet, and BlindExplorer will tell you so.")) }
         Choices(tr("Say you've arrived when walking within"), ArrivalDistance.allCases.map { ($0, $0.label) }, s.arrivalDistance) { s.arrivalDistance = $0 }
         Choices(tr("When you arrive, offer a call to"), ArrivalHelp.allCases.map { ($0, $0.label) }, s.arrivalHelp) { s.arrivalHelp = $0 }
         // Only one app can be opened by itself; with Ask each time or Off, there's nothing to open.
@@ -286,8 +286,8 @@ private struct AccuracySettings: View {
             SwitchRow(tr("Open %1$s automatically when you arrive", s.arrivalHelp.label), s.arrivalHelpOpen) { s.arrivalHelpOpen = $0 }
         }
         if pageShowing {
-            Body(tr("For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. With Ask each time, it offers both, if both are installed, and you choose then. Say call Aira or call Be My Eyes, or tap the Call button on the Explore tab, and BlindExplorer opens the app; start the call there. With the switch to open it automatically on, the app opens as soon as you arrive."))
-            Body(tr("In the last 150 feet of a walk, BlindExplorer counts down the distance and says which way the destination is, right up to the door, not just the end of the street."))
+            BodyText(tr("For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. With Ask each time, it offers both, if both are installed, and you choose then. Say call Aira or call Be My Eyes, or tap the Call button on the Explore tab, and BlindExplorer opens the app; start the call there. With the switch to open it automatically on, the app opens as soon as you arrive."))
+            BodyText(tr("In the last 150 feet of a walk, BlindExplorer counts down the distance and says which way the destination is, right up to the door, not just the end of the street."))
         }
     }
 }
@@ -298,7 +298,7 @@ private struct GestureSettings: View {
         if pageShowing { SwitchRow(tr("Shake the phone for Where am I"), s.shakeWhereAmI) { s.shakeWhereAmI = $0 } }
         Choices(tr("How hard to shake"), ShakeStrength.allCases.map { ($0, $0.label) }, s.shakeStrength) { s.shakeStrength = $0 }
         if pageShowing {
-            Body(tr("Works with the screen off and in other apps, while live exploration is running. If walking sets it off, choose Firm; if it's hard to trigger, choose Light."))
+            BodyText(tr("Works with the screen off and in other apps, while live exploration is running. If walking sets it off, choose Firm; if it's hard to trigger, choose Light."))
             SwitchRow(tr("Vibrate for shakes and in What's Around wand"), s.vibrate) { s.vibrate = $0 }
         }
         Choices(tr("What's Around wand distance"), [50, 100, 150, 300, 500].map { ($0, tr("Up to %1$s", Units.words(Double($0)))) }, s.placesRadius) { s.placesRadius = $0 }
@@ -315,7 +315,7 @@ struct MapManagerSection: View {
     var body: some View {
         let catalog = regions.catalog
         let installed = Offline.shared.installed.sorted { $0.name < $1.name }
-        if !regions.status.isEmpty { Body(regions.status) }
+        if !regions.status.isEmpty { BodyText(regions.status) }
         if catalog.isEmpty { BigButton(tr("Check for maps")) { Task { await regions.loadCatalog() } } }
         else {
             BigButton(tr("Check for map updates")) {
@@ -328,10 +328,10 @@ struct MapManagerSection: View {
         }
         SwitchRow(tr("Update maps automatically on Wi-Fi"), s.autoUpdateMaps) { s.autoUpdateMaps = $0 }
         // Your maps first, in alphabetical order: Delete, and Update only when there's a newer map.
-        if installed.isEmpty { Body(tr("No maps downloaded yet. BlindExplorer needs the map for your area to work.")) }
+        if installed.isEmpty { BodyText(tr("No maps downloaded yet. BlindExplorer needs the map for your area to work.")) }
         ForEach(installed, id: \.id) { r in
             if let p = regions.progress[r.id] {
-                Body(tr("Updating %1$s map, %2$s percent", r.name, Int(p * 100))).padding(.vertical, 4)
+                BodyText(tr("Updating %1$s map, %2$s percent", r.name, Int(p * 100))).padding(.vertical, 4)
             } else {
                 if let info = catalog.first(where: { $0.id == r.id }), regions.hasUpdate(info) { RegionButton(r: info, coversYou: false) }
                 BigButton(tr("Delete %1$s map", r.name)) {
@@ -341,7 +341,7 @@ struct MapManagerSection: View {
         }
         // Maps downloading now, any number at once, each with its own progress.
         ForEach(catalog.filter { regions.progress[$0.id] != nil && !regions.isInstalled($0.id) }) { r in
-            Body(tr("Downloading %1$s, %2$s percent", r.name, Int((regions.progress[r.id] ?? 0) * 100))).padding(.vertical, 4)
+            BodyText(tr("Downloading %1$s, %2$s percent", r.name, Int((regions.progress[r.id] ?? 0) * 100))).padding(.vertical, 4)
         }
         // Then every other map, by country: each country is one button that expands to its maps.
         let ids = Set(installed.map(\.id))
@@ -404,7 +404,7 @@ private struct ReportsSection: View {
     @ObservedObject private var reports = Reports.shared
     @ObservedObject private var corrections = Corrections.shared
     var body: some View {
-        Body(tr("To report a map problem, use Report a map problem on the Explore tab, the Report a problem action on any place, or Report a problem here in map browsing."))
+        BodyText(tr("To report a map problem, use Report a map problem on the Explore tab, the Report a problem action on any place, or Report a problem here in map browsing."))
         let waiting = reports.waiting
         if waiting > 0 {
             BigButton(tr("Send %1$s waiting %2$s now", waiting, waiting == 1 ? "report" : "reports")) {
@@ -420,7 +420,7 @@ private struct ReportsSection: View {
                 if let s = Reports.noteLink(r), let u = URL(string: s) { UIApplication.shared.open(u) }
             }
         }
-        if !corrections.items.isEmpty { Body(tr("Fixes on this phone. Each one stays until you undo it.")) }
+        if !corrections.items.isEmpty { BodyText(tr("Fixes on this phone. Each one stays until you undo it.")) }
         ForEach(corrections.items) { c in
             BigButton(tr("Undo: %1$s", c.spoken())) {
                 corrections.remove(c)
@@ -446,9 +446,9 @@ private struct BackupSection: View {
     }
 
     var body: some View {
-        Body(tr("Save your favorites, settings, and map reports and fixes in one file, kept wherever you choose: on your phone, in iCloud Drive or another app. Restore it on this phone or a new one."))
+        BodyText(tr("Save your favorites, settings, and map reports and fixes in one file, kept wherever you choose: on your phone, in iCloud Drive or another app. Restore it on this phone or a new one."))
         SwitchRow(tr("Include offline maps, %1$s", sizeWords(mapsSize)), withMaps) { withMaps = $0 }
-        Body(withMaps ? tr("With maps, the backup is a large .zip file and takes a while; maps can also simply be downloaded again.") : "The backup is one small .json file.", size: 15)
+        BodyText(withMaps ? tr("With maps, the backup is a large .zip file and takes a while; maps can also simply be downloaded again.") : "The backup is one small .json file.", size: 15)
         BigButton(busy ? tr("Working…") : tr("Back up to a file")) {
             if busy { return }
             busy = true; status = tr("Backing up.")
@@ -463,7 +463,7 @@ private struct BackupSection: View {
             }
         }
         BigButton(tr("Restore from a backup file")) { if !busy { picking = true } }
-        if !status.isEmpty { Body(status, size: 17).padding(.vertical, 8).accessibilityAddTraits(.updatesFrequently) }
+        if !status.isEmpty { BodyText(status, size: 17).padding(.vertical, 8).accessibilityAddTraits(.updatesFrequently) }
         Color.clear.frame(height: 0)
             .sheet(item: Binding(get: { shareFile.map { ShareItem(url: $0) } }, set: { if $0 == nil { shareFile = nil } })) { ShareSheet(items: [$0.url]) }
             .fileImporter(isPresented: $picking, allowedContentTypes: [.json, .zip, .data]) { r in if case .success(let u) = r { restoreFrom = u } }

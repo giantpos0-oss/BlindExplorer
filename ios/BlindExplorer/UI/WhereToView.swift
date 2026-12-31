@@ -119,7 +119,7 @@ struct WhereToView: View {
                 .buttonStyle(.borderedProminent).frame(minHeight: 56)
             }
             BigButton(rs.searching ? tr("Searching") : tr("Search")) { search() }
-            if !rs.note.isEmpty { Body(rs.note) }
+            if !rs.note.isEmpty { BodyText(rs.note) }
             ForEach(rs.results) { p in PlaceRow(listed: p, distance: loc.fix.map { Geo.distance($0.pos, p.pos) }) }
         }
     }
@@ -143,7 +143,7 @@ struct FavoritesView: View {
                 }
             }
             Heading(tr("Favorites"))
-            if favs.items.isEmpty { Body(tr("No favorites yet. Add places from search results, places nearby, or save where you are.")) }
+            if favs.items.isEmpty { BodyText(tr("No favorites yet. Add places from search results, places nearby, or save where you are.")) }
             // Nearest first, in the order they were when the tab opened (or the list changed), so the list doesn't
             // reshuffle under VoiceOver as you walk; the distances themselves keep up.
             ForEach(order) { p in

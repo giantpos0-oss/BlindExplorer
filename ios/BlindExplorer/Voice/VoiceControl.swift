@@ -317,9 +317,9 @@ struct VoiceControlSection: View {
     var body: some View {
         if AppNav.shared.settingsOption == nil {
             VoiceControlSwitch()
-            Body(v.status, size: 17).padding(.vertical, 4)
-            if !v.heard.isEmpty { Body(tr("Last heard: %1$s", v.heard)) }
-            Body(SpeechEngine.PHONE.label + ". " + tr("Uses the speech recognition built into your phone, on the phone."))
+            BodyText(v.status, size: 17).padding(.vertical, 4)
+            if !v.heard.isEmpty { BodyText(tr("Last heard: %1$s", v.heard)) }
+            BodyText(SpeechEngine.PHONE.label + ". " + tr("Uses the speech recognition built into your phone, on the phone."))
         }
         Choices(tr("Microphone"), VoiceMic.allCases.map { ($0, $0.label) }, s.voiceMic) { s.voiceMic = $0; v.restartMic() }
         if s.voiceMic == .HEADSET {
@@ -328,19 +328,19 @@ struct VoiceControlSection: View {
             let names = (mics + (s.voiceMicDevice.isEmpty ? [] : [s.voiceMicDevice])).filter { seen.insert($0).inserted }
             Choices(tr("Bluetooth microphone"), [("", tr("Any that's connected"))] + names.map { ($0, $0) }, s.voiceMicDevice) { s.voiceMicDevice = $0; v.restartMic() }
             if AppNav.shared.settingsOption == nil {
-                Body(tr("Choose your glasses or earbuds here so voice control never uses another Bluetooth microphone, like your car's, which hears everyone in the car. When the one you chose isn't connected, voice control listens through the phone."))
+                BodyText(tr("Choose your glasses or earbuds here so voice control never uses another Bluetooth microphone, like your car's, which hears everyone in the car. When the one you chose isn't connected, voice control listens through the phone."))
             }
         }
         if AppNav.shared.settingsOption == nil {
-            if !v.micInUse.isEmpty && v.state != .OFF { Body(tr("Listening through %1$s.", v.micInUse)) }
-            Body(tr("With A headset's, when one is connected, voice control listens through your headset's microphone whenever one is connected: wired, USB or Bluetooth, Meta glasses included, so you don't have to talk to your phone. It switches by itself when you connect or disconnect one. A Bluetooth headset has to go into call mode for its microphone, so while voice control is on, its sound may be a little lower in quality. Choose The phone's own to keep listening through the phone."))
+            if !v.micInUse.isEmpty && v.state != .OFF { BodyText(tr("Listening through %1$s.", v.micInUse)) }
+            BodyText(tr("With A headset's, when one is connected, voice control listens through your headset's microphone whenever one is connected: wired, USB or Bluetooth, Meta glasses included, so you don't have to talk to your phone. It switches by itself when you connect or disconnect one. A Bluetooth headset has to go into call mode for its microphone, so while voice control is on, its sound may be a little lower in quality. Choose The phone's own to keep listening through the phone."))
         }
         Choices(tr("Pause before I stop listening"), ListenPause.allCases.map { ($0, $0.label) }, s.listenPause) { s.listenPause = $0 }
         if AppNav.shared.settingsOption == nil {
-            Body(tr("How long a pause means you've finished speaking. Choose Long or Very long if you speak slowly, stutter, or need time to think. If you stop in the middle, like directions to the, BlindExplorer waits for the rest."))
-            Body(tr("Say wake up, wait for the two rising beeps, then say what you want. You can keep giving commands; say go to sleep when you're done. After two quiet minutes it goes back to sleep by itself. Say stop listening to turn voice control off.")).padding(.vertical, 8)
+            BodyText(tr("How long a pause means you've finished speaking. Choose Long or Very long if you speak slowly, stutter, or need time to think. If you stop in the middle, like directions to the, BlindExplorer waits for the rest."))
+            BodyText(tr("Say wake up, wait for the two rising beeps, then say what you want. You can keep giving commands; say go to sleep when you're done. After two quiet minutes it goes back to sleep by itself. Say stop listening to turn voice control off.")).padding(.vertical, 8)
             Heading(tr("What you can say"))
-            Body(CommandRunner.help)
+            BodyText(CommandRunner.help)
         }
     }
 }
