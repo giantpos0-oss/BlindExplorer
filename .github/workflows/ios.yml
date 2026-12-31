@@ -18,5 +18,7 @@ jobs:
         run: |
           cd ios
           xcodebuild -project BlindExplorer.xcodeproj -scheme BlindExplorer -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -150
-          test ${PIPESTATUS[0]} -eq 0
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || status=$?
+          grep -E "error:" build.log | sort -u | head -300 || true
+          tail -40 build.log
+          exit ${status:-0}
