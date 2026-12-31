@@ -71,9 +71,9 @@ fun ExploreScreen() {
         }
 
         // Just arrived: a sighted helper for the last few feet.
-        val help = s.arrivalHelp
-        if (help != com.willwalsh.treker.ArrivalHelp.OFF && com.willwalsh.treker.help.VisualHelp.recentlyArrived())
-            BigButton(tr("Call %1\$s", help.label)) { com.willwalsh.treker.help.VisualHelp.open(app, help) }
+        if (com.willwalsh.treker.help.VisualHelp.recentlyArrived())
+            for (help in com.willwalsh.treker.help.VisualHelp.offered(app, s.arrivalHelp))
+                BigButton(tr("Call %1\$s", help.label)) { com.willwalsh.treker.help.VisualHelp.open(app, help) }
 
         BigButton(tr("Where am I")) { scope.launch { app.speaker.say(app.explorer.whereAmI(), true) } }
 

@@ -1,6 +1,6 @@
 # BlindExplorer Bedienungsanleitung
 
-Version 0.16.12
+Version 0.16.13
 
 Dezember 2026
 
@@ -18,7 +18,7 @@ BlindExplorer ist eine Orientierungshilfe. Es ergänzt deine Mobilitätsfähigke
 
 ### Über diese Anleitung
 
-Diese Anleitung erklärt, wie du jeden Teil von BlindExplorer einrichtest und benutzt. Sie wird im Tab Hilfe gezeigt, und in deinem Browser, wenn du Bedienungsanleitung im Browser öffnen wählst.
+Diese Anleitung erklärt, wie du jeden Teil von BlindExplorer einrichtest und benutzt. Sie wird im Tab Einstellungen und Hilfe gezeigt, unter der Überschrift Hilfe, und in deinem Browser, wenn du Bedienungsanleitung im Browser öffnen wählst.
 
 ## Inhalt
 
@@ -296,11 +296,12 @@ Adressen: Die nächste Adresse wird angesagt, wenn sie sich ändert.
 
 Kreuzungen: Eine Kreuzung wird angesagt, wenn sie vor dir liegt. Zu Fuß und im Fahrzeug hat jedes seine eigene Einstellung, auf der Seite Ansagen: Kreuzungen zu Fuß und Kreuzungen im Fahrzeug. Du kannst sie unterschiedlich einstellen. Zu Fuß kommt zuerst ein kurzer Piepton. Beide haben diese Stufen:
 
+- Nur die Querstraße: nur die Querstraße, wie Fahrzeuge vor 0.16.10 angesagt wurden. Zum Beispiel: "Eichenallee."
 - Kurz: beide Straßen. Zum Beispiel: "Hauptstraße kreuzt Eichenallee."
 - Normal: die Art der Kreuzung, dann beide Straßen. Zum Beispiel: "3-Wege-Kreuzung. Hauptstraße kreuzt Eichenallee."
 - Ausführlich: die Art der Kreuzung, die Straße, auf der du bist, dann jede andere Straße und wohin sie geht. Die Straßen werden im Uhrzeigersinn genannt, von vorne an. Zum Beispiel: "3-Wege-Kreuzung. Hauptstraße, mit Ulmenweg vorne und Eichenallee rechts." Eine Straße, die auf beiden Seiten abgeht, wird einmal genannt. Zum Beispiel: "Eichenallee links und rechts." So startet BlindExplorer.
 
-Kreuzungen im Fahrzeug hat eine Wahl mehr, Nur die Querstraße. Sie sagt nur die Querstraße, wie früher. Zum Beispiel: "Eichenallee." Jedes hat auch einen eigenen Schalter, der hinzufügt, wie weit die Kreuzung weg ist und in welcher Richtung: Entfernung zu Kreuzungen zu Fuß sagen und Entfernung zu Kreuzungen im Fahrzeug sagen. Zum Beispiel: "3-Wege-Kreuzung. Hauptstraße kreuzt Eichenallee. 30 Meter, vorne." Siehe Abschnitt 12.4.
+Jedes hat auch einen eigenen Schalter, der hinzufügt, wie weit die Kreuzung weg ist und in welcher Richtung: Entfernung zu Kreuzungen zu Fuß sagen und Entfernung zu Kreuzungen im Fahrzeug sagen. Zum Beispiel: "3-Wege-Kreuzung. Hauptstraße kreuzt Eichenallee. 30 Meter, vorne." Siehe Abschnitt 12.4.
 
 Die Art der Kreuzung zählt die Wege, die du von ihr nehmen kannst. Die beiden Hälften einer geteilten Straße zählen als ein Weg.
 
@@ -589,10 +590,10 @@ Das GPS bringt dich nah heran, aber nicht immer bis zur Tür. Wenn eine Route zu
 So richtest du das ein:
 
 - Geh zum Tab Einstellungen und Hilfe und wähle GPS-Genauigkeit und Ankunft.
-- Wähle unter Bei Ankunft einen Anruf anbieten bei Aira oder Be My Eyes. Am Anfang ist es Aus.
-- Wenn sich die App von selbst öffnen soll, schalte Bei Ankunft automatisch öffnen ein.
+- Wähle unter Bei Ankunft einen Anruf anbieten bei Aira, Be My Eyes oder Jedes Mal fragen. Am Anfang ist es Aus. Jedes Mal fragen bietet an, was von beiden installiert ist, und du wählst bei der Ankunft.
+- Wenn sich die App von selbst öffnen soll, schalte Aira bei Ankunft automatisch öffnen oder Be My Eyes bei Ankunft automatisch öffnen ein. Dieser Schalter erscheint nur, wenn du eine App wählst, nicht bei Jedes Mal fragen.
 
-Wenn du ankommst, sagt BlindExplorer: "Für Hilfe auf den letzten Metern sag call Aira, oder tippe im Tab Erkunden auf Aira anrufen." Die Anruftaste bleibt 10 Minuten im Tab Erkunden.
+Wenn du ankommst, sagt BlindExplorer: "Für Hilfe auf den letzten Metern sag call Aira, oder tippe im Tab Erkunden auf Aira anrufen." Die Anruftaste bleibt 10 Minuten im Tab Erkunden. Mit Jedes Mal fragen und beiden Apps installiert sagt es: "Für Hilfe auf den letzten Metern sag ruf Aira an oder ruf Be My Eyes an, oder tipp auf eine der Anrufen-Tasten im Tab Erkunden."
 
 Hinweis: BlindExplorer öffnet die App, aber den Anruf startest du selbst. Aira und Be My Eyes lassen andere Apps keinen Anruf für dich starten.
 
@@ -898,8 +899,8 @@ Diese Seite zeigt, wie genau deine Position gerade ist. Sie hat diese Einstellun
 
 - Erforderliche GPS-Genauigkeit. Etwa 10 Meter, etwa 15 Meter oder etwa 25 Meter. Etwa 10 Meter ist die Voreinstellung und am genauesten. Etwa 25 Meter funktioniert an mehr Orten. Zwischen hohen Gebäuden, unter Bäumen oder drinnen schafft das GPS oft keine 10 Meter.
 - Zu Fuß sagen, dass du angekommen bist, innerhalb von. Etwa 5, 10 oder 15 Metern.
-- Bei Ankunft einen Anruf anbieten bei. Aus, Aira oder Be My Eyes. Siehe Abschnitt 7.10.
-- Bei Ankunft automatisch öffnen. Am Anfang aus.
+- Bei Ankunft einen Anruf anbieten bei. Aus, Jedes Mal fragen, Aira oder Be My Eyes. Siehe Abschnitt 7.10.
+- Aira bei Ankunft automatisch öffnen, oder Be My Eyes bei Ankunft automatisch öffnen. Am Anfang aus. Erscheint nur, wenn du eine App wählst.
 
 ### 12.7 Einheiten und Richtungen
 

@@ -1,5 +1,12 @@
 # BlindExplorer release notes
 
+## Version 0.16.13
+
+- When you arrive, offer a call to has a new choice, Ask each time. It offers whichever of Aira and Be My Eyes you have installed, and you choose when you arrive.
+- The switch to open the app by itself now names the app, such as Open Be My Eyes automatically when you arrive. It only appears when you've chosen one app, not with Ask each time or Off.
+- Intersections when walking now also has Cross street only, just like Intersections in a vehicle.
+- The user guide now says it's on the Settings and help tab, under the Help heading.
+
 ## Version 0.16.12
 
 - Settings with several choices now work like SandFly's: choose one, and BlindExplorer uses it right away and goes back to the page. You no longer need Navigate up or the back gesture. Switches stay where they are.

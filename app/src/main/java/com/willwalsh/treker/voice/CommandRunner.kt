@@ -458,7 +458,7 @@ class CommandRunner(private val app: TrekerApp) {
         val wanted = when (which) {
             "aira" -> com.willwalsh.treker.ArrivalHelp.AIRA
             "be my eyes" -> com.willwalsh.treker.ArrivalHelp.BE_MY_EYES
-            else -> s.arrivalHelp.takeIf { it != com.willwalsh.treker.ArrivalHelp.OFF } ?: h.installedApps(app).firstOrNull()
+            else -> s.arrivalHelp.takeIf { it.pkg != null } ?: h.installedApps(app).firstOrNull()
         } ?: return say(tr("Neither Aira nor Be My Eyes is installed on this phone."))
         if (!h.installed(app, wanted)) return say(tr("%1\$s isn't installed on this phone.", wanted.label))
         say(tr("Opening %1\$s.", wanted.label))
@@ -560,7 +560,7 @@ class CommandRunner(private val app: TrekerApp) {
         if (has("where am i")) { if (choose("Where am I", arrayOf("where am i"), verb, { s.whereAmIVerbosity = it }, { it.label })) return }
         if (has("verbosity", "detail", "brief", "detailed")) {
             if (choose("Street verbosity", arrayOf("streets?"), verb, { s.streetVerbosity = it }, { it.label })) return
-            if (choose("Intersection verbosity", arrayOf("intersections?"), verb, { s.intersectionVerbosity = it }, { it.label })) return
+            if (choose("Intersection verbosity", arrayOf("intersections?"), verb, { s.intersectionVerbosity = com.willwalsh.treker.IntersectionStyle.valueOf(it.name) }, { it.label })) return
             if (choose("Places verbosity", arrayOf("places?"), verb, { s.placeVerbosity = it }, { it.label })) return
             if (choose("Area verbosity", arrayOf("areas?", "city", "cities", "county", "state", "zip"), verb, { s.areaVerbosity = it }, { it.label })) return
         }

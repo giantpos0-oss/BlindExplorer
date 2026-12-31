@@ -1,6 +1,6 @@
 # Guía del usuario de BlindExplorer
 
-Versión 0.16.12
+Versión 0.16.13
 
 Diciembre de 2026
 
@@ -18,7 +18,7 @@ BlindExplorer es una ayuda para orientarte. Se suma a tus habilidades de movilid
 
 ### Acerca de esta guía
 
-Esta guía explica cómo configurar y usar cada parte de BlindExplorer. Se muestra en la pestaña Ayuda, y en tu navegador cuando eliges Abrir la guía del usuario en el navegador.
+Esta guía explica cómo configurar y usar cada parte de BlindExplorer. Se muestra en la pestaña Ajustes y ayuda, bajo el encabezado Ayuda, y en tu navegador cuando eliges Abrir la guía del usuario en el navegador.
 
 ## Contenido
 
@@ -296,11 +296,12 @@ Direcciones: La dirección más cercana se anuncia cuando cambia.
 
 Intersecciones: Una intersección se anuncia cuando está delante de ti. A pie y en un vehículo cada uno tiene su propio ajuste, en la página Anuncios: Intersecciones al caminar e Intersecciones en un vehículo. Puedes elegirlos distintos. A pie, primero suena un pitido corto. Los dos tienen estos niveles:
 
+- Solo la calle que cruza: solo la calle que cruza, como se anunciaba en vehículo antes de la 0.16.10. Por ejemplo: "Avenida Roble."
 - Breve: las dos calles. Por ejemplo: "Calle Principal cruzando Avenida Roble."
 - Normal: el tipo de intersección y luego las dos calles. Por ejemplo: "Intersección de 3 vías. Calle Principal cruzando Avenida Roble."
 - Detallado: el tipo de intersección, la calle en la que estás, y luego cada otra calle y hacia dónde va. Las calles se nombran en el sentido de las agujas del reloj, empezando por delante de ti. Por ejemplo: "Intersección de 3 vías. Calle Principal con Calle Olmo al frente y Avenida Roble a la derecha." Una calle que sale por los dos lados se dice una vez. Por ejemplo: "Avenida Roble a la izquierda y a la derecha." Así empieza BlindExplorer.
 
-Intersecciones en un vehículo tiene una opción más, Solo la calle que cruza. Dice solo la calle que cruza, como antes. Por ejemplo: "Avenida Roble." Cada uno tiene además su propio interruptor para añadir a qué distancia está la intersección y en qué dirección: Decir la distancia a las intersecciones al caminar, y Decir la distancia a las intersecciones en un vehículo. Por ejemplo: "Intersección de 3 vías. Calle Principal cruzando Avenida Roble. 30 metros, adelante." Consulta la sección 12.4.
+Cada uno tiene su propio interruptor para añadir a qué distancia está la intersección y en qué dirección: Decir la distancia a las intersecciones al caminar, y Decir la distancia a las intersecciones en un vehículo. Por ejemplo: "Intersección de 3 vías. Calle Principal cruzando Avenida Roble. 30 metros, adelante." Consulta la sección 12.4.
 
 El tipo de intersección cuenta las vías que puedes tomar desde ella. Las dos mitades de una carretera dividida cuentan como una vía.
 
@@ -589,10 +590,10 @@ El GPS te acerca, pero no siempre hasta la puerta. Cuando termina una ruta a pie
 Para configurarlo:
 
 - Ve a la pestaña Ajustes y ayuda y elige Precisión del GPS y llegada.
-- En Al llegar, ofrecer una llamada a, elige Aira o Be My Eyes. Al principio está Desactivado.
-- Si quieres que la app se abra sola, activa Abrirla automáticamente al llegar.
+- En Al llegar, ofrecer una llamada a, elige Aira, Be My Eyes o Preguntar cada vez. Al principio está Desactivado. Preguntar cada vez ofrece las que estén instaladas de las dos, y eliges al llegar.
+- Si quieres que la app se abra sola, activa Abrir Aira automáticamente al llegar, o Abrir Be My Eyes automáticamente al llegar. Este interruptor solo aparece cuando eliges una app, no con Preguntar cada vez.
 
-Cuando llegas, BlindExplorer dice: "Para recibir ayuda en los últimos metros, di llamar a Aira, o toca Llamar a Aira en la pestaña Explorar." El botón para llamar se queda en la pestaña Explorar 10 minutos.
+Cuando llegas, BlindExplorer dice: "Para recibir ayuda en los últimos metros, di llamar a Aira, o toca Llamar a Aira en la pestaña Explorar." El botón para llamar se queda en la pestaña Explorar 10 minutos. Con Preguntar cada vez y las dos apps instaladas, dice: "Para ayuda con los últimos metros, di llama a Aira o llama a Be My Eyes, o toca cualquiera de los botones Llamar en la pestaña Explorar."
 
 Nota: BlindExplorer abre la app, pero la llamada la empiezas tú. Aira y Be My Eyes no dejan que otras apps empiecen una llamada por ti.
 
@@ -898,8 +899,8 @@ Esta página muestra la precisión de tu posición en este momento. Tiene estos 
 
 - Precisión de GPS necesaria. Unos 10 metros, unos 15 metros o unos 25 metros. Unos 10 metros es la predeterminada y la más precisa. Unos 25 metros funciona en más sitios. Entre edificios altos, bajo árboles o en interiores, el GPS a menudo no llega a 10 metros.
 - Decir que has llegado al caminar a menos de. Unos 5, 10 o 15 metros.
-- Al llegar, ofrecer una llamada a. Desactivado, Aira o Be My Eyes. Consulta la sección 7.10.
-- Abrirla automáticamente al llegar. Desactivado al principio.
+- Al llegar, ofrecer una llamada a. Desactivado, Preguntar cada vez, Aira o Be My Eyes. Consulta la sección 7.10.
+- Abrir Aira automáticamente al llegar, o Abrir Be My Eyes automáticamente al llegar. Desactivado al principio. Solo aparece cuando eliges una app.
 
 ### 12.7 Unidades y direcciones
 

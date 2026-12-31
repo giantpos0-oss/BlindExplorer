@@ -2,6 +2,13 @@
 
 0.15.0'dan önceki sürümler İngilizce sürüm notlarındadır, release-notes.md.
 
+## Version 0.16.13
+
+- Vardığınızda şunu aramayı öner ayarında yeni bir seçenek var: Her seferinde sor. Aira ve Be My Eyes'tan hangisi yüklüyse onları önerir ve vardığınızda seçersiniz.
+- Uygulamayı kendiliğinden açan anahtar artık uygulamanın adını söylüyor, örneğin Varınca Be My Eyes uygulamasını otomatik aç. Yalnızca bir uygulama seçtiğinizde görünür; Her seferinde sor veya Kapalı ile görünmez.
+- Yürürken kavşaklar ayarında artık Araçtayken kavşaklar'daki gibi Yalnızca kesişen sokak da var.
+- Kullanım kılavuzu artık Ayarlar ve yardım sekmesinde, Yardım başlığı altında olduğunu söylüyor.
+
 ## Version 0.16.12
 
 - Birkaç seçeneği olan ayarlar artık SandFly'daki gibi çalışıyor: birini seçin, BlindExplorer onu hemen kullanır ve sayfaya geri döner. Artık Yukarı git'e veya geri hareketine gerek yok. Anahtarlar olduğu yerde kalır.

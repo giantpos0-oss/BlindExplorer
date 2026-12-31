@@ -129,6 +129,13 @@ private val pageShowing: Boolean get() = AppNav.settingsOption.value == null
  * One option in a settings page: a button saying its name and current value. Pressing it opens the
  * option on its own screen; Navigate up comes back.
  */
+/** The intersection choices, each with an example, for walking and for a vehicle. */
+private fun intersectionStyles() = listOf(
+    com.willwalsh.treker.IntersectionStyle.CROSS_STREET to tr("Cross street only, for example: %1\$s", tr("Oak Avenue.")),
+    com.willwalsh.treker.IntersectionStyle.BRIEF to tr("Brief, for example: %1\$s", tr("Main Street crossing Oak Avenue.")),
+    com.willwalsh.treker.IntersectionStyle.NORMAL to tr("Normal, for example: %1\$s", tr("3-way intersection. Main Street crossing Oak Avenue.")),
+    com.willwalsh.treker.IntersectionStyle.DETAILED to tr("Detailed, for example: %1\$s", tr("3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.")))
+
 @Composable
 fun OptionPage(title: String, current: String, content: @Composable () -> Unit) {
     when (AppNav.settingsOption.value) {
@@ -268,14 +275,9 @@ private fun AnnouncementSettings() {
         tr("Heading north. Near 1200 Main Street, Springfield. Oak Hills, 12345, Greene County, Texas. Next intersection in 250 feet. 3 ways, Main Street crossing Oak Avenue. GPS accurate to about 15 feet.")),
         s.whereAmIVerbosity) { s.whereAmIVerbosity = it }
     Choices(tr("Streets"), opts(tr("Main Street"), tr("On Main Street"), tr("On Main Street, residential street")), s.streetVerbosity) { s.streetVerbosity = it }
-    Choices(tr("Intersections when walking"), opts(tr("Main Street crossing Oak Avenue."), tr("3-way intersection. Main Street crossing Oak Avenue."),
-        tr("3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right.")), s.intersectionVerbosity) { s.intersectionVerbosity = it }
+    Choices(tr("Intersections when walking"), intersectionStyles(), s.intersectionVerbosity) { s.intersectionVerbosity = it }
     if (pageShowing) SwitchRow(tr("Say the distance to intersections when walking"), s.walkingIntersectionDistance) { s.walkingIntersectionDistance = it }
-    Choices(tr("Intersections in a vehicle"), listOf(
-        com.willwalsh.treker.VehicleIntersections.CROSS_STREET to tr("Cross street only, for example: %1\$s", tr("Oak Avenue.")),
-        com.willwalsh.treker.VehicleIntersections.BRIEF to tr("Brief, for example: %1\$s", tr("Main Street crossing Oak Avenue.")),
-        com.willwalsh.treker.VehicleIntersections.NORMAL to tr("Normal, for example: %1\$s", tr("3-way intersection. Main Street crossing Oak Avenue.")),
-        com.willwalsh.treker.VehicleIntersections.DETAILED to tr("Detailed, for example: %1\$s", tr("3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right."))),
+    Choices(tr("Intersections in a vehicle"), intersectionStyles(),
         s.vehicleIntersections) { s.vehicleIntersections = it }
     if (pageShowing) SwitchRow(tr("Say the distance to intersections in a vehicle"), s.vehicleIntersectionDistance) { s.vehicleIntersectionDistance = it }
     Choices(tr("Announce intersections ahead"), AnnounceDistance.entries.map { it to it.label }, s.intersectionDistance) { s.intersectionDistance = it }
@@ -340,8 +342,10 @@ private fun AccuracySettings() {
         fontSize = 16.sp)
     Choices(tr("Say you've arrived when walking within"), ArrivalDistance.entries.map { it to it.label }, s.arrivalDistance) { s.arrivalDistance = it }
     Choices(tr("When you arrive, offer a call to"), com.willwalsh.treker.ArrivalHelp.entries.map { it to it.label }, s.arrivalHelp) { s.arrivalHelp = it }
-    SwitchRow(tr("Open it automatically when you arrive"), s.arrivalHelpOpen) { s.arrivalHelpOpen = it }
-    if (pageShowing) Text(tr("For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. Say call Aira or call Be My Eyes, or tap the Call button on the Explore tab, and BlindExplorer opens the app; start the call there. With Open it automatically on, the app opens as soon as you arrive."),
+    // Only one app can be opened by itself; with Ask each time or Off, there's nothing to open.
+    if (s.arrivalHelp.pkg != null)
+        SwitchRow(tr("Open %1\$s automatically when you arrive", s.arrivalHelp.label), s.arrivalHelpOpen) { s.arrivalHelpOpen = it }
+    if (pageShowing) Text(tr("For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. With Ask each time, it offers both, if both are installed, and you choose then. Say call Aira or call Be My Eyes, or tap the Call button on the Explore tab, and BlindExplorer opens the app; start the call there. With the switch to open it automatically on, the app opens as soon as you arrive."),
         fontSize = 16.sp)
     if (pageShowing) Text(tr("In the last 150 feet of a walk, BlindExplorer counts down the distance and says which way the destination is, right up to the door, not just the end of the street."), fontSize = 16.sp)
 }

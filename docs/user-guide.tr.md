@@ -1,6 +1,6 @@
 # BlindExplorer Kullanım Kılavuzu
 
-Sürüm 0.16.12
+Sürüm 0.16.13
 
 Aralık 2026
 
@@ -18,7 +18,7 @@ BlindExplorer bir yön bulma yardımcısıdır. Hareket becerilerinize ek olur. 
 
 ### Bu Kılavuz Hakkında
 
-Bu kılavuz, BlindExplorer'ın her bölümünü nasıl kuracağınızı ve kullanacağınızı anlatır. Yardım sekmesinde ve Kullanım kılavuzunu tarayıcıda aç'ı seçtiğinizde tarayıcınızda gösterilir.
+Bu kılavuz, BlindExplorer'ın her bölümünü nasıl kuracağınızı ve kullanacağınızı anlatır. Ayarlar ve yardım sekmesinde, Yardım başlığı altında ve Kullanım kılavuzunu tarayıcıda aç'ı seçtiğinizde tarayıcınızda gösterilir.
 
 ## İçindekiler
 
@@ -296,11 +296,12 @@ Adresler: En yakın sokak adresi değiştiğinde duyurulur.
 
 Kavşaklar: Bir kavşak önünüzde olduğunda duyurulur. Yürürken ve araçtayken her birinin Duyurular sayfasında kendi ayarı vardır: Yürürken kavşaklar ve Araçtayken kavşaklar. Bunları farklı ayarlayabilirsiniz. Yürürken önce kısa bir bip gelir. İkisinin de şu düzeyleri vardır:
 
+- Yalnızca kesişen sokak: yalnızca kesişen sokak, araçların 0.16.10 öncesinde duyurulduğu gibi. Örneğin: "Gazi Caddesi."
 - Kısa: iki sokak. Örneğin: "Atatürk Caddesi ile Gazi Caddesi kesişiyor."
 - Normal: kavşağın türü, ardından iki sokak. Örneğin: "3 yollu kavşak. Atatürk Caddesi ile Gazi Caddesi kesişiyor."
 - Ayrıntılı: kavşağın türü, bulunduğunuz sokak, ardından diğer her sokak ve nereye gittiği. Sokaklar önünüzden başlayarak saat yönünde söylenir. Örneğin: "3 yollu kavşak. Atatürk Caddesi; önde Cumhuriyet Caddesi ve sağda Gazi Caddesi." İki taraftan da çıkan bir sokak bir kez söylenir. Örneğin: "Solda ve sağda Gazi Caddesi." BlindExplorer böyle başlar.
 
-Araçtayken kavşaklar ayarında bir seçenek daha vardır: Yalnızca kesişen sokak. Eskisi gibi yalnızca kesişen sokağı söyler. Örneğin: "Gazi Caddesi." Her birinin, kavşağın ne kadar uzakta ve hangi yönde olduğunu ekleyen kendi anahtarı da vardır: Yürürken kavşaklara olan mesafeyi söyle ve Araçtayken kavşaklara olan mesafeyi söyle. Örneğin: "3 yollu kavşak. Atatürk Caddesi ile Gazi Caddesi kesişiyor. 30 metre, önde." Bkz. bölüm 12.4.
+Her birinin, kavşağın ne kadar uzakta ve hangi yönde olduğunu ekleyen kendi anahtarı da vardır: Yürürken kavşaklara olan mesafeyi söyle ve Araçtayken kavşaklara olan mesafeyi söyle. Örneğin: "3 yollu kavşak. Atatürk Caddesi ile Gazi Caddesi kesişiyor. 30 metre, önde." Bkz. bölüm 12.4.
 
 Kavşağın türü, ondan gidebileceğiniz yolları sayar. Bölünmüş bir yolun iki yarısı tek yol sayılır.
 
@@ -589,10 +590,10 @@ GPS sizi yaklaştırır, ama her zaman kapıya kadar değil. Yürüme veya araç
 Bunu ayarlamak için:
 
 - Ayarlar ve yardım sekmesine gidin ve GPS doğruluğu ve varış'ı seçin.
-- Vardığınızda şunu aramayı öner altında Aira veya Be My Eyes'ı seçin. Başta Kapalı'dır.
-- Uygulamanın kendiliğinden açılmasını istiyorsanız Vardığınızda otomatik aç'ı açın.
+- Vardığınızda şunu aramayı öner altında Aira, Be My Eyes veya Her seferinde sor'u seçin. Başta Kapalı'dır. Her seferinde sor, ikisinden hangisi yüklüyse onları önerir ve vardığınızda seçersiniz.
+- Uygulamanın kendiliğinden açılmasını istiyorsanız Varınca Aira uygulamasını otomatik aç'ı veya Varınca Be My Eyes uygulamasını otomatik aç'ı açın. Bu anahtar yalnızca bir uygulama seçtiğinizde görünür, Her seferinde sor ile görünmez.
 
-Vardığınızda BlindExplorer, son birkaç metre için yardım almak üzere call Aira demenizi ya da Keşfet sekmesindeki arama düğmesine dokunmanızı söyler. Arama düğmesi Keşfet sekmesinde 10 dakika kalır.
+Vardığınızda BlindExplorer, son birkaç metre için yardım almak üzere call Aira demenizi ya da Keşfet sekmesindeki arama düğmesine dokunmanızı söyler. Arama düğmesi Keşfet sekmesinde 10 dakika kalır. Her seferinde sor seçiliyse ve iki uygulama da yüklüyse, ikisinden birini aramanızı veya Keşfet sekmesindeki Ara düğmelerinden birine dokunmanızı söyler.
 
 Not: BlindExplorer uygulamayı açar, ama aramayı siz başlatırsınız. Aira ve Be My Eyes, başka uygulamaların sizin yerinize arama başlatmasına izin vermez.
 
@@ -898,8 +899,8 @@ Bu sayfa şu anda konumunuzun ne kadar doğru olduğunu gösterir. Şu ayarları
 
 - Gereken GPS doğruluğu. Yaklaşık 10 metre, yaklaşık 15 metre veya yaklaşık 25 metre. Yaklaşık 10 metre varsayılandır ve en doğrusudur. Yaklaşık 25 metre daha çok yerde çalışır. Yüksek binalar arasında, ağaçların altında veya içeride GPS çoğu zaman 10 metreye ulaşamaz.
 - Yürürken şu mesafede vardığınızı söyle. Yaklaşık 5, 10 veya 15 metre.
-- Vardığınızda şunu aramayı öner. Kapalı, Aira veya Be My Eyes. Bölüm 7.10'a bakın.
-- Vardığınızda otomatik aç. Başta kapalı.
+- Vardığınızda şunu aramayı öner. Kapalı, Her seferinde sor, Aira veya Be My Eyes. Bölüm 7.10'a bakın.
+- Varınca Aira uygulamasını otomatik aç veya Varınca Be My Eyes uygulamasını otomatik aç. Başta kapalı. Yalnızca bir uygulama seçtiğinizde görünür.
 
 ### 12.7 Birimler ve Yönler
 

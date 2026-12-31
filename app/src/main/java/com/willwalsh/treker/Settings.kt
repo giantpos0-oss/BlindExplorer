@@ -33,8 +33,8 @@ enum class TravelModeSetting(val label: String) {
 /** How much BlindExplorer says for one kind of announcement. */
 enum class Verbosity(val label: String) { BRIEF(tr("Brief")), NORMAL(tr("Normal")), DETAILED(tr("Detailed")) }
 
-/** Intersections in a vehicle: the cross street alone, or one of the verbosity levels. */
-enum class VehicleIntersections { CROSS_STREET, BRIEF, NORMAL, DETAILED }
+/** How intersections are announced, walking or in a vehicle: the cross street alone, or one of the verbosity levels. */
+enum class IntersectionStyle { CROSS_STREET, BRIEF, NORMAL, DETAILED }
 
 /** Driving routes: quickest or shortest. */
 enum class RouteType(val label: String) { FASTEST(tr("Fastest")), SHORTEST(tr("Shortest")) }
@@ -96,6 +96,8 @@ enum class ListenPause(val label: String, val ms: Long) {
 /** A sighted helper on a video call for the last few feet, offered when a route ends. */
 enum class ArrivalHelp(val label: String, val pkg: String?) {
     OFF(tr("Off"), null),
+    /** Offer whichever of Aira and Be My Eyes are installed, and let you choose at the time. */
+    ASK(tr("Ask each time"), null),
     AIRA(tr("Aira"), "io.aira.explorer"),
     BE_MY_EYES(tr("Be My Eyes"), "com.bemyeyes.bemyeyes"),
 }
@@ -160,9 +162,9 @@ class Settings(context: Context) {
     // Announcements
     var streetVerbosity by enumPref("verbosity_street", Verbosity.NORMAL)
     /** Intersections when walking. */
-    var intersectionVerbosity by enumPref("verbosity_intersection", Verbosity.DETAILED)
+    var intersectionVerbosity by enumPref("verbosity_intersection", IntersectionStyle.DETAILED)
     /** Intersections in a vehicle, set apart from walking. */
-    var vehicleIntersections by enumPref("vehicle_intersections", VehicleIntersections.DETAILED)
+    var vehicleIntersections by enumPref("vehicle_intersections", IntersectionStyle.DETAILED)
     /** Adds how far away and which way, like "100 feet, ahead.", to intersections: walking, and in a vehicle. */
     var walkingIntersectionDistance by bool("intersection_distance_walking", false)
     var vehicleIntersectionDistance by bool("intersection_distance_vehicle", false)

@@ -1,6 +1,6 @@
 # BlindExplorer User Guide
 
-Version 0.16.12
+Version 0.16.13
 
 December 2026
 
@@ -18,7 +18,7 @@ BlindExplorer is an orientation aid. It adds to your travel skills. It does not 
 
 ### About This Guide
 
-This guide explains how to set up and use every part of BlindExplorer. It is shown on the Help tab, and in your browser when you choose Open user guide in browser.
+This guide explains how to set up and use every part of BlindExplorer. It is shown on the Settings and help tab, under the Help heading, and in your browser when you choose Open user guide in browser.
 
 ## Contents
 
@@ -296,11 +296,12 @@ Addresses: The nearest street address is announced when it changes.
 
 Intersections: An intersection is announced when it is ahead of you. Walking and riding in a vehicle each have their own setting, on the Announcements page: Intersections when walking, and Intersections in a vehicle. You can set them differently. When walking, a short beep comes first. Both have these levels:
 
+- Cross street only: just the cross street, the way vehicles were announced before 0.16.10. For example: "Oak Avenue."
 - Brief: both streets. For example: "Main Street crossing Oak Avenue."
 - Normal: the kind of intersection, then both streets. For example: "3-way intersection. Main Street crossing Oak Avenue."
 - Detailed: the kind of intersection, the street you are on, then each other street and where it goes. Streets are named clockwise, starting in front of you. For example: "3-way intersection. Main Street with Elm Street in front, and Oak Avenue on the right." A street that goes off both sides is said once. For example: "Oak Avenue on the left and right." This is how BlindExplorer starts.
 
-Intersections in a vehicle has one more choice, Cross street only. It says just the cross street, the way BlindExplorer did before. For example: "Oak Avenue." Each also has its own switch to add how far away the intersection is and which way: Say the distance to intersections when walking, and Say the distance to intersections in a vehicle. For example: "3-way intersection. Main Street crossing Oak Avenue. 100 feet, ahead." See section 12.4.
+Each also has its own switch to add how far away the intersection is and which way: Say the distance to intersections when walking, and Say the distance to intersections in a vehicle. For example: "3-way intersection. Main Street crossing Oak Avenue. 100 feet, ahead." See section 12.4.
 
 The kind of intersection counts the ways you can go from it. The two halves of a divided road count as one way.
 
@@ -589,10 +590,10 @@ GPS can get you close, but not always to the door. When a walking or driving rou
 To set this up:
 
 - Go to the Settings and help tab and choose GPS accuracy and arrival.
-- Under When you arrive, offer a call to, choose Aira or Be My Eyes. It is Off at first.
-- If you want the app to open by itself, switch on Open it automatically when you arrive.
+- Under When you arrive, offer a call to, choose Aira, Be My Eyes, or Ask each time. It is Off at first. Ask each time offers whichever of the two are installed, and you choose when you arrive.
+- If you want the app to open by itself, switch on Open Aira automatically when you arrive, or Open Be My Eyes automatically when you arrive. This switch only appears when you choose one app, not with Ask each time.
 
-When you arrive, BlindExplorer says: "For help with the last few feet, say call Aira, or tap Call Aira on the Explore tab." The Call button stays on the Explore tab for 10 minutes.
+When you arrive, BlindExplorer says: "For help with the last few feet, say call Aira, or tap Call Aira on the Explore tab." The Call button stays on the Explore tab for 10 minutes. With Ask each time and both apps installed, it says: "For help with the last few feet, say call Aira or call Be My Eyes, or tap either Call button on the Explore tab."
 
 Note: BlindExplorer opens the app, but you start the call yourself. Aira and Be My Eyes do not let other apps start a call for you.
 
@@ -896,8 +897,8 @@ This page shows how accurate your position is right now. It has these settings:
 
 - Required GPS accuracy. About 30 feet, about 50 feet or about 80 feet. About 30 feet is the default and the most accurate. About 80 feet works in more places. Between tall buildings, under trees or indoors, GPS often cannot reach 30 feet.
 - Say you've arrived when walking within. About 15, 30 or 50 feet.
-- When you arrive, offer a call to. Off, Aira or Be My Eyes. See section 7.10.
-- Open it automatically when you arrive. Off at first.
+- When you arrive, offer a call to. Off, Ask each time, Aira or Be My Eyes. See section 7.10.
+- Open Aira automatically when you arrive, or Open Be My Eyes automatically when you arrive. Off at first. Only shown when you choose one app.
 
 ### 12.7 Units and Directions
 

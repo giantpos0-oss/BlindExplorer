@@ -91,8 +91,8 @@ fun ActiveRouteScreen() {
                     AppNav.camera.value = if (g.remaining.value < 100) com.willwalsh.treker.camera.CameraMode.DOOR
                         else com.willwalsh.treker.camera.CameraMode.CROSSWALK
                 }
-                if (s.arrivalHelp != com.willwalsh.treker.ArrivalHelp.OFF)
-                    BigButton(tr("Call %1\$s", s.arrivalHelp.label)) { com.willwalsh.treker.help.VisualHelp.open(app, s.arrivalHelp) }
+                for (help in com.willwalsh.treker.help.VisualHelp.offered(app, s.arrivalHelp))
+                    BigButton(tr("Call %1\$s", help.label)) { com.willwalsh.treker.help.VisualHelp.open(app, help) }
                 g.destination.value?.let { d ->
                     if (app.beacon.target.value == null) BigButton(tr("Beacon on destination")) { app.beacon.start(d) }
                     else BigButton(tr("Stop beacon")) { app.beacon.stop() }

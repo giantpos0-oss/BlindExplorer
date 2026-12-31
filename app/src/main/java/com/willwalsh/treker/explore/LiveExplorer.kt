@@ -393,11 +393,12 @@ class LiveExplorer(private val app: TrekerApp, private val scope: CoroutineScope
                     // With Traffic lights at intersections on: " Traffic light." when the map has one there.
                     val light = if (on(LiveItem.TRAFFIC_LIGHTS) && signalAt(i.pos)) tr(" Traffic light.") else ""
                     // Walking and in a vehicle each have their own Intersections setting and distance switch.
-                    val level: Verbosity? = if (!driving) settings.intersectionVerbosity else when (settings.vehicleIntersections) {
-                        com.willwalsh.treker.VehicleIntersections.CROSS_STREET -> null
-                        com.willwalsh.treker.VehicleIntersections.BRIEF -> Verbosity.BRIEF
-                        com.willwalsh.treker.VehicleIntersections.NORMAL -> Verbosity.NORMAL
-                        com.willwalsh.treker.VehicleIntersections.DETAILED -> Verbosity.DETAILED
+                    val style = if (driving) settings.vehicleIntersections else settings.intersectionVerbosity
+                    val level: Verbosity? = when (style) {
+                        com.willwalsh.treker.IntersectionStyle.CROSS_STREET -> null
+                        com.willwalsh.treker.IntersectionStyle.BRIEF -> Verbosity.BRIEF
+                        com.willwalsh.treker.IntersectionStyle.NORMAL -> Verbosity.NORMAL
+                        com.willwalsh.treker.IntersectionStyle.DETAILED -> Verbosity.DETAILED
                     }
                     val far = if (if (driving) settings.vehicleIntersectionDistance else settings.walkingIntersectionDistance)
                         " " + words(dist, direction(fix, i.pos)) + "." else ""

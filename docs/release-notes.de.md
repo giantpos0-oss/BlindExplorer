@@ -2,6 +2,13 @@
 
 Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.md.
 
+## Version 0.16.13
+
+- Bei Ankunft einen Anruf anbieten bei hat eine neue Wahl, Jedes Mal fragen. Sie bietet an, was du von Aira und Be My Eyes installiert hast, und du wählst bei der Ankunft.
+- Der Schalter zum automatischen Öffnen nennt jetzt die App, wie Be My Eyes bei Ankunft automatisch öffnen. Er erscheint nur, wenn du eine App gewählt hast, nicht bei Jedes Mal fragen oder Aus.
+- Kreuzungen zu Fuß hat jetzt auch Nur die Querstraße, genau wie Kreuzungen im Fahrzeug.
+- Die Bedienungsanleitung sagt jetzt, dass sie im Tab Einstellungen und Hilfe unter der Überschrift Hilfe ist.
+
 ## Version 0.16.12
 
 - Einstellungen mit mehreren Möglichkeiten funktionieren jetzt wie bei SandFly: Wähl eine, und BlindExplorer übernimmt sie sofort und geht zurück zur Seite. Du brauchst Nach oben oder die Zurück-Geste nicht mehr. Schalter bleiben, wo sie sind.

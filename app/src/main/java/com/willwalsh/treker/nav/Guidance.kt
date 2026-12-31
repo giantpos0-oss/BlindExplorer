@@ -621,12 +621,14 @@ class Guidance(private val app: TrekerApp, private val scope: CoroutineScope) {
         status.value = tr("You have arrived at your destination") + (side?.let { ", $it" } ?: "") + "."
         // Aira or Be My Eyes for the last few feet, walking or driving.
         val help = app.settings.arrivalHelp
-        val offer = help != com.willwalsh.treker.ArrivalHelp.OFF && mode.value != TravelMode.TRANSIT &&
-            com.willwalsh.treker.help.VisualHelp.installed(app, help)
-        val open = offer && app.settings.arrivalHelpOpen
+        val apps = if (mode.value == TravelMode.TRANSIT) emptyList() else com.willwalsh.treker.help.VisualHelp.offered(app, help)
+        val offer = apps.isNotEmpty()
+        // Opening by itself only when one app is chosen; Ask each time leaves the choice to you.
+        val open = offer && help.pkg != null && app.settings.arrivalHelpOpen
         val extra = when {
             open -> tr(" Opening %1\$s.", help.label)
-            offer -> tr(" For help with the last few feet, say call %1\$s, or tap Call %2\$s on the Explore tab.", help.label, help.label)
+            apps.size >= 2 -> tr(" For help with the last few feet, say call %1\$s or call %2\$s, or tap either Call button on the Explore tab.", apps[0].label, apps[1].label)
+            offer -> tr(" For help with the last few feet, say call %1\$s, or tap Call %2\$s on the Explore tab.", apps[0].label, apps[0].label)
             else -> ""
         }
         say(tr("%1\$s Route deactivated.%2\$s", status.value, extra), true)

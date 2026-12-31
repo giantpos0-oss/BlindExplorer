@@ -2,6 +2,13 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.16.13
+
+- Al llegar, ofrecer una llamada a tiene una nueva opción, Preguntar cada vez. Ofrece las que tengas instaladas de Aira y Be My Eyes, y eliges al llegar.
+- El interruptor para abrir la app sola ahora dice el nombre de la app, como Abrir Be My Eyes automáticamente al llegar. Solo aparece cuando has elegido una app, no con Preguntar cada vez ni Desactivado.
+- Intersecciones al caminar ahora también tiene Solo la calle que cruza, igual que Intersecciones en un vehículo.
+- La guía del usuario ahora dice que está en la pestaña Ajustes y ayuda, bajo el encabezado Ayuda.
+
 ## Version 0.16.12
 
 - Los ajustes con varias opciones ahora funcionan como los de SandFly: elige una, y BlindExplorer la usa enseguida y vuelve a la página. Ya no necesitas Navegar hacia arriba ni el gesto de volver. Los interruptores se quedan donde están.

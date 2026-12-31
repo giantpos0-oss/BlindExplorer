@@ -30,6 +30,13 @@ object VisualHelp {
 
     fun installedApps(ctx: Context) = ArrivalHelp.entries.filter { installed(ctx, it) }
 
+    /** The apps to offer for a setting: with Ask each time, every one installed; otherwise the one chosen, if installed. */
+    fun offered(ctx: Context, h: ArrivalHelp): List<ArrivalHelp> = when (h) {
+        ArrivalHelp.OFF -> emptyList()
+        ArrivalHelp.ASK -> installedApps(ctx)
+        else -> listOf(h).filter { installed(ctx, it) }
+    }
+
     /**
      * Opens the app. When BlindExplorer isn't on screen, Android may not allow that, so a notification
      * is posted too: tap it to open the app.
