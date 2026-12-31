@@ -41,6 +41,15 @@ final class Offline {
         return r
     }
 
+    /// Searches every downloaded map, the one you're in first, nearest first.
+    func search(_ q: String, near: LatLon?) -> [Place] {
+        let here = near.flatMap { regionFor($0) }
+        let ordered = (here.map { [$0] } ?? []) + installed.filter { $0 !== here }
+        var all = ordered.flatMap { $0.search(q, near: near) }
+        if let n = near { all.sort { Geo.distance(n, $0.pos) < Geo.distance(n, $1.pos) } }
+        return Array(all.prefix(50))
+    }
+
     func streets(_ p: LatLon, radius: Double) -> StreetArea? { regionFor(p)?.streetArea(p, radius: radius) }
 
     /// Where p is, from boundaries, the nearest address and the nearest street.

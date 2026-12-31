@@ -1,6 +1,15 @@
 import Foundation
 import SQLite3
 
+/// A place: a business, landmark, address or search result.
+struct Place: Identifiable, Hashable {
+    var id: String { "\(name)|\(pos.lat)|\(pos.lon)" }
+    let name: String
+    let pos: LatLon
+    var address: String = ""
+    var kind: String = ""
+}
+
 /// Where a spot is: country down to street address, from the offline map.
 struct AreaInfo {
     var country: String?, state: String?, county: String?, city: String?
@@ -186,5 +195,54 @@ final class RegionDb {
             }
         }
         return best
+    }
+
+    // MARK: Search
+
+    /// "123 Main St" finds the house; anything else matches place names and kinds. Nearest to [near] first.
+    func search(_ query: String, near: LatLon?) -> [Place] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        var out: [Place] = []
+        let numberAfter = id.hasPrefix("de-") || id.hasPrefix("tr-")
+        func house(_ n: String, _ st: String) -> String { numberAfter ? "\(st) \(n)" : "\(n) \(st)" }
+        if q.range(of: #"^\d+[A-Za-z]?\s+.+$"#, options: .regularExpression) != nil {
+            let parts = q.split(separator: " ", maxSplits: 1).map(String.init)
+            let street = parts[1].components(separatedBy: ",")[0].trimmingCharacters(in: .whitespaces)
+            self.query("SELECT number, street, city, postcode, lat, lon FROM addresses WHERE number = ? AND street LIKE ? LIMIT 50",
+                       [parts[0], streetPattern(street)]) { s in
+                let line = [house(text(s, 0), text(s, 1)), text(s, 2), text(s, 3)].filter { !$0.isEmpty }.joined(separator: ", ")
+                out.append(Place(name: house(text(s, 0), text(s, 1)), pos: LatLon(sqlite3_column_double(s, 4), sqlite3_column_double(s, 5)),
+                                 address: line, kind: tr("Address")))
+            }
+        }
+        let like = "%" + q.replacingOccurrences(of: "%", with: "").replacingOccurrences(of: "'", with: "") + "%"
+        var order = ""
+        if let n = near {
+            let k = pow(cos(n.lat * .pi / 180), 2)
+            order = " ORDER BY (lat - \(n.lat)) * (lat - \(n.lat)) + (lon - \(n.lon)) * (lon - \(n.lon)) * \(k)"
+        }
+        let plain = "REPLACE(name, char(39), '')"
+        self.query("SELECT name, kind, lat, lon, address FROM pois WHERE \(plain) LIKE ? OR kind LIKE ?\(order) LIMIT 200", [like, like]) { s in
+            out.append(Place(name: text(s, 0), pos: LatLon(sqlite3_column_double(s, 2), sqlite3_column_double(s, 3)), address: text(s, 4), kind: text(s, 1)))
+        }
+        if let n = near { out.sort { Geo.distance(n, $0.pos) < Geo.distance(n, $1.pos) } }
+        var seen = Set<String>()
+        return Array(out.filter { seen.insert($0.id).inserted }.prefix(50))
+    }
+
+    /// "Main St" matches Main Street, "Oak Ave" Oak Avenue, and so on.
+    private func streetPattern(_ s: String) -> String {
+        s.lowercased().split(separator: " ").map { w -> String in
+            switch w.trimmingCharacters(in: CharacterSet(charactersIn: ".")) {
+            case "st", "street": return "st%"
+            case "ave", "av", "avenue": return "av%"
+            case "rd", "road": return "r%d"
+            case "dr", "drive": return "dr%"
+            case "ln", "lane": return "l%n%"
+            case "blvd", "boulevard": return "b%l%v%d"
+            case "ct", "court": return "c%t"
+            default: return String(w)
+            }
+        }.joined(separator: " ") + "%"
     }
 }
