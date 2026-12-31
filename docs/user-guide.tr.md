@@ -1,6 +1,6 @@
 # BlindExplorer Kullanım Kılavuzu
 
-Sürüm 0.16.13
+Sürüm 0.16.14
 
 Aralık 2026
 
@@ -146,6 +146,8 @@ Bir harita indirmek için:
 - İstediğiniz haritada İndir'i seçin. Düğme haritanın boyutunu söyler. Bulunduğunuz yeri hangi haritanın kapsadığını da söyler.
 
 Aynı anda birkaç harita indirebilirsiniz. Her birini başlatın, diğerleriyle birlikte iner. İnmekte olan haritalar, ilerlemeleriyle birlikte haritalarınızın altında listelenir. Örneğin: Türkiye indiriliyor, yüzde 40.
+
+Bir ülkenin tüm haritalarını bir kerede almak için ülkenin listesinin başındaki Tümünü indir'i seçin. Örneğin: Hindistan için 6 haritanın tümünü indir. Düğme, toplam boyutlarını söyler.
 
 İndirdiğiniz haritalar önce, alfabetik sırayla listelenir. Her birinin bir Sil düğmesi vardır. Güncelle düğmesi yalnızca o haritanın daha yeni bir sürümü hazır olduğunda görünür. Haritanın yapıldığı tarihi söyler.
 

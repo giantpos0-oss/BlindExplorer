@@ -1,6 +1,6 @@
 # BlindExplorer User Guide
 
-Version 0.16.13
+Version 0.16.14
 
 December 2026
 
@@ -146,6 +146,8 @@ To download a map:
 - Choose Download on the map you want. The button says how big the map is. It also tells you which map covers where you are.
 
 You can download several maps at once. Start each one, and it downloads alongside the others. Maps being downloaded are listed under your maps, with how far along they are. For example: Downloading Texas, 40 percent.
+
+To get all of a country's maps at once, choose Download all, at the top of the country's list. For example: Download all 6 maps for India. The button says how big they are together.
 
 Your downloaded maps are listed first, in alphabetical order. Each one has a Delete button. An Update button appears only when a newer version of that map is ready. It says the date the map was built.
 

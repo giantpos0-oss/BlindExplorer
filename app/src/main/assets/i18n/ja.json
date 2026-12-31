@@ -839,5 +839,7 @@
 "Say the distance to intersections in a vehicle": "乗り物で交差点までの距離を言う",
 "Open %1$s automatically when you arrive": "到着したら%1$sを自動的に開く",
 "For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. With Ask each time, it offers both, if both are installed, and you choose then. Say call Aira or call Be My Eyes, or tap the Call button on the Explore tab, and BlindExplorer opens the app; start the call there. With the switch to open it automatically on, the app opens as soon as you arrive.": "ドアまでの最後の数メートルは、ビデオ通話で目の見える人が手伝ってくれます。徒歩や車のルートが終わると、BlindExplorerはここで選んだAiraかBe My Eyesを、インストールされていれば提案します。「毎回確認する」では、両方インストールされていれば両方を提案し、そのときに選べます。「Airaに電話」や「Be My Eyesに電話」と言うか、探索タブの電話ボタンをタップすると、BlindExplorerがアプリを開きます。通話はそのアプリで始めてください。自動的に開くスイッチをオンにすると、到着するとすぐにアプリが開きます。",
-" For help with the last few feet, say call %1$s or call %2$s, or tap either Call button on the Explore tab.": " 最後の数メートルの手助けには、「%1$sに電話」か「%2$sに電話」と言うか、探索タブのどちらかの電話ボタンをタップしてください。"
+" For help with the last few feet, say call %1$s or call %2$s, or tap either Call button on the Explore tab.": " 最後の数メートルの手助けには、「%1$sに電話」か「%2$sに電話」と言うか、探索タブのどちらかの電話ボタンをタップしてください。",
+"Download all %1$s maps for %2$s, %3$s": "%2$sの地図%1$s件をすべてダウンロード、%3$s",
+"Downloading %1$s maps for %2$s. You can keep using BlindExplorer.": "%2$sの地図%1$s件をダウンロードしています。BlindExplorerはそのまま使えます。"
 }

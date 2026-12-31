@@ -2,6 +2,10 @@
 
 0.15.0'dan önceki sürümler İngilizce sürüm notlarındadır, release-notes.md.
 
+## Version 0.16.14
+
+- Harita yöneticisinde, birkaç haritası olan bir ülkenin listesinin başında artık Tümünü indir düğmesi var, örneğin Hindistan için 6 haritanın tümünü indir. Pranav'a teşekkürler.
+
 ## Version 0.16.13
 
 - Vardığınızda şunu aramayı öner ayarında yeni bir seçenek var: Her seferinde sor. Aira ve Be My Eyes'tan hangisi yüklüyse onları önerir ve vardığınızda seçersiniz.

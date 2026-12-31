@@ -84,7 +84,25 @@ fun OfflineMapsSection() {
             open = if (expanded) open - country else open + country
             app.speaker.say(if (expanded) "$country collapsed." else tr("%1\$s expanded, %2\$s.", country, n), true)
         }
-        if (expanded) for (r in maps.sortedBy { it.name }) RegionButton(r, r.id == yours?.id, onDone = { version++ })
+        if (expanded) {
+            // A country with several maps: get them all with one button, each downloading alongside the others.
+            val waiting = maps.filter { Regions.progress[it.id] == null }
+            if (maps.size > 1 && waiting.size > 1)
+                BigButton(tr("Download all %1\$s maps for %2\$s, %3\$s", waiting.size, country, Regions.sizeWords(waiting.sumOf { it.totalSize })),
+                    Modifier.padding(vertical = 2.dp)) {
+                    app.speaker.say(tr("Downloading %1\$s maps for %2\$s. You can keep using BlindExplorer.", waiting.size, country), true)
+                    for (r in waiting) app.scope.launch {
+                        try {
+                            Regions.download(r)
+                            app.speaker.say(tr("The %1\$s map is ready.", r.name), false)
+                        } catch (e: Exception) {
+                            app.speaker.say(tr("The %1\$s map didn't download: %2\$s", r.name, e.message), false)
+                        }
+                        version++
+                    }
+                }
+            for (r in maps.sortedBy { it.name }) RegionButton(r, r.id == yours?.id, onDone = { version++ })
+        }
     }
 }
 

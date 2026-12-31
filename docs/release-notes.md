@@ -1,5 +1,9 @@
 # BlindExplorer release notes
 
+## Version 0.16.14
+
+- In Map manager, a country with several maps now has a Download all button at the top of its list, such as Download all 6 maps for India. Thanks to Pranav.
+
 ## Version 0.16.13
 
 - When you arrive, offer a call to has a new choice, Ask each time. It offers whichever of Aira and Be My Eyes you have installed, and you choose when you arrive.

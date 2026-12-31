@@ -2,6 +2,10 @@
 
 Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.md.
 
+## Version 0.16.14
+
+- In der Kartenverwaltung hat ein Land mit mehreren Karten jetzt oben in seiner Liste eine Taste Alle herunterladen, wie Alle 6 Karten für Indien herunterladen. Danke an Pranav.
+
 ## Version 0.16.13
 
 - Bei Ankunft einen Anruf anbieten bei hat eine neue Wahl, Jedes Mal fragen. Sie bietet an, was du von Aira und Be My Eyes installiert hast, und du wählst bei der Ankunft.

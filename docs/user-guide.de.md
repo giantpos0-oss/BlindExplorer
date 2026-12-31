@@ -1,6 +1,6 @@
 # BlindExplorer Bedienungsanleitung
 
-Version 0.16.13
+Version 0.16.14
 
 Dezember 2026
 
@@ -146,6 +146,8 @@ So lädst du eine Karte herunter:
 - Wähle Herunterladen bei der Karte, die du möchtest. Die Taste sagt, wie groß die Karte ist. Sie sagt dir auch, welche Karte deinen Standort abdeckt.
 
 Du kannst mehrere Karten gleichzeitig herunterladen. Starte jede, und sie lädt neben den anderen. Karten, die gerade geladen werden, stehen unter deinen Karten, mit ihrem Fortschritt. Zum Beispiel: Bayern wird heruntergeladen, 40 Prozent.
+
+Um alle Karten eines Landes auf einmal zu holen, wähle Alle herunterladen, oben in der Liste des Landes. Zum Beispiel: Alle 6 Karten für Indien herunterladen. Die Taste sagt, wie groß sie zusammen sind.
 
 Deine heruntergeladenen Karten stehen zuerst, in alphabetischer Reihenfolge. Jede hat eine Taste Löschen. Eine Taste Aktualisieren erscheint nur, wenn eine neuere Version der Karte bereit ist. Sie nennt das Datum, an dem die Karte erstellt wurde.
 

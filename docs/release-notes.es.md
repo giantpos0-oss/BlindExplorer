@@ -2,6 +2,10 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.16.14
+
+- En el Administrador de mapas, un país con varios mapas tiene ahora un botón Descargar todos arriba de su lista, como Descargar los 6 mapas de India. Gracias a Pranav.
+
 ## Version 0.16.13
 
 - Al llegar, ofrecer una llamada a tiene una nueva opción, Preguntar cada vez. Ofrece las que tengas instaladas de Aira y Be My Eyes, y eliges al llegar.

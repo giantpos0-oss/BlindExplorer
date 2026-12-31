@@ -1,6 +1,6 @@
 # Guía del usuario de BlindExplorer
 
-Versión 0.16.13
+Versión 0.16.14
 
 Diciembre de 2026
 
@@ -146,6 +146,8 @@ Para descargar un mapa:
 - Elige Descargar en el mapa que quieras. El botón dice el tamaño del mapa. También te dice qué mapa cubre donde estás.
 
 Puedes descargar varios mapas a la vez. Empieza cada uno, y se descarga junto a los demás. Los mapas que se están descargando aparecen debajo de tus mapas, con su avance. Por ejemplo: Descargando Texas, 40 por ciento.
+
+Para obtener todos los mapas de un país a la vez, elige Descargar todos, arriba de la lista del país. Por ejemplo: Descargar los 6 mapas de India. El botón dice cuánto ocupan juntos.
 
 Tus mapas descargados aparecen primero, en orden alfabético. Cada uno tiene un botón Eliminar. Un botón Actualizar aparece solo cuando hay una versión más nueva de ese mapa. Dice la fecha en que se creó el mapa.
 
