@@ -1,0 +1,22 @@
+name: iOS build
+
+# Builds the iOS app for the simulator, unsigned, whenever iOS code changes. Signing, TestFlight and the
+# App Store come later, once there's an Apple Developer account.
+on:
+  push:
+    paths: ["ios/**", "app/src/main/assets/i18n/**", "docs/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate the Xcode project
+        run: brew install xcodegen && cd ios && xcodegen generate
+      - name: Build for the iOS simulator
+        run: |
+          cd ios
+          xcodebuild -project BlindExplorer.xcodeproj -scheme BlindExplorer -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -150
+          test ${PIPESTATUS[0]} -eq 0
