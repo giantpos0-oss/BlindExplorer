@@ -71,7 +71,7 @@ struct SwipePad: UIViewRepresentable {
             let dbl = UITapGestureRecognizer(target: self, action: #selector(dTap)); dbl.numberOfTapsRequired = 2; addGestureRecognizer(dbl)
             let one = UITapGestureRecognizer(target: self, action: #selector(sTap)); one.require(toFail: dbl); addGestureRecognizer(one)
             addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(lPress)))
-            accessibilityCustomActions = [
+            let list: [(String, (SwipePad) -> Void)] = [
                 (tr("Move forward"), { $0.up() }), (tr("Move forward with points of interest"), { $0.upWithPlaces() }),
                 (tr("Turn around"), { $0.down() }), (tr("Previous street, counter-clockwise"), { $0.left() }),
                 (tr("Next street, clockwise"), { $0.right() }), (tr("Where am I"), { $0.tap() }),
@@ -80,7 +80,11 @@ struct SwipePad: UIViewRepresentable {
                 // For the point of interest you're on in a list: its hours, calling it, its website.
                 (tr("Opening hours of this place"), { $0.detail("hours") }), (tr("Call this place"), { $0.detail("call") }),
                 (tr("Open this place's website"), { $0.detail("website") }),
-            ].map { (name, run: (SwipePad) -> Void) in UIAccessibilityCustomAction(name: name) { [weak self] _ in if let p = self?.pad { run(p) }; return true } }
+            ]
+            accessibilityCustomActions = list.map { item in
+                let run = item.1
+                return UIAccessibilityCustomAction(name: item.0) { [weak self] _ in if let p = self?.pad { run(p) }; return true }
+            }
         }
         required init?(coder: NSCoder) { fatalError() }
 
