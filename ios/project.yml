@@ -38,8 +38,5 @@ targets:
     dependencies:
       - package: Valhalla
         product: Valhalla
-      # Downloaded by the build (see .github/workflows/ios.yml).
-      - framework: Vendor/onnxruntime.xcframework
-        embed: true
       - sdk: libsqlite3.tbd
       - sdk: libz.tbd

@@ -12,11 +12,6 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      # ONNX Runtime, for the traffic light detector: Microsoft's own build for Apple devices.
-      - name: Get ONNX Runtime
-        run: |
-          curl -fsSL -o ort.zip https://download.onnxruntime.ai/pod-archive-onnxruntime-c-1.20.0.zip
-          mkdir -p ios/Vendor && unzip -q ort.zip -d ios/Vendor && ls ios/Vendor
       - name: Generate the Xcode project
         run: brew install xcodegen && cd ios && xcodegen generate
       - name: Build for the iOS simulator
