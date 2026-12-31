@@ -13,6 +13,9 @@ packages:
   Valhalla:
     url: https://github.com/rallista/valhalla-mobile.git
     from: 0.6.6
+  onnxruntime:
+    url: https://github.com/microsoft/onnxruntime-swift-package-manager.git
+    from: 1.20.0
 targets:
   BlindExplorer:
     type: application
@@ -26,6 +29,9 @@ targets:
       - path: ../docs
         type: folder
         buildPhase: resources
+      # The traffic light detector, the same model the Android app uses.
+      - path: ../app/src/main/assets/models/yolox_nano.onnx
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.willwalsh.blindexplorer
@@ -35,5 +41,7 @@ targets:
     dependencies:
       - package: Valhalla
         product: Valhalla
+      - package: onnxruntime
+        product: onnxruntime
       - sdk: libsqlite3.tbd
       - sdk: libz.tbd

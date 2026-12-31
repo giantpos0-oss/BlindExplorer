@@ -28,6 +28,9 @@ final class Regions: ObservableObject {
     func dbFile(_ id: String) -> URL { Offline.shared.mapsDir.appendingPathComponent("\(id).db") }
     func tilesFile(_ id: String) -> URL { Offline.shared.mapsDir.appendingPathComponent("\(id).tar") }
     func isInstalled(_ id: String) -> Bool { installedIds.contains(id) }
+    /// When the installed copy of a map was built, from its own database.
+    func installedBuilt(_ id: String) -> String? { Offline.shared.installed.first { $0.id == id }?.meta["built"] }
+    func hasUpdate(_ r: RegionInfo) -> Bool { isInstalled(r.id) && (installedBuilt(r.id) ?? "") < r.built }
 
     func refreshInstalled() {
         installedIds = Set(Offline.shared.installed.map(\.id).filter {
@@ -58,6 +61,17 @@ final class Regions: ObservableObject {
             status = catalog.isEmpty ? tr("No maps are published yet.") : ""
         } catch {
             status = tr("Couldn't load the list of maps. Check your internet connection.")
+        }
+    }
+
+    /// Updates every map with a newer build: on Wi-Fi straight away, otherwise just says so.
+    func updateInstalled(unmetered: Bool, say: (String) -> Void) async {
+        await loadCatalog()
+        for r in catalog.filter({ hasUpdate($0) }) {
+            if !unmetered { say(tr("A newer %1$s map is ready. Update it on Wi-Fi, or in Settings and help, Map manager.", r.name)); continue }
+            say(tr("Updating the %1$s map. You can keep using BlindExplorer.", r.name))
+            do { try await download(r); say(tr("The %1$s map is updated.", r.name)) }
+            catch { say(tr("The %1$s map didn't update. BlindExplorer will try again next time it starts.", r.name)) }
         }
     }
 

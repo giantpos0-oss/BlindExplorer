@@ -77,17 +77,52 @@ enum Geo {
     }
 }
 
-/// Distances in feet and miles, or meters and kilometers, as chosen in Settings.
-enum Units {
-    static var metric: Bool { UserDefaults.standard.object(forKey: "metric") as? Bool ?? (Locale.current.measurementSystem != .us) }
-
-    static func words(_ meters: Double) -> String {
-        if metric {
-            if meters < 1000 { return tr("%1$s meters", Int((meters / 5).rounded() * 5)) }
-            return tr("%1$s kilometers", String(format: "%.1f", meters / 1000))
-        }
-        let feet = meters * 3.28084
-        if feet < 1000 { return tr("%1$s feet", Int((feet / 10).rounded() * 10)) }
-        return tr("%1$s miles", String(format: "%.1f", meters / 1609.344))
+extension Geo {
+    /// The point [meters] from [from] along [bearingDeg].
+    static func move(_ from: LatLon, _ bearingDeg: Double, _ meters: Double) -> LatLon {
+        let d = meters / 6_371_000.0, b = bearingDeg * .pi / 180
+        let p1 = from.lat * .pi / 180, l1 = from.lon * .pi / 180
+        let p2 = asin(sin(p1) * cos(d) + cos(p1) * sin(d) * cos(b))
+        let l2 = l1 + atan2(sin(b) * sin(d) * cos(p1), cos(d) - sin(p1) * sin(p2))
+        return LatLon(p2 * 180 / .pi, l2 * 180 / .pi)
     }
+
+    /// "2 o'clock" style direction of [target] relative to facing [heading].
+    static func clockWord(heading: Double, target: Double) -> String {
+        let rel = ((target - heading).truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360)
+        var h = Int((rel / 30).rounded()) % 12
+        if h == 0 { h = 12 }
+        return tr("%1$s o'clock", h)
+    }
+
+    /// Distance in words: feet and miles, yards and miles, or meters and kilometers.
+    static func distanceWords(_ meters: Double, _ units: UnitsSetting) -> String {
+        func nice(_ v: Double) -> Int { v < 20 ? Int(v.rounded()) : v < 100 ? Int((v / 5).rounded()) * 5 : Int((v / 10).rounded()) * 10 }
+        switch units {
+        case .METERS:
+            if meters < 1000 { return tr("%1$s meters", nice(meters)) }
+            let tenths = Int((meters / 100).rounded())
+            if tenths == 10 { return tr("1 kilometer") }
+            return tenths % 10 == 0 ? tr("%1$s kilometers", tenths / 10) : tr("%1$s.%2$s kilometers", tenths / 10, tenths % 10)
+        case .METERS_MILES:
+            if meters < 800 { return tr("%1$s meters", nice(meters)) }
+        case .YARDS:
+            let yards = meters * 1.09361
+            if yards < 1000 { return tr("%1$s yards", nice(yards)) }
+        case .FEET:
+            let feet = meters * 3.28084
+            if feet < 1000 { return tr("%1$s feet", nice(feet)) }
+        }
+        let miles = meters / 1609.344
+        // "0.2 miles", "1 mile", "1.5 miles", "12 miles".
+        if miles >= 10 { return tr("%1$s miles", Int(miles.rounded())) }
+        let tenths = Int((miles * 10).rounded())
+        if tenths == 10 { return tr("1 mile") }
+        return tenths % 10 == 0 ? tr("%1$s miles", tenths / 10) : tr("%1$s.%2$s miles", tenths / 10, tenths % 10)
+    }
+}
+
+/// Distances as chosen in Settings.
+enum Units {
+    static func words(_ meters: Double) -> String { Geo.distanceWords(meters, Settings.shared.units) }
 }

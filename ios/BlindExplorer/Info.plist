@@ -20,11 +20,23 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array><string>UIInterfaceOrientationPortrait</string></array>
 	<key>UIBackgroundModes</key>
-	<array><string>location</string><string>audio</string></array>
+	<array><string>location</string><string>audio</string><string>fetch</string></array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array><string>com.willwalsh.blindexplorer.map-updates</string></array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array><string>aira</string><string>bemyeyes</string><string>tel</string></array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Voice control listens for "wake up" and your commands. What you say is understood on your phone.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Voice control uses your phone's speech recognition, on the phone, to understand your commands.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera lines you up with crosswalks, spots traffic lights, and reads signs and house numbers to find the door. Pictures stay on your phone.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>The motion sensor notices a shake for Where am I, and tells when you've started walking again after a ride.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>BlindExplorer uses your location to tell you where you are, announce streets, intersections and places as you travel, and guide you on routes. Your location stays on your phone.</string>
+	<string>BlindExplorer uses your location to tell you where you are, announce streets, intersections and places as you travel, and guide you on routes. Maps and routes work on your phone; your location is only sent out for public transit trips and online searches you ask for.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Allow location always so BlindExplorer can keep announcing streets and guiding you while the screen is locked or another app is open. Your location stays on your phone.</string>
+	<string>Allow location always so BlindExplorer can keep announcing streets and guiding you while the screen is locked or another app is open.</string>
 	<key>ITSAppUsesNonExemptEncryption</key><false/>
 </dict>
 </plist>

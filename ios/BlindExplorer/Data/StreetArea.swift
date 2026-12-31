@@ -15,6 +15,16 @@ struct Intersection {
     let pos: LatLon
     let streets: [String]
 
+    /// "Main Street and Oak Avenue".
+    func spoken() -> String {
+        switch streets.count {
+        case 0: return tr("Unnamed intersection")
+        case 1: return streets[0]
+        case 2: return "\(streets[0]) and \(streets[1])"
+        default: return streets.dropLast().joined(separator: ", ") + " and " + streets.last!
+        }
+    }
+
     /// HumanWare style: "Main Street crossing Oak Avenue", with [from] (the street you're on) first.
     func crossing(_ from: String? = nil) -> String {
         guard let first = streets.first(where: { $0 == from }) ?? streets.first else { return tr("Unnamed intersection") }
@@ -69,10 +79,24 @@ final class StreetArea {
     }
 
     func clusterIntersection(_ node: Int64) -> Intersection? { clusterOfNode[node].map { clusters[$0] } }
+    private lazy var intersectionByNode: [Int64: Intersection] = Dictionary(intersections.map { ($0.node, $0) }, uniquingKeysWith: { a, _ in a })
+    func intersectionAt(_ node: Int64) -> Intersection? { intersectionByNode[node] }
+    func clusterOf(_ node: Int64) -> Int? { clusterOfNode[node] }
+    /// Every node of the intersection node belongs to, or just node.
+    func clusterNodes(_ node: Int64) -> [Int64] {
+        guard let c = clusterOfNode[node] else { return [node] }
+        let list = clusterOfNode.filter { $0.value == c }.map(\.key)
+        return list.isEmpty ? [node] : list
+    }
+    /// The nearest node on any street to p: where map browsing starts.
+    func nearestNode(_ p: LatLon, namedOnly: Bool = true) -> Int64? {
+        waysAt.keys.filter { n in !namedOnly || (waysAt[n] ?? []).contains { !$0.name.isEmpty } }
+            .min { (nodes[$0].map { Geo.distance(p, $0) } ?? .greatestFiniteMagnitude) < (nodes[$1].map { Geo.distance(p, $0) } ?? .greatestFiniteMagnitude) }
+    }
     func covers(_ p: LatLon, margin: Double) -> Bool { Geo.distance(center, p) < radius - margin }
 
     /// A street near you: [score] is the distance with the walking-direction and path adjustments.
-    struct Candidate { let way: Way; let score: Double; let distance: Double }
+    struct Candidate { let way: Way; let score: Double; let distance: Double; var turn: Double? = nil }
 
     /// The best match for each differently named street near p, best first.
     func streetCandidates(_ p: LatLon, course: Double? = nil, within: Double = 80) -> [Candidate] {
@@ -83,13 +107,15 @@ final class StreetArea {
                 let d = Geo.distanceToSegment(p, a, b)
                 if d > within { continue }
                 var score = d
+                var turn: Double?
                 // A footpath only wins when you're right on it; a real street nearby is almost always where you are.
                 if StreetArea.pathKinds.contains(w.kind) && d > 6 { score += 12 }
                 if let c = course, d < 40 {
                     let diff = abs(Geo.angleDiff(c, Geo.bearing(a, b)))
-                    if min(diff, 180 - diff) > 35 { score += 15 }
+                    turn = min(diff, 180 - diff)
+                    if turn! > 35 { score += 15 }
                 }
-                if best[w.name].map({ score < $0.score }) ?? true { best[w.name] = Candidate(way: w, score: score, distance: d) }
+                if best[w.name].map({ score < $0.score }) ?? true { best[w.name] = Candidate(way: w, score: score, distance: d, turn: turn) }
             }
         }
         return best.values.sorted { $0.score < $1.score }
