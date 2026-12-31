@@ -1,5 +1,22 @@
 # BlindExplorer release notes
 
+## Version 1.0.0
+
+BlindExplorer 1.0 is the first public release on Google Play. Thank you to everyone in the beta who tested it on real walks, rides and trips, and sent the logs and honest feedback that shaped it.
+
+What BlindExplorer does:
+
+- Tells you where you are as you move: streets, intersections, places you pass and areas, walking or in a vehicle.
+- Describes intersections, including where each street goes, with separate settings for walking and for a vehicle.
+- Lets you explore the map before you go, street by street.
+- Guides you turn by turn when walking or driving, fully offline, and on public transit with an internet connection.
+- Finds places and addresses, and keeps your favorites.
+- Works offline with free OpenStreetMap maps, downloaded one region at a time, in many countries.
+- Works with TalkBack and SandFly, speaks in its own voice, and has voice control.
+- Can offer a call to Aira or Be My Eyes when you arrive.
+- Is in English, Spanish, Arabic, Japanese, German and Turkish.
+- Is free and open source, with no ads, no account and no tracking.
+
 ## Version 0.16.14
 
 - In Map manager, a country with several maps now has a Download all button at the top of its list, such as Download all 6 maps for India. Thanks to Pranav.

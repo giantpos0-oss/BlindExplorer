@@ -1,8 +1,8 @@
 # BlindExplorer Kullanım Kılavuzu
 
-Sürüm 0.16.14
+Sürüm 1.0
 
-Aralık 2026
+Ocak 2027
 
 ## BlindExplorer Hakkında
 

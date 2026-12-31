@@ -1,8 +1,8 @@
 # BlindExplorer User Guide
 
-Version 0.16.14
+Version 1.0
 
-December 2026
+January 2027
 
 ## About BlindExplorer
 

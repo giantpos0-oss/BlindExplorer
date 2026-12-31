@@ -2,6 +2,23 @@
 
 0.15.0'dan önceki sürümler İngilizce sürüm notlarındadır, release-notes.md.
 
+## Version 1.0.0
+
+BlindExplorer 1.0, Google Play'deki ilk herkese açık sürümdür. Gerçek yürüyüşlerde, yolculuklarda ve gezilerde test eden, ona şekil veren günlükleri ve dürüst geri bildirimleri gönderen beta'daki herkese teşekkürler.
+
+BlindExplorer neler yapar:
+
+- Hareket ederken nerede olduğunuzu söyler: sokaklar, kavşaklar, geçtiğiniz yerler ve bölgeler, yürürken veya araçta.
+- Kavşakları, her sokağın nereye gittiği dahil anlatır; yürürken ve araçtayken ayrı ayarlarla.
+- Yola çıkmadan önce haritayı sokak sokak keşfetmenizi sağlar.
+- Yürürken veya araç kullanırken tamamen çevrimdışı, toplu taşımada ise internet bağlantısıyla adım adım yol tarifi verir.
+- Yerleri ve adresleri bulur, favorilerinizi saklar.
+- Bölge bölge indirilen ücretsiz OpenStreetMap haritalarıyla, birçok ülkede çevrimdışı çalışır.
+- TalkBack ve SandFly ile çalışır, kendi sesiyle konuşur ve sesli kontrolü vardır.
+- Vardığınızda Aira veya Be My Eyes'ı aramayı önerebilir.
+- İngilizce, İspanyolca, Arapça, Japonca, Almanca ve Türkçe olarak kullanılabilir.
+- Ücretsiz ve açık kaynaklıdır; reklam, hesap ve izleme yoktur.
+
 ## Version 0.16.14
 
 - Harita yöneticisinde, birkaç haritası olan bir ülkenin listesinin başında artık Tümünü indir düğmesi var, örneğin Hindistan için 6 haritanın tümünü indir. Pranav'a teşekkürler.

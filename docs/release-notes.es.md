@@ -2,6 +2,23 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 1.0.0
+
+BlindExplorer 1.0 es la primera versión pública en Google Play. Gracias a todas las personas de la beta que lo probaron en paseos, viajes y trayectos reales, y enviaron los registros y la opinión sincera que le dieron forma.
+
+Qué hace BlindExplorer:
+
+- Te dice dónde estás mientras te mueves: calles, intersecciones, lugares por los que pasas y zonas, a pie o en un vehículo.
+- Describe las intersecciones, incluido hacia dónde va cada calle, con ajustes separados para caminar y para un vehículo.
+- Te deja explorar el mapa antes de salir, calle por calle.
+- Te guía paso a paso a pie o en coche, totalmente sin conexión, y en transporte público con conexión a internet.
+- Encuentra lugares y direcciones, y guarda tus favoritos.
+- Funciona sin conexión con mapas libres de OpenStreetMap, descargados por regiones, en muchos países.
+- Funciona con TalkBack y SandFly, habla con su propia voz y tiene control por voz.
+- Puede ofrecer una llamada a Aira o Be My Eyes al llegar.
+- Está en inglés, español, árabe, japonés, alemán y turco.
+- Es gratis y de código abierto, sin anuncios, sin cuenta y sin rastreo.
+
 ## Version 0.16.14
 
 - En el Administrador de mapas, un país con varios mapas tiene ahora un botón Descargar todos arriba de su lista, como Descargar los 6 mapas de India. Gracias a Pranav.
