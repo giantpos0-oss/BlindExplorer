@@ -67,7 +67,7 @@ enum CrossMapRoutes: String, Choice {
         switch self {
         case .ASK: return tr("Ask each time")
         case .ONLINE: return tr("Online, most accurate")
-        case .OFFLINE: return tr("Offline, joined at the border")
+        case .OFFLINE: return tr("Offline, no internet needed")
         }
     }
 }

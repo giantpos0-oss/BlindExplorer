@@ -615,7 +615,7 @@
 "There's no offline map for where you are.": "لا توجد خريطة دون اتصال لمكانك.",
 "There's no offline map for where you are. Download one in Settings and help, under Map manager.": "لا توجد خريطة دون اتصال لمكانك. نزّل واحدة من الإعدادات والمساعدة، ضمن مدير الخرائط.",
 "There's no offline map here. Download one in Settings and help, under Map manager.": "لا توجد خريطة دون اتصال هنا. نزّل واحدة من الإعدادات والمساعدة، ضمن مدير الخرائط.",
-"This copy of BlindExplorer is updated by the Play Store.": "يتم تحديث هذه النسخة من BlindExplorer عبر متجر Play.",
+"This copy of BlindExplorer is updated by the Play Store.": "يتم تحديث هذه النسخة من BlindExplorer عبر App Store.",
 "This engine doesn't list its voices. Its default voice is used.": "هذا المحرك لا يعرض أصواته. يُستخدم صوته الافتراضي.",
 "This is BlindExplorer. Approaching Main Street and Oak Avenue, 100 feet.": "هذا BlindExplorer. تقترب من الشارع الرئيسي وجادة السنديان، 30 متراً.",
 "This is the voice you chose.": "هذا هو الصوت الذي اخترته.",
@@ -841,5 +841,11 @@
 "For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. With Ask each time, it offers both, if both are installed, and you choose then. Say call Aira or call Be My Eyes, or tap the Call button on the Explore tab, and BlindExplorer opens the app; start the call there. With the switch to open it automatically on, the app opens as soon as you arrive.": "في الأمتار الأخيرة حتى الباب، يمكن لشخص مبصر في مكالمة فيديو أن يساعدك. عندما ينتهي مسار مشي أو قيادة، يعرض BlindExplorer تطبيق Aira أو Be My Eyes، أيهما تختاره هنا، إذا كان مثبتاً. ومع اسأل في كل مرة، يعرض الاثنين إن كانا مثبتين، وتختار حينها. قل اتصل بـ Aira أو اتصل بـ Be My Eyes، أو اضغط زر الاتصال في علامة تبويب الاستكشاف، فيفتح BlindExplorer التطبيق؛ ابدأ المكالمة هناك. وعند تشغيل مفتاح الفتح التلقائي، يُفتح التطبيق بمجرد وصولك.",
 " For help with the last few feet, say call %1$s or call %2$s, or tap either Call button on the Explore tab.": " للمساعدة في الأمتار الأخيرة، قل اتصل بـ %1$s أو اتصل بـ %2$s، أو اضغط أياً من زري الاتصال في علامة تبويب الاستكشاف.",
 "Download all %1$s maps for %2$s, %3$s": "تنزيل كل خرائط %2$s، وعددها %1$s، %3$s",
-"Downloading %1$s maps for %2$s. You can keep using BlindExplorer.": "جارٍ تنزيل %1$s خرائط لـ %2$s. يمكنك متابعة استخدام BlindExplorer."
+"Downloading %1$s maps for %2$s. You can keep using BlindExplorer.": "جارٍ تنزيل %1$s خرائط لـ %2$s. يمكنك متابعة استخدام BlindExplorer.",
+  "Save your favorites, settings, and map reports and fixes in one file, kept wherever you choose: on your phone, in iCloud Drive or another app. Restore it on this phone or a new one.": "احفظ المفضلة والإعدادات وبلاغات الخريطة وتصحيحاتها في ملف واحد، في المكان الذي تختاره: على هاتفك، أو في iCloud Drive أو تطبيق آخر. استعده على هذا الهاتف أو على هاتف جديد.",
+  "This copy of BlindExplorer is updated by the App Store.": "يتم تحديث هذه النسخة من BlindExplorer عبر App Store.",
+  "Uses the speech recognition built into your phone, on the phone.": "يستخدم التعرف على الكلام المدمج في هاتفك، على الهاتف نفسه.",
+  "Radio button": "زر اختيار",
+  "speech recognition isn't available on this phone": "التعرف على الكلام غير متاح على هذا الهاتف",
+  "With Ray-Ban Meta, Oakley Meta or Meta Ray-Ban Display glasses: BlindExplorer's voice already plays through your glasses like any Bluetooth headset, and voice control can listen through their microphone: in Voice control, set Microphone to A headset's, when one is connected.": "مع نظارات Ray-Ban Meta أو Oakley Meta أو Meta Ray-Ban Display: صوت BlindExplorer يعمل بالفعل عبر نظارتك مثل أي سماعة بلوتوث، ويمكن للتحكم الصوتي أن يستمع عبر الميكروفون الخاص بها: في التحكم الصوتي، اضبط الميكروفون على ميكروفون السماعة، عند توصيل واحدة."
 }

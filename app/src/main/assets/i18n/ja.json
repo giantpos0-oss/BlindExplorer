@@ -516,7 +516,7 @@
 "Save name": "名前を保存",
 "Save this spot as a favorite": "この場所をお気に入りとして保存",
 "Save this spot to Favorites": "この場所をお気に入りに保存",
-"Save your favorites, settings, and map reports and fixes in one file, kept wherever you choose: on your phone, in Google Drive or another app. Restore it on this phone or a new one.": "お気に入り、設定、地図の報告と修正を1つのファイルに保存し、スマートフォン本体、Googleドライブ、他のアプリなど好きな場所に置けます。このスマートフォンでも新しいスマートフォンでも復元できます。",
+"Save your favorites, settings, and map reports and fixes in one file, kept wherever you choose: on your phone, in Google Drive or another app. Restore it on this phone or a new one.": "お気に入り、設定、地図の報告と修正を1つのファイルに保存し、スマートフォン本体、iCloud Drive、他のアプリなど好きな場所に置けます。このスマートフォンでも新しいスマートフォンでも復元できます。",
 "Saved %1$s to Favorites.": "%1$sをお気に入りに保存しました。",
 "Saved %1$s to favorites.": "%1$sをお気に入りに保存しました。",
 "Saved %1$s to favorites. You can rename it on the Favorites tab.": "%1$sをお気に入りに保存しました。お気に入りタブで名前を変更できます。",
@@ -615,7 +615,7 @@
 "There's no offline map for where you are.": "現在地のオフライン地図がありません。",
 "There's no offline map for where you are. Download one in Settings and help, under Map manager.": "現在地のオフライン地図がありません。設定とヘルプのマップマネージャーからダウンロードしてください。",
 "There's no offline map here. Download one in Settings and help, under Map manager.": "ここにはオフライン地図がありません。設定とヘルプのマップマネージャーからダウンロードしてください。",
-"This copy of BlindExplorer is updated by the Play Store.": "このBlindExplorerはPlayストアから更新されます。",
+"This copy of BlindExplorer is updated by the Play Store.": "このBlindExplorerはApp Storeから更新されます。",
 "This engine doesn't list its voices. Its default voice is used.": "このエンジンは音声の一覧を出しません。既定の音声を使います。",
 "This is BlindExplorer. Approaching Main Street and Oak Avenue, 100 feet.": "BlindExplorerです。中央通りと樫通りの交差点に近づいています、30メートル。",
 "This is the voice you chose.": "これが選んだ声です。",
@@ -841,5 +841,11 @@
 "For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. With Ask each time, it offers both, if both are installed, and you choose then. Say call Aira or call Be My Eyes, or tap the Call button on the Explore tab, and BlindExplorer opens the app; start the call there. With the switch to open it automatically on, the app opens as soon as you arrive.": "ドアまでの最後の数メートルは、ビデオ通話で目の見える人が手伝ってくれます。徒歩や車のルートが終わると、BlindExplorerはここで選んだAiraかBe My Eyesを、インストールされていれば提案します。「毎回確認する」では、両方インストールされていれば両方を提案し、そのときに選べます。「Airaに電話」や「Be My Eyesに電話」と言うか、探索タブの電話ボタンをタップすると、BlindExplorerがアプリを開きます。通話はそのアプリで始めてください。自動的に開くスイッチをオンにすると、到着するとすぐにアプリが開きます。",
 " For help with the last few feet, say call %1$s or call %2$s, or tap either Call button on the Explore tab.": " 最後の数メートルの手助けには、「%1$sに電話」か「%2$sに電話」と言うか、探索タブのどちらかの電話ボタンをタップしてください。",
 "Download all %1$s maps for %2$s, %3$s": "%2$sの地図%1$s件をすべてダウンロード、%3$s",
-"Downloading %1$s maps for %2$s. You can keep using BlindExplorer.": "%2$sの地図%1$s件をダウンロードしています。BlindExplorerはそのまま使えます。"
+"Downloading %1$s maps for %2$s. You can keep using BlindExplorer.": "%2$sの地図%1$s件をダウンロードしています。BlindExplorerはそのまま使えます。",
+  "Save your favorites, settings, and map reports and fixes in one file, kept wherever you choose: on your phone, in iCloud Drive or another app. Restore it on this phone or a new one.": "お気に入り、設定、地図の報告と修正を1つのファイルに保存し、スマートフォン本体、iCloud Drive、他のアプリなど好きな場所に置けます。このスマートフォンでも新しいスマートフォンでも復元できます。",
+  "This copy of BlindExplorer is updated by the App Store.": "このBlindExplorerはApp Storeから更新されます。",
+  "Uses the speech recognition built into your phone, on the phone.": "スマートフォンに内蔵された音声認識を端末上で使います。",
+  "Radio button": "ラジオボタン",
+  "speech recognition isn't available on this phone": "この電話では音声認識を使えません",
+  "With Ray-Ban Meta, Oakley Meta or Meta Ray-Ban Display glasses: BlindExplorer's voice already plays through your glasses like any Bluetooth headset, and voice control can listen through their microphone: in Voice control, set Microphone to A headset's, when one is connected.": "Ray-Ban Meta、Oakley Meta、Meta Ray-Ban Display のメガネでは、BlindExplorer の音声はほかの Bluetooth ヘッドセットと同じようにメガネから聞こえます。音声操作もメガネのマイクで聞き取れます。音声操作で、マイクを「ヘッドセットが接続されているときはそのマイク」にしてください。"
 }
