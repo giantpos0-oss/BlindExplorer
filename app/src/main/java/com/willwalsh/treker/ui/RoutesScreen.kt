@@ -41,7 +41,7 @@ import com.willwalsh.treker.data.Place
 import kotlinx.coroutines.launch
 
 /** Search results stay while you move between tabs. */
-private object RouteSearch {
+object RouteSearch {
     val results = mutableStateOf<List<Place>>(emptyList())
     val note = mutableStateOf("")
 }
@@ -64,14 +64,19 @@ fun RoutesScreen() {
         RouteSearch.note.value = tr("Searching.")
         scope.launch {
             val here = app.location.fix.value?.pos
+            val favs = app.favorites.items.filter { it.name.contains(q, ignoreCase = true) }
             val r = try {
-                FindAnywhere.search(q, here) { RouteSearch.note.value = tr("Nothing on your maps. Looking it up online.") }
+                // A favorite matches: no need to look online as well.
+                if (favs.isNotEmpty()) FindAnywhere.Result(runCatching { com.willwalsh.treker.data.Offline.search(q, here) }.getOrDefault(emptyList()), null)
+                else FindAnywhere.search(q, here) { RouteSearch.note.value = tr("Nothing on your maps. Looking it up online.") }
             } catch (e: Exception) {
                 RouteSearch.note.value = e.message ?: tr("Search didn't work."); searching = false
                 app.speaker.say(RouteSearch.note.value, true); return@launch
             }
-            val list = r.places
-            val note = r.note
+            // Your favorites come first: searching Home finds the Home you saved.
+            val mine = favs
+            val list = mine + r.places.filter { p -> mine.none { it.name == p.name && com.willwalsh.treker.data.Geo.distance(it.pos, p.pos) < 20 } }
+            val note = if (mine.isNotEmpty() && r.places.isEmpty()) null else r.note
             RouteSearch.results.value = list
             RouteSearch.note.value = note ?: if (list.isEmpty()) tr("Nothing found for %1\$s.", q) else tr("%1\$s results.", list.size)
             searching = false

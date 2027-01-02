@@ -2,6 +2,16 @@
 
 0.15.0'dan önceki sürümler İngilizce sürüm notlarındadır, release-notes.md.
 
+## Version 0.16.15
+
+- Rota rehberliğinin kendi sesi ve ses düzeyi olabilir: Konuşma sayfasında Rota rehberliği sesi ve Rota rehberliği ses düzeyi. Tarifler artık her zaman önce gelir. Canlı keşif hiçbir tarifi kesmez. Ravi'ye teşekkürler.
+- Toplu taşıma artık bölgende yolculuk olmadığında bunu açıkça söylüyor; önceden "ulaşım hizmeti yanıt vermedi" diyordu. İsteği önce daha basit bir şekilde de deniyor. Ravi'ye teşekkürler.
+- Başka harita uygulamalarından yer ekleyebilirsin. Google Maps, Apple Maps, OsmAnd veya Organic Maps'te Paylaş'ı, sonra BlindExplorer'ı seç. Yer, adıyla Favorilere ekle'de açılır. Sebahittin'e teşekkürler.
+- Nereye sekmesinde arama önce favorilerini listeler; böylece Ev, kaydettiğin Ev'i bulur.
+- Mesafeler artık bulunduğun yerde nasıl söyleniyorsa öyle başlar: Amerika Birleşik Devletleri ve Birleşik Krallık dışında metre ve kilometre. Pranav'a teşekkürler.
+- Harita sorunu bildir'i açmak için sesli kontrole report a problem de. Ravi'ye teşekkürler.
+- Play Store sürümünde, Ayarlar ve yardım sekmesinin üst kısmında Play Store'da güncellemeleri denetle düğmesi var.
+
 ## Version 0.16.14
 
 - Harita yöneticisinde, birkaç haritası olan bir ülkenin listesinin başında artık Tümünü indir düğmesi var, örneğin Hindistan için 6 haritanın tümünü indir. Pranav'a teşekkürler.

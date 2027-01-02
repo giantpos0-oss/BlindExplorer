@@ -3,6 +3,7 @@ package com.willwalsh.treker
 import com.willwalsh.treker.tr
 
 import android.Manifest
+import kotlinx.coroutines.launch
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -70,6 +71,7 @@ class MainActivity : ComponentActivity() {
         if (!hasLocation.value) requestPermissions()
         openUpdatesIfAsked(intent)
         com.willwalsh.treker.glasses.MetaGlasses.onIntent(intent)
+        openSharedPlace(intent)
         setContent {
             TrekerTheme {
                 CompositionLocalProvider(LocalSettings provides app.settings) {
@@ -85,9 +87,47 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         openUpdatesIfAsked(intent)
         com.willwalsh.treker.glasses.MetaGlasses.onIntent(intent)
+        openSharedPlace(intent)
     }
 
     /** The update notification was tapped: show Settings, Updates, with what's new. */
+    /** A place shared from another map app, or a geo: link opened: saved to favorites once you name it. */
+    private fun openSharedPlace(intent: android.content.Intent?) {
+        intent ?: return
+        val text = when (intent.action) {
+            android.content.Intent.ACTION_SEND -> intent.getStringExtra(android.content.Intent.EXTRA_TEXT)
+            android.content.Intent.ACTION_VIEW -> intent.dataString?.takeIf { it.startsWith("geo:") || it.startsWith("http") }
+            else -> null
+        } ?: return
+        val subject = intent.getStringExtra(android.content.Intent.EXTRA_SUBJECT)
+        intent.action = null
+        val app = application as TrekerApp
+        app.speaker.say(tr("Reading the shared place."), true)
+        app.scope.launch {
+            val found = com.willwalsh.treker.data.SharedPlace.read(text, subject)
+            when {
+                found == null -> app.speaker.say(tr("There's no place in what was shared. Share a place from a map app, or a message with its link."), true)
+                found.pos != null -> {
+                    val name = found.name?.takeIf { it.isNotBlank() } ?: tr("Shared place")
+                    com.willwalsh.treker.ui.AppNav.tab.value = com.willwalsh.treker.ui.Tab.FAVORITES
+                    com.willwalsh.treker.ui.AppNav.favoriteName.value = com.willwalsh.treker.ui.FavoriteNaming(
+                        com.willwalsh.treker.data.Place(name, found.pos, found.address, tr("Shared place")), adding = true)
+                    app.speaker.say(tr("Adding %1\$s to favorites. Check the name, then Save.", name), true)
+                }
+                else -> {
+                    // No position in the link: look the name up, as on the Where to tab.
+                    val q = listOf(found.name, found.address).filterNotNull().filter { it.isNotBlank() }.joinToString(", ")
+                    com.willwalsh.treker.ui.AppNav.tab.value = com.willwalsh.treker.ui.Tab.ROUTES
+                    com.willwalsh.treker.ui.RouteSearch.note.value = tr("Searching.")
+                    val r = runCatching { com.willwalsh.treker.ui.FindAnywhere.search(q, app.location.fix.value?.pos) }.getOrNull()
+                    com.willwalsh.treker.ui.RouteSearch.results.value = r?.places.orEmpty()
+                    com.willwalsh.treker.ui.RouteSearch.note.value = r?.note ?: if (r?.places.isNullOrEmpty()) tr("Nothing found for %1\$s.", q) else tr("%1\$s results.", r!!.places.size)
+                    app.speaker.say(tr("The shared link has no position I can read, so I searched for %1\$s. %2\$s", q, com.willwalsh.treker.ui.RouteSearch.note.value), true)
+                }
+            }
+        }
+    }
+
     private fun openUpdatesIfAsked(intent: android.content.Intent?) {
         // The map update notification: show Map manager.
         if (intent?.getBooleanExtra(com.willwalsh.treker.data.MapUpdates.EXTRA_OPEN_MAPS, false) == true) {

@@ -1,8 +1,8 @@
 # BlindExplorer User Guide
 
-Version 0.16.14
+Version 0.16.15
 
-December 2026
+January 2027
 
 ## About BlindExplorer
 
@@ -394,6 +394,8 @@ The results are listed nearest first. Each result says how far away it is. When 
 
 The Clear text button is right next to the field. It empties the field and the results, and puts you back in the field.
 
+Your favorites come first. If a favorite's name has the words you typed, such as Home, it is listed at the top, and BlindExplorer does not look online.
+
 ### 5.2 Search Tips
 
 - Search looks in every map you have downloaded. A place over the state line turns up too.
@@ -667,6 +669,16 @@ You can add a favorite in these ways:
 
 Each way, except voice control, asks you to name the favorite first. See section 9.2. Voice control saves right away, with the name you said or the suggested name.
 
+To add a place from another map app:
+
+- In the other app, such as Google Maps, Apple Maps, OsmAnd or Organic Maps, open the place and choose Share.
+- Choose BlindExplorer.
+- The Add to favorites box opens with the place's name. Check the name, then choose Save.
+
+This also works with a message that has a map link or coordinates in it.
+
+Note: A short link, such as one from Google Maps, is opened online once to find where it leads. If a link has no position, BlindExplorer searches for the name on the Where to tab instead.
+
 ### 9.2 Naming and Renaming a Favorite
 
 When you add a favorite, the Add to favorites box opens. When you rename one, the Rename favorite box opens. Both work the same way:
@@ -762,6 +774,7 @@ Tip: If you speak slowly or need time to think, set Pause before I stop listenin
 - Speech: Speak faster. Speech rate 3. Louder. Audio ducking strong. Voice boost high.
 - Settings: Use clock face directions. Use meters. Avoid highways. Shortest route. Where am I brief. Arrival distance close. Vibration off.
 - The app: Go to settings. Check for updates. Update maps. What can I say, for the full list.
+- Problems: Report a problem. This opens Report a map problem on the screen.
 
 ### 10.5 Talking Over BlindExplorer
 
@@ -846,6 +859,11 @@ These settings are for BlindExplorer's own voice. It is separate from your scree
 - Audio ducking. Off, Light, Medium or Strong. It is Off at first. When it is on, music and other sounds are turned down while BlindExplorer speaks. It never changes your phone's volume settings.
 - Voice boost. Off, Light, Medium or Strong. It is Medium at first. It makes BlindExplorer louder than your media volume alone would. If BlindExplorer is still too quiet, check your media volume.
 
+- Route guidance voice. A different voice for turn-by-turn directions, so you can tell them from everything else. It is Same as the voice above at first.
+- Route guidance volume. The volume of directions, apart from Volume.
+
+Directions always come first. Live exploration never cuts one off. If directions are still waiting to be said, a live exploration announcement is left out instead of piling up.
+
 ### 12.3 Braille Display
 
 Braille display is on the Speech page. Its choices are Off, On, with BlindExplorer's voice, and On, screen reader only. It is Off at first.
@@ -911,6 +929,8 @@ Directions are given from the way you are walking. When you stop, they come from
 
 Ahead means within about 15 degrees of straight ahead. Slightly to the left or right means up to about 60 degrees. To the left or right means up to about 120 degrees. Behind you means beyond that.
 
+At first, distances follow the country you are in. They are in feet and miles in the United States, meters and miles in the United Kingdom, and meters and kilometers everywhere else. Once you choose Distances, your choice stays.
+
 ### 12.8 Shake and What's Around Wand
 
 - Shake the phone for Where am I. On or off.
@@ -957,6 +977,8 @@ If you installed BlindExplorer from its GitHub page, the Updates page keeps it u
 Note: The first time you update this way, Android asks you to allow BlindExplorer to install apps. Turn on Allow from this source, come back, and choose Download and install update again.
 
 Your maps, favorites and settings stay the same when you update.
+
+Tip: To check for an update yourself in the Play Store version, choose Check for updates in the Play Store, near the top of the Settings and help tab.
 
 ### 12.12 Help
 
@@ -1090,6 +1112,11 @@ Voice control does not hear you:
 
 - Check that no other app, such as a phone call, is using the microphone.
 - Check which microphone it is using, on the Voice control page.
+
+"Public transit trips aren't available here yet":
+
+- Transitous, the free service for public transit trips, does not have bus and train timetables everywhere yet.
+- Choose Start in pedestrian mode or Start in motorized mode instead.
 
 ## 16 Safety Precautions
 

@@ -115,6 +115,16 @@ class CommandRunner(private val app: TrekerApp) {
             is Command.OpenTab -> openTab(cmd.tab)
             is Command.Navigate -> navigate(cmd)
             is Command.CallHelp -> callHelp(cmd.which)
+            Command.Report -> {
+                val here = app.location.fix.value?.pos
+                if (here == null) say(tr("No GPS position yet."))
+                else {
+                    val g = app.guidance
+                    AppNav.report.value = if (g.active.value) com.willwalsh.treker.ui.ReportRequest(here, heard = g.current.value, problem = com.willwalsh.treker.data.Problem.ROUTE)
+                        else com.willwalsh.treker.ui.ReportRequest(here, heard = app.explorer.history.firstOrNull())
+                    say(tr("Report a map problem is open on the screen. Choose what's wrong, then Send report."))
+                }
+            }
             is Command.FindDoor -> findDoor(cmd.target)
             is Command.Other -> other(cmd.text)
         }

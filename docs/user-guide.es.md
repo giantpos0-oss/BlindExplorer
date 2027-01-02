@@ -1,8 +1,8 @@
 # Guía del usuario de BlindExplorer
 
-Versión 0.16.14
+Versión 0.16.15
 
-Diciembre de 2026
+Enero de 2027
 
 ## Acerca de BlindExplorer
 
@@ -394,6 +394,8 @@ Los resultados aparecen empezando por el más cercano. Cada resultado dice a qu�
 
 El botón Borrar texto está justo al lado del campo. Vacía el campo y los resultados, y te devuelve al campo.
 
+Tus favoritos van primero. Si el nombre de un favorito contiene las palabras que escribiste, como Casa, aparece arriba del todo, y BlindExplorer no busca en internet.
+
 ### 5.2 Consejos de búsqueda
 
 - La búsqueda mira en todos los mapas que has descargado. También aparece un lugar al otro lado de la frontera de un estado.
@@ -667,6 +669,16 @@ Puedes añadir un favorito de estas formas:
 
 Todas las formas, salvo el control por voz, te piden primero un nombre para el favorito. Consulta la sección 9.2. El control por voz lo guarda enseguida, con el nombre que dijiste o el nombre sugerido.
 
+Para añadir un lugar desde otra app de mapas:
+
+- En la otra app, como Google Maps, Apple Maps, OsmAnd u Organic Maps, abre el lugar y elige Compartir.
+- Elige BlindExplorer.
+- Se abre el cuadro Añadir a favoritos con el nombre del lugar. Revisa el nombre y elige Guardar.
+
+También funciona con un mensaje que tenga un enlace de mapa o coordenadas.
+
+Nota: Un enlace corto, como los de Google Maps, se abre una vez en internet para ver adónde lleva. Si un enlace no tiene posición, BlindExplorer busca el nombre en la pestaña A dónde.
+
 ### 9.2 Poner y cambiar el nombre de un favorito
 
 Al añadir un favorito, se abre el cuadro Añadir a favoritos. Al cambiarle el nombre, se abre el cuadro Cambiar nombre del favorito. Los dos funcionan igual:
@@ -764,6 +776,7 @@ Los comandos se dicen en inglés:
 - Voz: Speak faster. Speech rate 3. Louder. Audio ducking strong. Voice boost high.
 - Ajustes: Use clock face directions. Use meters. Avoid highways. Shortest route. Where am I brief. Arrival distance close. Vibration off.
 - La app: Go to settings. Check for updates. Update maps. What can I say, para la lista completa.
+- Problemas: Report a problem. Abre Informar de un problema del mapa en la pantalla.
 
 ### 10.5 Hablar mientras BlindExplorer habla
 
@@ -848,6 +861,11 @@ Estos ajustes son para la propia voz de BlindExplorer. Es distinta de la voz de 
 - Atenuación de audio. Desactivado, Suave, Medio o Fuerte. Al principio está Desactivado. Cuando está activada, la música y otros sonidos bajan mientras habla BlindExplorer. Nunca cambia los ajustes de volumen del teléfono.
 - Refuerzo de voz. Desactivado, Suave, Medio o Fuerte. Al principio está en Medio. Hace que BlindExplorer suene más alto de lo que haría solo con el volumen multimedia. Si BlindExplorer sigue sonando bajo, revisa el volumen multimedia.
 
+- Voz de la guía de ruta. Otra voz para las indicaciones paso a paso, para distinguirlas del resto. Al principio es La misma que la voz de arriba.
+- Volumen de la guía de ruta. El volumen de las indicaciones, aparte de Volumen.
+
+Las indicaciones siempre van primero. La exploración en vivo nunca corta una. Si aún quedan indicaciones por decir, se omite el anuncio de la exploración en vivo en lugar de acumularse.
+
 ### 12.3 Línea braille
 
 Línea braille está en la página Voz. Sus opciones son Desactivado, Activado, con la voz de BlindExplorer, y Activado, solo el lector de pantalla. Al principio está Desactivado.
@@ -913,6 +931,8 @@ Las direcciones se dan según hacia dónde caminas. Cuando te paras, se toman de
 
 Delante significa a menos de unos 15 grados de recto. Un poco a la izquierda o a la derecha significa hasta unos 60 grados. A la izquierda o a la derecha significa hasta unos 120 grados. Detrás de ti significa más que eso.
 
+Al principio, las distancias siguen el país en el que estás. Son en pies y millas en Estados Unidos, en metros y millas en el Reino Unido, y en metros y kilómetros en el resto. Cuando eliges Distancias, tu elección se mantiene.
+
 ### 12.8 Agitar y varita Qué hay alrededor
 
 - Agitar el teléfono para Dónde estoy. Activado o desactivado.
@@ -959,6 +979,8 @@ Si instalaste BlindExplorer desde su página de GitHub, la página Actualizacion
 Nota: La primera vez que actualizas así, Android te pide que permitas a BlindExplorer instalar apps. Activa Permitir de esta fuente, vuelve y elige otra vez Descargar e instalar la actualización.
 
 Tus mapas, favoritos y ajustes no cambian al actualizar.
+
+Consejo: Para buscar tú mismo una actualización en la versión de Play Store, elige Buscar actualizaciones en Play Store, cerca del principio de la pestaña Ajustes y ayuda.
 
 ### 12.12 Ayuda
 
@@ -1092,6 +1114,11 @@ El control por voz no te oye:
 
 - Comprueba que ninguna otra app, como una llamada, esté usando el micrófono.
 - Comprueba qué micrófono está usando, en la página Control por voz.
+
+"Los viajes en transporte público aún no están disponibles aquí":
+
+- Transitous, el servicio gratuito de viajes en transporte público, todavía no tiene horarios de autobús y tren en todas partes.
+- Elige en su lugar Empezar en modo a pie o Empezar en modo en vehículo.
 
 ## 16 Precauciones de seguridad
 

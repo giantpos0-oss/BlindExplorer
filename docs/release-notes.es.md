@@ -2,6 +2,16 @@
 
 Las versiones anteriores a la 0.12.21 están en las notas de la versión en inglés, release-notes.md.
 
+## Version 0.16.15
+
+- La guía de ruta puede tener su propia voz y volumen: Voz de la guía de ruta y Volumen de la guía de ruta, en la página Voz. Además, las indicaciones ahora siempre van primero. La exploración en vivo nunca corta una. Gracias a Ravi.
+- El transporte público ahora dice claramente cuando no hay viajes en tu zona, en lugar de "el servicio de transporte no respondió". También prueba antes la consulta de una forma más sencilla. Gracias a Ravi.
+- Puedes añadir lugares desde otras apps de mapas. En Google Maps, Apple Maps, OsmAnd u Organic Maps, elige Compartir y luego BlindExplorer. El lugar se abre en Añadir a favoritos con su nombre. Gracias a Sebahittin.
+- Al buscar en la pestaña A dónde, tus favoritos aparecen primero, así que Casa encuentra la Casa que guardaste.
+- Las distancias ahora empiezan como se dan donde estás: metros y kilómetros fuera de Estados Unidos y el Reino Unido. Gracias a Pranav.
+- Di report a problem al control por voz para abrir Informar de un problema del mapa. Gracias a Ravi.
+- La versión de Play Store tiene un botón Buscar actualizaciones en Play Store cerca del principio de la pestaña Ajustes y ayuda.
+
 ## Version 0.16.14
 
 - En el Administrador de mapas, un país con varios mapas tiene ahora un botón Descargar todos arriba de su lista, como Descargar los 6 mapas de India. Gracias a Pranav.

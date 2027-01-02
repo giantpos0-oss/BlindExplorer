@@ -1,5 +1,15 @@
 # BlindExplorer release notes
 
+## Version 0.16.15
+
+- Route guidance can have its own voice and volume: Route guidance voice and Route guidance volume, on the Speech page. Directions also always come first now. Live exploration never cuts one off. Thanks to Ravi.
+- Public transit now says plainly when trips aren't available in your area, instead of "the transit service didn't answer". It also tries the request a simpler way first. Thanks to Ravi.
+- You can add places from other map apps. In Google Maps, Apple Maps, OsmAnd or Organic Maps, choose Share, then BlindExplorer. The place opens in Add to favorites with its name. Thanks to Sebahittin.
+- Searching on the Where to tab lists your favorites first, so Home finds the Home you saved.
+- Distances now start out the way they're given where you are: meters and kilometers outside the United States and the United Kingdom. Thanks to Pranav.
+- Say report a problem to voice control to open Report a map problem. Thanks to Ravi.
+- The Play Store version has a Check for updates in the Play Store button near the top of the Settings and help tab.
+
 ## Version 0.16.14
 
 - In Map manager, a country with several maps now has a Download all button at the top of its list, such as Download all 6 maps for India. Thanks to Pranav.

@@ -21,6 +21,8 @@ sealed class Command {
     object NearestIntersection : Command()
     object CheckUpdates : Command()
     object UpdateMaps : Command()
+    /** Opens Report a map problem, for a problem here or on the route. */
+    object Report : Command()
     object Faster : Command()
     object Slower : Command()
     object Louder : Command()
@@ -220,6 +222,7 @@ object CommandParser {
             return Command.Sleep
         if (has("(turn off|stop|disable|switch off) voice control", "stop listening")) return Command.VoiceOff
         if (whole("help", "what can i say", "what can you do", "commands", "list commands", "voice commands")) return Command.Help
+        if (has("report (a |the |this |that )?(map |route |street |place )?(problem|error|mistake|issue|bug)", "(send|make|file) (a )?(map )?report", "this (map|street|route) is wrong")) return Command.Report
 
         // Aira and Be My Eyes. Speech recognition often hears Aira as Ira, Ayra or Aria.
         val aira = "aira|ira|ayra|aria|air a|ayira"

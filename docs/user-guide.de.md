@@ -1,8 +1,8 @@
 # BlindExplorer Bedienungsanleitung
 
-Version 0.16.14
+Version 0.16.15
 
-Dezember 2026
+Januar 2027
 
 ## Über BlindExplorer
 
@@ -394,6 +394,8 @@ Die Ergebnisse stehen nach Entfernung da, die nächsten zuerst. Jedes Ergebnis s
 
 Die Taste Text löschen ist direkt neben dem Feld. Sie leert das Feld und die Ergebnisse und setzt dich zurück ins Feld.
 
+Deine Favoriten kommen zuerst. Wenn der Name eines Favoriten die Wörter enthält, die du eingegeben hast, etwa Zuhause, steht er ganz oben, und BlindExplorer sucht nicht im Internet.
+
 ### 5.2 Suchtipps
 
 - Die Suche schaut in allen Karten, die du heruntergeladen hast. Auch ein Ort hinter der Landesgrenze wird gefunden.
@@ -667,6 +669,16 @@ Du kannst einen Favoriten so hinzufügen:
 
 Jeder Weg außer der Sprachsteuerung fragt zuerst nach dem Namen des Favoriten. Siehe Abschnitt 9.2. Die Sprachsteuerung speichert sofort, mit dem gesagten oder dem vorgeschlagenen Namen.
 
+So fügst du einen Ort aus einer anderen Karten-App hinzu:
+
+- Öffne den Ort in der anderen App, etwa Google Maps, Apple Maps, OsmAnd oder Organic Maps, und wähl Teilen.
+- Wähl BlindExplorer.
+- Das Fenster Zu Favoriten hinzufügen öffnet sich mit dem Namen des Orts. Prüf den Namen und wähl dann Speichern.
+
+Das geht auch mit einer Nachricht, die einen Kartenlink oder Koordinaten enthält.
+
+Hinweis: Ein kurzer Link, etwa von Google Maps, wird einmal im Internet geöffnet, um zu sehen, wohin er führt. Hat ein Link keine Position, sucht BlindExplorer stattdessen auf dem Tab Wohin nach dem Namen.
+
 ### 9.2 Einen Favoriten benennen und umbenennen
 
 Wenn du einen Favoriten hinzufügst, öffnet sich das Fenster Zu Favoriten hinzufügen. Wenn du einen umbenennst, öffnet sich das Fenster Favorit umbenennen. Beide funktionieren gleich:
@@ -764,6 +776,7 @@ Die Befehle sagst du auf Englisch:
 - Sprachausgabe: Speak faster. Speech rate 3. Louder. Audio ducking strong. Voice boost high.
 - Einstellungen: Use clock face directions. Use meters. Avoid highways. Shortest route. Where am I brief. Arrival distance close. Vibration off.
 - Die App: Go to settings. Check for updates. Update maps. What can I say, für die ganze Liste.
+- Probleme: Report a problem. Das öffnet Ein Kartenproblem melden auf dem Bildschirm.
 
 ### 10.5 Dazwischensprechen
 
@@ -848,6 +861,11 @@ Diese Einstellungen gelten für die eigene Stimme von BlindExplorer. Sie ist una
 - Audio-Absenkung. Aus, Leicht, Mittel oder Stark. Am Anfang Aus. Wenn sie an ist, werden Musik und andere Töne leiser, während BlindExplorer spricht. Sie ändert nie die Lautstärkeeinstellungen deines Telefons.
 - Stimmverstärkung. Aus, Leicht, Mittel oder Stark. Am Anfang Mittel. Sie macht BlindExplorer lauter, als die Medienlautstärke allein es würde. Wenn BlindExplorer trotzdem zu leise ist, prüfe deine Medienlautstärke.
 
+- Stimme für die Routenführung. Eine andere Stimme für die Abbiegehinweise, damit du sie von allem anderen unterscheidest. Am Anfang ist es Dieselbe wie die Stimme oben.
+- Lautstärke der Routenführung. Die Lautstärke der Hinweise, getrennt von Lautstärke.
+
+Hinweise haben immer Vorrang. Die Live-Erkundung unterbricht nie einen. Stehen noch Hinweise aus, wird eine Ansage der Live-Erkundung weggelassen, statt sich aufzustauen.
+
 ### 12.3 Braillezeile
 
 Braillezeile ist auf der Seite Sprachausgabe. Die Möglichkeiten sind Aus, An, mit BlindExplorers Stimme, und An, nur Screenreader. Am Anfang ist sie Aus.
@@ -913,6 +931,8 @@ Richtungen gehen davon aus, wohin du gehst. Wenn du stehen bleibst, kommen sie d
 
 Vorne bedeutet bis etwa 15 Grad von geradeaus. Leicht links oder rechts bedeutet bis etwa 60 Grad. Links oder rechts bedeutet bis etwa 120 Grad. Hinter dir bedeutet mehr als das.
 
+Am Anfang richten sich die Entfernungen nach dem Land, in dem du bist: Fuß und Meilen in den USA, Meter und Meilen im Vereinigten Königreich, sonst Meter und Kilometer. Sobald du Entfernungen auswählst, bleibt deine Wahl.
+
 ### 12.8 Schütteln und Umgebungsstab
 
 - Telefon schütteln für Wo bin ich. An oder aus.
@@ -959,6 +979,8 @@ Wenn du BlindExplorer von seiner GitHub-Seite installiert hast, hält die Seite 
 Hinweis: Beim ersten Update auf diesem Weg fragt Android, ob BlindExplorer Apps installieren darf. Schalte Aus dieser Quelle zulassen ein, komm zurück und wähle noch einmal Update herunterladen und installieren.
 
 Deine Karten, Favoriten und Einstellungen bleiben beim Update erhalten.
+
+Tipp: Um in der Play-Store-Version selbst nach einem Update zu suchen, wähl Im Play Store nach Updates suchen, oben auf dem Tab Einstellungen und Hilfe.
 
 ### 12.12 Hilfe
 
@@ -1092,6 +1114,11 @@ Die Sprachsteuerung hört dich nicht:
 
 - Prüfe, ob keine andere App, etwa ein Anruf, das Mikrofon benutzt.
 - Prüfe auf der Seite Sprachsteuerung, welches Mikrofon sie nutzt.
+
+„Fahrten mit öffentlichen Verkehrsmitteln gibt es hier noch nicht“:
+
+- Transitous, der kostenlose Dienst für Fahrten mit öffentlichen Verkehrsmitteln, hat noch nicht überall Bus- und Bahnfahrpläne.
+- Wähl stattdessen Im Modus zu Fuß starten oder Im Modus motorisiert starten.
 
 ## 16 Sicherheitshinweise
 

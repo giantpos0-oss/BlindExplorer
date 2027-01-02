@@ -841,5 +841,19 @@
 "For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. With Ask each time, it offers both, if both are installed, and you choose then. Say call Aira or call Be My Eyes, or tap the Call button on the Explore tab, and BlindExplorer opens the app; start the call there. With the switch to open it automatically on, the app opens as soon as you arrive.": "في الأمتار الأخيرة حتى الباب، يمكن لشخص مبصر في مكالمة فيديو أن يساعدك. عندما ينتهي مسار مشي أو قيادة، يعرض BlindExplorer تطبيق Aira أو Be My Eyes، أيهما تختاره هنا، إذا كان مثبتاً. ومع اسأل في كل مرة، يعرض الاثنين إن كانا مثبتين، وتختار حينها. قل اتصل بـ Aira أو اتصل بـ Be My Eyes، أو اضغط زر الاتصال في علامة تبويب الاستكشاف، فيفتح BlindExplorer التطبيق؛ ابدأ المكالمة هناك. وعند تشغيل مفتاح الفتح التلقائي، يُفتح التطبيق بمجرد وصولك.",
 " For help with the last few feet, say call %1$s or call %2$s, or tap either Call button on the Explore tab.": " للمساعدة في الأمتار الأخيرة، قل اتصل بـ %1$s أو اتصل بـ %2$s، أو اضغط أياً من زري الاتصال في علامة تبويب الاستكشاف.",
 "Download all %1$s maps for %2$s, %3$s": "تنزيل كل خرائط %2$s، وعددها %1$s، %3$s",
-"Downloading %1$s maps for %2$s. You can keep using BlindExplorer.": "جارٍ تنزيل %1$s خرائط لـ %2$s. يمكنك متابعة استخدام BlindExplorer."
+"Downloading %1$s maps for %2$s. You can keep using BlindExplorer.": "جارٍ تنزيل %1$s خرائط لـ %2$s. يمكنك متابعة استخدام BlindExplorer.",
+  "Route guidance voice": "صوت إرشاد المسار",
+  "Same as the voice above": "نفس الصوت أعلاه",
+  "In 200 feet, turn left onto Oak Avenue.": "بعد 60 متراً، انعطف يساراً إلى Oak Avenue.",
+  "Route guidance voice speaks turn-by-turn directions in a different voice from everything else, so you can tell them apart. Directions also always come first: live exploration never cuts one off, and leaves an announcement out rather than pile up behind one.": "صوت إرشاد المسار ينطق التوجيهات خطوة بخطوة بصوت مختلف عن بقية الإعلانات، لتميّز بينها. والتوجيهات تأتي أولاً دائماً: الاستكشاف المباشر لا يقطع أي توجيه، ويترك الإعلان بدلاً من أن يتراكم خلفه.",
+  "Route guidance volume": "مستوى صوت إرشاد المسار",
+  "Route guidance volume %1$s percent": "مستوى صوت إرشاد المسار %1$s بالمئة",
+  "Check for updates in the Play Store": "البحث عن تحديثات في متجر Play",
+  "Public transit trips aren't available here yet. Transitous, the free service BlindExplorer uses for them, may not have bus and train timetables for this area. Choose Pedestrian or Motorized instead.": "رحلات النقل العام غير متاحة هنا بعد. قد لا يملك Transitous، الخدمة المجانية التي يستخدمها BlindExplorer لها، جداول الحافلات والقطارات لهذه المنطقة. اختر سيراً على الأقدام أو بالمركبة بدلاً من ذلك.",
+  "Reading the shared place.": "جارٍ قراءة المكان المُشارَك.",
+  "There's no place in what was shared. Share a place from a map app, or a message with its link.": "لا يوجد مكان فيما تمت مشاركته. شارك مكاناً من تطبيق خرائط، أو رسالة فيها رابطه.",
+  "Shared place": "مكان مُشارَك",
+  "Adding %1$s to favorites. Check the name, then Save.": "جارٍ إضافة %1$s إلى المفضلة. تحقق من الاسم، ثم اختر حفظ.",
+  "The shared link has no position I can read, so I searched for %1$s. %2$s": "الرابط المُشارَك لا يحتوي على موقع أستطيع قراءته، لذا بحثت عن %1$s. %2$s",
+  "Report a map problem is open on the screen. Choose what's wrong, then Send report.": "الإبلاغ عن مشكلة في الخريطة مفتوح على الشاشة. اختر ما الخطأ، ثم إرسال البلاغ."
 }

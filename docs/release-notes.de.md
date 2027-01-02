@@ -2,6 +2,16 @@
 
 Versionen vor 0.13.0 stehen in den englischen Versionshinweisen, release-notes.md.
 
+## Version 0.16.15
+
+- Die Routenführung kann eine eigene Stimme und Lautstärke haben: Stimme für die Routenführung und Lautstärke der Routenführung, auf der Seite Sprachausgabe. Hinweise haben jetzt außerdem immer Vorrang. Die Live-Erkundung unterbricht nie einen. Danke an Ravi.
+- Öffentliche Verkehrsmittel sagen jetzt klar, wenn es in deiner Gegend keine Fahrten gibt, statt „der Verkehrsdienst hat nicht geantwortet“. Die Anfrage wird außerdem zuerst einfacher noch einmal versucht. Danke an Ravi.
+- Du kannst Orte aus anderen Karten-Apps hinzufügen. Wähl in Google Maps, Apple Maps, OsmAnd oder Organic Maps Teilen und dann BlindExplorer. Der Ort öffnet sich in Zu Favoriten hinzufügen mit seinem Namen. Danke an Sebahittin.
+- Die Suche auf dem Tab Wohin zeigt deine Favoriten zuerst, also findet Zuhause das Zuhause, das du gespeichert hast.
+- Entfernungen starten jetzt so, wie man sie dort angibt, wo du bist: Meter und Kilometer außerhalb der USA und des Vereinigten Königreichs. Danke an Pranav.
+- Sag report a problem zur Sprachsteuerung, um Ein Kartenproblem melden zu öffnen. Danke an Ravi.
+- Die Play-Store-Version hat oben auf dem Tab Einstellungen und Hilfe die Schaltfläche Im Play Store nach Updates suchen.
+
 ## Version 0.16.14
 
 - In der Kartenverwaltung hat ein Land mit mehreren Karten jetzt oben in seiner Liste eine Taste Alle herunterladen, wie Alle 6 Karten für Indien herunterladen. Danke an Pranav.

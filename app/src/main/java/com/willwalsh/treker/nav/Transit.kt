@@ -47,8 +47,14 @@ object Transit {
      */
     suspend fun plan(from: LatLon, to: LatLon, units: com.willwalsh.treker.Units, walkMinutes: Int = 15): TransitTrip? = withContext(Dispatchers.IO) {
         val walk = walkMinutes.coerceIn(5, 60) * 60
-        val q = "fromPlace=${from.lat},${from.lon}&toPlace=${to.lat},${to.lon}&detailedTransfers=false&maxItineraries=3&maxPreTransitTime=$walk&maxPostTransitTime=$walk"
-        val json = try { get("$BASE/v6/plan?$q") } catch (e: NotFound) { get("$BASE/v5/plan?$q") }
+        val q = "fromPlace=${place(from)}&toPlace=${place(to)}&detailedTransfers=false&maxItineraries=3&maxPreTransitTime=$walk&maxPostTransitTime=$walk"
+        val json = try {
+            try { get("$BASE/v6/plan?$q") } catch (e: NotFound) { get("$BASE/v5/plan?$q") }
+        } catch (e: BadRequest) {
+            // Refused as asked: try once more with only where from and where to, the service's own defaults for the rest.
+            try { get("$BASE/v6/plan?fromPlace=${place(from)}&toPlace=${place(to)}") }
+            catch (e2: BadRequest) { throw Exception(tr("Public transit trips aren't available here yet. Transitous, the free service BlindExplorer uses for them, may not have bus and train timetables for this area. Choose Pedestrian or Motorized instead.")) }
+        }
         val its = json.optJSONArray("itineraries") ?: return@withContext null
         // The first itinerary that actually uses transit; otherwise the first one (walking only).
         var chosen: JSONObject? = null
@@ -117,6 +123,10 @@ object Transit {
     }.getOrNull()
 
     private class NotFound : Exception()
+    private class BadRequest : Exception()
+
+    /** "6.927100,79.861200": always plain decimals, never 1.0E-4. */
+    private fun place(p: LatLon) = String.format(Locale.US, "%.6f,%.6f", p.lat, p.lon)
 
     private fun get(url: String): JSONObject {
         val c = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -126,6 +136,11 @@ object Transit {
         }
         val code = c.responseCode
         if (code == 404) throw NotFound()
+        if (code == 400) {
+            val why = runCatching { c.errorStream?.bufferedReader()?.use { it.readText() } }.getOrNull().orEmpty().take(300)
+            com.willwalsh.treker.diag.AppLog.i("Transit", "Refused (400): $why")
+            throw BadRequest()
+        }
         if (code !in 200..299) throw Exception(tr("The transit service didn't answer (error %1\$s). Try again in a moment.", code))
         return JSONObject(c.inputStream.bufferedReader().use { it.readText() })
     }

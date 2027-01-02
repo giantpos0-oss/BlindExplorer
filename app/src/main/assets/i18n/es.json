@@ -841,5 +841,19 @@
 "For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. With Ask each time, it offers both, if both are installed, and you choose then. Say call Aira or call Be My Eyes, or tap the Call button on the Explore tab, and BlindExplorer opens the app; start the call there. With the switch to open it automatically on, the app opens as soon as you arrive.": "Para los últimos metros hasta la puerta, puede ayudarte una persona que ve en una videollamada. Cuando termina una ruta a pie o en coche, BlindExplorer ofrece Aira o Be My Eyes, la que elijas aquí, si está instalada. Con Preguntar cada vez, ofrece las dos, si están instaladas, y eliges en ese momento. Di llama a Aira o llama a Be My Eyes, o toca el botón Llamar en la pestaña Explorar, y BlindExplorer abre la aplicación; empieza la llamada allí. Con el interruptor para abrirla automáticamente activado, la aplicación se abre en cuanto llegas.",
 " For help with the last few feet, say call %1$s or call %2$s, or tap either Call button on the Explore tab.": " Para ayuda con los últimos metros, di llama a %1$s o llama a %2$s, o toca cualquiera de los botones Llamar en la pestaña Explorar.",
 "Download all %1$s maps for %2$s, %3$s": "Descargar los %1$s mapas de %2$s, %3$s",
-"Downloading %1$s maps for %2$s. You can keep using BlindExplorer.": "Descargando %1$s mapas de %2$s. Puedes seguir usando BlindExplorer."
+"Downloading %1$s maps for %2$s. You can keep using BlindExplorer.": "Descargando %1$s mapas de %2$s. Puedes seguir usando BlindExplorer.",
+  "Route guidance voice": "Voz de la guía de ruta",
+  "Same as the voice above": "La misma que la voz de arriba",
+  "In 200 feet, turn left onto Oak Avenue.": "En 60 metros, gira a la izquierda hacia Oak Avenue.",
+  "Route guidance voice speaks turn-by-turn directions in a different voice from everything else, so you can tell them apart. Directions also always come first: live exploration never cuts one off, and leaves an announcement out rather than pile up behind one.": "La voz de la guía de ruta dice las indicaciones paso a paso con una voz distinta del resto, para que las distingas. Además, las indicaciones siempre van primero: la exploración en vivo nunca corta una, y prefiere omitir un anuncio antes que acumularlo detrás.",
+  "Route guidance volume": "Volumen de la guía de ruta",
+  "Route guidance volume %1$s percent": "Volumen de la guía de ruta al %1$s por ciento",
+  "Check for updates in the Play Store": "Buscar actualizaciones en Play Store",
+  "Public transit trips aren't available here yet. Transitous, the free service BlindExplorer uses for them, may not have bus and train timetables for this area. Choose Pedestrian or Motorized instead.": "Los viajes en transporte público aún no están disponibles aquí. Transitous, el servicio gratuito que BlindExplorer usa para ellos, puede no tener horarios de autobús y tren para esta zona. Elige A pie o En vehículo.",
+  "Reading the shared place.": "Leyendo el lugar compartido.",
+  "There's no place in what was shared. Share a place from a map app, or a message with its link.": "Lo que se compartió no tiene ningún lugar. Comparte un lugar desde una app de mapas, o un mensaje con su enlace.",
+  "Shared place": "Lugar compartido",
+  "Adding %1$s to favorites. Check the name, then Save.": "Añadiendo %1$s a favoritos. Revisa el nombre y elige Guardar.",
+  "The shared link has no position I can read, so I searched for %1$s. %2$s": "El enlace compartido no tiene una posición que pueda leer, así que busqué %1$s. %2$s",
+  "Report a map problem is open on the screen. Choose what's wrong, then Send report.": "Informar de un problema del mapa está abierto en la pantalla. Elige qué está mal y luego Enviar informe."
 }

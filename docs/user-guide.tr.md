@@ -1,8 +1,8 @@
 # BlindExplorer Kullanım Kılavuzu
 
-Sürüm 0.16.14
+Sürüm 0.16.15
 
-Aralık 2026
+Ocak 2027
 
 ## BlindExplorer Hakkında
 
@@ -394,6 +394,8 @@ Sonuçlar en yakın önce olacak şekilde listelenir. Her sonuç ne kadar uzakta
 
 Metni temizle düğmesi alanın hemen yanındadır. Alanı ve sonuçları boşaltır ve sizi alana geri koyar.
 
+Önce favorilerin gelir. Bir favorinin adında yazdığın sözcükler varsa, örneğin Ev, en üstte listelenir ve BlindExplorer internette aramaz.
+
 ### 5.2 Arama İpuçları
 
 - Arama, indirdiğiniz tüm haritalara bakar. Sınırın öte yanındaki bir yer de bulunur.
@@ -667,6 +669,16 @@ Bir favoriyi şu yollarla ekleyebilirsiniz:
 
 Sesli kontrol dışındaki her yol önce favoriye ad vermenizi ister. Bölüm 9.2'ye bakın. Sesli kontrol, söylediğiniz adla ya da önerilen adla hemen kaydeder.
 
+Başka bir harita uygulamasından yer eklemek için:
+
+- Google Maps, Apple Maps, OsmAnd veya Organic Maps gibi diğer uygulamada yeri aç ve Paylaş'ı seç.
+- BlindExplorer'ı seç.
+- Favorilere ekle kutusu yerin adıyla açılır. Adı kontrol et, sonra Kaydet'i seç.
+
+Bu, içinde harita bağlantısı ya da koordinat olan bir mesajla da çalışır.
+
+Not: Google Maps'inki gibi kısa bir bağlantı, nereye gittiğini bulmak için bir kez internette açılır. Bağlantıda konum yoksa BlindExplorer adı bunun yerine Nereye sekmesinde arar.
+
 ### 9.2 Favoriye Ad Verme ve Yeniden Adlandırma
 
 Bir favori eklediğinizde Favorilere ekle kutusu açılır. Birini yeniden adlandırdığınızda Favoriyi yeniden adlandır kutusu açılır. İkisi de aynı şekilde çalışır:
@@ -764,6 +776,7 @@ Komutlar İngilizce söylenir:
 - Konuşma: Speak faster. Speech rate 3. Louder. Audio ducking strong. Voice boost high.
 - Ayarlar: Use clock face directions. Use meters. Avoid highways. Shortest route. Where am I brief. Arrival distance close. Vibration off.
 - Uygulama: Go to settings. Check for updates. Update maps. Tüm liste için What can I say.
+- Sorunlar: Report a problem. Ekranda Harita sorunu bildir'i açar.
 
 ### 10.5 BlindExplorer Konuşurken Konuşma
 
@@ -848,6 +861,11 @@ Bu ayarlar BlindExplorer'ın kendi sesi içindir. Ekran okuyucunuzun sesinden ay
 - Ses kısma. Kapalı, Hafif, Orta veya Güçlü. Başta Kapalı'dır. Açıkken BlindExplorer konuşurken müzik ve diğer sesler kısılır. Telefonunuzun ses düzeyi ayarlarını asla değiştirmez.
 - Ses güçlendirme. Kapalı, Hafif, Orta veya Güçlü. Başta Orta'dır. BlindExplorer'ı, medya ses düzeyinin tek başına yapacağından daha yüksek sesli yapar. BlindExplorer hâlâ çok sessizse medya ses düzeyinizi denetleyin.
 
+- Rota rehberliği sesi. Adım adım yol tarifleri için farklı bir ses; böylece onları diğer her şeyden ayırt edersin. Başta Yukarıdaki sesle aynı'dır.
+- Rota rehberliği ses düzeyi. Tariflerin ses düzeyi, Ses düzeyi'nden ayrı.
+
+Tarifler her zaman önce gelir. Canlı keşif hiçbir tarifi kesmez. Söylenmeyi bekleyen tarifler varsa, canlı keşif duyurusu yığılmak yerine atlanır.
+
 ### 12.3 Braille Ekran
 
 Braille ekran, Konuşma sayfasındadır. Seçenekleri Kapalı, Açık, BlindExplorer'ın sesiyle ve Açık, yalnızca ekran okuyucu'dur. Başta Kapalı'dır.
@@ -913,6 +931,8 @@ Yönler yürüdüğünüz yöne göre verilir. Durduğunuzda, Çevre Asası aç�
 
 Önde, tam karşıdan yaklaşık 15 dereceye kadar demektir. Biraz solda veya sağda, yaklaşık 60 dereceye kadar demektir. Solda veya sağda, yaklaşık 120 dereceye kadar demektir. Arkanızda, bunun ötesi demektir.
 
+Başta mesafeler bulunduğun ülkeye göre olur: Amerika Birleşik Devletleri'nde fit ve mil, Birleşik Krallık'ta metre ve mil, diğer her yerde metre ve kilometre. Mesafeler'i bir kez seçtiğinde seçimin kalır.
+
 ### 12.8 Sallama ve Çevre Asası
 
 - Neredeyim için telefonu salla. Açık veya kapalı.
@@ -959,6 +979,8 @@ BlindExplorer'ı GitHub sayfasından yüklediyseniz Güncellemeler sayfası onu 
 Not: Bu yolla ilk güncellemenizde Android, BlindExplorer'ın uygulama yüklemesine izin vermenizi ister. Bu kaynaktan izin ver'i açın, geri gelin ve Güncellemeyi indir ve yükle'yi yeniden seçin.
 
 Güncellediğinizde haritalarınız, favorileriniz ve ayarlarınız aynı kalır.
+
+İpucu: Play Store sürümünde güncellemeyi kendin denetlemek için Ayarlar ve yardım sekmesinin üst kısmındaki Play Store'da güncellemeleri denetle'yi seç.
 
 ### 12.12 Yardım
 
@@ -1092,6 +1114,11 @@ Sesli kontrol sizi duymuyor:
 
 - Telefon araması gibi başka bir uygulamanın mikrofonu kullanmadığını denetleyin.
 - Sesli kontrol sayfasında hangi mikrofonu kullandığını denetleyin.
+
+"Toplu taşıma yolculukları burada henüz yok":
+
+- Toplu taşıma yolculukları için kullanılan ücretsiz hizmet Transitous'ta henüz her yerin otobüs ve tren saatleri yok.
+- Bunun yerine Yaya modunda başlat'ı veya Araçla modunda başlat'ı seç.
 
 ## 16 Güvenlik Önlemleri
 

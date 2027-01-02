@@ -129,6 +129,11 @@ enum class LiveItem(val key: String, val label: String, val defaultOn: Boolean) 
 /** Settings, saved on the phone. Compose reads them as state so screens update when they change. */
 class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    /** The country the phone is in, from the mobile network or the SIM, else the phone's region setting. */
+    private val country: String = runCatching {
+        val t = context.getSystemService(Context.TELEPHONY_SERVICE) as android.telephony.TelephonyManager
+        t.networkCountryIso.ifBlank { t.simCountryIso }
+    }.getOrNull().orEmpty().ifBlank { java.util.Locale.getDefault().country }
 
     private val liveStates = LiveItem.entries.associateWith {
         mutableStateOf(prefs.getBoolean("live_${it.key}", it.defaultOn))
@@ -146,7 +151,7 @@ class Settings(context: Context) {
     /** False while paused: live exploration and route guidance both stay quiet. */
     var liveExploration by bool("live_exploration", true)
     var whatsAround by bool("whats_around", false)
-    var units by enumPref("units", if (prefs.getBoolean("metric", false)) Units.METERS else Units.FEET)
+    var units by enumPref("units", if (prefs.getBoolean("metric", false)) Units.METERS else defaultUnits(country))
     val metric: Boolean get() = units == Units.METERS
     var directionStyle by enumPref("direction_style", DirectionStyle.RELATIVE)
 
@@ -158,6 +163,9 @@ class Settings(context: Context) {
     var speechRate by float("speech_rate", 1.0f)
     var speechPitch by float("speech_pitch", 1.0f)
     var speechVolume by float("speech_volume", 1.0f)
+    /** Route guidance's own voice, or "" for the same voice as everything else. */
+    var guidanceVoice by string("guidance_voice", "")
+    var guidanceVolume by float("guidance_volume", 1.0f)
 
     // Announcements
     var streetVerbosity by enumPref("verbosity_street", Verbosity.NORMAL)
@@ -245,3 +253,11 @@ class Settings(context: Context) {
 }
 
 val LocalSettings = staticCompositionLocalOf<Settings> { error(tr("No settings")) }
+
+/** Distances as people there say them: feet and miles in the United States, Liberia and Myanmar; meters and
+ *  miles in the United Kingdom; meters and kilometers everywhere else. Only until you choose in Settings. */
+fun defaultUnits(country: String): Units = when (country.uppercase()) {
+    "US", "LR", "MM", "PR", "GU", "VI", "AS", "MP" -> Units.FEET
+    "GB" -> Units.METERS_MILES
+    else -> Units.METERS
+}

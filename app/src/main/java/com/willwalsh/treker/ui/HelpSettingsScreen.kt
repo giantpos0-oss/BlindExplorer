@@ -68,6 +68,12 @@ fun HelpSettingsScreen() {
                 BigButton(tr("Open user guide in browser")) { open("$REPO/" + com.willwalsh.treker.I18n.doc("user-guide")) }
                 BigButton(tr("Open release notes in browser")) { open("$REPO/" + com.willwalsh.treker.I18n.doc("release-notes")) }
                 Text(tr("BlindExplorer version %1\$s", BuildConfig.VERSION_NAME), fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+                // The Play Store version updates through the Play Store: this goes straight to BlindExplorer there.
+                if (BuildConfig.PLAY) BigButton(tr("Check for updates in the Play Store")) {
+                    val id = context.packageName
+                    runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$id")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        .onFailure { open("https://play.google.com/store/apps/details?id=$id") }
+                }
                 Heading(tr("Settings"))
                 for (p in listOf(Page.MAPS, Page.VOICE, Page.SPEECH, Page.ANNOUNCEMENTS, Page.ROUTES, Page.UNITS, Page.ACCURACY, Page.GESTURES, Page.GLASSES, Page.REPORTS, Page.BACKUP, Page.UPDATES).filter { !(BuildConfig.PLAY && it == Page.UPDATES) && !(!BuildConfig.PLAY && it == Page.GLASSES) }) {
                     BigButton(p.title) { AppNav.openPage(p) }
@@ -225,6 +231,13 @@ private fun SpeechSettings() {
         if (it.isBlank()) sp.reload()
         sp.say(tr("This is the voice you chose."), true)
     }
+    // Route guidance can have a voice of its own, so directions stand out from live exploration.
+    if (sp.voices.isNotEmpty()) Choices(tr("Route guidance voice"), listOf("" to tr("Same as the voice above")) + voices, s.guidanceVoice,
+        extra = { SwitchRow(tr("Show voices for all languages"), allLanguages) { allLanguages = it } }) {
+        s.guidanceVoice = it
+        sp.say(tr("In 200 feet, turn left onto Oak Avenue."), true, guide = true)
+    }
+    if (pageShowing) Text(tr("Route guidance voice speaks turn-by-turn directions in a different voice from everything else, so you can tell them apart. Directions also always come first: live exploration never cuts one off, and leaves an announcement out rather than pile up behind one."), fontSize = 16.sp)
 
     Choices(tr("Audio ducking"), com.willwalsh.treker.AudioDucking.entries.map { it to it.label }, s.audioDucking) {
         s.audioDucking = it
@@ -258,6 +271,8 @@ private fun SpeechSettings() {
             { s.speechPitch = Math.round(it * 10) / 10f; sp.pitch = s.speechPitch }, { sp.say(tr("Pitch %1\$s", "%.1f".format(s.speechPitch)), true) })
         LabeledSlider(tr("Volume"), s.speechVolume, 0.2f..1f, 7, { tr("%1\$s percent", (it * 100).toInt()) },
             { s.speechVolume = Math.round(it * 10) / 10f }, { sp.say(tr("Volume %1\$s percent", (s.speechVolume * 100).toInt()), true) })
+        LabeledSlider(tr("Route guidance volume"), s.guidanceVolume, 0.2f..1f, 7, { tr("%1\$s percent", (it * 100).toInt()) },
+            { s.guidanceVolume = Math.round(it * 10) / 10f }, { sp.say(tr("Route guidance volume %1\$s percent", (s.guidanceVolume * 100).toInt()), true, guide = true) })
     }
 }
 

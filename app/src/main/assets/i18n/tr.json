@@ -841,5 +841,19 @@
 "For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. With Ask each time, it offers both, if both are installed, and you choose then. Say call Aira or call Be My Eyes, or tap the Call button on the Explore tab, and BlindExplorer opens the app; start the call there. With the switch to open it automatically on, the app opens as soon as you arrive.": "Kapıya kadar olan son birkaç metre için görüntülü aramada gören bir kişi yardım edebilir. Yürüme veya araç rotası bittiğinde BlindExplorer, yüklüyse burada seçtiğiniz Aira veya Be My Eyes uygulamasını önerir. Her seferinde sor seçiliyse, ikisi de yüklüyse ikisini de önerir ve o an seçersiniz. Aira'yı ara veya Be My Eyes'ı ara deyin ya da Keşfet sekmesindeki Ara düğmesine dokunun; BlindExplorer uygulamayı açar, aramayı orada başlatın. Otomatik açma anahtarı açıksa, uygulama varır varmaz açılır.",
 " For help with the last few feet, say call %1$s or call %2$s, or tap either Call button on the Explore tab.": " Son birkaç metre için yardım almak üzere %1$s'ı ara veya %2$s'ı ara deyin ya da Keşfet sekmesindeki Ara düğmelerinden birine dokunun.",
 "Download all %1$s maps for %2$s, %3$s": "%2$s için %1$s haritanın tümünü indir, %3$s",
-"Downloading %1$s maps for %2$s. You can keep using BlindExplorer.": "%2$s için %1$s harita indiriliyor. BlindExplorer'ı kullanmaya devam edebilirsiniz."
+"Downloading %1$s maps for %2$s. You can keep using BlindExplorer.": "%2$s için %1$s harita indiriliyor. BlindExplorer'ı kullanmaya devam edebilirsiniz.",
+  "Route guidance voice": "Rota rehberliği sesi",
+  "Same as the voice above": "Yukarıdaki sesle aynı",
+  "In 200 feet, turn left onto Oak Avenue.": "60 metre sonra sola, Oak Avenue'ya dön.",
+  "Route guidance voice speaks turn-by-turn directions in a different voice from everything else, so you can tell them apart. Directions also always come first: live exploration never cuts one off, and leaves an announcement out rather than pile up behind one.": "Rota rehberliği sesi, adım adım yol tariflerini diğer her şeyden farklı bir sesle söyler, böylece onları ayırt edersin. Tarifler de her zaman önce gelir: canlı keşif hiçbir tarifi kesmez ve birinin arkasına yığılmaktansa duyuruyu atlar.",
+  "Route guidance volume": "Rota rehberliği ses düzeyi",
+  "Route guidance volume %1$s percent": "Rota rehberliği ses düzeyi yüzde %1$s",
+  "Check for updates in the Play Store": "Play Store'da güncellemeleri denetle",
+  "Public transit trips aren't available here yet. Transitous, the free service BlindExplorer uses for them, may not have bus and train timetables for this area. Choose Pedestrian or Motorized instead.": "Toplu taşıma yolculukları burada henüz yok. BlindExplorer'ın bunlar için kullandığı ücretsiz hizmet Transitous'ta bu bölgenin otobüs ve tren saatleri olmayabilir. Bunun yerine Yaya veya Araçla'yı seç.",
+  "Reading the shared place.": "Paylaşılan yer okunuyor.",
+  "There's no place in what was shared. Share a place from a map app, or a message with its link.": "Paylaşılan içerikte yer yok. Bir harita uygulamasından bir yer ya da bağlantısını içeren bir mesaj paylaş.",
+  "Shared place": "Paylaşılan yer",
+  "Adding %1$s to favorites. Check the name, then Save.": "%1$s favorilere ekleniyor. Adı kontrol et, sonra Kaydet'i seç.",
+  "The shared link has no position I can read, so I searched for %1$s. %2$s": "Paylaşılan bağlantıda okuyabildiğim bir konum yok, bu yüzden %1$s aradım. %2$s",
+  "Report a map problem is open on the screen. Choose what's wrong, then Send report.": "Harita sorunu bildir ekranda açık. Neyin yanlış olduğunu seç, sonra Bildirimi gönder'i seç."
 }

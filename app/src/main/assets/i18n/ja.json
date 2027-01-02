@@ -841,5 +841,19 @@
 "For the last few feet to the door, a sighted person on a video call can help. When a walking or driving route ends, BlindExplorer offers Aira or Be My Eyes, whichever you choose here, if it's installed. With Ask each time, it offers both, if both are installed, and you choose then. Say call Aira or call Be My Eyes, or tap the Call button on the Explore tab, and BlindExplorer opens the app; start the call there. With the switch to open it automatically on, the app opens as soon as you arrive.": "ドアまでの最後の数メートルは、ビデオ通話で目の見える人が手伝ってくれます。徒歩や車のルートが終わると、BlindExplorerはここで選んだAiraかBe My Eyesを、インストールされていれば提案します。「毎回確認する」では、両方インストールされていれば両方を提案し、そのときに選べます。「Airaに電話」や「Be My Eyesに電話」と言うか、探索タブの電話ボタンをタップすると、BlindExplorerがアプリを開きます。通話はそのアプリで始めてください。自動的に開くスイッチをオンにすると、到着するとすぐにアプリが開きます。",
 " For help with the last few feet, say call %1$s or call %2$s, or tap either Call button on the Explore tab.": " 最後の数メートルの手助けには、「%1$sに電話」か「%2$sに電話」と言うか、探索タブのどちらかの電話ボタンをタップしてください。",
 "Download all %1$s maps for %2$s, %3$s": "%2$sの地図%1$s件をすべてダウンロード、%3$s",
-"Downloading %1$s maps for %2$s. You can keep using BlindExplorer.": "%2$sの地図%1$s件をダウンロードしています。BlindExplorerはそのまま使えます。"
+"Downloading %1$s maps for %2$s. You can keep using BlindExplorer.": "%2$sの地図%1$s件をダウンロードしています。BlindExplorerはそのまま使えます。",
+  "Route guidance voice": "ルート案内の声",
+  "Same as the voice above": "上の声と同じ",
+  "In 200 feet, turn left onto Oak Avenue.": "60メートル先、左折して Oak Avenue です。",
+  "Route guidance voice speaks turn-by-turn directions in a different voice from everything else, so you can tell them apart. Directions also always come first: live exploration never cuts one off, and leaves an announcement out rather than pile up behind one.": "ルート案内の声は、曲がり角ごとの案内をほかの読み上げとは別の声で話すので、聞き分けられます。案内はいつも優先されます。ライブ探索が案内を途中で切ることはなく、後ろにたまるくらいならその読み上げを省きます。",
+  "Route guidance volume": "ルート案内の音量",
+  "Route guidance volume %1$s percent": "ルート案内の音量 %1$s パーセント",
+  "Check for updates in the Play Store": "Play ストアでアップデートを確認",
+  "Public transit trips aren't available here yet. Transitous, the free service BlindExplorer uses for them, may not have bus and train timetables for this area. Choose Pedestrian or Motorized instead.": "この地域ではまだ公共交通機関の経路を使えません。BlindExplorer が使っている無料サービス Transitous に、この地域のバスや電車の時刻表がないのかもしれません。徒歩か車を選んでください。",
+  "Reading the shared place.": "共有された場所を読み込んでいます。",
+  "There's no place in what was shared. Share a place from a map app, or a message with its link.": "共有された内容に場所がありません。地図アプリから場所を共有するか、場所のリンクが入ったメッセージを共有してください。",
+  "Shared place": "共有された場所",
+  "Adding %1$s to favorites. Check the name, then Save.": "%1$s をお気に入りに追加します。名前を確かめて、保存を選んでください。",
+  "The shared link has no position I can read, so I searched for %1$s. %2$s": "共有されたリンクに読み取れる位置がないので、%1$s を検索しました。%2$s",
+  "Report a map problem is open on the screen. Choose what's wrong, then Send report.": "画面に「地図の問題を報告」が開いています。何が違うかを選んで、報告を送信を選んでください。"
 }

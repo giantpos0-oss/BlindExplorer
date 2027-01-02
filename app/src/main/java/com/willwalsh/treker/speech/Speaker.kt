@@ -85,6 +85,7 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
     @Volatile var stoppedTalkingAt = 0L
         private set
     private fun finished(id: String?) {
+        if (id != null) guideIds.remove(id)
         if (id != null && id == lastId) { lastId = null; stoppedTalkingAt = System.currentTimeMillis() }
         if (id != null && id == askedId) askedId = null
     }
@@ -122,6 +123,21 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         if (chosen != null && chosen.locale.language == com.willwalsh.treker.I18n.lang) tts.voice = chosen
         else if (com.willwalsh.treker.I18n.lang != "en" || chosen == null) runCatching { tts.language = com.willwalsh.treker.I18n.locale }
         else tts.voice = chosen
+        mainVoice = runCatching { tts.voice }.getOrNull()
+        allVoices = all
+    }
+
+    /** The voice everything is said in, and every voice on the phone, for route guidance's own voice. */
+    @Volatile private var mainVoice: android.speech.tts.Voice? = null
+    @Volatile private var allVoices: List<android.speech.tts.Voice> = emptyList()
+
+    /** Route guidance's own voice when one is chosen (in the app's language), otherwise the usual voice. */
+    private fun voiceFor(guide: Boolean): android.speech.tts.Voice? {
+        val name = settings.guidanceVoice
+        if (guide && name.isNotBlank()) {
+            allVoices.firstOrNull { it.name == name && it.locale.language == com.willwalsh.treker.I18n.lang }?.let { return it }
+        }
+        return mainVoice
     }
 
     /** Switch to the engine and voice chosen in settings. */
@@ -132,7 +148,7 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
 
     fun setVoice(name: String) {
         settings.speechVoice = name
-        if (ready) runCatching { tts.voices?.firstOrNull { it.name == name }?.let { tts.voice = it } }
+        if (ready) runCatching { tts.voices?.firstOrNull { it.name == name }?.let { tts.voice = it; mainVoice = it } }
     }
 
     /** Speaks [text]. [interrupt] cuts off whatever is being said; otherwise it waits its turn. */
@@ -141,7 +157,11 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
     /** Utterances queued but not finished. */
     private val inFlight = java.util.concurrent.atomic.AtomicInteger(0)
 
-    fun say(text: String, interrupt: Boolean = false) {
+    /** Route guidance's utterances still to finish: never dropped or cut off for live exploration's. */
+    private val guideIds = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    /** [guide] is for route guidance: it has its own voice and volume if chosen, and live exploration never cuts it off. */
+    fun say(text: String, interrupt: Boolean = false, guide: Boolean = false) {
         if (text.isBlank()) return
         val now = System.currentTimeMillis()
         // The same words twice within 10 seconds are never worth hearing.
@@ -159,17 +179,23 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
             if (settings.brailleOutput == com.willwalsh.treker.BrailleOutput.SCREEN_READER_ONLY) return
         }
         if (!ready) { if (pending.size < 3) pending.add(text to interrupt); return }
-        if (interrupt) { sayAsked(text); return }
+        if (interrupt) { sayAsked(text, guide); return }
         // Never let announcements pile up: if two are already waiting, the newest replaces them. But an
         // automatic announcement never cuts off something you asked for: it waits until that's finished.
+        // And route guidance comes first: live exploration never cuts off a direction. When directions are
+        // still waiting to be said, a live exploration announcement that would pile up is left out instead.
         val asked = askedId != null
-        val mode = if (inFlight.get() >= 2 && !asked) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+        val guiding = guideIds.isNotEmpty()
+        if (!guide && guiding && inFlight.get() >= 2) { log("left out for guidance: ${text.take(40)}"); return }
+        val mode = if (inFlight.get() >= 2 && !asked && !guiding) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
         if (mode == TextToSpeech.QUEUE_FLUSH) { inFlight.set(0); log("flush for: ${text.take(40)}") }
-        speakOne(text, mode, "t-${System.nanoTime()}")
+        val id = (if (guide) "g-" else "t-") + System.nanoTime()
+        if (guide) guideIds.add(id)
+        speakOne(text, mode, id)
     }
 
-    private fun params() = Bundle().apply {
-        putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, settings.speechVolume)
+    private fun params(guide: Boolean = false) = Bundle().apply {
+        putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, if (guide) settings.guidanceVolume else settings.speechVolume)
         if (enhancer != null) putInt(TextToSpeech.Engine.KEY_PARAM_SESSION_ID, session)
     }
 
@@ -178,7 +204,10 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
         applyBoost()
         ducker.begin()
         lastId = id
-        if (tts.speak(text, mode, params(), id) != TextToSpeech.SUCCESS) { log("speak refused: $id"); finished(id); idle() }
+        val guide = id.startsWith("g-") || id.startsWith("ag-")
+        // Each utterance is spoken in its own voice: the engine takes the voice when it's queued.
+        voiceFor(guide)?.let { v -> if (runCatching { tts.voice?.name }.getOrNull() != v.name) runCatching { tts.voice = v } }
+        if (tts.speak(text, mode, params(guide), id) != TextToSpeech.SUCCESS) { log("speak refused: $id"); finished(id); idle() }
     }
 
     /*
@@ -192,7 +221,9 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
     private var askedParts: List<String> = emptyList()
     private var askedRetries = 0
 
-    private fun sayAsked(text: String) {
+    @Volatile private var askedGuide = false
+    private fun sayAsked(text: String, guide: Boolean = false) {
+        askedGuide = guide
         val parts = text.split(Regex("(?<=[.!?])\\s+")).map { it.trim() }.filter { it.isNotEmpty() }
         val gen: Int
         synchronized(askedLock) { gen = ++askedGen; askedParts = parts; askedRetries = 0 }
@@ -204,7 +235,7 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
     private fun speakParts(gen: Int, from: Int, firstMode: Int) {
         val parts = synchronized(askedLock) { if (gen != askedGen) return; askedParts }
         for (i in from until parts.size) {
-            val id = "a-$gen-$i"
+            val id = (if (askedGuide) "ag-" else "a-") + "$gen-$i"
             if (i == parts.size - 1) askedId = id
             speakOne(parts[i], if (i == from) firstMode else TextToSpeech.QUEUE_ADD, id)
         }
@@ -213,8 +244,8 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
     /** An utterance ended without finishing. If it was part of something you asked for, and BlindExplorer didn't stop it, say the rest. */
     private fun cutOff(id: String?, why: String) {
         log("$why: $id")
-        if (id == null || !id.startsWith("a-")) return
-        val (g, i) = id.removePrefix("a-").split("-").let { (it[0].toIntOrNull() ?: return) to (it[1].toIntOrNull() ?: return) }
+        if (id == null || !(id.startsWith("a-") || id.startsWith("ag-"))) return
+        val (g, i) = id.removePrefix("ag-").removePrefix("a-").split("-").let { (it[0].toIntOrNull() ?: return) to (it[1].toIntOrNull() ?: return) }
         synchronized(askedLock) {
             if (g != askedGen || askedRetries >= 3) return
             askedRetries++
@@ -233,7 +264,7 @@ class Speaker(context: Context, private val settings: com.willwalsh.treker.Setti
     fun stop() {
         synchronized(askedLock) { askedGen++ }
         log("stop")
-        if (ready) tts.stop(); inFlight.set(0); lastId = null; askedId = null; ducker.end()
+        if (ready) tts.stop(); inFlight.set(0); lastId = null; askedId = null; guideIds.clear(); ducker.end()
     }
 
     /** What was said in the last 20 seconds, so voice control can tell BlindExplorer's own voice from yours. */
